@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import {sentenceRows,mobileBoardLayout,handheldBoardColumns} from '../src/ui/boardLayout.js';
 import {handPageWindow} from '../src/ui/viewport.js';
 
+test('short landscape preserves the word line and full form targets when fitting a second row',()=>{
+ const full=mobileBoardLayout({width:527,height:119,count:24,wordLineHeight:22*1.05});
+ assert.equal(full.columns,8);
+ assert.equal(full.formHeight,28);
+ assert.ok(full.bodyHeight>=22*1.05);
+ assert.equal(full.cardHeight*2+4,119);
+ assert.equal(full.overflow,true);
+ assert.equal(mobileBoardLayout({width:527,height:84,count:24,wordLineHeight:22*1.05}).cardHeight,64);
+});
+
 test('mobile visual rows contain eight cards across the physical twelve-card boundary', () => {
  const expectedRows = [[0,0], [1,1], [5,1], [8,1], [9,2], [12,2], [13,2], [16,2], [17,3], [24,3]];
  for (const [count, rows] of expectedRows) {

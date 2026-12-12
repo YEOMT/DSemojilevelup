@@ -1,4 +1,4 @@
-import {CRYSTAL_WORDS} from '../game/mirrorSnowfield.js';
+import {bossImage} from './bossAssets.js';
 import {cardFinish,cardEngraving} from './cardRefinement0185.js';
 import {operationText,cardDisplayScore,polishPreview} from './models.js';
 import {visibleForms,formLabel} from './formView.js';
@@ -35,13 +35,21 @@ export function wordCard(model, { zone, displayMode=zone??'catalog', onActivate,
   const dual=model.secondaryLexemes?.length>0;
   if(dual){node.classList.add('dual-usage-card');const label=body.querySelector('.pos-label');label.replaceChildren(el('span',{class:'dual-usage-badge',text:model.definition.dualUsage?.label??'동·명'}));}
   if((dual||model.temporary)&&['hand','sentence'].includes(zone)){
-    const details=()=>modal(model.surface+' · 카드 상세',[el('p',{text:`${RARITY_LABELS[model.rarity]} · 카드 점수 ${cardDisplayScore(model)} · 연마 +${model.polish}`}),model.polish<3&&!model.temporary&&el('p',{text:polishPreview(model)}),
+    const details=()=>modal(model.surface+' · 카드 상세',[sealed&&el('p',{text:TURN_HAND_SEAL_LABEL+' · 교환 가능'}),el('p',{text:`${RARITY_LABELS[model.rarity]} · 카드 점수 ${cardDisplayScore(model)} · 연마 +${model.polish}`}),model.polish<3&&!model.temporary&&el('p',{text:polishPreview(model)}),
       ...(dual?[el('p',{text:model.definition.dualUsage?.description??'동사: 돕다 / 명사: 도움(셀 수 없는 명사)'}),...(model.definition.dualUsage?.examples??['I help you.','I need more help.']).map(text=>el('p',{text})),el('p',{text:'실제 용법은 표면형과 문장 구조로 제출 후 판정합니다.'})]:[]),
-      ...(model.temporary?[el('p',{text:'이번 전투 한정 WORD입니다. 일반 단어처럼 조합·교환·보급·탐색할 수 있습니다. 공격 제출 시 깨지고 전투가 끝나면 사라집니다.'}),el('p',{text:model.temporary.source==='MIRROR_SNOWFIELD'&&CRYSTAL_WORDS.has(model.definition.id.slice(5))?'거울뿔 사슴전에서 문법적으로 성립한 양수 피해 공격에 사용하면 이 빙정 사본이 핵 하나를 깹니다. 비교 문장일 필요는 없습니다.':'지원용 빙정입니다. 빙결핵을 깨지 않습니다.'})]:[])]);
+      ...(model.temporary?[el('p',{text:'이번 전투 한정 WORD입니다. 일반 단어처럼 조합·교환·보급·탐색할 수 있습니다. 공격 제출 시 깨지고 전투가 끝나면 사라집니다.'}),el('p',{text:model.frostCore?'거울뿔 사슴전에서 문법적으로 성립한 양수 피해 공격에 사용하면 이 빙정 사본이 핵 하나를 깹니다. 비교 문장일 필요는 없습니다.':'지원용 빙정입니다. 빙결핵을 깨지 않습니다.'})]:[])]);
     body.append(button('ⓘ',e=>{e.stopPropagation();details();},'card-info',{'aria-label':model.surface+' 카드 상세',onpointerdown:e=>e.stopPropagation(),onkeydown:e=>e.stopPropagation()}));
   }
   if(model.temporary){node.classList.add('frost-card');node.dataset.temporary='true';node.title+=' · 공격 제출 시 파괴 · 전투 종료 시 소멸';}
-  if(sealed)body.append(el('span',{class:'seal-badge',text:TURN_HAND_SEAL_LABEL,'aria-hidden':'true'}));
+  if(sealed&&zone==='hand'){
+    node.title+=' · '+TURN_HAND_SEAL_LABEL+' · 교환 가능';
+    body.append(el('span',{class:'seal-slash','aria-hidden':'true'}),
+      el('span',{class:'seal-badge','aria-hidden':'true'},bossImage('word_seal','word-seal'),el('span',{text:'봉인'})));
+  }
+  if(model.frostCore&&(zone==='hand'||zone==='sentence')){
+    body.setAttribute('aria-label',body.getAttribute('aria-label')+' · 빙결핵 파괴용 빙정');
+    body.append(bossImage('frost_core','frost-core-marker'));
+  }
   if(onSelect){
     node.classList.add('selectable-card');
     const foot=body.querySelector('.card-footline');node.append(foot);

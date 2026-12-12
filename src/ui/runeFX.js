@@ -57,6 +57,17 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
   const receipt=releasedRuneForAttack(resolution);if(!receipt||state.seen.has('release'+receipt.attackId))return;
   state.seen.add('release'+receipt.attackId);const rune=[...root.querySelectorAll('.rune-slot')].find(n=>n.dataset.runeInstanceId===receipt.runeInstanceId);if(!rune)return;
   rune.classList.remove('rune-sealed');const label=rune.querySelector('.rune-seal-label');if(label)label.textContent='봉인 해제';
+  const chain=rune.querySelector('.rune-shackle');
+  if(chain){
+   if(staticMode()||doc.hidden||!runeFxVisibleBox(chain))chain.remove();
+   else for(const side of [-1,1]){
+    const part=side<0?chain.cloneNode():chain;
+    if(part!==chain)chain.after(part);
+    part.style.clipPath=side<0?'inset(0 50% 0 0)':'inset(0 0 0 50%)';
+    nodes.add(part);
+    animate(part,[{transform:'none',opacity:1},{transform:`translate(${side*35}%,58%) rotate(${side*20}deg)`,opacity:0}],240,{removeAfter:true});
+   }
+  }
   const p=profile({sourceId:rune.dataset.runeId},rune);if(!p)return;motif(p,runeFxVisibleBox(rune.querySelector('.rune-art')??rune),{release:true});audio?.playRune?.({...p,kind:'release',step:0});
  }
  return {

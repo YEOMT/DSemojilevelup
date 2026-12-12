@@ -4,6 +4,12 @@ import {operationSpec} from '../data/operationSpec.js';
 import {cardDefinition,cardKind} from '../data/cardCatalog.js';
 import { registryForVersion, formsForCard, lexemeForCard } from '../data/language/index.js';
 import {describeRune} from '../engine/runes.js';
+// Same copy-level provenance as the crystal lock. No inference from the word.
+export function hasFrostCore(instance,combat){
+  const enemy=combat?.enemyState,meta=combat?.temporaryCardMeta?.[instance.instanceId];
+  return enemy?.bossMechanic?.id==='FROST_CRYSTAL_LOCK'&&meta?.source==='MIRROR_SNOWFIELD'
+    &&meta.battleId===enemy.id&&meta.cardDefId===instance.cardDefId&&meta.crystalBearing===true;
+}
 export function cardModel(instance, selection = null, context='0.3.0', wordPolishPolicy) {
   const version=typeof context==='object'?context.version:context;
   const registry=registryForVersion(context);
@@ -17,7 +23,7 @@ export function cardModel(instance, selection = null, context='0.3.0', wordPolis
   const forms = formsForCard(instance,{registry});
   const selectedId = selection?.formId || selection?.selectionId || selection;
   const form = registry.formById[selectedId] || forms.find(f => f.id === lexeme.defaultFormId) || forms[0];
-  return { id: instance.instanceId, version, wordPolishPolicy, cardKind:'WORD', temporary:instance.temporary, lexemeId: lexeme.id, surface: form?.surface || lexeme.lemma, pos: lexeme.pos, baseScore: wordBaseScore(card,wordPolishPolicy), polish: instance.polishLevel || 0, rarity: card.rarity, glossKo: lexeme.glossKo, formId: form?.id, forms, lexeme, definition: card, secondaryLexemes:(card.secondaryLexemeIds??[]).map(id=>registry.lexemeById[id]) };
+  return { id: instance.instanceId, version, wordPolishPolicy, cardKind:'WORD', temporary:instance.temporary, frostCore:hasFrostCore(instance,context?.combat), lexemeId: lexeme.id, surface: form?.surface || lexeme.lemma, pos: lexeme.pos, baseScore: wordBaseScore(card,wordPolishPolicy), polish: instance.polishLevel || 0, rarity: card.rarity, glossKo: lexeme.glossKo, formId: form?.id, forms, lexeme, definition: card, secondaryLexemes:(card.secondaryLexemeIds??[]).map(id=>registry.lexemeById[id]) };
 }
 export function runeDescription(rune, level = 1, version='0.3.0') {
   if(!Number.isInteger(level)||level<1||level>3)return '지원하지 않는 레벨';

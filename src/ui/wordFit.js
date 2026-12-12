@@ -36,4 +36,42 @@ export function applyMeasuredWordFit(word,{maxSize=22,minScale=.8}={}){
  word.style.setProperty('--measured-word-size',fit.size+'px');
  word.style.setProperty('--measured-word-scale',String(fit.scale));
  word.dataset.wordFitReadable=String(fit.readable);
+ if(body.parentElement.classList.contains('turn-sealed'))fitSeal(word);
+ if(body.parentElement.classList.contains('frost-card'))fitCore(body);
+}
+
+function fitCore(body){
+ const marker=body.querySelector('.frost-core-marker');
+ if(!marker)return;
+ const pos=body.querySelector('.pos-label').getBoundingClientRect();
+ if(!pos.width)return; // Handheld sentence cards have no visible header.
+ const gap=body.querySelector('.card-value').getBoundingClientRect().left-pos.right;
+ marker.style.setProperty('--core-x',(pos.right+gap/2-body.getBoundingClientRect().left)+'px');
+ marker.style.setProperty('--core-space',Math.max(0,gap)+'px');
+}
+
+// Mask around the actual scaled word after fitting, including after a page
+// change or rotation. The slash is separate so drawing it never moves the text.
+function fitSeal(word){
+ const body=word.parentElement,box=body.getBoundingClientRect();
+ body.toggleAttribute('data-tight',box.height<44);
+ const range=word.ownerDocument.createRange();
+ range.selectNodeContents(word);
+ const ink=range.getBoundingClientRect(),style=getComputedStyle(word);
+ canvasContext.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+ const m=canvasContext.measureText(word.textContent);
+ const base=ink.top+(m.fontBoundingBoxAscent??ink.height);
+ const inkTop=m.fontBoundingBoxAscent?base-m.actualBoundingBoxAscent:ink.top;
+ const inkBottom=m.fontBoundingBoxAscent?base+m.actualBoundingBoxDescent:ink.bottom;
+ const top=body.querySelector('.card-topline').getBoundingClientRect().bottom;
+ const desired=document.documentElement.dataset.handheld==='true'?16:22;
+ const space=box.bottom-inkBottom;
+ body.style.setProperty('--seal-size',Math.min(desired,Math.max(10,space))+'px');
+ const stamp=body.querySelector('.word-seal');
+ const origin=stamp.offsetLeft+stamp.parentElement.offsetLeft+stamp.offsetWidth*.82;
+ const left=ink.left-box.left-origin-2,right=ink.right-box.left-origin+2;
+ const y=inkTop-top-2,bottom=inkBottom-top+2;
+ body.style.setProperty('--seal-start',(top-box.top)+'px');
+ body.style.setProperty('--seal-origin',origin+'px');
+ body.style.setProperty('--seal-mask',`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${left}px ${y}px,${right}px ${y}px,${right}px ${bottom}px,${left}px ${bottom}px,${left}px ${y}px)`);
 }

@@ -1,0 +1,41 @@
+/* The shackle shares the art box, outside the disabled art filter. */
+.shackled-art { position:relative; display:grid; order:2; flex:none; pointer-events:none; }
+.shackled-art .rune-shackle { position:absolute; inset:0; width:100%; height:100%; }
+
+/* Mount inside the word body. The discard, detail and polish row stays intact. */
+html[data-portable] body[data-stage-theme] .responsive-battle .hand-cards .word-card.turn-sealed .card-body {
+ position:relative; padding-block:2px 14px;
+ box-shadow:inset 0 0 0 1px #922d2a, inset 0 0 9px #be362423;
+}
+.turn-sealed .seal-slash,.turn-sealed .seal-badge {
+ position:absolute; pointer-events:none; user-select:none;
+}
+.turn-sealed .seal-slash { inset:0; }
+.turn-sealed .seal-slash::before {
+ content:""; position:absolute; inset:var(--seal-start,100%) 1px 0 var(--seal-origin,0px); opacity:.82;
+ background:linear-gradient(to bottom right, transparent calc(50% - 1.8px),#c1302d calc(50% - 1.2px) calc(50% + 1.2px), transparent calc(50% + 1.8px));
+ clip-path:var(--seal-mask);
+}
+.turn-sealed .seal-badge {
+ display:flex; flex-direction:row-reverse; gap:1px; align-items:end; left:3px; bottom:0; z-index:1;
+ font-weight:800; font-size:10px; line-height:13px; color:#852315; text-shadow:0 0 1px #fff6dd;
+}
+.seal-badge .word-seal { width:var(--seal-size,13px); height:var(--seal-size,13px); }
+.seal-badge span { border-radius:2px; padding-inline:1px; background:#f5e9d7eb; }
+html[data-handheld=true] body[data-stage-theme] .responsive-battle .hand-cards .word-card.turn-sealed .card-body { padding-block:1px 11px; }
+html[data-handheld=true] .turn-sealed .seal-badge { font-size:8px; line-height:10px; }
+html[data-handheld=true] .turn-sealed .seal-slash::before {
+ background:linear-gradient(to bottom right, transparent calc(50% - 1.3px),#c1302d calc(50% - .8px) calc(50% + .8px), transparent calc(50% + 1.3px));
+}
+html[data-handheld=true] .turn-sealed .card-topline { line-height:10px; }
+html[data-handheld=true] .turn-sealed .dual-usage-badge { padding:0; }
+html[data-handheld=true] body[data-stage-theme] .responsive-battle .hand-cards .word-card.turn-sealed .card-body[data-tight] { padding-block:1px 9px; }
+html[data-handheld=true] .turn-sealed .card-body[data-tight] .seal-badge { font-size:7px; line-height:9px; }
+html[data-handheld=true] .turn-sealed .card-body[data-tight] .dual-usage-badge { border:none; }
+
+.frost-core-marker { position:absolute; top:1px; left:var(--core-x,56%); translate:-50%; width:16px; height:16px; max-width:var(--core-space,16px); object-fit:contain; }
+html[data-handheld=true] .frost-core-marker { width:12px; height:12px; }
+html[data-handheld=true] .word-card[data-zone=sentence] .frost-core-marker { top:-2px; left:0; translate:none; max-width:12px; }
+html[data-handheld=false] .word-card[data-zone=sentence] .frost-core-marker {
+ width:clamp(9px,20cqw,16px); height:clamp(9px,20cqw,16px);
+}

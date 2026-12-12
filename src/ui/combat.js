@@ -1,4 +1,5 @@
 import {describeBoss,bossStatusView,openBossGuide} from './bossGuide.js';
+import {bindBossView,bossViewFor} from './bossView.js';
 import {fateStatusText} from '../engine/fateThreads.js';
 import {flashFormChange,clearFormFeedback} from './cardFeedback.js';
 import './feedbackPolish.css';
@@ -36,7 +37,7 @@ import {isGuided,tutorialCommand,guidedAllowed} from '../game/guidedTutorial.js'
 const displayedSealKeys=new WeakMap();
 let operationCommandSerial=0;
 
-export function renderCombat(root,state,{command,openOverlay,selected=new Set(),locked=false,handSelection=()=>null,onTutorialSkip,previous=null}={}){
+export function renderCombat(root,state,{command,openOverlay,selected=new Set(),locked=false,handSelection=()=>null,onTutorialSkip,previous=null,speed=1}={}){
   const battleKey=`${state.runId}:${state.combat.enemyState.id}:${state.tutorialSession?.sessionId??''}`;
   const retained=previous?.battleKey===battleKey?previous:null;
   previous?.cleanup({preserveStage:!!retained});
@@ -118,7 +119,9 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const runePanel=el('aside',{class:'rune-panel',style:`--rune-slots:${Math.max(1,state.runes.slotLimit)}`},el('div',{class:'rune-title'},el('strong',{text:'나의 룬'}),button('?',()=>modal('룬 도움말',[el('p',{text:'룬은 각자의 실제 발동 조건을 만족할 때 효과를 냅니다. 룬을 눌러 효과와 레벨을 확인하세요.'}),el('p',{text:document.documentElement.dataset.handheld==='true'?'공격 룬은 왼쪽에서 오른쪽으로 발동합니다. 번호 버튼에서 순서를 바꿀 수 있습니다.':'공격 룬은 위에서 아래로 발동합니다. 순서를 바꿀 수 있을 때 ▲▼ 또는 손잡이로 순서를 바꾸세요.'})]),'quiet rune-help',{'aria-label':'룬 도움말',disabled:locked}),el('span',{text:`${state.runes.orderedInstanceIds.length} / ${state.runes.slotLimit}`})),...state.runes.orderedInstanceIds.map((id,index)=>runeView(state.runes.instances[id],{index,total:state.runes.orderedInstanceIds.length,readonly:locked||guided,run:state,version:state.version,entry:!combat.battleDirty,onOrder:(from,to)=>{const ids=[...state.runes.orderedInstanceIds];const [r]=ids.splice(from,1);ids.splice(to,0,r);doCommand({type:'REORDER_RUNES',instanceIds:ids});}})),...Array.from({length:state.runes.slotLimit-state.runes.orderedInstanceIds.length},()=>el('div',{class:'rune-slot empty',role:'img','aria-label':'비어 있는 룬 슬롯'})));
   const enemyArea=el('section',{class:'enemy-area'},el('div',{class:'enemy-avatar',dataset:{presentation:'enemy',defeated:String(enemy.hp===0)},style:enemy.hp===0?'opacity:0':null,text:enemy.emoji||'🌱'}),el('div',{class:'enemy-info'},el('div',{class:'enemy-label',text:enemyEnglishName(enemy)}),el('h2',{text:enemyDisplayName(enemy)}),el('div',{class:'hp-track'},el('div',{class:'hp-fill',dataset:{presentation:'hp-fill'},style:`width:${enemy.hp/enemy.maxHp*100}%`})),el('div',{class:'enemy-hp',dataset:{presentation:'hp'},text:`${enemy.hp} / ${enemy.maxHp}`})),el('span',{class:'region-bonus',text:guide.bonus}),enemy.bossMechanic?.id==='SVOO_VEIL'&&el('span',{class:'boss-veil',dataset:{presentation:'boss-veil',active:String(enemy.bossMechanic.active)},text:enemy.bossMechanic.active?'보호 장막 · 피해 ×¼ · 4형식으로 해제':'보호 장막 해제'}));
   const prepared=retained?null:prepareSceneImages(state.progress.stageId,enemy.enemyId,'combat',enemy.bossMechanic);
-  const cleanupMonster=retained?.cleanupMonster??attachMonster(enemyArea.querySelector('.enemy-avatar'),enemy,enemyDisplayName(enemy),prepared);
+  const motion={effectsOff:document.body.classList.contains('effects-off'),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches};
+  const detach=retained?null:attachMonster(enemyArea.querySelector('.enemy-avatar'),enemy,enemyDisplayName(enemy),prepared,motion);
+  const cleanupMonster=retained?.cleanupMonster??(()=>{bossViewFor(shell)?.cleanup();detach();});
   if(finale)enemyArea.querySelector('.enemy-info').append(el('p',{class:'finale-status',dataset:{presentation:'finale-status'},role:'status','aria-live':'polite',text:finaleStatusText(enemy.bossMechanic,state)}));
   const resistance=normalResistanceRatio(state.version,state.progress.stageId,enemy.kind);
   if(resistance)enemyArea.querySelector('.enemy-info').append(el('span',{class:'normal-resistance',text:`일반전 저항 ${Math.round(100*(resistance.den-resistance.num)/resistance.den)}% · 지역 점수 보너스 후 적용`}));
@@ -209,9 +212,6 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const openBattleMenu=()=>modal('전투 메뉴',el('div',{class:'battle-menu'},...['dictionary','deck','records','recent','exhausted','saves','settings','lobby'].map((id,i)=>button(['사전','내 덱','도감','기록','사용 완료','저장','설정','로비'][i],()=>openOverlay(id),'secondary'))));
   shell.querySelector('.header-actions').append(button('메뉴',openBattleMenu,'quiet mobile-battle-menu',{disabled:locked}));
   shell.classList.toggle('harbor-combat',harbor);shell.classList.toggle('canyon-combat',canyon);shell.classList.toggle('sky-combat',sky);shell.classList.toggle('desert-combat',desert);shell.classList.toggle('snow-combat',snow);shell.classList.toggle('ember-combat',ember);shell.classList.toggle('waterways-combat',waterways);
-  const sealKey=enemy.bossMechanic?.id==='TURN_HAND_SEAL'&&state.status==='BATTLE'&&enemy.hp>0?enemy.bossMechanic.lastAppliedTurnKey:null;
-  if(sealKey&&displayedSealKeys.get(root)!==sealKey&&!document.hidden&&!document.body.classList.contains('effects-off'))shell.classList.add('seal-arriving');
-  displayedSealKeys.set(root,sealKey);
   const cleanupRunes=bindRuneDrag(runePanel,(from,to)=>{const ids=[...state.runes.orderedInstanceIds];ids.splice(to,0,...ids.splice(from,1));doCommand({type:'REORDER_RUNES',instanceIds:ids});},{enabled:()=>!locked&&!guided});
   shell.querySelector('.pile-button').append(el('span',{text:'뽑을 카드'}),el('strong',{text:combat.drawIds.length}));shell.querySelector('.pile-discard').append(el('span',{text:'버린 카드'}),el('strong',{text:combat.discardIds.length}));
   if(retained){
@@ -226,9 +226,15 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     const oldHeader=stable.querySelector('.game-header'),nextHeader=shell.querySelector('.game-header');
     oldHeader.querySelectorAll('button').forEach((n,i)=>{n.disabled=nextHeader.querySelectorAll('button')[i]?.disabled??false;});
     shell=stable;
-    const avatar=stage.querySelector('.enemy-avatar');if(enemy.bossMechanic?.id==='TIME_GOLEM'&&combat.phase!=='PRESENTING')monsterViewFor(avatar)?.sync(enemy.bossMechanic,enemy.hp===0);if(enemy.hp===0){monsterViewFor(avatar)?.reset(true,enemy.bossMechanic);avatar.style.opacity='0';}
+    const avatar=stage.querySelector('.enemy-avatar');
+    if(combat.phase!=='PRESENTING'){
+      if(enemy.bossMechanic?.id==='TIME_GOLEM')monsterViewFor(avatar)?.sync(enemy.bossMechanic,enemy.hp===0,motion);
+      bossViewFor(shell)?.sync(enemy.bossMechanic,enemy.hp===0);
+    }
+    if(enemy.hp===0){monsterViewFor(avatar)?.reset(true,enemy.bossMechanic);avatar.style.opacity='0';}
   }else{sceneBackdrop(shell,state.progress.stageId,'combat',{prepared})?.classList.add('combat-backdrop');root.replaceChildren(shell);}
   shell.dataset.inputRevision=String(state.revision);
+  if(!retained&&enemy.bossMechanic&&describeBoss(enemy,{run:state}))bindBossView(shell,enemy);
   // Keep the same live phase nodes as browser bars consume or release the second row.
   const placePhases = () => {
     const stage = shell.querySelector('.enemy-area');
@@ -244,6 +250,24 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   handPager=cardPager(hand,{title:()=>`나의 손패 ${combat.handIds.length}/${rules.handLimit}`,label:'손패',pageSize:14,selected:()=>selected.size,memory:retained?.handPageMemory??{page:0}});
   const commaTool=attachCommaTool(shell,combat,{command:doCommand,locked});
   placeActions();
+  // Only a live turn change stamps the new copies. First render (including a
+  // restored battle) records the keys without replaying the original event.
+  const seal=enemy.bossMechanic;
+  const turn=seal?.id==='TURN_HAND_SEAL'?seal.lastAppliedTurnKey:seal?.id==='FINALE_DEEP'?seal.lastHandSealTurnKey:null;
+  if(turn){
+    const prior=displayedSealKeys.get(root),keys=new Set();
+    const moving=retained&&prior&&!document.hidden&&!document.body.classList.contains('effects-off')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for(const id of seal.sealedWordIds??[seal.sealedCardId]){
+      if(!id||!isTurnSealed(state,id))continue;
+      const key=`${battleKey}:${turn}:${id}`;
+      keys.add(key);
+      if(!moving||prior.has(key))continue;
+      const card=[...hand.querySelectorAll('.turn-sealed:not([hidden])')].find(n=>n.dataset.cardId===id);
+      card?.querySelector('.word-seal')?.animate?.([{transform:'scale(1.2)'},{transform:'none'}],{duration:130/speed,easing:'ease-out'});
+      card?.querySelector('.seal-slash')?.animate?.([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],{duration:100/speed,easing:'ease-out'});
+    }
+    displayedSealKeys.set(root,keys);
+  }
   const stageGeometry=new ResizeObserver(()=>{const r=shell.querySelector('.enemy-area').getBoundingClientRect();shell.style.setProperty('--portrait-stage-bottom',`${r.bottom-shell.getBoundingClientRect().top}px`);});stageGeometry.observe(shell.querySelector('.enemy-area'));
   cleanupBoard=observeBoard(sentence);
   if(portrait()&&retained)sentence.scrollTop=retained.boardScroll??0;

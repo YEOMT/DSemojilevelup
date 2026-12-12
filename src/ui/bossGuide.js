@@ -1,29 +1,77 @@
 import {el,button,modal} from './dom.js';
 import {describeBoss} from './bossGuideModel.js';
+import {bossImage} from './bossAssets.js';
+import {bookClosed} from './bossFeedback.js';
 
 export {describeBoss} from './bossGuideModel.js';
 const statusContexts=new WeakMap();
+const shieldLabels={
+ SVOO_VEIL:['장막 · 피해 75% 감소','장막 해제'],
+ CLAUSE_LINK_SHIELD:['연결 보호막 · 피해 50% 감소','연결 보호막 해제'],
+ EMBER_SCALE_SHIELD:['검댕 비늘 · 피해 75% 감소','비늘 해제'],
+};
+
+// Compact art belongs to the corresponding line, not to a second panel.
+export function compactBossIcons(host,keys){
+ const ctx=statusContexts.get(host);if(!ctx)return;
+ ctx.keys=keys;
+ host.querySelectorAll('.boss-compact-icons').forEach(node=>node.remove());
+ if(ctx.enemy.hp===0)return;
+ for(const key of keys){
+  const index=key==='thread_participle'?1:key==='thread_conditional'?2:0;
+  const line=host.children[index];
+  if(line)line.prepend(el('span',{class:'boss-compact-icons'},bossImage(key)));
+ }
+}
+
+export function showBossProgress(host,feedback,{speed=1,reduced=false}={}){
+ if(!host||!feedback)return;
+ const {blocked,progress}=feedback;
+ const eye=host.querySelector('.boss-eye');
+ if(blocked&&eye&&!reduced)eye.animate([{transform:'scaleY(1)'},{transform:'scaleY(.18)'},{transform:'scaleY(1)'}],{duration:220/speed});
+ if(progress&&host.firstChild?.textContent==='격파 완료')host.firstChild.textContent=progress+' · 격파 완료';
+}
 
 /** Update just the status view; never replace the persistent monster/background. */
 export function updateBossStatus(host,enemy,options={}){
  if(!host)return null;
  const model=describeBoss(enemy,options);
  if(!model){statusContexts.delete(host);host.replaceChildren();host.hidden=true;return null;}
- statusContexts.set(host,{enemy,options});
- host.hidden=!model.statusLines.length;host.dataset.bossMechanic=model.mechanicId;
- host.replaceChildren(...model.statusLines.map(text=>el('span',{class:'boss-status-line',text})));
+ const keys=statusContexts.get(host)?.keys??[];
+ statusContexts.set(host,{enemy,options,keys});
+ const id=model.mechanicId,lines=[...model.statusLines];
+ if(!model.defeated&&shieldLabels[id])lines[0]=shieldLabels[id][enemy.bossMechanic.active?0:1];
+ const eye=!model.defeated&&(id==='FATE_FORESIGHT'||id==='FATE_FORESIGHT_THREADS');
+ const book=!model.defeated&&id==='LIBRARY_REGENERATION';
+ if(eye){
+  if(enemy.bossMechanic.rememberedFrame)lines[0]=lines[0].replace('예견 · ','예견 · 직전 ');
+  else lines.unshift('예견 · 기억 없음');
+ }
+ if(book&&bookClosed(options.turnEnd))lines.splice(0,lines.length,'이번 턴 회복 저지');
+ host.hidden=!lines.length;host.dataset.bossMechanic=id;
+ host.replaceChildren(...lines.map(text=>el('span',{class:'boss-status-line',text})));
+ if(eye)host.firstChild.prepend(bossImage('foresight_eye','boss-eye'));
+ if(book){
+  const closed=bookClosed(options.turnEnd);
+  host.firstChild.prepend(bossImage(closed?'grimoire_closed':'grimoire_open','boss-book'));
+ }
+ compactBossIcons(host,keys);
  return model;
 }
 /** Consume an already resolved presentation event, preserving rune/turn context. */
-export function syncBossStatus(host,{bossMechanic,enemyHp,turnEnd}={}){
+export function syncBossStatus(host,{bossMechanic,enemyHp,turnEnd,speed=1,reduced=false}={}){
  const context=statusContexts.get(host);if(!context)return null;
  const enemy={...context.enemy,...(bossMechanic?{bossMechanic}:{}),...(Number.isFinite(enemyHp)?{hp:enemyHp}:{})};
  let options=context.options;
  if(turnEnd&&enemy.bossMechanic?.id==='LIBRARY_REGENERATION'){
   const run=options.run??{};
-  options={...options,run:{...run,combat:{...run.combat,enemyState:enemy,libraryTurnEnds:[turnEnd]}}};
+  options={...options,turnEnd,run:{...run,combat:{...run.combat,enemyState:enemy,libraryTurnEnds:[turnEnd]}}};
  }
- return updateBossStatus(host,enemy,options);
+ if(turnEnd===null)options={...options,turnEnd:null};
+ const model=updateBossStatus(host,enemy,options);
+ if(bookClosed(turnEnd)&&!reduced&&context.options.turnEnd?.turnEndId!==turnEnd.turnEndId)
+  host.querySelector('.boss-book')?.animate([{transform:'scaleX(.35)'},{transform:'scaleX(1)'}],{duration:160/speed,easing:'ease-out'});
+ return model;
 }
 export function bossStatusView(enemy,options={}){
  if(!describeBoss(enemy,options))return null;
@@ -35,6 +83,7 @@ function content(model){
  const mechanism=s=>el('section',{class:'boss-guide-mechanism'},el('h3',{text:s.title}),...s.paragraphs.map(text=>el('p',{text})));
  return el('section',{class:'boss-guide',dataset:{bossMechanic:model.mechanicId,preview:String(model.preview)}},
   ...model.sections.slice(0,2).map(mechanism),
+  ['TURN_HAND_SEAL','FINALE_DEEP'].includes(model.mechanicId)&&el('p',{text:'밀랍 봉인 · 이번 턴 배치 불가 · 교환 가능'}),
   model.statusLines.length&&el('section',{class:'boss-guide-current'},el('h3',{text:'현재 상태·과제'}),...model.statusLines.map(text=>el('p',{text}))),
   model.examples.length&&el('section',{class:'boss-guide-examples'},...model.examples.map(e=>el('div',{class:'boss-guide-example'},el('strong',{text:e.label}),el('p',{class:'boss-guide-pattern',text:e.pattern}),e.text&&el('blockquote',{text:e.text})))),
   ...model.sections.slice(2).map(mechanism),

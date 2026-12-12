@@ -55,6 +55,23 @@ html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-
 html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact .card-pager>button:last-child { right:0; }
 html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact .card-pager>span { font-size:12px; }
 
+/* Very short portrait: share the discard row with the pager instead of
+   reserving another 30px below it. The board, hand cards and stage keep their sizes. */
+@media (max-height:510px) {
+ html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact {
+  & .hand-section { height:var(--hand-height); min-height:var(--hand-height); max-height:var(--hand-height); }
+  & .exchange-row { --discard-height:32px; justify-content:flex-start; padding-left:calc(50% - 22px); }
+  & .exchange-actions { width:84px; flex:none; }
+  & .exchange-actions :is(#discard-selected,.portrait-discard-cancel) { font-size:11px; padding:1px; }
+  & .exchange-actions .portrait-discard-cancel:not([hidden]) { --action-width:40px; left:calc(100% + 4px); }
+  & .hand-center { padding-top:0; }
+  & .card-pager { height:32px; min-height:32px; }
+  & .card-pager>button { top:0; height:32px; min-height:32px; width:32px; }
+  & .card-pager>span { position:absolute; left:66px; right:calc(50% + 22px); flex-direction:column; gap:0; font-size:9px; line-height:13px; }
+  & .card-pager .pager-hand-title { font-size:9px; }
+ }
+}
+
 /* Landscape pays for a real command row with the old bottom padding and
    spare space between rows. Use the visual height for address-bar layouts. */
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .game-shell.responsive-battle.discard-compact {

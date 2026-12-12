@@ -22,6 +22,7 @@ export function createCombatImpact(root,profile,settings={}){
  const doc=root.ownerDocument,win=doc.defaultView,stage=root.querySelector('.enemy-area'),enemy=root.querySelector('[data-presentation="enemy"]');
  let host=null,clip=null,field=null,geometry=null,phase='idle',alive=true,paused=false,resize=null,scenery=null;
  const animations=new Set(),pausedAnimations=new Set();
+ let dedicated=false;
  const staticMode=()=>!!(settings.effectsOff||settings.reducedMotion||win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
  const valid=()=>alive&&stage?.isConnected&&root.isConnected;
  const defended=()=>profile.kind==='blocked'||profile.kind==='protected';
@@ -79,7 +80,7 @@ export function createCombatImpact(root,profile,settings={}){
  }
  function energy(at,size=1){return node('energy',at.x,at.y,geometry.radius*2*size);}
  function core(){
-  if(!geometry)return;
+  if(!geometry||dedicated)return;
   const n=node(defended()?'shield':'core',geometry.x,geometry.y,geometry.radius*(staticMode()?1.3:2));
   if(staticMode())n.classList.add('combat-impact-static');
   return n;
@@ -141,7 +142,10 @@ export function createCombatImpact(root,profile,settings={}){
    const trail=node('trail',geometry.origin.x,geometry.origin.y,geometry.radius*.55);
    animate(trail,[{opacity:0,transform:'translate(-50%,-50%) scale(.6,1)'},{opacity:.65,offset:.45},{opacity:.15,transform:`translate(-50%,-50%) translate(${dx}px,${dy*.9}px) scale(.5,3.2)`}],duration,{easing:'ease-in'});
   },
-  impact(){
+  impact(options={}){
+   // The current clock supplies its own collision, including break fragments.
+   // Suppress the generic flash on blocked attacks and viewport re-measures too.
+   dedicated=!!options.dedicated||enemy?.dataset.monsterCoreState!==undefined;
    if(!start('impact'))return;
    if(canHit()||defended())core();
    // Deliberately no animation/timer here. The existing IMPACT clock holds

@@ -1,4 +1,4 @@
-앱 **0.20.2 · Branding Polish** — *Every world begins with a word.* · [변경 내역](CHANGELOG.md)
+앱 **0.21.0 · Boss Direction** — [보스별 전투 화면과 검증 결과](docs/BOSS_DIRECTION_0.21.0_REPORT.md) · [변경 내역](CHANGELOG.md)
 
 > 앱 **0.20.1 · UI Polish & Refinement** — [패치와 검증 결과](docs/UI_POLISH_0.20.1_REPORT.md) · [가시 영역 8종 전후 비교](docs/review/v0.20.1/README.md)
 

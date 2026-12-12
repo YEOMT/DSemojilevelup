@@ -20,7 +20,7 @@ export function portraitRows(items,columns){
 }
 
 /** Handheld CSS lays the physical cards out continuously across the desktop row wrappers. */
-export function mobileBoardLayout({width, height, count, columns=MOBILE_COLUMNS, columnGap=MOBILE_GAP}) {
+export function mobileBoardLayout({width, height, count, columns=MOBILE_COLUMNS, columnGap=MOBILE_GAP, wordLineHeight=30}) {
   const rowSlots = Math.max(1, Math.min(count, columns));
   const lines = Math.ceil(count / columns);
   const fullSlot = (width - columnGap * (columns - 1)) / columns;
@@ -31,7 +31,11 @@ export function mobileBoardLayout({width, height, count, columns=MOBILE_COLUMNS,
   const frame = 6;
   const rowGaps = MOBILE_GAP * Math.max(0, lines - 1);
   const availableBody = (height - rowGaps) / Math.max(1, lines) - formHeight - frame;
-  const bodyHeight = Math.max(30, Math.min(34, availableBody));
+  // On a mounted, short landscape board, reclaim only spare vertical padding
+  // if that completes a second row with the full line and 28px form button.
+  const pairBody=(height-MOBILE_GAP)/2-formHeight-frame;
+  const minimum=lines>1&&pairBody>=wordLineHeight?Math.min(30,pairBody):30;
+  const bodyHeight = Math.max(minimum, Math.min(34, availableBody));
   const cardHeight = bodyHeight + formHeight + frame;
   const overflow = lines * cardHeight + rowGaps > height + .5;
   return {columns, rowSlots, lines, cardWidth, cardHeight, bodyHeight, formHeight, overflow};
@@ -95,7 +99,8 @@ export function observeBoard(zone){
    const horizontalPadding = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
    const height = zone.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
    const columnGap = parseFloat(css.getPropertyValue('--sentence-column-gap')) || MOBILE_GAP;
-   const measure = () => mobileBoardLayout({width: zone.clientWidth - horizontalPadding, height, count: cards.length, columns:handheldBoardColumns(zone.clientWidth-horizontalPadding), columnGap});
+   const wordLineHeight=22*1.05; // Maximum measured mobile font and mobileBoard.css line-height.
+   const measure = () => mobileBoardLayout({width: zone.clientWidth - horizontalPadding, height, count: cards.length, columns:handheldBoardColumns(zone.clientWidth-horizontalPadding), columnGap, wordLineHeight});
    let layout = measure();
    const hadScrollControls = !controls.hidden;
    controls.hidden = !layout.overflow;

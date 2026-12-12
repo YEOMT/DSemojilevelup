@@ -1,0 +1,51 @@
+/* Inside the fixed monster slot, all additions are decorative. */
+.waterways-knight.has-monster-art::before { content:none }
+.boss-arena, .boss-arena *, .boss-arena-fx { pointer-events:none }
+.boss-arena { position:absolute; overflow:visible; transform:translate(-50%,-50%); }
+.boss-arena[data-object="tide_veil"],.boss-arena[data-object="sky_link"] { transform:none; }
+.monster-slot:not(:has(.monster-image[data-ready=true])) .boss-arena { visibility:hidden; }
+.boss-arena-object {
+  display:block; width:100%; max-width:none; max-height:none; aspect-ratio:1;
+  filter:drop-shadow(0 1px 2px #09162bbf);
+}
+.boss-arena:is([data-object="tide_veil"],[data-object="sky_link"]) .boss-arena-object {
+  position:absolute; transform:translate(-50%,-50%);
+}
+.boss-arena:is([data-object="ember_scale"],[data-object="dual_seal"]) {
+  left:var(--idle-x); top:var(--idle-y);
+}
+.enemy-avatar:is([data-monster-pose=hit],[data-monster-pose=dead])
+.monster-impact-motion:has(.monster-image[data-source-file$="_hit.png"][data-ready=true])
+.boss-arena:is([data-object="ember_scale"],[data-object="dual_seal"]) {
+  left:var(--hit-x); top:var(--hit-y);
+}
+.boss-arena-wave {
+  position:absolute; inset:3% calc(-1 * var(--rim)) 0;
+  border:2px solid #82edff78; border-radius:49% 49% 35% 35% / 65% 65% 29% 29%;
+  background:radial-gradient(ellipse farthest-side at 50% 48%,transparent 68%,#1df2ff12 95%);
+  box-shadow:inset 0 -3px 7px #36f5fb52,0 2px 4px #127e9c66;
+  mask-image:linear-gradient(transparent 17%,#000 60%);
+}
+.boss-arena-ripple {
+  position:absolute; left:39%; top:29%; width:32%; aspect-ratio:1;
+  border-radius:50%; border:2px solid #a6faff; box-shadow:0 0 6px #42e6fb,inset 0 0 5px #42e6fb;
+}
+.boss-arena svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.boss-arena path {
+  fill:none; stroke:#fff1ab; stroke-width:1.7px; opacity:.75;
+  stroke-linecap:round; filter:drop-shadow(0 1px 1px #5a3515);
+}
+.boss-arena[data-simple=true] svg { display:none; }
+.boss-arena-thread { position:absolute; left:50%; bottom:50%; }
+.boss-arena[data-index="1"] .boss-arena-thread { right:50%; left:auto; transform:scaleX(-1); }
+.boss-arena-thread path { stroke:#ffd1b2; stroke-width:1.2px; filter:drop-shadow(0 0 2px #e24951); }
+.boss-arena-plate {
+  position:absolute; z-index:-1; border-radius:43%;
+  border:1.5px solid #cfe8ff73; box-shadow:0 0 4px #91c1f84d;
+}
+.boss-arena-fx { position:fixed; z-index:15; object-fit:contain; }
+.boss-arena-fx.frost-trail {
+  height:2px; transform-origin:left center;
+  background:linear-gradient(90deg,transparent,#8feaff 32%,white 70%,#8feaff);
+  box-shadow:0 0 4px #6ef3ff;
+}

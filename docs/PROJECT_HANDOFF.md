@@ -1,3 +1,7 @@
+# 0.21.0 보스 연출 인계
+
+전투 판정과 저장 형식은 유지한다. `src/ui/bossView.js`가 전투 화면 수명에 맞춰 표시를 관리하고 `bossFeedback.js`가 확정된 공격 전후 상태와 영수증을 읽는다. 원화에 붙은 표식은 기본·피격 자세를 별도로 맞춘다. 손패 봉인은 사본 ID, 룬 사슬은 룬 인스턴스를 따른다. [이미지 경로, 좁은 화면 처리, 검증과 복구 방법](BOSS_DIRECTION_0.21.0_REPORT.md)
+
 # 0.20.2 브랜딩 인계
 
 로비 하단 문구와 표시 버전, 설치 아이콘만 변경했다. 원본 [atlas-cards.svg](../public/icons/atlas-cards.svg)를 수정하면 기존 Playwright Chromium 환경에서 `node tools/export-card-icons.mjs`로 PNG 6개를 만든다. 마스크용 그림은 캔버스 중앙의 지름 80% 원 안에 들어가는지 검사한다. 앱 ID·시작 경로, Firebase와 배포 설정은 유지한다.

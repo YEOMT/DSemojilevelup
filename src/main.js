@@ -48,6 +48,9 @@ import './ui/cardPolish0184.css';
 import './ui/cardRefinement0185.css';
 import './ui/combatImpact.css';
 import './ui/lastSentenceResult.css';
+import './ui/golemClock.css';
+import './ui/bossSeals.css';
+import './ui/bossArena.css';
 import {resourceRuneCues} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
 import {createFirstPreparationGate,firstPreparationContext} from './ui/firstPreparation.js';
@@ -218,7 +221,7 @@ async function runCommand(command){
 function showCombat(state,{locked=false}={}){
  const previous=combatOwner===controller&&combatView?.matches(state)?combatView:null;
  if(previous)cleanupGuide();else cleanup();
- combatView=renderCombat(root,state,{previous,command:runCommand,openOverlay,handSelection:id=>controller.getHandSelection(id),selected,locked,onTutorialSkip:()=>runCommand({type:'SKIP_GUIDE'})});combatOwner=controller;
+ combatView=renderCombat(root,state,{previous,speed:settings().speed,command:runCommand,openOverlay,handSelection:id=>controller.getHandSelection(id),selected,locked,onTutorialSkip:()=>runCommand({type:'SKIP_GUIDE'})});combatOwner=controller;
  cleanupGuide=locked?()=>{}:isGuided(state)?attachGuidedCoach(root,state,runCommand,{onInterrupt:interruptTutorial}):attachTutorial(root,state,runCommand);
  const view=combatView,guide=cleanupGuide;cleanup=()=>{view.cleanup();guide();};
 }

@@ -1,10 +1,11 @@
 import {bindPreparedImage} from '../services/imagePreparation.js';
 import {MONSTER_ASSETS,monsterAssetFor,sceneAssetUrl,prepareSceneImages,warnAsset} from '../services/sceneAssets.js';
+import {createGolemClock} from './golemClock.js';
 const views=new WeakMap();
 export const monsterViewFor=element=>views.get(element);
 
 /** One fixed slot, a common transform for both original canvases, no game callbacks. */
-export function attachMonster(element,enemy,name,prepared){
+export function attachMonster(element,enemy,name,prepared,settings){
   let art=monsterAssetFor(enemy.enemyId,enemy.bossMechanic);if(!art)return()=>{};
   prepared??=prepareSceneImages(enemy.stageId,enemy.enemyId,'combat',enemy.bossMechanic);
   const doc=element.ownerDocument,slot=doc.createElement('div');slot.className='monster-slot';element.replaceWith(slot);slot.append(element);
@@ -13,14 +14,19 @@ export function attachMonster(element,enemy,name,prepared){
   const motion=doc.createElement('div');motion.className='monster-art-motion';motion.dataset.motion=art.motion;motion.style.setProperty('--monster-scale',art.scale);
   // Reaction lives below the art-fit transform; it cannot overwrite the common canvas/foot fit.
   const reaction=doc.createElement('div');reaction.className='monster-impact-motion';motion.append(reaction);
+  const clock=enemy.bossMechanic?.id==='TIME_GOLEM'?createGolemClock(reaction,enemy.bossMechanic,settings):null;
   element.replaceChildren(fallback,motion);fallback.hidden=true;
   let alive=true,epoch=0,timer=null,pose='idle',dead=enemy.hp===0,animation=null,fitted=false,revealed=false,pending=null;const seen=new Set(),images=new Map(),unbind=[];
   const imageFor=kind=>images.get(sceneAssetUrl(art[kind]));
   const show=()=>{if(!alive)return;const idle=imageFor('idle'),posed=imageFor(pose),image=posed?.dataset.ready==='true'?posed:idle?.dataset.ready==='true'?idle:null;
     for(const img of images.values())img.style.visibility=fitted&&revealed&&img===image?'visible':'hidden';
+    clock?.place(fitted&&revealed?image:null);
     fallback.hidden=dead||!!image||idle?.dataset.failed!=='true';element.dataset.monsterPose=dead?'dead':pose;
     if(art.stateKey!==undefined)element.dataset.monsterCoreState=art.stateKey;};
-  const setState=state=>{if(state&&art.states){art=monsterAssetFor(enemy.enemyId,state);show();}};
+  const setState=(state,options,phaseId)=>{
+    clock?.sync(state,options,phaseId);
+    if(state&&art.states)art=monsterAssetFor(enemy.enemyId,state);
+  };
   prepared.gate.then(()=>{if(alive){revealed=true;show();}});
   const fit=()=>{
     if(!alive)return;const r=slot.getBoundingClientRect(),stage=slot.closest('.enemy-area');if(!stage||!r.width||!r.height)return;
@@ -68,9 +74,10 @@ export function attachMonster(element,enemy,name,prepared){
   const resize=new ResizeObserver(fit);resize.observe(slot);fit();
   for(const [kind,record] of Object.entries(prepared.assets)){if(kind==='background'||!record||images.has(record.url))continue;const img=doc.createElement('img');images.set(record.url,img);img.alt='';img.draggable=false;img.className='monster-image';img.dataset.sourceFile=record.url.split('/').at(-1);img.style.objectPosition=art.anchor;img.style.visibility='hidden';img.decoding='async';reaction.append(img);
     unbind.push(bindPreparedImage(img,record,ok=>{if(!alive)return;if(ok)img.dataset.ready='true';else{img.dataset.failed='true';warnAsset(img.src);}fit();show();}));}
-  const reset=(killed,state)=>{epoch++;clearTimeout(timer);animation?.cancel();animation=null;pending=null;delete element.dataset.impactHold;motion.style.animationPlayState='';reaction.style.opacity='';reaction.style.filter='';dead=!!killed;setState(state);pose=dead?'hit':'idle';motion.style.opacity=dead?'0':'1';show();};
+  const reset=(killed,state,options,phaseId)=>{epoch++;clearTimeout(timer);animation?.cancel();animation=null;pending=null;delete element.dataset.impactHold;motion.style.animationPlayState='';reaction.style.opacity='';reaction.style.filter='';dead=!!killed;setState(state,options,phaseId);pose=dead?'hit':'idle';motion.style.opacity=dead?'0':'1';show();};
   const canvasRect=()=>art.sizes?motion.getBoundingClientRect():imageFor('idle').getBoundingClientRect();
   const view={impactPoint(){
+      const point=clock?.point();if(point)return point;
       if(!art.impactAnchor){const b=this.visibleRect();return {x:b.left+b.width/2,y:b.top+b.height/2};}
       const r=canvasRect(),[w,h]=art.bounds,u=Math.min(r.width/w,r.height/h);
       return {x:r.left+(r.width-w*u)/2+art.impactAnchor[0]*w*u,y:r.bottom-h*u+art.impactAnchor[1]*h*u};
@@ -78,13 +85,14 @@ export function attachMonster(element,enemy,name,prepared){
       const r=canvasRect(),[w,h,left,top,right,bottom]=art.bounds,unit=Math.min(r.width/w,r.height/h);
       const x=r.left+(r.width-w*unit)/2,y=r.bottom-h*unit;
       return {left:x+left*unit,top:y+top*unit,width:(right-left)*unit,height:(bottom-top)*unit};
-    },begin(options={}){reset(false);element.dataset.staticMotion=String(!!(options.effectsOff||options.reducedMotion));},
+    },begin(options={},resolution){reset(false,resolution?.bossStateBefore,options,resolution?.phaseId);element.dataset.staticMotion=String(!!(options.effectsOff||options.reducedMotion));},
     impact({attackId,actualHpLoss,killed,bossStateAfter,phaseBreak=false,staticMotion=false,coordinated=false,profile}){
       if(!alive||seen.has(attackId)||actualHpLoss<=0)return;seen.add(attackId);const token=++epoch;clearTimeout(timer);animation?.cancel();dead=killed;pose='hit';show();
+      if(!staticMotion)clock?.hit(phaseBreak);
       if(coordinated){
         pending={token,killed,bossStateAfter,phaseBreak,staticMotion};
         element.dataset.impactHold='true';motion.style.animationPlayState='paused';
-        if(!staticMotion)reaction.style.filter=`brightness(${1.08+(profile?.tier??0)*.045})`;
+        if(!staticMotion&&!clock)reaction.style.filter=`brightness(${1.08+(profile?.tier??0)*.045})`;
         return;
       }
       if(killed){motion.style.opacity='0';animation=motion.animate([{opacity:1},{opacity:0}],{duration:staticMotion?100:360});}
@@ -113,7 +121,7 @@ export function attachMonster(element,enemy,name,prepared){
        [{transform:'translate(0,0)',filter:flash},{offset:.18,transform:`translate(${x+s}px,0) scale(${1+c},${1-c})`,filter:'brightness(1)'},{offset:.4,transform:`translate(${-s}px,0)`},{offset:.65,transform:`translate(${s/2}px,0)`},{transform:'translate(0,0)',filter:'brightness(1)'}];
       try{animation=reaction.animate(frames,{duration,easing:'ease-out',fill:'forwards'});animation.finished.then(finish,()=>{});}catch{finish();}
     },
-    pause(paused){motion.style.animationPlayState=paused||element.dataset.impactHold==='true'?'paused':'';if(animation){if(paused)animation.pause();else animation.play();}},
-    sync(state,killed){reset(killed,state);},reset,cleanup(){alive=false;epoch++;clearTimeout(timer);animation?.cancel();pending=null;resize.disconnect();unbind.forEach(stop=>stop());views.delete(element);}};
+    pause(paused){clock?.pause(paused);motion.style.animationPlayState=paused||element.dataset.impactHold==='true'?'paused':'';if(animation){if(paused)animation.pause();else animation.play();}},
+    sync(state,killed,options){reset(killed,state,options);},reset,cleanup(){alive=false;epoch++;clearTimeout(timer);animation?.cancel();clock?.cleanup();pending=null;resize.disconnect();unbind.forEach(stop=>stop());views.delete(element);}};
   views.set(element,view);reset(dead);return view.cleanup;
 }
