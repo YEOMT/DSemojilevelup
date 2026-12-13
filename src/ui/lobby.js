@@ -1,3 +1,4 @@
+import {lobbyDestination} from '../services/scenePreloadPlan.js';
 import {soundButton} from './soundControls.js';
 import './lobby.css';
 import './installGuide.css';
@@ -78,5 +79,5 @@ export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfil
       el('span',{class:'lobby-slogan',text:'Every world begins with a word.'}),
       onSandbox&&button('문장 샌드박스 ↗',onSandbox,'quiet',{lang:'ko'}),
       el('small',{class:'lobby-signature'},'Developed by ',el('span',{text:'YeomT'}))));
-  sceneBackdrop(root,'lobby','background',{full:true});
+  sceneBackdrop(root,'lobby','background',{full:true,next:lobbyDestination});
 }

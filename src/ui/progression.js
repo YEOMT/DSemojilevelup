@@ -1,3 +1,4 @@
+import {nextVisualSceneForRun} from '../services/scenePreloadPlan.js';
 import {chooseServiceCard} from './servicePicker.js';
 import {runeArt} from './runeArt.js';
 import {resolvePresentationRegion} from '../services/presentationRegion.js';
@@ -7,7 +8,7 @@ import {describeBoss} from './bossGuideModel.js';
 import {panoramaPreview} from './panoramaPreview.js';
 import './panorama.css';
 import {soundButton} from './soundControls.js';
-import {sceneBackdrop} from '../services/sceneAssets.js';
+import {sceneBackdrop,warmSceneImages} from '../services/sceneAssets.js';
 import {enemyDisplayName,enemyEnglishName,stageDisplayName} from './displayText.js';
 import {usesPostBossShop} from '../game/shopFlow.js';
 import {introViewport} from './viewport.js';
@@ -67,7 +68,7 @@ export function renderIntro(root, state, { onStart, onLobby, onDictionary, onSav
     el('h1',{text:preparing?stageDisplayName(place)+' · 상점 입장 준비':stageDisplayName(stage)}),el('p',{text:preparing?stageDisplayName(stage)+' 준비 · 입장 카드를 선택하면 상점의 상품을 확인할 수 있습니다.':introductions[stageId]}),
     el('div',{class:(preparing?'shop-footer':'intro-footer')+' flow-actions'},button(choice||cityChoice?'입장 카드 선택':stageDisplayName(stage)+'에 들어가기',choice||cityChoice?openChoice:onStart,'primary start-button',{id:stageId==='stage.01'?'start-battle':'enter-stage'}))));
   if(!preparing)introViewport(root.querySelector('.intro-page'));
-  const background=sceneBackdrop(root,placeId,'entry',{full:true});return()=>background?.cleanup();
+  const background=sceneBackdrop(root,placeId,'entry',{full:true,next:nextVisualSceneForRun(state)});return()=>background?.cleanup();
 }
 
 export function renderStageClear(root,state,{onNext,onSaves,onDictionary,onLobby}={}){
@@ -77,6 +78,7 @@ export function renderStageClear(root,state,{onNext,onSaves,onDictionary,onLobby
     el('p',{text:state.progress.stageId==='stage.10'?'마지막 준비 상점과 최종 세 전투가 기다립니다.':state.progress.stageId==='stage.09'?'별의 회랑으로 향합니다. 상점과 일반전 보상으로 보스 공략을 준비하세요.':state.progress.stageId==='stage.08'?'몽환의 대서고로 향합니다. 일반전 보상으로 영구 덱을 준비하세요. 꿈의 도서관장 전투에는 빙정과 무료 지원이 없습니다.':state.progress.stageId==='stage.07'?'관계절 콤보와 수로도시 단어 보상 풀이 열렸습니다. 고대의 수로도시로 향합니다.':state.progress.stageId==='stage.06'?'분사 수식·수동태·사역과 지각 콤보가 열렸습니다. 잿불 동굴로 향합니다.':state.progress.stageId==='stage.05'?'비교·정도 콤보가 열렸습니다. 거울의 설원으로 향합니다.':state.progress.stageId==='stage.04'?'to부정사·동명사·기본5형식 콤보가 열렸습니다. 소원의 사막으로 향합니다.':state.progress.stageId==='stage.03'?'절 연결 콤보와 네 번째 룬 슬롯이 열렸습니다. 이음의 하늘섬으로 향합니다.':state.progress.stageId==='stage.02'?'과거·진행·완료·will 미래 콤보가 해금되었습니다. 시간의 협곡으로 향합니다.':'4형식 콤보가 활성화되고 토파즈 룬 후보가 열렸습니다.\n지금의 덱·룬·골드를 가지고 전달의 항구로 향합니다.'}),
     el('div',{class:'record-grid'},metric(state.activeCardIds.length,'현재 덱'),metric(state.runes.orderedInstanceIds.length,'나의 룬'),metric(state.economy.gold,'골드')),
     el('div',{class:'reward-footer flow-actions'},button(state.progress.stageId==='stage.10'?'최종전으로':state.progress.stageId==='stage.09'?'별의 회랑으로':state.progress.stageId==='stage.08'?'몽환의 대서고로':state.progress.stageId==='stage.07'?'고대의 수로도시로':state.progress.stageId==='stage.06'?'잿불 동굴로':state.progress.stageId==='stage.05'?'거울의 설원으로':state.progress.stageId==='stage.04'?'소원의 사막으로':state.progress.stageId==='stage.03'?'이음의 하늘섬으로':state.progress.stageId==='stage.02'?'시간의 협곡으로':'전달의 항구로',onNext,'primary',{id:'next-stage'}))));
+  return warmSceneImages(root.querySelector('.intro-page'),nextVisualSceneForRun(state))??(()=>{});
 }
 
 /** Reward presentation reads frozen choices. All gameplay changes are controller commands. */
@@ -200,7 +202,7 @@ export function renderResult(root, state, { onNew, onRetrySeed, onLoad, onSaves,
 
 /** Mixed reward UI holds only a temporary target view; frozen candidates stay in RunState. */
 export function renderReward(root,state,handlers={}){
-  if(!isMixedOffer(state.reward)){renderLegacyReward(root,state,handlers);return ()=>{};}
+  if(!isMixedOffer(state.reward)){renderLegacyReward(root,state,handlers);return warmSceneImages(root.lastElementChild,nextVisualSceneForRun(state))??(()=>{});}
   const runeDescription=(r,l)=>describeRuneForUI(r,l,state.version);
   const {command,onSaves,onDictionary,onLobby}=handlers,offer=state.reward;
   const backdrop=renderCombat(root,state,{locked:true,openOverlay:()=>{}});
@@ -235,7 +237,9 @@ export function renderReward(root,state,handlers={}){
         const model=cardModel({instanceId:choice.choiceId,cardDefId:choice.cardDefId,polishLevel:0},null,state,state.wordPolishPolicy);return el('section',{class:'reward-choice',dataset:{choiceId:choice.choiceId}},wordCard(model,{readonly:true}),el('p',{text:model.cardKind==='OPERATION'?operationText(model).effect:model.glossKo}),button('덱에 추가',()=>choose(choice),'primary'));
       }))],{wide:true,actions:[button('저장',onSaves,'quiet'),button('사전',onDictionary,'quiet'),button(`건너뛰기 · +${offer.skipGold} 골드`,()=>choose('SKIP'),'secondary flow-forward',{id:'skip-reward'})]});
   }
-  showChoices();return backdrop.cleanup;
+  showChoices();
+  const stop=warmSceneImages(backdrop.element,nextVisualSceneForRun(state),backdrop.imagesReady);
+  return ()=>{stop?.();backdrop.cleanup();};
 }
 
 function renderWaterwaysChoice(state,offer,onChoose){

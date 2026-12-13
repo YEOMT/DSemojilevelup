@@ -1,4 +1,4 @@
-import {bindPreparedImage} from '../services/imagePreparation.js';
+import {bindPreparedImage,warmImages} from '../services/imagePreparation.js';
 import {MONSTER_ASSETS,monsterAssetFor,sceneAssetUrl,prepareSceneImages,warnAsset} from '../services/sceneAssets.js';
 import {createGolemClock} from './golemClock.js';
 const views=new WeakMap();
@@ -33,7 +33,14 @@ export function attachMonster(element,enemy,name,prepared,settings){
     if(art.stateKey!==undefined)element.dataset.monsterCoreState=art.stateKey;};
   const setState=(state,options,phaseId)=>{
     clock?.sync(state,options,phaseId);
-    if(state&&art.states)art=monsterAssetFor(enemy.enemyId,state);
+    if(!state||!art.states)return;
+    const next=monsterAssetFor(enemy.enemyId,state);
+    if(art.stateKey===next.stateKey)return;
+    art=next;
+    // Swap only the pose bindings. Preserve the existing clock, slot, fit and motion.
+    unbind.splice(0).forEach(stop=>stop());
+    images.forEach(img=>img.remove());images.clear();
+    bindPoses(prepareSceneImages(enemy.stageId,enemy.enemyId,'combat',state));
   };
   prepared.gate.then(()=>{if(alive){revealed=true;show();}});
   const fit=()=>{
@@ -80,8 +87,17 @@ export function attachMonster(element,enemy,name,prepared,settings){
     if(boss){motion.dataset.bodyTarget=String(normalBody*2);motion.dataset.bodyHeight=String((bottom-top)*unit*scale);motion.dataset.safetyCapped=String(scale<desired);}
   };
   const resize=new ResizeObserver(fit);resize.observe(slot);fit();
-  for(const [kind,record] of Object.entries(prepared.assets)){if(kind==='background'||!record||images.has(record.url))continue;const img=doc.createElement('img');images.set(record.url,img);img.alt='';img.draggable=false;img.className='monster-image';img.dataset.sourceFile=record.url.split('/').at(-1);img.style.objectPosition=art.anchor;img.style.visibility='hidden';img.decoding='async';reaction.append(img);
-    unbind.push(bindPreparedImage(img,record,ok=>{if(!alive)return;if(ok)img.dataset.ready='true';else{img.dataset.failed='true';warnAsset(img.src);}fit();show();}));}
+  function bindPoses(plan){
+    for(const [kind,record] of Object.entries(plan.assets)){if(kind==='background'||!record||images.has(record.url))continue;const img=doc.createElement('img');images.set(record.url,img);img.alt='';img.draggable=false;img.className='monster-image';img.dataset.sourceFile=record.url.split('/').at(-1);img.style.objectPosition=art.anchor;img.style.visibility='hidden';img.decoding='async';reaction.append(img);
+      unbind.push(bindPreparedImage(img,record,ok=>{if(!alive)return;if(ok)img.dataset.ready='true';else{img.dataset.failed='true';warnAsset(img.src);}fit();show();}));}
+    const next=art.states?.[Number(art.stateKey)-1]?.idle;
+    if(next){
+      const ready=Promise.all(Object.values(plan.assets).map(r=>r?.promise));
+      const stop=warmImages(element,[sceneAssetUrl(next)],ready);
+      if(stop)unbind.push(stop);
+    }
+  }
+  bindPoses(prepared);
   const reset=(killed,state,options,phaseId)=>{epoch++;clearTimeout(timer);animation?.cancel();animation=null;pending=null;delete element.dataset.impactHold;motion.style.animationPlayState='';reaction.style.opacity='';reaction.style.filter='';dead=!!killed;setState(state,options,phaseId);pose=dead?'hit':'idle';motion.style.opacity=dead?'0':'1';show();};
   const canvasRect=()=>art.sizes?motion.getBoundingClientRect():imageFor('idle').getBoundingClientRect();
   const view={impactPoint(){

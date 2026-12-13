@@ -1,5 +1,5 @@
 import {sceneBackgroundPath,monsterAssetFor,sceneAssetUrl,warnAsset,prepareSceneImages} from '../services/sceneAssets.js';
-import {bindPreparedImage} from '../services/imagePreparation.js';
+import {bindPreparedImage,warmImages} from '../services/imagePreparation.js';
 import {el} from './dom.js';
 
 /** Preview-only alpha-body fit; no battle pose/impact or run-state changes. */
@@ -18,7 +18,7 @@ export function panoramaPreview(stageId,enemy,name){
  const stage=el('div',{class:'preparation-panorama',dataset:{scene:stageId}}),art=monsterAssetFor(enemy.enemyId,enemy.bossMechanic);
  const url=sceneAssetUrl(sceneBackgroundPath(stageId,'combat',enemy.enemyId)),boss=['REGIONAL_BOSS','FINAL_BOSS'].includes(enemy.kind);
  let alive=true,scene=null,img=null,fitted=false,revealed=false;
- const prepared=prepareSceneImages(stageId,enemy.enemyId,'combat',enemy.bossMechanic),unbind=[];
+ const prepared=prepareSceneImages(stageId,enemy.enemyId,'combat',enemy.bossMechanic,{preview:true}),unbind=[];
  const reveal=()=>{
   if(!alive)return;
   if(scene)scene.style.visibility=revealed&&scene.dataset.ready==='true'?'visible':'hidden';
@@ -47,5 +47,7 @@ export function panoramaPreview(stageId,enemy,name){
  }
  const observer=art?new ResizeObserver(fit):null;observer?.observe(stage);
  prepared.gate.then(()=>{if(alive){revealed=true;fit();reveal();}});
- return {element:stage,cleanup(){if(!alive)return;alive=false;observer?.disconnect();unbind.forEach(stop=>stop());}};
+ const stop=art?.hit&&!(stage.ownerDocument.defaultView?.navigator.deviceMemory<=2)&&
+  warmImages(stage,[sceneAssetUrl(art.hit)],Promise.all([prepared.assets.background?.promise,prepared.assets.idle?.promise]).then(results=>results.every(Boolean)));
+ return {element:stage,cleanup(){if(!alive)return;alive=false;if(stop)stop();observer?.disconnect();unbind.forEach(stop=>stop());}};
 }
