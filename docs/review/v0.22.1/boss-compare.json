@@ -1,0 +1,130 @@
+[
+  {
+    "version": "0.22.0",
+    "phases": [
+      {
+        "battle": 48,
+        "id": "battle.final.01",
+        "enemyId": "boss.final.surface",
+        "key": "stage.final"
+      },
+      {
+        "battle": 49,
+        "id": "battle.final.02",
+        "enemyId": "boss.final.deep",
+        "key": "stage.final"
+      },
+      {
+        "battle": 50,
+        "id": "battle.final.03",
+        "enemyId": "boss.final.universal",
+        "key": "stage.final"
+      }
+    ],
+    "bosses": [
+      {
+        "id": "boss.stage3",
+        "body": {
+          "left": 511.96549859257715,
+          "top": 49,
+          "width": 256.0533778148457,
+          "height": 234
+        },
+        "poses": [
+          "stages/stage-03/monsters/12_3_idle.png"
+        ],
+        "backdrop": "stages/stage-03/combat.png"
+      },
+      {
+        "id": "boss.stage7",
+        "body": {
+          "left": 522.240966796875,
+          "top": 48.999966513407124,
+          "width": 235.50244140624997,
+          "height": 234.00003348659288
+        },
+        "poses": [
+          "stages/stage-07/monsters/32_idle.png"
+        ],
+        "backdrop": "stages/stage-07/combat.png"
+      },
+      {
+        "id": "boss.stage8",
+        "body": {
+          "left": 522.9921875,
+          "top": 49,
+          "width": 231.01435406698565,
+          "height": 234
+        },
+        "poses": [
+          "stages/stage-08/monsters/37_idle.png"
+        ],
+        "backdrop": "stages/stage-08/combat.png"
+      }
+    ]
+  },
+  {
+    "version": "0.22.1",
+    "phases": [
+      {
+        "battle": 48,
+        "id": "battle.final.01",
+        "enemyId": "boss.final.surface",
+        "key": "stage.final"
+      },
+      {
+        "battle": 49,
+        "id": "battle.final.02",
+        "enemyId": "boss.final.deep",
+        "key": "stage.final"
+      },
+      {
+        "battle": 50,
+        "id": "battle.final.03",
+        "enemyId": "boss.final.universal",
+        "key": "stage.final"
+      }
+    ],
+    "bosses": [
+      {
+        "id": "boss.stage3",
+        "body": {
+          "left": 511.96549859257715,
+          "top": 49,
+          "width": 256.0533778148457,
+          "height": 234
+        },
+        "poses": [
+          "stages/stage-03/monsters/12_3_idle.png"
+        ],
+        "backdrop": "stages/stage-03/combat.png"
+      },
+      {
+        "id": "boss.stage7",
+        "body": {
+          "left": 522.240966796875,
+          "top": 48.999966513407124,
+          "width": 235.50244140624997,
+          "height": 234.00003348659288
+        },
+        "poses": [
+          "stages/stage-07/monsters/32_idle.png"
+        ],
+        "backdrop": "stages/stage-07/combat.png"
+      },
+      {
+        "id": "boss.stage8",
+        "body": {
+          "left": 522.9921875,
+          "top": 49,
+          "width": 231.01435406698565,
+          "height": 234
+        },
+        "poses": [
+          "stages/stage-08/monsters/37_idle.png"
+        ],
+        "backdrop": "stages/stage-08/combat.png"
+      }
+    ]
+  }
+]

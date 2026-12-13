@@ -1,5 +1,5 @@
 import {assetUrl} from './assets.js';
-import {prepareImages} from './imagePreparation.js';
+import {prepareImages,warmImages} from './imagePreparation.js';
 import {LATER_MONSTER_ASSETS} from './monsterAssetsLater.js';
 
 // Original user files. Presentation metadata never enters a RunState or RNG stream.
@@ -52,21 +52,38 @@ export function monsterAssetFor(enemyId,bossState){
  const stateKey=String(Math.max(0,Math.min(3,remaining)));
  return {...art,...art.states[stateKey],stateKey};
 }
-export function prepareSceneImages(scene,enemyId,kind='combat',bossState){
+function imageUrls(scene,kind,enemyId,art){
+ return {background:sceneAssetUrl(sceneBackgroundPath(scene,kind,enemyId)),idle:sceneAssetUrl(art?.idle),hit:sceneAssetUrl(art?.hit)};
+}
+
+export function warmSceneImages(owner,next,after){
+ if(!next)return;
+ const {stage,kind,enemyId}=next;
+ const {background,idle,hit}=imageUrls(stage,kind,enemyId,monsterAssetFor(enemyId));
+ const memory=owner.ownerDocument.defaultView?.navigator.deviceMemory;
+ return warmImages(owner,[background,idle,memory<=2?null:hit].filter(Boolean),after);
+}
+
+export function prepareSceneImages(scene,enemyId,kind='combat',bossState,{preview=false}={}){
  const art=monsterAssetFor(enemyId,bossState);
- const variants=Object.fromEntries(Object.entries(art?.states??{}).flatMap(([key,poses])=>Object.entries(poses).map(([pose,path])=>[`state${key}${pose}`,sceneAssetUrl(path)])));
-  return prepareImages(`${scene}:${enemyId??''}:${kind}:${art?.stateKey??''}`,{background:sceneAssetUrl(sceneBackgroundPath(scene,kind,enemyId)),idle:sceneAssetUrl(art?.idle),hit:sceneAssetUrl(art?.hit),...variants});
+ const urls=imageUrls(scene,kind,enemyId,art);
+ const retain=preview?urls.hit:null;
+ if(preview)delete urls.hit;
+ return prepareImages([scene,enemyId,kind,art?.stateKey,preview].join(':'),urls,retain);
 }
 
 /** Backgrounds paint behind existing boxes; their natural dimensions cannot affect layout. */
-export function sceneBackdrop(parent,scene,kind,{full=false,prepared=prepareSceneImages(scene,null,kind)}={}){
+export function sceneBackdrop(parent,scene,kind,{full=false,next,prepared=prepareSceneImages(scene,null,kind)}={}){
   const art=SCENE_ASSETS[scene],url=prepared.assets.background?.url;if(!url)return;
   const layer=parent.ownerDocument.createElement('div');layer.className=full?'scene-backdrop scene-backdrop-full':'scene-backdrop';layer.setAttribute('aria-hidden','true');
   layer.style.backgroundPosition=art.position;parent.prepend(layer);
-  let alive=true;layer.cleanup=()=>{alive=false;};
-  Promise.all([prepared.assets.background.promise,prepared.gate]).then(([ok])=>{
+  let alive=true;
+  const painted=Promise.all([prepared.assets.background.promise,prepared.gate]).then(([ok])=>{
     if(!alive||!layer.isConnected)return;
     if(ok){layer.style.backgroundImage=`url("${url}")`;layer.dataset.ready='true';}else warnAsset(url);
+    return ok;
   });
+  const stop=warmSceneImages(layer,next,painted);
+  layer.cleanup=()=>{alive=false;stop?.();};
   return layer;
 }

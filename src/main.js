@@ -1,3 +1,4 @@
+import {cancelWarmImages} from './services/imagePreparation.js';
 import {captureCardMovement,presentCardMovement} from './ui/cardMovement.js';
 import {showTransactionFeedback} from './ui/transactionFeedback.js';
 import './ui/playFeedback.css';
@@ -153,7 +154,7 @@ function showEnding(state,{replay=false}={}){
  if(location.hash!=='#game'||controller?.getState()?.runId!==state?.runId||!finalClear(state)||endingOwner||persistedEndingRunId!==state.runId)return false;
  if(!replay&&(!canAutoPlayEnding(state,{persistedRunId:persistedEndingRunId,debug:debugSession})||automaticEndingRunIds.has(state.runId)))return false;
  if(!replay)automaticEndingRunIds.add(state.runId);
- const owner=controller,prior=cleanup;endingOwner=owner;
+ const owner=controller,prior=cleanup;cancelWarmImages();endingOwner=owner;
  musicDirector.beginEnding(state,owner);
  try{
   const dispose=renderEnding(root,{state,playerName:state.finale?.clearRecord?.displayName||profile?.displayName,effectsOff:settings().effectsOff,onTitle:()=>{if(controller===owner&&endingOwner===owner)musicDirector.endingTitle(state,owner);},onDone:()=>{if(controller!==owner)return;endingOwner=null;musicDirector.endingResult(state,owner);render();}});
@@ -352,6 +353,7 @@ function render(){
   const state=controller?.getState();
   if(location.hash!=='#game')firstPreparation.clear();
   const preparation=firstPreparation.current(controller,state);
+  if(state?.status==='DEFEAT'||state?.status==='CONTENT_COMPLETE'||location.hash==='#sandbox')cancelWarmImages();
   const inBattle=location.hash==='#game'&&state?.status==='BATTLE';
   if(!inBattle){cleanup();cleanup=()=>{};combatView=null;combatOwner=null;}
   document.querySelectorAll('dialog.app-dialog').forEach(d=>d.close());applySettings();
@@ -365,7 +367,7 @@ function render(){
       if(preparation){cleanup=renderBetween(root,state,{first:true,encounterIndex:preparation.encounterIndex,onNext:()=>{if(!valid())return;const cmd=firstPreparation.take(owner,controller.getState());if(cmd)runCommand(cmd);},onBack:()=>{if(valid()){firstPreparation.clear();render();}},onDictionary:()=>openOverlay('dictionary'),onSettings:()=>openOverlay('settings'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby});return;}
       cleanup=renderIntro(root,state,{onStart:()=>{if(!valid())return;if(firstPreparationContext(state)){firstPreparation.open(owner,state);render();}else runCommand({type:state.progress.stageId==='stage.01'?'START_BATTLE':'ENTER_STAGE'});},onLobby:leaveToLobby,onDictionary:()=>openOverlay('dictionary'),onSaves:()=>openOverlay('saves'),onChooseConnector:payload=>runCommand({type:'CHOOSE_STAGE4_CONNECTOR',...payload}),onChooseWaterways:payload=>runCommand({type:'CHOOSE_STAGE8_WORD',...payload})});return;
     }
-    if(state.status==='STAGE_CLEAR'){renderStageClear(root,state,{onNext:()=>runCommand({type:'NEXT_STAGE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
+    if(state.status==='STAGE_CLEAR'){cleanup=renderStageClear(root,state,{onNext:()=>runCommand({type:'NEXT_STAGE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
     if(state.status==='SHOP'){cleanup=renderShop(root,state,{command:runCommand,onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onRecords:()=>openOverlay('records'),onLobby:leaveToLobby});return;}
     if(state.status==='BATTLE'){showCombat(state);return;}
     if(state.status==='REWARD'){cleanup=renderReward(root,state,{command:runCommand,onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
