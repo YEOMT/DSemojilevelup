@@ -24,7 +24,7 @@ import { canSaveRun, profileRecordsForVersion } from '../services/localStore.js'
 
 const locked = state => ['RESOLVING', 'PRESENTING', 'OPERATION_PRESENTING', 'TURN_START'].includes(state?.combat?.phase);
 const number = value => Number.isFinite(value) ? value.toLocaleString('ko-KR') : '0';
-const phaseKo = state => ({ STAGE_INTRO: '지역 입장 전', STAGE_CLEAR: '초원 클리어', SHOP: '항구 상점', BATTLE: '전투 시작 전', REWARD: '보상 선택', BETWEEN_BATTLES: '전투 사이', CONTENT_COMPLETE: '제공 구간 완료', DEFEAT: '원정 종료' })[state?.status] ?? '원정';
+import {saveSummary} from './saveSummary.js';
 const sentenceText = resolution => formatSentence(resolution?.sentenceSnapshot);
 const small = text => el('p', { class: 'muted', text });
 
@@ -285,58 +285,96 @@ export function openSettings(settings = {}, onChange, onGuide) {
 }
 
 /** Three manual slots, transaction completion before success, and validated load through caller. */
-export function openSaves({ store, profile, state, onLoad }) {
-  const list = el('div', { class: 'save-slots' });
-  const message = el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', text: '저장 슬롯을 불러오는 중입니다.' });
+export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false, profiles=[profile] }) {
+  const list = el('div',{class:'save-slots'});
+  const message = el('p',{class:'muted',role:'status','aria-live':'polite'});
   const present = locked(state), canSave = canSaveRun(state) && !present;
-  let view, busy = false, slots = [], slotsLoaded = false;
-  const render = () => {
-    list.replaceChildren(...[1, 2, 3].map(slot => {
-      const saved = slots.find(item => item.slot === slot);
-      const exists = saved && !saved.empty;
-      const savedRun = saved?.run;
-      const date = exists && Number.isFinite(saved.savedAt) ? new Date(saved.savedAt).toLocaleString('ko-KR') : '';
-      const info = el('div', {}, el('strong', { text: `슬롯 ${slot}${exists ? '' : slotsLoaded ? ' · 비어 있음' : ' · 확인 중'}` }),
-        exists && el('p', { text: `${!['0.2.0','0.2.1','0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(savedRun?.version)?'이전 버전 저장 · ':''}${phaseKo(savedRun)} · Stage ${Number(savedRun?.progress?.stageId?.slice(-2)??1)}-${(savedRun?.progress?.roundIndex??0)+1} · ${savedRun?.activeCardIds?.length ?? 0}장 · ${savedRun?.economy?.gold ?? 0}골드` }),
-        exists && !['0.2.0','0.2.1','0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(savedRun?.version) && el('small', {text:'이 저장은 이전 버전의 시작의 초원 구간입니다. 0.2의 새 지역은 새 원정에서 시작할 수 있습니다.'}),
-        date && el('p', { text: date }));
-      const save = button(exists ? '덮어 저장' : '저장', () => perform(async () => {
-        await store.saveRun(profile.playerId, slot, state);
-        slots = await store.listSlots(profile.playerId);
-        message.textContent = `슬롯 ${slot}에 저장했습니다.`; toast(`슬롯 ${slot} 저장 완료`);
-      }), 'secondary', { disabled: busy || !slotsLoaded || !canSave || !profile?.playerId || !store?.available, 'aria-label': `슬롯 ${slot} 저장` });
-      const load = button('불러오기', () => perform(async () => {
-        const run = await store.loadRun(profile.playerId, slot);
-        if (typeof onLoad !== 'function') throw Error('불러오기 연결이 준비되지 않았습니다.');
-        const result = await onLoad(run); if (result?.ok === false) throw Error(result.message ?? '현재 상태에서 불러올 수 없습니다.');
-        view.close(); toast(`슬롯 ${slot}을 불러왔습니다.`);
-      }), 'secondary', { disabled: busy || !exists || present || !profile?.playerId || !store?.available, 'aria-label': `슬롯 ${slot} 불러오기` });
-      return el('article', { class: 'save-slot' }, info, el('div', { class: 'save-slot-actions' }, save, load));
+  const travelers=profiles.filter(Boolean);
+  let owner=profile??travelers[0], busy=false, slots=[], loaded=false, request=0, confirming=false;
+  const choose=travelers.length>1 && el('select',{'aria-label':'저장한 여행자',onchange:e=>{
+    owner=travelers.find(p=>p.playerId===e.target.value);void refresh();
+  }},travelers.map(p=>el('option',{value:p.playerId,selected:p===owner,text:p.displayName})));
+  const reload=button('슬롯 다시 읽기',refresh,'quiet');
+  const view=modal('저장 · 불러오기',[
+    small('이 브라우저에 저장돼요. 저장한 시점부터 이어 할 수 있어요.'),choose,message,list,reload]);
+  const current=()=>view.dialog.open && view.dialog.isConnected;
+  const reason=present?'연출이 끝나면 저장·불러오기를 할 수 있어요.':
+    state&&!canSave?'지금은 저장할 수 없어요. 전투 편집이나 보상 선택 등 안전한 시점에 저장하세요.':'';
+  function render(){
+    confirming=false;
+    if(choose)choose.disabled=busy;
+    reload.disabled=busy;
+    list.replaceChildren(...[1,2,3].map(slot=>{
+      const saved=slots.find(row=>row.slot===slot&&!row.empty);
+      const date=saved&&Number.isFinite(saved.savedAt)?new Date(saved.savedAt).toLocaleString('ko-KR'):'시각 미상';
+      const run=saved?.run;
+      const info=el('div',{},el('strong',{text:'슬롯 '+slot+(saved?'':loaded?' · 비어 있음':' · 확인 중')}),
+        saved && el('p',{text:saveSummary(run)}),
+        saved && el('small',{text:date+' · 덱 '+(run?.activeCardIds?.length??'—')+'장 · '+(run?.economy?.gold??'—')+'골드'}));
+      const save=state && button(saved?'덮어 저장':'저장',()=>{
+        const write=()=>perform(async()=>{
+          const record=await store.saveRun(owner.playerId,slot,state,saved??null);
+          if(!current())return;
+          slots=slots.filter(row=>row.slot!==slot).concat(record);
+          message.textContent='슬롯 '+slot+'에 저장했습니다.';
+          toast('슬롯 '+slot+' 저장 완료');
+          onSaved?.(state,view);
+        });
+        if(saved)ask('슬롯 '+slot+'의 기록을 덮어쓸까요?',info,'덮어 저장',write,true);
+        else void write();
+      },'secondary',{disabled:busy||!loaded||!canSave,'aria-label':'슬롯 '+slot+' 저장'});
+      const load=button('불러오기',()=>{
+        const read=()=>perform(async()=>{
+          const run=await store.loadRun(owner.playerId,slot);
+          if(!current())return;
+          const result=await onLoad(run,owner,current);
+          if(result?.ok===false)throw Error(result.message);
+          view.close();toast('슬롯 '+slot+'을 불러왔습니다.');
+        });
+        if(dirty)ask('저장하지 않은 진행은 사라져요.',info,'불러오기',read,false);
+        else void read();
+      },'secondary',{disabled:busy||!loaded||!saved||present,'aria-label':'슬롯 '+slot+' 불러오기'});
+      return el('article',{class:'save-slot'},info,el('div',{class:'save-slot-actions'},save,load));
     }));
-  };
-  const perform = async action => {
-    if (busy || present) return;
-    busy = true; message.textContent = '처리 중입니다…'; render();
-    try { await action(); }
-    catch (error) { message.textContent = `완료하지 못했습니다: ${error.message} 현재 메모리 플레이는 계속할 수 있습니다.`; }
-    finally { busy = false; if (view.dialog.isConnected) render(); }
-  };
-  const refresh = async () => {
-    busy = true; render();
-    try {
-      if (!store?.available || !profile?.playerId) throw Error('로컬 저장소 또는 프로필을 사용할 수 없습니다.');
-      slots = await store.listSlots(profile.playerId);
-      slotsLoaded = true;
-      message.textContent = present ? '공격 연출 중에는 저장·불러오기를 할 수 없습니다.' : canSave ? '현재 안전 지점을 저장할 수 있습니다.' : '저장은 전투의 첫 조작 전, 보상 선택, 전투 사이, 거래를 마친 상점, 구간 완료에서 가능합니다.';
-    } catch (error) { message.textContent = `${error.message} 저장 없이 현재 플레이를 계속할 수 있습니다.`; }
-    finally { busy = false; if (view.dialog.isConnected) render(); }
-  };
-  view = modal('수동 저장 · 3슬롯', [small('저장은 이 브라우저의 현재 로컬 프로필에 보관됩니다. 초기 패·고정 보상·난수 상태를 그대로 복원합니다.'), message, list,
-    button('슬롯 다시 읽기', refresh, 'quiet')]);
-  refresh(); return view;
+  }
+  function ask(text,info,label,action,overwrite){
+    if(busy||confirming)return;
+    confirming=true;
+    reload.disabled=true;
+    if(choose)choose.disabled=true;
+    const cancel=button('취소',render,'secondary');
+    list.replaceChildren(el('strong',{text}),info,el('div',{class:'flow-actions'},cancel,
+      button(label,action,overwrite?'destructive':'primary')));
+    cancel.focus();
+  }
+  view.dialog.addEventListener('cancel',e=>{
+    if(busy&&loaded){e.preventDefault();return;}
+    if(confirming){e.preventDefault();render();}
+  });
+  async function perform(action){
+    if(busy||present||!current())return;
+    busy=true;message.textContent='처리 중입니다…';render();
+    const close=view.dialog.querySelector('.dialog-header button');
+    close.disabled=true;
+    try{await action();}
+    catch(error){if(current())message.textContent='완료하지 못했습니다. '+error.message;}
+    finally{busy=false;close.disabled=false;if(current())render();}
+  }
+  async function refresh(){
+    const ticket=++request;
+    loaded=false;busy=true;slots=[];message.textContent='저장 슬롯을 확인하고 있어요.';render();
+    try{
+      if(!store?.available||!owner?.playerId)throw Error('저장소 또는 여행자 정보를 확인할 수 없어요.');
+      const result=await store.listSlots(owner.playerId);
+      if(ticket!==request||!current())return;
+      slots=result;loaded=true;message.textContent=reason;
+    }catch(error){if(current())message.textContent='저장 목록을 읽지 못했습니다. '+error.message;}
+    finally{if(ticket===request&&current()){busy=false;render();}}
+  }
+  void refresh();return view;
 }
 
 function operationSection(state){
  const models=(state?.activeCardIds??[]).map(id=>cardModel(state.cardInstances[id],null,state,state.wordPolishPolicy)).filter(m=>m.cardKind==='OPERATION');
- if(!models.length)return null;return el('section',{class:'operation-deck-section'},el('h3',{text:'운영 카드 · 단어 사전과 별도'}),small(['0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(state.version)?'손패의 사용 버튼으로 사용합니다. 턴·교환을 소모하지 않습니다. 영구 운영은 최대 +1이며 카드에 표시한 획득 수와 사용 후 이동을 따릅니다.':'손패의 사용 버튼으로 사용합니다. 턴·교환을 소모하지 않으며 다음 전투에 돌아옵니다. 운영 카드는 연마할 수 없습니다.'),el('div',{class:'deck-grid'},models.map(m=>el('div',{},wordCard(m,{readonly:true}),small(zoneOf(state,m.id))))));
+ if(!models.length)return null;return el('section',{class:'operation-deck-section'},el('h3',{text:'운영 카드 · 단어 사전과 별도'}),small(['0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(state.version)?'손패의 사용 버튼으로 사용합니다. 턴·버리기 횟수를 소모하지 않습니다. 영구 운영은 최대 +1이며 카드에 표시한 획득 수와 사용 후 이동을 따릅니다.':'손패의 사용 버튼으로 사용합니다. 턴·버리기 횟수를 소모하지 않으며 다음 전투에 돌아옵니다. 운영 카드는 연마할 수 없습니다.'),el('div',{class:'deck-grid'},models.map(m=>el('div',{},wordCard(m,{readonly:true}),small(zoneOf(state,m.id))))));
 }

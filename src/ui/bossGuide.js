@@ -1,4 +1,5 @@
 import {el,button,modal} from './dom.js';
+import {sealExplanation} from './displayText.js';
 import {describeBoss} from './bossGuideModel.js';
 import {bossImage} from './bossAssets.js';
 import {bookClosed} from './bossFeedback.js';
@@ -20,7 +21,20 @@ export function compactBossIcons(host,keys){
  for(const key of keys){
   const index=key==='thread_participle'?1:key==='thread_conditional'?2:0;
   const line=host.children[index];
-  if(line)line.prepend(el('span',{class:'boss-compact-icons'},bossImage(key)));
+  if(!line)continue;
+  const icon=bossImage(key);
+  if(key==='frost_core'&&line.clientWidth>=158){
+    const broken=5-ctx.enemy.bossMechanic.crystalsRemaining;
+    const crystals=[0,4,1,3,2];
+    const strip=el('span',{class:'boss-compact-icons core-strip','aria-hidden':'true'});
+    for(let i=0;i<5;i++){
+      const cell=el('span',{class:crystals.indexOf(i)<broken?'broken':''});
+      if(i===2)cell.append(icon);
+      else cell.style.backgroundImage='url("'+icon.src+'")';
+      strip.append(cell);
+    }
+    line.prepend(strip);
+  }else line.prepend(el('span',{class:'boss-compact-icons'},icon));
  }
 }
 
@@ -49,7 +63,20 @@ export function updateBossStatus(host,enemy,options={}){
  }
  if(book&&bookClosed(options.turnEnd))lines.splice(0,lines.length,'이번 턴 회복 저지');
  host.hidden=!lines.length;host.dataset.bossMechanic=id;
- host.replaceChildren(...lines.map(text=>el('span',{class:'boss-status-line',text})));
+ host.replaceChildren(...lines.map(text=>{
+  const line=el('span',{class:'boss-status-line',text});
+  // On the shortest portrait stages retain the rune, fraction, task and physical count.
+  if(id==='FINALE_DEEP'||id==='TURN_HAND_SEAL'){
+   const short=text.replace(' · 해방 진행도 ',' ').replace('해방 과제 · ','과제 ')
+    .replace('밀랍 표시 ','').replace('봉인 카드가 손패 밖에 있어요','봉인 카드 손패 밖');
+   if(short!==text){
+    line.setAttribute('aria-label',text);
+    line.classList.add('seal-summary');
+    line.dataset.short=short;
+   }
+  }
+  return line;
+ }));
  if(eye)host.firstChild.prepend(bossImage('foresight_eye','boss-eye'));
  if(book){
   const closed=bookClosed(options.turnEnd);
@@ -80,14 +107,14 @@ export function bossStatusView(enemy,options={}){
 }
 
 function content(model){
- const mechanism=s=>el('section',{class:'boss-guide-mechanism'},el('h3',{text:s.title}),...s.paragraphs.map(text=>el('p',{text})));
+ const mechanism=s=>el('section',{class:'boss-guide-mechanism'},s.title&&el('h3',{text:s.title}),...s.paragraphs.filter(Boolean).map(text=>el('p',{text})));
  return el('section',{class:'boss-guide',dataset:{bossMechanic:model.mechanicId,preview:String(model.preview)}},
   ...model.sections.slice(0,2).map(mechanism),
-  ['TURN_HAND_SEAL','FINALE_DEEP'].includes(model.mechanicId)&&el('p',{text:'밀랍 봉인 · 이번 턴 배치 불가 · 교환 가능'}),
-  model.statusLines.length&&el('section',{class:'boss-guide-current'},el('h3',{text:'현재 상태·과제'}),...model.statusLines.map(text=>el('p',{text}))),
-  model.examples.length&&el('section',{class:'boss-guide-examples'},...model.examples.map(e=>el('div',{class:'boss-guide-example'},el('strong',{text:e.label}),el('p',{class:'boss-guide-pattern',text:e.pattern}),e.text&&el('blockquote',{text:e.text})))),
+  ['TURN_HAND_SEAL','FINALE_DEEP'].includes(model.mechanicId)&&el('p',{text:sealExplanation}),
+  model.statusLines.length>0&&el('section',{class:'boss-guide-current'},el('h3',{text:'현재 상태·과제'}),...model.statusLines.map(text=>el('p',{text}))),
+  model.examples.length>0&&el('section',{class:'boss-guide-examples'},...model.examples.map(e=>el('div',{class:'boss-guide-example'},e.label&&el('strong',{text:e.label}),e.pattern&&el('p',{class:'boss-guide-pattern',text:e.pattern}),e.text&&el('blockquote',{text:e.text})))),
   ...model.sections.slice(2).map(mechanism),
-  model.cautions.length&&el('section',{class:'boss-guide-cautions'},...model.cautions.map(text=>el('p',{text}))));
+  model.cautions.length>0&&el('section',{class:'boss-guide-cautions'},...model.cautions.map(text=>el('p',{text}))));
 }
 
 /** Preparation and combat use the same read-only model and modal. */

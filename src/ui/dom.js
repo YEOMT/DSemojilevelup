@@ -43,7 +43,7 @@ export function modal(title, content, { wide = false, size, onClose, closeable =
   dialog.addEventListener('close', () => {
     dialog.remove(); onClose?.();
     // A replacement dialog owns focus; returning to a card must not scroll its page.
-    if (previousFocus?.isConnected && !document.querySelector('dialog[open]')) previousFocus.focus({preventScroll:true});
+    if (previousFocus?.isConnected && document.activeElement===document.body && !document.querySelector('dialog[open]')) previousFocus.focus({preventScroll:true});
   });
   document.body.append(dialog); dialog.showModal();
   return { dialog, close, content: dialog.querySelector('.dialog-body') };

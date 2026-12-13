@@ -429,10 +429,24 @@ export class LocalStore {
   async getOwnClearBest({playerKey,rulesetId=FINALE_RULESET_ID}){const row=await this._transaction('slots','readonly',s=>s.get(bestStorageKey(playerKey,rulesetId)));if(!row)return null;validateClearRecord(row.record);if(row.record.playerId!==playerKey||row.record.rulesetId!==rulesetId)throw Error('클리어 순위의 프로필이 다릅니다.');return clone(row.record);}
   async listFinaleClears(playerId){const rows=(await this._transaction('slots','readonly',s=>s.getAll()))??[];return rows.filter(row=>row.kind==='FINAL_CLEAR'&&row.record.playerId===playerId).map(row=>{validateClearRecord(row.record);return clone(row.record);});}
   async listSlots(playerId){const rows=(await this._transaction('slots','readonly',s=>s.getAll()))??[];return [1,2,3].map(slot=>rows.find(r=>r.key===`${playerId}:${slot}`)??{slot,empty:true});}
-  async saveRun(playerId,slot,run){
+  async saveRun(playerId,slot,run,expected=undefined){
     requireInteger(slot,'slot',1,3);if(!canSaveRun(run))throw Error('전투 시작 전이나 보상·전투 사이에서 저장할 수 있습니다.');validateRunState(run,this.registry);
     const record={key:`${playerId}:${slot}`,slot,playerId,savedAt:Date.now(),version:SAVE_VERSION,run:clone(run)};
-    await this._transaction('slots','readwrite',s=>s.put(record));return record;
+    if(expected===undefined)await this._transaction('slots','readwrite',s=>s.put(record));
+    else await new Promise((resolve,reject)=>{
+      // Compare the slot the player saw and replace it in the same transaction.
+      const tx=this.db.transaction('slots','readwrite'),slots=tx.objectStore('slots'),read=slots.get(record.key);
+      let failure;
+      read.onsuccess=()=>{
+        try{
+          if(JSON.stringify(read.result??null)!==JSON.stringify(expected))throw Error('슬롯이 변경됐어요. 슬롯을 다시 읽어 주세요.');
+          slots.put(record);
+        }catch(error){failure=error;tx.abort();}
+      };
+      tx.oncomplete=()=>resolve();
+      tx.onabort=()=>reject(failure??tx.error??Error('저장하지 못했습니다.'));
+    });
+    return record;
   }
   async loadRun(playerId,slot){requireInteger(slot,'slot',1,3);const row=await this._transaction('slots','readonly',s=>s.get(`${playerId}:${slot}`));if(!row)throw Error('비어 있는 슬롯입니다.');if(!supportedVersion(row.version))throw Error('지원하지 않는 저장 버전입니다.');validateRunState(row.run,this.registry);if(!canSaveRun(row.run))throw Error('안전 지점 저장이 아닙니다.');return clone(row.run);}
 }

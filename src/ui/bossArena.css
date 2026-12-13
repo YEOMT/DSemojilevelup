@@ -49,3 +49,23 @@
   background:linear-gradient(90deg,transparent,#8feaff 32%,white 70%,#8feaff);
   box-shadow:0 0 4px #6ef3ff;
 }
+
+/* Never scale the sprite to fit the overlays. Use the pose's own virtual canvas. */
+.boss-mantle {
+  position:absolute; left:var(--paint-left); top:var(--paint-top);
+  width:var(--paint-width); height:var(--paint-height);
+  pointer-events:none; contain:layout paint;
+}
+.boss-mantle *, .boss-mantle { pointer-events:none }
+.boss-mantle svg {display:none;width:100%;height:100%}
+.monster-impact-motion[data-paint-pose="idle"] .boss-mantle svg[data-pose="idle"],
+.monster-impact-motion[data-paint-pose="hit"] .boss-mantle svg[data-pose="hit"] {display:block}
+.ember-mantle {visibility:hidden}
+@supports (mask-image:url("")) or (-webkit-mask-image:url("")) {
+  .ember-mantle {
+    visibility:visible;
+    -webkit-mask:var(--paint-mask,linear-gradient(transparent,transparent)) 0 0/100% 100% no-repeat;
+    mask:var(--paint-mask,linear-gradient(transparent,transparent)) 0 0/100% 100% no-repeat;
+  }
+}
+.monster-impact-motion .boss-arena {z-index:1}

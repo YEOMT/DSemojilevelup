@@ -1,0 +1,64 @@
+/* Action roles apply only to the actual command buttons. Never recolor the card surface. */
+html body #app :is(#start-run,#attack-submit,#start-battle,#first-battle-start,#enter-stage,#next-battle,#next-stage,#leave-shop,#new-run-result,#finale-hall-of-fame):enabled,
+body dialog.app-dialog .dialog-footer button.primary:enabled {
+ background:linear-gradient(#ffe7ac,#d4ae5b);color:#25281d;border-color:#ffe7ac;text-shadow:none;
+}
+html body #app :is(.shop-item,.shop-service,.reward-choice,.reward-target)>button:enabled,
+body dialog.app-dialog :is(.reward-choice,.reward-target)>button:not(.destructive):enabled {
+ background:#194547;border-color:#70b8a6;color:#e0fff2;text-shadow:none;box-shadow:inset 0 1px #ffffff1f;
+}
+body dialog.app-dialog button.destructive:enabled {
+ background:#4e2529;border:1px solid #d98172;color:#ffded2;text-shadow:none;
+}
+html body #app :is(.setup-actions,.shop-page,.flow-actions,.combat-actions,.portrait-bottom-actions,.exchange-actions) button:disabled,
+body dialog.app-dialog :is(.save-slot-actions,.form-choices,.reward-choice,.reward-target)>button:disabled {
+ background:#293b41;color:#b6c5c7;opacity:1;filter:none;box-shadow:none;text-shadow:none;border-color:#627479;
+}
+html body :is(#app,dialog.app-dialog) button:focus-visible,
+body .hall-choice input:focus-visible {outline:2px solid #fff1b4;outline-offset:2px}
+body .lobby .lobby-compact .hall-choice {
+ grid-column:1/-1;display:grid;gap:2px;line-height:1.32;text-align:left;min-width:0;
+}
+body .lobby .hall-choice label {display:flex;align-items:center;gap:8px;min-height:34px;font-size:14px;color:#ffedbe;cursor:pointer}
+body .lobby .hall-choice input {width:19px;height:19px;min-height:0;flex:none;margin:0;accent-color:#77cdb8}
+body .lobby .hall-choice small {font-size:12px;word-break:keep-all;color:#deebe7}
+body .lobby .hall-choice #share-notice {color:#efdaaa}
+body .lobby .lobby-compact:has(.hall-choice) {--field-gap:10px;gap:12px}
+html[data-handheld=true] body .lobby .lobby-compact:has(.hall-choice) {--field-gap:6px;gap:5px}
+html[data-handheld=false] body .lobby .lobby-compact:has(.hall-choice) {
+ max-height:calc(var(--viewport-height,100dvh) - 116px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+html body dialog.hall-dialog .hall-own .hall-traveler {display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+html body dialog.hall-dialog .hall-own .hall-traveler small {
+ color:#ffdf91;line-height:1.1;font-size:11px;padding:0;border:0;white-space:normal;word-break:keep-all;
+}
+body .app-dialog .save-slots {overflow-wrap:anywhere}
+body .save-slot small {color:#cbdcd8}
+body .save-slot p {margin:4px 0}
+body #app .intro-page:has(#start-battle,#enter-stage)>:is(h1,p) {
+ text-shadow:0 1px 4px #041632,0 2px 8px #061e38;
+ background:linear-gradient(90deg,transparent,#081d3aaa 18% 82%,transparent);
+ padding-inline:clamp(20px,5vw,70px);max-width:100%;box-sizing:border-box;
+}
+.boss-compact-icons.core-strip {display:inline-flex;align-items:center;gap:1px;width:auto}
+.core-strip>span {display:block;width:13px;height:14px;background:transparent center/contain no-repeat}
+.core-strip>span.broken {opacity:.2;filter:grayscale(1)}
+html[data-handheld=true][data-portrait=true] body[data-stage-theme] #app .responsive-battle .boss-status-line {
+ font-size:11px;line-height:1.17;word-break:keep-all;letter-spacing:-.3px;
+}
+@media(min-width:360px) and (min-height:600px){
+ html[data-handheld=true][data-portrait=true] body[data-stage-theme] #app .portrait-info-band .battle-guide-actions {gap:3px}
+ html[data-handheld=true][data-portrait=true] body[data-stage-theme] #app .portrait-info-band .battle-guide-actions button {
+  min-height:36px;font-size:11px;line-height:1.1;padding:2px 4px;white-space:nowrap;
+ }
+}
+
+html[data-handheld=true][data-portrait=true] body[data-stage-theme] #app .responsive-battle .boss-status-compact[data-boss-mechanic=FINALE_DEEP] {
+ gap:1px;line-height:1.1;
+}
+@media(max-height:600px),(max-width:360px){
+ html[data-handheld=true][data-portrait=true] body[data-stage-theme] #app .responsive-battle .boss-status-line.seal-summary {
+  font-size:0;line-height:0;
+ }
+ .boss-status-line.seal-summary::after {content:attr(data-short);font-size:10px;line-height:11px}
+}

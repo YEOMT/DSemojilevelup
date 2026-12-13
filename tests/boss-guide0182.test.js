@@ -70,10 +70,12 @@ test('0.18.2 golem status follows actual resolved phase, preserving no overflow 
  assert.match(text(m),/초과 피해는 다음 부위로 넘어가지 않습니다/);
 });
 
-test('0.18.2 desert names the current physical sealed copy, not old or preview state',()=>{
+test('0.21.1 desert counts the current physical sealed copy, not old or preview state',()=>{
  const enemy=structuredClone(allBosses[4]);Object.assign(enemy.bossMechanic,{sealedCardId:'sealed',sealedForTurnIndex:2});
- const run={version,status:'BATTLE',combat:{turnIndex:2},cardInstances:{sealed:{instanceId:'sealed',cardDefId:'card.be',polishLevel:0,specialEffectId:null}}};
- assert.deepEqual(describeBoss(enemy,{run}).statusLines,['이번 턴 봉인 · be']);
+ const run={version,status:'BATTLE',combat:{turnIndex:2,handIds:['sealed','other']},cardInstances:{sealed:{instanceId:'sealed',cardDefId:'card.be',polishLevel:0,specialEffectId:null}}};
+ assert.deepEqual(describeBoss(enemy,{run}).statusLines,['밀랍 표시 1장 봉인']);
+ run.combat.handIds=['other'];assert.deepEqual(describeBoss(enemy,{run}).statusLines,['봉인 카드가 손패 밖에 있어요']);
+ run.combat.handIds.push('sealed');assert.deepEqual(describeBoss(enemy,{run}).statusLines,['밀랍 표시 1장 봉인']);
  run.combat.turnIndex=3;assert.deepEqual(describeBoss(enemy,{run}).statusLines,[]);
  assert.doesNotMatch(describeBoss(enemy,{run,preview:true}).statusLines.join(' '),/be/);
 });

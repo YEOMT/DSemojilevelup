@@ -3,7 +3,7 @@ import {scoreBalanceForVersion} from '../data/balance.js';
 import {operationSpec} from '../data/operationSpec.js';
 import {cardDefinition,cardKind} from '../data/cardCatalog.js';
 import { registryForVersion, formsForCard, lexemeForCard } from '../data/language/index.js';
-import {describeRune} from '../engine/runes.js';
+import {runeText} from './displayText.js';
 // Same copy-level provenance as the crystal lock. No inference from the word.
 export function hasFrostCore(instance,combat){
   const enemy=combat?.enemyState,meta=combat?.temporaryCardMeta?.[instance.instanceId];
@@ -29,7 +29,7 @@ export function runeDescription(rune, level = 1, version='0.3.0') {
   if(!Number.isInteger(level)||level<1||level>3)return '지원하지 않는 레벨';
   const value=rune.levelValues[level-1];
   if(rune.id==='rune.longSentence')return `유효 카드 5~9장 ×${value.short.num/value.short.den} / 10~${['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?24:16}장 ×${value.long.num/value.long.den}`;
-  return `${rune.displayEffectSummaryKo} ${typeof value==='object'?`×${value.num/value.den}`:`+${value}`}`;
+  return `${runeText(rune.id,rune.displayEffectSummaryKo)} ${typeof value==='object'?`×${value.num/value.den}`:`+${value}`}`;
 }
 
 /** Display wording is derived from the same versioned effect as execution. */

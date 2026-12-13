@@ -27,7 +27,7 @@ try{
  });
  const original=await page.evaluate(()=>flowQA.c.getState());await page.locator('.preparation-scene[data-ready=true]').waitFor();
  await reachable(page.locator('.preparation-guide'));await page.getByRole('button',{name:'보스 공략',exact:true}).click();await expect(page.locator('dialog[open]')).toContainText('운명의 직조자');await noHorizontalOverflow();await reachable(page.locator('dialog[open] .dialog-header button'));await close();
- await reachable(page.locator('#next-battle'));await page.locator('#next-battle').click();await page.locator('.preparation-actions').getByRole('button',{name:'저장',exact:true}).click();assert.deepEqual(await page.evaluate(()=>[flowQA.next,flowQA.saves]),[1,1]);assert.deepEqual(await page.evaluate(()=>flowQA.c.getState()),original);await shot('portrait-preparation');report.checks.push({name:'read-only-preview-and-boss-guide',status:'PASS'});
+ await reachable(page.locator('#next-battle'));await page.locator('#next-battle').click();await page.locator('.preparation-topbar').getByRole('button',{name:'저장',exact:true}).click();assert.deepEqual(await page.evaluate(()=>[flowQA.next,flowQA.saves]),[1,1]);assert.deepEqual(await page.evaluate(()=>flowQA.c.getState()),original);await shot('portrait-preparation');report.checks.push({name:'read-only-preview-and-boss-guide',status:'PASS'});
  for(const operation of ['supply','search','nounSearch','verbSearch','adjectiveSearch','connectorSearch','recycle']){
   await page.evaluate(operation=>{flowQA.reset(operation);flowQA.f.checked(flowQA.c,{type:'ENTER_STAGE'});flowQA.showShop();},operation);
   const before=await page.evaluate(()=>flowQA.c.getState());await page.getByRole('button',{name:'연마 대상 선택'}).click();const target=page.locator('[data-target-id="qa.operation.polish"]');
@@ -53,7 +53,7 @@ try{
   await touchPage.waitForFunction(before=>document.querySelector('#app').scrollTop>before,scrollBefore,{timeout:3000});assert.deepEqual(await touchPage.evaluate(()=>scrollShop.getState()),before);
   report.checks.push({name:'isolated-simulated-touch-scroll-over-product-does-not-buy',status:'PASS',scrolled:await touchPage.locator('#app').evaluate(n=>n.scrollTop)-scrollBefore});
  }finally{await touchContext.close();}
- await reachable(page.locator('#leave-shop'));await page.locator('#leave-shop').click();await expect(page.locator('dialog[open]')).toContainText('다시 돌아올 수 없습니다');await page.getByRole('button',{name:'취소',exact:true}).click();assert.deepEqual(await page.evaluate(()=>flowQA.c.getState()),shopBefore);
+ await reachable(page.locator('#leave-shop'));await page.locator('#leave-shop').click();await expect(page.locator('dialog[open]')).toContainText('상점을 나가면 다시 돌아올 수 없어요.');await page.getByRole('button',{name:'취소',exact:true}).click();assert.deepEqual(await page.evaluate(()=>flowQA.c.getState()),shopBefore);
  await page.getByRole('button',{name:'제거 대상 선택'}).click();await expect(page.locator('dialog[open] .dialog-header h2')).toHaveText('카드 제거');await page.locator('#cancel-shop-target').click();assert.deepEqual(await page.evaluate(()=>flowQA.c.getState()),shopBefore);report.checks.push({name:'shop-exit-and-removal-cancel',status:'PASS'});
  for(const kind of ['dictionary','settings','draw','discard']){
   await page.evaluate(kind=>{const s=flowQA.c.getState();if(kind==='dictionary')flowQA.overlay.openDictionary(s);else if(kind==='settings')flowQA.overlay.openSettings({},()=>{});else flowQA.overlay.openDeck(s,kind);},kind);

@@ -82,7 +82,7 @@ try{
       assert.equal(count,5); assert.ok(maxOffset<=2);
       if(variant==='normal')console.log(width,h,'purchase offset',maxOffset);
       await page.locator('#leave-shop').tap();
-      await expect(page.locator('dialog[open]')).toContainText('다시 돌아올 수 없습니다');
+      await expect(page.locator('dialog[open]')).toContainText('상점을 나가면 다시 돌아올 수 없어요.');
       await page.getByRole('button',{name:'취소',exact:true}).tap();
     }
   }

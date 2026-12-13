@@ -20,6 +20,14 @@ export function attachMonster(element,enemy,name,prepared,settings){
   const imageFor=kind=>images.get(sceneAssetUrl(art[kind]));
   const show=()=>{if(!alive)return;const idle=imageFor('idle'),posed=imageFor(pose),image=posed?.dataset.ready==='true'?posed:idle?.dataset.ready==='true'?idle:null;
     for(const img of images.values())img.style.visibility=fitted&&revealed&&img===image?'visible':'hidden';
+    if(['EMBER_SCALE_SHIELD','DUAL_RELATIVE_SEAL'].includes(enemy.bossMechanic?.id)){
+      const visible=fitted&&revealed&&image;
+      reaction.dataset.paintPose=visible?(image===idle?'idle':'hit'):'';
+      if(visible){
+        for(const prop of ['left','top','width','height'])reaction.style.setProperty('--paint-'+prop,image.style[prop]);
+        reaction.style.setProperty('--paint-mask','url("'+image.src+'")');
+      }
+    }
     clock?.place(fitted&&revealed?image:null);
     fallback.hidden=dead||!!image||idle?.dataset.failed!=='true';element.dataset.monsterPose=dead?'dead':pose;
     if(art.stateKey!==undefined)element.dataset.monsterCoreState=art.stateKey;};

@@ -76,6 +76,11 @@ try{
    await page.getByRole('button',{name:'보스 공략',exact:true}).click();await expect(page.locator('.boss-guide')).toHaveAttribute('data-preview','true');await unchanged();
    // v0.18.4: preview shows mechanisms, never invented or unknown current tasks.
    await expect(page.locator('.boss-guide-current')).toHaveCount(0);
+   assert.deepEqual(await page.locator('.boss-guide').evaluate(root=>{
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),stray=[];
+    while(walker.nextNode())if(/^0+$/.test(walker.currentNode.textContent.trim()))stray.push(walker.currentNode.parentElement.className);
+    return stray;
+   }),[]);
    if(stage==='stage.final'&&index<2){await expect(page.locator('.boss-guide')).not.toContainText('전투 시작 후 과제 표시');await expect(page.locator('.boss-guide')).not.toContainText('현재완료');}
    await page.locator('.boss-guide-dialog').getByRole('button',{name:'확인',exact:true}).click();await unchanged();
    assert.equal(await page.evaluate(()=>bossQA.commandCount),0);
@@ -103,7 +108,7 @@ try{
     return {unsealedNow:release.unsealedNow,displayed,originalUnchanged,retained:avatar===q.root.querySelector('.enemy-avatar')};
    });
    assert.equal(result.unsealedNow,true);assert.equal(result.originalUnchanged,true);assert.equal(result.retained,true);
-   assert.deepEqual(result.displayed,['다음 룬 봉인 · 다음 턴','해방 진행도 1/2']);
+   assert.deepEqual(result.displayed,['다음 룬 봉인 · 다음 턴','해방 진행도 1/2','밀랍 표시 2장 봉인']);
    await page.getByRole('button',{name:'보스 공략',exact:true}).click();await expect(page.locator('.boss-guide-current')).toContainText('해방 진행도 1/2');await expect(page.locator('.boss-guide-current')).not.toContainText('루비 룬');
    await page.locator('.boss-guide-dialog').getByRole('button',{name:'확인',exact:true}).click();await unchanged();return result;
   });

@@ -8,7 +8,7 @@ await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch(),report={scope:'Assigned read-only UI states and native clicks/keyboard; physical touch/audio NOT RUN',checks:[],captures:[],errors:[],rankingRequests:0,rankingUrls:[]};
 let context,page;
 const unchanged=async before=>assert.equal(await page.evaluate(()=>JSON.stringify(q.c.getState())),before,'guide/sound presentation must preserve cards, state and RNG');
-const close=()=>page.locator('dialog[open] .dialog-header button').click();
+const close=async()=>{await page.locator('dialog[open] .dialog-header button').click();await expect(page.locator('dialog')).toHaveCount(0);};
 async function check(name,fn){try{report.checks.push({name,status:'PASS',evidence:await fn()});console.log('PASS',name);}catch(e){report.checks.push({name,status:'FAIL',error:e.stack});console.error('FAIL',name,e.message);await page.screenshot({path:out+'/failure-'+report.checks.length+'.png'});}}
 try{
  for(const [width,height,touch]of [[1440,900,false],[1024,768,true],[844,390,true],[390,690,true]]){
@@ -24,7 +24,7 @@ try{
    await expect(target).toBeVisible();await expect(boss).toBeVisible();
    const a=await target.boundingBox(),b=await boss.boundingBox(),intersection=Math.max(0,Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y));
    assert.equal(intersection,0,'target and boss hit rectangles must be independent');
-   await target.click();await expect(page.locator('.target-heading')).toContainText('현재완료');await expect(page.locator('.target-example')).toHaveText('I have seen you.');await expect(page.locator('dialog[open]')).not.toContainText(/공격 룬 봉인|룬 해방|지역 보너스 없음/);await unchanged(before);await close();
+   await target.click();await expect(page.locator('dialog[open]')).not.toContainText(/(?:^|\s)00?(?:$|\s)/);await expect(page.locator('.target-heading')).toContainText('현재완료');await expect(page.locator('.target-example')).toHaveText('I have seen you.');await expect(page.locator('dialog[open]')).not.toContainText(/공격 룬 봉인|룬 해방|지역 보너스 없음/);await unchanged(before);await close();
    await boss.click();await expect(page.locator('.boss-guide-current')).toContainText('해방 과제 · 현재완료');await expect(page.locator('.boss-guide')).toContainText('룬 적용 전 위력이 양수');await expect(page.locator('.boss-guide')).toContainText('×1.25를 1회');await expect(page.locator('.boss-guide')).toContainText('다음 턴부터 봉인');await expect(page.locator('.boss-guide-actions button')).toBeInViewport();
    if(width===390){await page.screenshot({path:out+'/deep-guide-390x690.png'});report.captures.push('deep-guide-390x690.png');}
    await page.getByRole('button',{name:'확인',exact:true}).click();await unchanged(before);
@@ -36,7 +36,7 @@ try{
    await expect(page.locator('.preparation-guide')).not.toContainText(/지역 보너스: 없음|형태: 공격 룬|전투 시작 후 과제 표시/);
    await page.getByRole('button',{name:'보스 공략',exact:true}).click();await expect(page.locator('.boss-guide-current')).toHaveCount(0);await expect(page.locator('.boss-guide-examples')).toHaveCount(0);await expect(page.locator('.boss-guide')).toContainText('최대 2개');await close();await unchanged(before);
    const sound=page.locator('.sound-toggle');await expect(sound).toHaveAttribute('aria-label',/소리 설정 열기 · 음소거/);await expect(sound).toHaveAttribute('title',/소리 설정 열기/);assert.match((await sound.textContent()).trim(),/^[🔇🔊🔈]+$/u);
-   await sound.focus();await page.keyboard.press('Enter');await expect(page.locator('.sound-dialog')).toBeVisible();await expect(page.getByRole('slider',{name:'배경음',exact:true})).toBeVisible();await close();await unchanged(before);
+   await sound.focus();await expect(sound).toBeFocused();await page.keyboard.press('Enter');await expect(page.locator('.sound-dialog')).toBeVisible();await expect(page.getByRole('slider',{name:'배경음',exact:true})).toBeVisible();await close();await unchanged(before);
    await page.evaluate(()=>{q.prepCleanup?.();q.assigned('stage.final',2);});await expect(page.getByRole('button',{name:'보스 공략',exact:true})).toHaveCount(0);assert.doesNotMatch((await page.locator('.battle-target-guide').allTextContents()).join(' '),/지역 보너스 없음|지역 보너스 · 없음/);
    return {futureTasksNotDisplayed:true,soundKeyboardOpen:true,mechaniclessGuideAbsent:true,stateAndRngUnchanged:true};
   });

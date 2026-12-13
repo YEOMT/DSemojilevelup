@@ -10,6 +10,16 @@ const report={mode:baseline?'baseline':'verification',scope:'Designated read-onl
 page.on('pageerror',e=>report.errors.push(e.message));
 const shot=async name=>{await page.screenshot({path:`${out}/${name}.png`});report.captures.push(name+'.png');};
 async function visibleInViewport(locator){const r=await locator.boundingBox(),v=page.viewportSize();assert.ok(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=v.width+1&&r.y+r.height<=v.height+1,JSON.stringify({r,v}));}
+async function onlyForward(selector,id){
+ const next=page.locator(selector+' > button'),save=page.locator('.topbar').getByRole('button',{name:'저장',exact:true});
+ await expect(next).toHaveCount(1);await expect(next).toHaveId(id);
+ await expect(page.getByRole('button',{name:'저장',exact:true})).toHaveCount(1);
+ await visibleInViewport(save);
+ const before=await page.evaluate(()=>flowQA.saves??0);
+ await save.click();assert.equal(await page.evaluate(()=>flowQA.saves),before+1);
+ if(id==='leave-shop')await next.scrollIntoViewIfNeeded();
+ await visibleInViewport(next);
+}
 async function forwardLast(selector,primary){const buttons=page.locator(selector+' > button');assert.equal(await buttons.last().getAttribute('id'),primary);const positions=await buttons.evaluateAll(ns=>ns.map(n=>({text:n.textContent,x:n.getBoundingClientRect().x,y:n.getBoundingClientRect().y})));const first=positions[0],last=positions.at(-1);assert.ok(first.y<last.y||first.x<last.x);}
 try{
  await page.goto(base+'?debug=1#lobby');await page.locator('#start-run').waitFor();
@@ -26,22 +36,22 @@ try{
   assert.ok(measure.body.left>=0&&measure.body.left+measure.body.width<=measure.stage.width+.1);
   assert.ok(measure.body.top>=0&&measure.body.top+measure.body.height<=measure.stage.height+.1);
   assert.deepEqual(await page.evaluate(()=>flowQA.c.getState()),before);
-  if(!baseline){const buttons=measure.buttons;assert.equal(buttons[0].text,'저장');assert.equal(buttons.at(-1).text,'다음 전투');assert.ok(buttons[0].x<buttons.at(-1).x);assert.ok(Math.abs(measure.target/measure.stage.height-(boss?.875:.75))<.001);}
+  if(!baseline){assert.deepEqual(measure.buttons.map(b=>b.text),['다음 전투']);await expect(page.locator('.preparation-topbar').getByRole('button',{name:'저장',exact:true})).toHaveCount(1);assert.ok(Math.abs(measure.target/measure.stage.height-(boss?.875:.75))<.001);}
   if((width===390&&!boss)||(width===1920&&boss))await shot(`preparation-${width}-${boss?'boss':'normal'}`);
  }
  report.checks.push({name:'preparation-geometry-eight-designated-states',status:'PASS'});
  if(!baseline){
   await page.setViewportSize({width:390,height:690});await page.evaluate(()=>flowQA.preview(false));
-  await page.locator('.preparation-actions>button').first().focus();await page.keyboard.press('Tab');await expect(page.locator('#next-battle')).toBeFocused();await page.keyboard.press('Enter');await page.locator('.preparation-actions>button').first().click();assert.deepEqual(await page.evaluate(()=>[flowQA.saves,flowQA.next]),[1,1]);
+  await page.locator('.preparation-topbar').getByRole('button',{name:'저장',exact:true}).focus();await page.keyboard.press('Enter');await page.locator('#next-battle').focus();await expect(page.locator('#next-battle')).toBeFocused();await page.keyboard.press('Enter');await expect(page.locator('.preparation-actions>button')).toHaveCount(1);assert.deepEqual(await page.evaluate(()=>[flowQA.saves,flowQA.next]),[1,1]);
   report.checks.push({name:'save-before-next-DOM-and-keyboard-order',status:'PASS'});
   for(const [stage,index]of [['stage.01',2],['stage.final',2]]){
    await page.evaluate(([stage,index])=>{flowQA.dispose();const s=flowQA.c.getState();s.progress.stageId=stage;flowQA.cleanup=flowQA.ui.renderBetween(flowQA.root,s,{encounterIndex:index,onNext(){},onSaves(){}});},[stage,index]);
    await expect(page.getByRole('button',{name:'보스 공략',exact:true})).toHaveCount(0);
   }
   report.checks.push({name:'grass-and-universal-no-fake-mechanic-guide',status:'PASS'});
-  await page.evaluate(()=>{flowQA.dispose();flowQA.reset();flowQA.cleanup=flowQA.ui.renderIntro(flowQA.root,flowQA.c.getState(),{onStart(){},onSaves(){}});});
-  await forwardLast('.intro-footer','enter-stage');await visibleInViewport(page.locator('#enter-stage'));
-  await page.evaluate(()=>{flowQA.dispose();flowQA.ui.renderStageClear(flowQA.root,flowQA.c.getState(),{onNext(){},onSaves(){}});});await forwardLast('.reward-footer','next-stage');
+  await page.evaluate(()=>{flowQA.dispose();flowQA.reset();flowQA.cleanup=flowQA.ui.renderIntro(flowQA.root,flowQA.c.getState(),{onStart(){},onSaves(){flowQA.saves++;}});});
+  await onlyForward('.intro-footer','enter-stage');await visibleInViewport(page.locator('#enter-stage'));
+  await page.evaluate(()=>{flowQA.dispose();flowQA.ui.renderStageClear(flowQA.root,flowQA.c.getState(),{onNext(){},onSaves(){flowQA.saves++;}});});await onlyForward('.reward-footer','next-stage');
   report.checks.push({name:'entry-and-region-complete-forward-last',status:'PASS'});
   for(const stage of [4,8]){
    await page.evaluate(async stage=>{flowQA.dispose();if(stage===8){const {assignedWaterways}=await import('/tests/helpers/waterways-state.js');flowQA.c=assignedWaterways({version:'0.14.0',entry:true});}else{const {bossReward,checked}=await import('/tests/helpers/shop-flow-state.js');flowQA.c=bossReward(3);checked(flowQA.c,{type:'SKIP_REWARD',offerId:flowQA.c.getState().reward.offerId});checked(flowQA.c,{type:'NEXT_STAGE'});checked(flowQA.c,{type:'ENTER_STAGE'});}flowQA.cleanup=flowQA.ui.renderIntro(flowQA.root,flowQA.c.getState(),{onStart(){},onSaves(){},onChooseConnector(){},onChooseWaterways(){}});},stage);
@@ -50,7 +60,7 @@ try{
   }
   report.checks.push({name:'actual-stage4-and8-entry-choice-cancel-no-grant-or-RNG',status:'PASS'});
   await page.evaluate(()=>{flowQA.dispose();flowQA.reset();flowQA.f.checked(flowQA.c,{type:'ENTER_STAGE'});flowQA.showShop();});const shopBefore=await page.evaluate(()=>flowQA.c.getState());
-  await forwardLast('.shop-footer','leave-shop');await page.locator('#leave-shop').scrollIntoViewIfNeeded();await page.locator('#leave-shop').click();
+  await onlyForward('.shop-footer','leave-shop');await page.locator('#leave-shop').scrollIntoViewIfNeeded();await page.locator('#leave-shop').click();
   await expect(page.locator('dialog[open]>.dialog-footer button').first()).toHaveText('취소');await visibleInViewport(page.locator('dialog[open]>.dialog-footer'));await page.getByRole('button',{name:'취소',exact:true}).click();
   for(const name of ['연마 대상 선택','제거 대상 선택']){
    await page.getByRole('button',{name}).click();await visibleInViewport(page.locator('#cancel-shop-target'));const body=page.locator('dialog[open]>.dialog-body'),footerBefore=await page.locator('dialog[open]>.dialog-footer').boundingBox();await body.evaluate(n=>n.scrollTop=n.scrollHeight);assert.deepEqual(await page.locator('dialog[open]>.dialog-footer').boundingBox(),footerBefore);await page.locator('#cancel-shop-target').click();
@@ -62,7 +72,11 @@ try{
   await shot('reward-390');await page.setViewportSize({width:320,height:480});await visibleInViewport(page.locator('#skip-reward'));await page.locator('dialog[open] .dialog-body').evaluate(n=>n.scrollTop=n.scrollHeight);await visibleInViewport(page.locator('#skip-reward'));await page.locator('#skip-reward').click();assert.equal((await page.evaluate(()=>flowQA.c.getState())).economy.gold,rewardBefore.economy.gold+rewardBefore.reward.skipGold);
   report.checks.push({name:'three-rewards-visible-390-and-footer-reachable-320-single-settlement',status:'PASS'});
   await page.setViewportSize({width:390,height:690});await page.evaluate(()=>{flowQA.dispose();flowQA.ui.renderResult(flowQA.root,{...flowQA.c.getState(),status:'DEFEAT'},{onNew(){},onLoad(){},onRetrySeed(){}});});await forwardLast('.reward-footer','new-run-result');
-  await page.evaluate(async()=>{const {renderFinalClear}=await import('/src/ui/finale.js');renderFinalClear(flowQA.root,flowQA.c.getState(),{onLobby(){},onSaves(){},onHallOfFame(){},onReplayEnding(){}});});await forwardLast('.reward-footer','finale-hall-of-fame');
+  await page.evaluate(async()=>{const {renderFinalClear}=await import('/src/ui/finale.js');flowQA.actions=[];renderFinalClear(flowQA.root,flowQA.c.getState(),{onLobby(){flowQA.actions.push('lobby');},onSaves(){flowQA.actions.push('save');},onHallOfFame(){flowQA.actions.push('hall');},onReplayEnding(){flowQA.actions.push('replay');}});});
+  const final=page.locator('.reward-footer > button');
+  assert.deepEqual(await final.evaluateAll(ns=>ns.map(n=>n.id)),['finale-hall-of-fame','save-final-clear','replay-ending','finale-lobby']);
+  for(const b of await final.all()){await b.scrollIntoViewIfNeeded();await visibleInViewport(b);await b.click();}
+  assert.deepEqual(await page.evaluate(()=>flowQA.actions),['hall','save','replay','lobby']);
   await page.evaluate(async()=>{const {renderEnding}=await import('/src/ui/ending.js');flowQA.cleanup=renderEnding(flowQA.root,{effectsOff:true,onDone:()=>flowQA.endingDone=true});});await visibleInViewport(page.locator('#skip-ending'));await page.locator('#skip-ending').click();assert.equal(await page.evaluate(()=>flowQA.endingDone),true);report.checks.push({name:'result-final-clear-and-ending-actions',status:'PASS'});
  }
  assert.deepEqual(report.errors,[]);report.status='PASS';console.log(`PASS ${report.geometry.length} preparation geometry states; ${report.checks.length} common-flow groups`);

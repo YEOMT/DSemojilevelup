@@ -37,7 +37,7 @@ export function openTargetGrammar(state,options){
   ...m.topics.map(t=>el('section',{class:'target-topic'},m.topics.length>1&&el('h4',{text:t.label}),
     t.pattern&&el('div',{class:'target-pattern'},...t.pattern.split(' + ').map((text,i)=>el('span',{text:(i?'+ ':'')+text}))),
     t.meaning&&el('p',{class:'target-meaning',text:t.meaning}),t.example&&el('blockquote',{class:'target-example',text:t.example}))),
-  m.conditions.length&&el('section',{class:'target-conditions'},el('h4',{text:'보너스 조건'}),el('p',{text:m.conditions[1]??m.conditions[0]}),
+  m.conditions.length>0&&el('section',{class:'target-conditions'},el('h4',{text:'보너스 조건'}),el('p',{text:m.conditions[1]??m.conditions[0]}),
     el('details',{},el('summary',{text:'자세한 조건'}),...m.conditions.filter((_,i)=>i!==1).map(text=>el('p',{text})),...m.notes.map(text=>el('p',{text}))))
  ],{size:'grammar'});
 }

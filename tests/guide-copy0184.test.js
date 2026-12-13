@@ -42,7 +42,7 @@ test('0.18.4 boss guides omit placeholder states but preserve strict release con
  const deep=structuredClone(getEncounter('stage.final',1,'0.14.0'));
  Object.assign(deep.bossMechanic,{orderedSealTargets:[],activeTask:null,completedRuneSeals:0,sealedRuneInstanceId:null});
  const d=describeBoss(freeze(deep));assert.deepEqual(d.statusLines,[]);
- const text=JSON.stringify(d);assert.match(text,/최대 2개/);assert.match(text,/룬 적용 전 위력이 양수/);assert.match(text,/해방한 공격부터/);assert.match(text,/×1.25를 1회/);assert.match(text,/다음 턴부터 봉인/);assert.match(text,/교환할 수 있습니다/);
+ const text=JSON.stringify(d);assert.match(text,/최대 2개/);assert.match(text,/룬 적용 전 위력이 양수/);assert.match(text,/해방한 공격부터/);assert.match(text,/×1.25를 1회/);assert.match(text,/다음 턴부터 봉인/);assert.match(text,/배치할 수 없지만 버릴 수 있습니다/);
  assert.doesNotMatch(text,/봉인 · 없음|해방 과제 · 없음|전투 시작 후 과제 표시/);
  for(const [stage,index,label]of [['stage.06',4,'코어'],['stage.08',4,'인장'],['stage.10',4,'두 실'],['stage.final',0,'방어막']]){
   const enemy=getEncounter(stage,index,'0.14.0',PLAY_FEEDBACK_POLICY),g=describeBoss(enemy,{preview:true});

@@ -39,7 +39,7 @@ try{
  await page.locator('.header-actions').getByRole('button',{name:'로비',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'로비로',exact:true}).click();
  await page.locator('#open-hall-of-fame').click();await expect(page.locator('.hall-dialog')).toBeVisible();await expect(page.getByRole('button',{name:'전송 다시 시도',exact:true})).toBeVisible();
  assert.equal((await calls()).list,1);await expect(page.locator('#hall-refresh')).toHaveCount(0);
- await page.getByRole('button',{name:'전송 다시 시도',exact:true}).click();await expect(page.locator('.hall-connection')).toHaveText('등록 완료');assert.equal((await calls()).list,1);assert.equal((await calls()).submit,1);
- report.checks.push({name:'lobby-opening-reads-once-and-manual-pending-retry-does-not-reread-board',status:'PASS',calls:await calls()});
+ await page.getByRole('button',{name:'전송 다시 시도',exact:true}).click();await expect(page.locator('.hall-connection')).toHaveText('등록 완료');await expect.poll(async()=>(await calls()).list).toBe(2);assert.equal((await calls()).submit,1);
+ report.checks.push({name:'lobby-opening-reads-once-and-successful-manual-retry-refreshes-board-once',status:'PASS',calls:await calls()});
  assert.deepEqual(report.errors,[]);report.status='PASS';
 }catch(error){report.status='FAIL';report.failure=String(error.stack);process.exitCode=1;}finally{await context.close();await browser.close();await fs.writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));}

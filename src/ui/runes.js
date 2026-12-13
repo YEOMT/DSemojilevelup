@@ -3,7 +3,9 @@ import {bossImage} from './bossAssets.js';
 import {el,button,modal} from './dom.js';
 import {runeForVersion,runesForVersion} from '../data/runes.js';
 import {comboEligibility} from '../engine/comboEligibility.js';
-import {describeRune} from '../engine/runes.js';
+import {describeRune as effectDescription} from '../engine/runes.js';
+import {runeText} from './displayText.js';
+const describeRune=(id,...args)=>runeText(id,effectDescription(id,...args));
 import {installInputGuard,inputRevision} from './inputGuard.js';
 const requiredPack={'rune.svoo':'pack.svoo','rune.past':'pack.time.past','rune.progressive':'pack.time.progressive','rune.svoc':'pack.svoc.basic','rune.presentPerfect':'pack.time.perfect','rune.clauseLink':'pack.clauseLink','rune.infinitive':'pack.infinitive','rune.gerund':'pack.gerund','rune.passive':'pack.passive','rune.relative':'pack.relative','rune.unrealPresent':'pack.corridor'};
 export function runeReadiness(id,run){if(runeForVersion(id,run?.version??'0.10.2')?.group==='UTILITY')return '전투 시작 시 자원에 적용됩니다. 공격 점수 효과가 아닙니다.';return requiredPack[id]&&run&&!comboEligibility(run).unlocks.includes(requiredPack[id])?'아직 해당 문법 보너스가 해금되지 않았습니다. 룬 소유는 유지됩니다.':'문법 조건을 충족한 공격에서 발동합니다.';}
@@ -16,7 +18,7 @@ export function runeCatalogBody(run,unlocks=[]){
     return el('article',{class:'dictionary-entry rune-catalog-entry',dataset:{runeId:r.id,rarity:r.rarity}},
       runeArt(r,{size:'catalog'}),el('h3',{text:r.nameKo}),
       status&&el('p',{class:'rune-ownership',text:status}),
-      el('p',{text:({COMMON:'일반',UNCOMMON:'고급',RARE:'희귀'})[r.rarity]+' · '+r.conditionDescriptionKo}),
+      el('p',{text:({COMMON:'일반',UNCOMMON:'고급',RARE:'희귀'})[r.rarity]+' · '+runeText(r.id,r.conditionDescriptionKo)}),
       ...[1,2,3].map(level=>el('p',{text:`Lv.${level} · ${describeRune(r.id,level,version)}`})),
       el('small',{text:runeReadiness(r.id,run?.eligibility?run:null)}));
   }));
@@ -25,7 +27,7 @@ export function runeCatalog(run){return modal('룬 도감',runeCatalogBody(run),
 export function runeView(instance,{index=0,total=1,onOrder,readonly=false,entry=false,version='0.3.0',run=null}={}){
  const rune=runeForVersion(instance.runeId,version);
  const node=el('div',{class:'rune-slot',dataset:{runeId:rune.id,runeInstanceId:instance.instanceId,runeIndex:String(index),rarity:rune.rarity,level:String(instance.level)},style:`--rune-color:${rune.color}`});
- const info=()=>modal(`${rune.nameKo} · Lv.${instance.level}`,[runeArt(rune,{size:'detail'}),el('p',{text:rune.conditionDescriptionKo}),el('p',{text:runeReadiness(rune.id,run)}),...[1,2,3].map(level=>el('p',{text:`Lv.${level} · ${describeRune(rune.id,level,version)}`}))]);
+ const info=()=>modal(`${rune.nameKo} · Lv.${instance.level}`,[runeArt(rune,{size:'detail'}),el('p',{text:runeText(rune.id,rune.conditionDescriptionKo)}),el('p',{text:runeReadiness(rune.id,run)}),...[1,2,3].map(level=>el('p',{text:`Lv.${level} · ${describeRune(rune.id,level,version)}`}))]);
  const orderToggle=button('',()=>{
   const expanded=!node.classList.contains('rune-order-open');
   node.closest('.rune-panel')?.querySelectorAll('.rune-order-open').forEach(other=>{
