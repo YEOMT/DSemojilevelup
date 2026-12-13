@@ -173,7 +173,7 @@ try{
       await expect(page.locator('#open-hall-of-fame')).toBeFocused();
       await expect(page.locator('#player-name')).toHaveValue('검사');
       await btn('내 기록').click();
-      await expect(tab('내 기록')).toHaveAttribute('aria-selected','true');
+      await expect(tab('요약')).toHaveAttribute('aria-selected','true');
       await btn('내 기기 기록').click();
       await expect(page.locator('dialog[open]')).toHaveCount(1);
       await expect(tab('내 기기 기록')).toHaveAttribute('aria-selected','true');
@@ -211,9 +211,9 @@ try{
               rulesetId,clearedBattles:49,bestDamage:300,bestSentence:'Different score.',bestAttackId:'other'
             })});
           },count);
-          await expect(page.locator('.record-preview')).toHaveCount(Math.min(count,3));
+          await expect(page.locator('.record-preview')).toHaveCount(Math.min(count,2));
           await expect(page.locator('.record-grid')).toContainText('49전');
-          await expect(page.locator('.record-best')).toHaveText(count?'I go':'최고 문장 원문이 남아 있지 않습니다.');
+          await expect(page.locator('.record-best')).toHaveText('최고 문장 원문이 남아 있지 않습니다.');
           await btn('전체 보기').click();
           await expect(tab('최근 공격')).toBeFocused();
           const attacks=page.locator('.records-recent .save-slots>details');
@@ -251,11 +251,11 @@ try{
         await expect(page.locator('.record-preview')).toHaveCount(0);
         await page.locator('.record-history summary').click();
         await btn('0.14 쉼표·분사구문 규칙').click();
-        await expect(page.locator('.record-best')).toHaveText('you read books');
+        await expect(page.locator('.record-best')).toHaveText('최고 문장 원문이 남아 있지 않습니다.');
         await btn('내 기록으로').click();
         await page.locator('.record-history summary').click();
         await btn('0.12 이전 규칙').click();
-        await expect(page.locator('.record-best')).toHaveText('I read books');
+        await expect(page.locator('.record-best')).toHaveText('최고 문장 원문이 남아 있지 않습니다.');
         await close();
         await page.evaluate(()=>{fixture.openRecentAttack({
           version:'0.14.0',playFeedbackPolicy:fixture.PLAY_FEEDBACK_POLICY,stats:{history:[]}

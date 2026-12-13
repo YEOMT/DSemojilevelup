@@ -16,7 +16,7 @@ async function mount(page){
  await page.evaluate(mountCombatQA);
  await page.evaluate(async()=>{
   const {placeAssigned}=await import('/tests/helpers/snow-state.js');
-  const {placeTaskWitness,assignedFinale,enterFinale}=await import('/tests/helpers/finale-state.js');
+  const {placeTaskWitness,assignedFinale,enterFinale,placeExistingText,FINALE_POWER_SENTENCE,finish,checked}=await import('/tests/helpers/finale-state.js');
   const {assignedCorridor}=await import('/tests/helpers/corridor-state.js');
   const {assignedLibrary}=await import('/tests/helpers/library-state.js');
   const {bossReward,chooseEntry}=await import('/tests/helpers/shop-flow-state.js');
@@ -24,6 +24,15 @@ async function mount(page){
   const {renderCombat}=await import('/src/ui/combat.js');
   q.setBoss=(n,setup)=>{
    q.reset();
+   if(n===49){
+    // Resume a previous campaign after earning the seal order in Surface.
+    const {c}=assignedFinale({version:'0.12.1',seed:'finale.linked'});
+    enterFinale(c);
+    for(let i=0;i<2;i++){placeTaskWitness(c);finish(c,checked(c,{type:'SUBMIT'}).resolution);}
+    if(c.getState().status==='BATTLE'){placeExistingText(c,FINALE_POWER_SENTENCE);finish(c,checked(c,{type:'SUBMIT'}).resolution);}
+    checked(c,{type:'NEXT_BATTLE'});
+    q.c=new c.constructor({initialState:c.getState(),profile:c.getProfile()});q.show();return;
+   }
    if(n===48){q.c=assignedFinale().c;enterFinale(q.c);q.show();return;}
    if(n===42&&setup==='lethal'){
     const {c,slots}=assignedLibrary({sentences:['I really like what you really make today.'],polish:3,runes:['rune.longSentence','rune.svo','rune.perfectSentence','rune.polished']});
@@ -32,7 +41,8 @@ async function mount(page){
    if(n===47){
     const policy=q.c.getState().playFeedbackPolicy;
     const sentences=['Seeing you I smile.','I would help you if I had time.','I smile.'];
-    const fixture=assignedCorridor({version:'0.14.0',sentences});
+    const gear=setup==='lethal'?{polish:3,runes:['rune.longSentence','rune.svo','rune.polished','rune.perfectSentence']}:{};
+    const fixture=assignedCorridor({version:'0.14.0',sentences,...gear});
     q.c=fixture.c;q.fateSlots=new Map(sentences.map((text,i)=>[text,fixture.slots[i]]));
     const s=q.c.getState();
     s.playFeedbackPolicy=policy;s.contentManifest.playFeedbackPolicy=policy;
@@ -61,6 +71,7 @@ async function mount(page){
    if(text==='lethal')q.f.assignPiles(q.c,{sentence:q.lethal});
    else if(n===27)placeAssigned(q.c,text);
    else if(text==='witness')placeTaskWitness(q.c);
+   else if(text==='power')placeExistingText(q.c,FINALE_POWER_SENTENCE);
    else if(n===47){
     const sentence=q.fateSlots.get(text.replace(',',''));
     q.f.assignPiles(q.c,{sentence});
@@ -143,15 +154,22 @@ try{
  await set(27);
  const invalid=await hit('as.');
  assert.equal(invalid.loss,0);assert.equal(invalid.fx,0);assert.deepEqual(invalid.at,invalid.before);
- assert.match(invalid.status,/빙결핵 5\/5/);
+ assert.match(invalid.status,/빙결핵 5개 남음/);
  await set(27);
  const frost=await hit('I am as good as you.',{full:true});
- assert.equal(frost.loss,0);assert.match(frost.label,/2개 파괴.*3\/5/);
- assert.match(frost.status,/빙결핵 3\/5/);
+ assert.equal(frost.loss,0);assert.match(frost.label,/2개 파괴 · 3개 남음/);
+ assert.match(frost.status,/빙결핵 3개 남음/);
  assert.equal(frost.at.filter(k=>k==='frost_core').length,frost.before.length===5?3:1);
  await page.setViewportSize({width:1440,height:900});await set(27);
  const wide=await hit('I am as good as you.');
  assert.equal(wide.before.length,5);assert.equal(wide.at.length,3);assert.equal(wide.fx,4);
+ for(const [text,remaining] of [['I need more water.',2],['I am too happy.',1]]){
+  const step=await hit(text);
+  assert.equal(step.status,'빙결핵 '+remaining+'개 남음');assert.equal(step.loss,0);
+ }
+ const lastCore=await hit('I am old enough to read.');
+ assert.equal(lastCore.killed,true);assert.equal(lastCore.status,'격파 완료');
+ assert.deepEqual(lastCore.at,[]);
  await page.setViewportSize({width:1280,height:720});
  await set(37);
  for(const text of ['A child who runs smiles.','I like a book I made.'])assert.ok((await hit(text)).at.includes('dual_seal'));
@@ -203,7 +221,7 @@ try{
  }
  await set(37);await page.evaluate(()=>{const s=q.c.getState();s.combat.enemyState.hp=1;q.c._state=s;q.show();});
  const guard=await hit('I run.');assert.equal(guard.loss,0);assert.ok(guard.pulses);await measure();
- const finalHit=await hit(both);assert.ok(finalHit.killed&&finalHit.release===2);assert.equal(await mantle().count(),0);
+ const finalHit=await hit(both);assert.equal(finalHit.status,'이중 인장 해제 · 격파 완료');assert.ok(finalHit.killed&&finalHit.release===2);assert.equal(await mantle().count(),0);
  page=touch;await page.bringToFront();await page.setViewportSize({width:390,height:690});await set(32);await measure();
  await page.setViewportSize({width:1280,height:720});await measure();
  assert.equal((await hit('I am running.')).release,1);
@@ -230,6 +248,9 @@ try{
  assert.deepEqual(await page.evaluate(()=>q.art()),['grimoire_open']);
  await set(42,'lethal');
  const killed=await hit('lethal');assert.ok(killed.killed&&!killed.end&&!killed.at.length);
+ await set(32);await page.evaluate(()=>{const s=q.c.getState();s.combat.enemyState.hp=1;q.c._state=s;q.show();});
+ const dragon=await hit('I am running.');assert.equal(dragon.killed,true);
+ assert.equal(dragon.status,'검댕 비늘 해제 · 격파 완료');assert.deepEqual(dragon.at,[]);
  await set(47);await capture('47');
  const p='Seeing you, I smile.',c='I would help you if I had time.';
  const first=await hit(p);assert.ok(!first.at.includes('thread_participle')&&first.at.includes('thread_conditional'));
@@ -238,10 +259,20 @@ try{
  await set(47);
  assert.deepEqual((await hit(c)).at.sort(),['foresight_eye','thread_participle']);
  assert.deepEqual((await hit(p)).at,['foresight_eye']);
+ await set(47,'lethal');
+ assert.match((await hit(p)).status,/가정법 실/);
+ const threads=await hit(c);assert.equal(threads.killed,true);assert.deepEqual(threads.at,[]);
+ assert.equal(threads.status,'가정법 실 해제 · 격파 완료');
  await set(48);
  const layer=await hit('witness');assert.equal(layer.at.filter(x=>x==='surface_plate').length,1);
  assert.ok(layer.heal>0);
  const zero=await hit('witness');assert.equal(zero.at.length,0);
+ assert.equal(zero.status,'방어막 해제');
+ const surface=await hit('power');assert.ok(surface.killed);assert.equal(surface.status,'격파 완료');
+ await set(49);
+ const unlock=await hit('witness');assert.match(unlock.status,/다음 턴에 룬 봉인/);
+ const deep=await hit('power');assert.equal(deep.killed,true);
+ assert.equal(deep.status,'격파 완료');assert.deepEqual(deep.at,[]);
  await set(7);const skip=await hit('I give you a book.',{skip:true});assert.equal(skip.play,'FAST_FORWARDED');assert.deepEqual(skip.after,[]);
  await page.route('**/boss/objects/tide_veil.png',r=>r.abort());
  await set(7);await page.waitForFunction(()=>document.querySelector('[data-boss-asset="tide_veil"]')?.style.visibility==='hidden');

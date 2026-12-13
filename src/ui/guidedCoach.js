@@ -2,9 +2,21 @@ import {audio} from '../services/audio.js';
 import {el,button,confirmDialog,modal} from './dom.js';
 import {isGuided,isCombatFirst,tutorialCardId as id,tutorialCommand,tutorialPanel} from '../game/guidedTutorial.js';
 export const GUIDED_TEXT={
-1:'첫 전투는 정해진 카드로 진행하는 조작 연습입니다. 문장을 완성해 적의 체력을 0으로 만들면 승리합니다. 다음 전투부터는 이번 원정의 덱으로 도전합니다.',
-2:'아래 카드를 문장으로 조합합니다. be를 눌러 보세요.',3:'happy를 조합대의 be 뒤로 끌어다 놓으세요. 클릭으로 올려도 됩니다.',4:'올린 happy를 누르면 다시 손패로 돌릴 수 있습니다.',5:'happy를 다시 올려 봅시다.',6:'아직 ‘누가’ 행복한지 나타내는 카드가 없네요. 새 카드를 받아 봅시다.',7:'지금 쓰지 않을 run의 아래쪽 선택 체크를 누르세요.',8:'선택한 만큼 새로 받습니다. 연습에서는 버리기를 한 번 쓸 수 있어요.',9:'주어로 쓸 수 있는 대명사 I가 나왔어요. 올려 보세요.',10:'I를 맨 앞으로 끌어 문장 순서를 바꿔 보세요. 아래 이동 버튼으로도 바꿀 수 있습니다.',11:'이번에는 동사 형태를 바꾸지 않고 제출해 보겠습니다. 점수가 어떻게 달라지는지 보세요.',13:'be의 형태를 고르지 않아 점수가 줄었어요. I와 함께라면 am을 씁니다. 완전한 문장 보너스도 놓쳤네요.',14:'버리거나 공격에 사용한 카드는 버린 카드에 모입니다. 더미를 열고 닫아 보세요.',15:'사전에서 이번 원정에서 만난 단어를 확인해 보세요.',16:'새 카드는 뽑을 카드에서 받습니다. 더미가 비면 버린 카드를 섞습니다. 목록을 열고 닫아 보세요.',17:'단어 뜻이 궁금하면 사전에서 확인하세요. 튜토리얼 단어를 살펴본 뒤 닫아 보세요.',18:'룬을 얻으면 오른쪽 슬롯에 장착되어 추가 힘을 줍니다. 지금은 빈 슬롯입니다.',19:'첫 공격 뒤 he / very / fast 세 장을 받았습니다. 남은 행동은 5턴입니다.',20:'he, very, fast를 차례대로 조합대에 올려 보세요.',21:'버리기를 다 썼다면 한 턴을 준비에 써서 카드를 더 받을 수 있습니다. 조합대의 카드는 남습니다.',22:'새로 받은 run을 he 뒤에 끼워 넣으세요. 아래 삽입 버튼으로도 할 수 있습니다.',23:'run의 형태 버튼을 누르세요. 같은 동사도 문장에 맞는 형태를 고를 수 있어요.',24:'He에 맞게 runs를 골라 보세요. 형태 창을 닫았다면 다시 열 수 있습니다.',25:'He runs very fast를 공격해 보세요. 점수는 제출 뒤에 확인합니다.',26:'사용한 카드의 점수를 먼저 더합니다.',27:'이번에는 형태까지 맞아 완전한 문장 보너스를 받습니다!',28:'문장 구조와 수식의 힘이 더해졌어요. 이 최종 점수로 공격합니다.',30:'공격과 준비는 턴을 사용합니다. 턴 안에 적을 처치하고 남긴 턴은 추가 골드로 받습니다. 이번에는 기본 2 + 남은 3 = 5 골드입니다.',31:'이제 모험이 시작됩니다. 카드를 모으고, 룬을 조합하고, 완전한 문장으로 앞길을 열어 보세요.'};
-const COMPACT_TEXT={1:'카드를 조합하고 두 번 공격하는 전투 연습입니다.',3:'happy를 be 뒤로 드래그하세요. 눌러서 올려도 됩니다.',7:'run 카드 아래의 선택 체크를 누르세요.',8:'1장 버리기를 눌러 run 대신 새 카드를 받으세요.',10:'I를 맨 앞으로 드래그하세요. 이동 버튼도 쓸 수 있습니다.',11:'형태를 바꾸지 않고 공격하여 결과를 확인하세요.',13:'I에는 am이 필요해요. 이번에는 형태 오류로 점수가 줄었습니다.',14:'버린 카드 더미를 열고 닫아 보세요.',16:'뽑을 카드 더미를 열고 닫아 보세요.',17:'사전을 열어 단어 뜻을 살펴본 뒤 닫으세요.',18:'룬은 오른쪽 슬롯에 장착되어 힘을 더합니다.',19:'첫 공격 뒤 he / very / fast를 받았어요. 남은 턴은 5입니다.',20:'he, very, fast를 차례로 조합대에 올리세요.',21:'턴 넘기기를 누르세요. 조합대는 유지하고 새 카드를 받습니다.',22:'run을 he 뒤에 드래그하세요. 삽입 버튼도 쓸 수 있습니다.',23:'run 카드의 형태 버튼을 누르세요.',24:'He에 맞는 runs를 선택하세요.',25:'He runs very fast로 공격하세요.',30:'남긴 3턴과 기본 보상으로 5골드를 받습니다.',31:'연습 완료! 원래 덱으로 모험을 이어갑니다.'};
+ 1:'두 문장을 만들어 공격을 연습하세요.',2:'be 카드를 누르세요.',3:'happy를 be 뒤에 놓으세요.',
+ 4:'조합대의 happy를 눌러 손패로 돌려보내세요.',5:'happy를 다시 올리세요.',6:'주어로 쓸 카드를 새로 받으세요.',
+ 7:'주어가 필요합니다. run 아래의 체크 상자를 누르세요.',8:'‘1장 버리기’를 눌러 새 카드를 받으세요.',
+ 9:'I를 조합대에 올리세요.',10:'I를 맨 앞으로 옮기세요.',11:'이번에는 일부러 be의 형태를 바꾸지 않고 공격하세요.',
+ 13:'주어가 I일 때는 be동사 am을 사용합니다.',
+ 14:'버린 카드 더미를 열고 닫으세요.',15:'사전에서 단어를 확인하세요.',16:'뽑을 카드 더미를 열고 닫으세요.',
+ 17:'사전에서 단어 뜻을 살펴본 뒤 닫으세요.',18:'룬은 장착하면 힘을 더합니다.',19:'첫 공격 뒤 새 카드 세 장을 받았습니다.',
+ 20:'he, very, fast를 차례로 올리세요.',21:'‘턴 넘기기’를 눌러 카드를 더 받으세요. 조합대의 카드는 그대로 남습니다.',
+ 22:'run을 he 뒤에 넣으세요.',23:'run의 형태 버튼을 누르세요.',24:'주어 He에 맞게 runs를 고르세요.',25:'‘공격’을 누르세요.',
+ 26:'사용한 카드의 점수를 더합니다.',27:'완전한 문장 보너스를 받습니다.',28:'문형과 수식 보너스를 더한 위력으로 공격합니다.',
+ 29:'He runs very fast.',30:'남은 턴만큼 추가 골드를 받습니다.',31:'연습을 마쳤습니다. 다음 전투부터 내 덱으로 도전하세요.'
+};
+function correction(){
+ return el('p',{},GUIDED_TEXT[13],' I ',el('b',{class:'guided-am',text:'am'}),' happy.');
+}
 const card=(i,part='.card-body')=>`[data-card-id="${id(i)}"] ${part}`;
 export function targetSelector(run){const s=run.tutorialSession.step;return({1:'.enemy-hp',2:card(0),3:card(1),4:card(1),5:card(1),6:'.hand-cards',7:card(2,'.card-select'),8:'#discard-selected',9:card(6),10:card(6),11:'#attack-submit',13:'.enemy-hp',14:'.pile-discard',15:'[data-overlay=dictionary]' ,16:'.pile-button',17:'[data-overlay=dictionary]',18:'.rune-panel',19:'.turn-count',20:card([7,8,9][run.combat.sentenceSlots.length]??9),21:'.prepare-button',22:card(10),23:card(10,'.form-button'),24:card(10,'.form-button'),25:'#attack-submit',30:'.turn-count',31:'.enemy-hp'})[s]??'.score-stage';}
 /** Position against live DOM geometry; listeners belong to this one rendered cue. */
@@ -55,13 +67,10 @@ export function attachGuidedCoach(root,run,command,{onInterrupt}={}){
  if(s===10)actions.append(button('I를 맨 앞으로 이동',()=>send({type:'REORDER_SENTENCE',cardId:id(6),index:0}),'secondary',{id:'guided-move'}));
  if(s===22)actions.append(button('run을 he 뒤에 삽입',()=>send({type:'ADD_CARD',cardId:id(10),index:1}),'secondary',{id:'guided-insert'}));
  const title=isCombatFirst(run)?(s===1?'전투 연습':s===13?'첫 공격 결과':s===31?'연습 완료':s<=10?'카드 조합과 버리기':s<=20?'문장 공격':s<=24?'턴 넘기기와 형태 선택':'두 번째 공격'):`조작 튜토리얼 · ${s} / 32`;
- const detail=isCombatFirst(run)&&s===20?'he, very, fast를 올려 보세요. 사전과 더미는 필요할 때 자유롭게 볼 수 있습니다.':isCombatFirst(run)&&s===31?'연습 완료! 남긴 턴은 추가 골드가 됩니다. 이제 원래 덱으로 진행하며 룬도 모을 수 있습니다.':GUIDED_TEXT[s]??'공격 결과를 읽어 주세요.';
- const portrait=document.documentElement.dataset.portrait==='true';
- const portraitText={4:'조합대의 happy를 누르면 바로 손패로 돌아옵니다.',10:'I를 맨 앞으로 드래그하거나 아래 이동 버튼을 쓰세요.',22:'run을 he 뒤로 넣으세요. 아래 삽입 버튼도 쓸 수 있습니다.',23:'run 카드 아래의 형태 버튼을 누르세요.',24:'형태 목록에서 runs를 선택하세요.'};
- const text=(portrait?portraitText[s]:null)??COMPACT_TEXT[s]??detail;
- if(text!==detail)actions.append(button('설명',()=>modal(title,el('p',{class:'body-copy',text:detail})),'quiet guided-detail',{'aria-label':'튜토리얼 설명 펼치기'}));
+ const text=GUIDED_TEXT[s]??'공격 결과를 확인하세요.';
+
  if(onInterrupt)actions.append(interruptMenu(onInterrupt));
- const bubble=el('aside',{class:'guided-coach guided-compact','aria-live':'polite',dataset:{tutorialStep:String(s)}},el('div',{class:'guided-copy'},el('strong',{text:title}),el('p',{text})),actions);
+ const bubble=el('aside',{class:'guided-coach guided-compact','aria-live':'polite',dataset:{tutorialStep:String(s)}},el('div',{class:'guided-copy'},el('strong',{text:title}),s===13?correction():el('p',{text})),actions);
  root.append(bubble);const clean=placeCoach(root,bubble,targetSelector(run),[3,10,22].includes(s)?{index:s===10?0:1}:null);return()=>{clean();bubble.remove();};
 }
 export function showScoreGate(root,gate,{confirm,onInterrupt,signal}){
@@ -84,3 +93,62 @@ function interruptMenu(onInterrupt,{scoreGate=false}={}){
 }
 
 export function skipTutorialButton(onInterrupt){return button('튜토리얼 건너뛰기',()=>confirmDialog('튜토리얼을 건너뛰고 일반 전투를 시작할까요?','일반 덱으로 1-1 전투를 시작합니다. 튜토리얼 보상은 지급되지 않습니다.','건너뛰기',()=>onInterrupt('skip')),'quiet',{class:'quiet tutorial-skip',id:'guided-skip'});}
+
+// Presentation owns no game state. Only the controller can acknowledge
+// a legacy explanation or settle the already submitted attack.
+export async function finishGuidedAttack(owner,before,resolution,outcome,{current,replay,interrupt,signal}){
+ const {attackId,scoreTimeline,finalPower,actualHpLoss}=resolution;
+ const pending=()=>{
+  if(!current()||signal.aborted)return null;
+  const s=owner.getState();
+  return s?.runId===before.runId&&s.progress.battleNumber===before.progress.battleNumber&&
+   s.combat?.enemyState.id===before.combat.enemyState.id&&s.combat.phase==='PRESENTING'&&
+   s.tutorialSession?.sessionId===before.tutorialSession.sessionId&&s.tutorialSession.attackId===attackId&&
+   s.combat.pendingAttackId===attackId?s:null;
+ };
+ let s=pending();
+ if(!s)return false;
+ const finish=()=>pending()&&owner.dispatch({type:'FINISH_PRESENTATION',attackId}).ok;
+ if(outcome.status==='FINISHED'&&finish())return true;
+ if(import.meta.env?.DEV)console.warn('Guided attack recovery',outcome.reason??'finish-rejected',attackId);
+ const words=resolution.sentenceSnapshot.orderedTokens.map(t=>t.surface).join(' ');
+ const sentence=words.charAt(0).toUpperCase()+words.slice(1);
+ while((s=pending())){
+  const step=s.tutorialSession.step,gate=[26,27,28].includes(step);
+  const value=step===26?scoreTimeline.filter(e=>e.phase==='CARD_BASE').at(-1)?.after:
+   step===27?scoreTimeline.find(e=>e.phase==='COMPLETE_BONUS')?.after:finalPower;
+  const choice=await new Promise(resolve=>{
+   let locked=false,dialog;
+   const stop=()=>choose('stop');
+   function choose(which){
+    if(locked)return;
+    locked=true;signal.removeEventListener('abort',stop);
+    dialog.close();resolve(which);
+   }
+   const ask=mode=>{
+    const restart=mode==='restart';
+    const panel=dialog.content,original=[...panel.childNodes];
+    const back=button('취소',()=>{panel.replaceChildren(...original);resume.focus();},'secondary');
+    panel.replaceChildren(el('p',{text:restart?'같은 카드로 다시 시작할까요?':'완료나 보상 없이 연습을 끝낼까요?'}),
+     back,button(restart?'다시 시작':'나가기',()=>choose(mode),'primary'));
+    back.focus();
+   };
+   const resume=button(gate?'확인 · 계속':'결과 보고 계속',()=>choose('continue'),'primary',{id:'resume-attack'});
+   dialog=modal('공격 결과가 확정됐습니다.',[
+    el('strong',{text:sentence+'.'}),el('p',{text:'위력 '+finalPower+' · 실제 피해 '+actualHpLoss}),
+    step===12?correction():gate&&el('p',{text:GUIDED_TEXT[step]+' '+value}),
+    el('div',{class:'recovery-actions'},resume,button('다시 재생',()=>choose('replay'),'secondary')),
+    el('div',{class:'recovery-exit'},
+     button('다시 시작',()=>ask('restart'),'quiet'),
+     button('나가기',()=>ask('exit'),'quiet'))
+   ],{closeable:false});
+   signal.addEventListener('abort',stop,{once:true});resume.focus();
+  });
+  if(!pending()||choice==='stop')return false;
+  if(choice!=='continue'){if(choice==='replay')replay();else interrupt(choice);return false;}
+  if(gate){
+   owner.dispatch({...tutorialCommand(s,{type:'TUTORIAL_GATE_ACK',attackId}),cueId:'T'+step});
+  }else if([12,29].includes(step)&&finish())return true;
+ }
+ return false;
+}

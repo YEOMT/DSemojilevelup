@@ -74,7 +74,7 @@ try{
         if(!await entry.count())await menu.click();
         await entry.first().click();
         await expect(page.getByRole('tab',{name:initial})).toHaveAttribute('aria-selected','true');
-        await page.getByRole('tab',{name:'내 기록'}).click();
+        await page.getByRole('tab',{name:'요약'}).click();
         await device.click();
         await expect(page.getByRole('tab',{name:'내 기기 기록'})).toBeVisible();
         await expect(page.getByRole('tab',{name:'공용 랭킹'})).toHaveCount(0);

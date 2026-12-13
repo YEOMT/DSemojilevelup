@@ -3,7 +3,6 @@ import {scoreBalanceForVersion} from '../data/balance.js';
 import {operationSpec} from '../data/operationSpec.js';
 import {cardDefinition,cardKind} from '../data/cardCatalog.js';
 import { registryForVersion, formsForCard, lexemeForCard } from '../data/language/index.js';
-import {runeText} from './displayText.js';
 // Same copy-level provenance as the crystal lock. No inference from the word.
 export function hasFrostCore(instance,combat){
   const enemy=combat?.enemyState,meta=combat?.temporaryCardMeta?.[instance.instanceId];
@@ -23,14 +22,38 @@ export function cardModel(instance, selection = null, context='0.3.0', wordPolis
   const forms = formsForCard(instance,{registry});
   const selectedId = selection?.formId || selection?.selectionId || selection;
   const form = registry.formById[selectedId] || forms.find(f => f.id === lexeme.defaultFormId) || forms[0];
-  return { id: instance.instanceId, version, wordPolishPolicy, cardKind:'WORD', temporary:instance.temporary, frostCore:hasFrostCore(instance,context?.combat), lexemeId: lexeme.id, surface: form?.surface || lexeme.lemma, pos: lexeme.pos, baseScore: wordBaseScore(card,wordPolishPolicy), polish: instance.polishLevel || 0, rarity: card.rarity, glossKo: lexeme.glossKo, formId: form?.id, forms, lexeme, definition: card, secondaryLexemes:(card.secondaryLexemeIds??[]).map(id=>registry.lexemeById[id]) };
+  return { id: instance.instanceId, version, wordPolishPolicy, cardKind:'WORD', temporary:instance.temporary, deer:context?.combat?.enemyState?.bossMechanic?.id==='FROST_CRYSTAL_LOCK', frostCore:hasFrostCore(instance,context?.combat), lexemeId: lexeme.id, surface: form?.surface || lexeme.lemma, pos: lexeme.pos, baseScore: wordBaseScore(card,wordPolishPolicy), polish: instance.polishLevel || 0, rarity: card.rarity, glossKo: lexeme.glossKo, formId: form?.id, forms, lexeme, definition: card, secondaryLexemes:(card.secondaryLexemeIds??[]).map(id=>registry.lexemeById[id]) };
 }
-export function runeDescription(rune, level = 1, version='0.3.0') {
-  if(!Number.isInteger(level)||level<1||level>3)return '지원하지 않는 레벨';
-  const value=rune.levelValues[level-1];
-  if(rune.id==='rune.longSentence')return `유효 카드 5~9장 ×${value.short.num/value.short.den} / 10~${['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?24:16}장 ×${value.long.num/value.long.den}`;
-  return `${runeText(rune.id,rune.displayEffectSummaryKo)} ${typeof value==='object'?`×${value.num/value.den}`:`+${value}`}`;
+const runeConditions={
+ short:'단어 카드 4장 이하로 문장을 만들면',sv:'주절이 1형식이면',svc:'주절이 2형식이면',
+ svo:'주절이 3형식이면',svoo:'주절이 4형식이면',svoc:'주절이 5형식이면',
+ perfectSentence:'단어를 빠짐없이 문법에 맞게 쓰면',adverbs:'수식에 사용한 부사 카드 한 장마다',
+ polished:'문장에 쓰인 연마 카드 한 장마다',openingHand:'전투 시작 시 첫 손패',handSize:'손패 한도',
+ discards:'전투마다 버리기',longSentence:'문장에 쓰인 카드',past:'과거 시제를 사용하면',
+ progressive:'진행형을 사용하면',presentPerfect:'현재완료를 사용하면',clauseLink:'접속사로 두 절을 연결하면',
+ infinitive:'to부정사를 사용하면',gerund:'동명사를 사용하면',passive:'수동태를 사용하면',
+ relative:'주격 또는 목적격 관계절로 명사를 꾸미면',unrealPresent:'가정법 과거로 조건과 결과를 나타내면'
+};
+export function runeCondition(rune){
+ return runeConditions[rune.id.slice(5)]??rune.displayEffectSummaryKo;
 }
+export function runeValue(rune,level,version){
+ const value=rune.levelValues[level-1],times=r=>'×'+r.num/r.den;
+ if(rune.id==='rune.longSentence'){
+  const max=['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?24:16;
+  return '5~9장 '+times(value.short)+' · 10~'+max+'장 '+times(value.long);
+ }
+ const unit=rune.id==='rune.discards'?'회':['rune.openingHand','rune.handSize'].includes(rune.id)?'장':'점';
+ return typeof value==='object'?times(value):'+'+value+unit;
+}
+export function runeDescription(rune,level=1,version='0.3.0'){
+ if(!Number.isInteger(level)||level<1||level>3)return '지원하지 않는 레벨';
+ return runeCondition(rune)+' '+runeValue(rune,level,version);
+}
+export function runeUpgrade(rune,from,to,version){
+ return 'Lv.'+from+' → Lv.'+to+' · '+runeValue(rune,from,version)+' → '+runeValue(rune,to,version);
+}
+
 
 /** Display wording is derived from the same versioned effect as execution. */
 export function operationText(model){

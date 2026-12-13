@@ -43,15 +43,15 @@ try{
   const layouts=[];
   async function inspect(stage){
    const result=await page.evaluate(()=>{
-    const box=n=>n.getBoundingClientRect(),button=document.querySelector('#discard-selected'),dock=box(document.querySelector('.hand-section'));
+    const box=n=>n.getBoundingClientRect(),button=document.querySelector('#discard-selected'),attack=box(document.querySelector('#attack-submit')),dock=box(document.querySelector('.hand-section'));
     const b=box(button),row=box(document.querySelector('.hand-page-row')),first=box(document.querySelector('.hand-cards>.word-card:not([hidden])'));
-    const targets=[...document.querySelectorAll('.exchange-actions button,.card-pager button,.comma-tool,.pile-button,#attack-submit,.prepare-button')].filter(n=>box(n).width);
+    const targets=[...document.querySelectorAll('#discard-selected,.portrait-discard-cancel,.card-pager button,.comma-tool,.pile-button,#attack-submit,.prepare-button')].filter(n=>box(n).width);
     const misses=targets.filter(n=>{const r=box(n);return !n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
     const overlaps=targets.filter((n,i)=>targets.slice(i+1).some(other=>{const a=box(n),b=box(other);return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}));
-    return {center:b.x+b.width/2,error:Math.abs(b.x+b.width/2-dock.x-dock.width/2),height:b.height,font:parseFloat(getComputedStyle(button).fontSize),
+    return {center:b.x+b.width/2,error:Math.abs(attack.x+attack.width/2-innerWidth/2),height:b.height,font:parseFloat(getComputedStyle(button).fontSize),
       row:row.y,card:first.y,hand:dock.y,misses:misses.map(n=>n.textContent),overlaps:overlaps.map(n=>n.textContent)};
    });
-   assert.ok(result.error<=1,stage+' centers the discard button itself');
+   assert.ok(result.error<=1,stage+' keeps the central attack button between pass and discard');
    assert.deepEqual(result.misses,[],stage+' hit targets');assert.deepEqual(result.overlaps,[],stage+' controls cannot overlap');
    assert.ok(result.font>=12);assert.ok(result.height>=(handheld?(width<height?40:visibleHeight<=310?32:34):30));
    if(layouts.length)for(const key of ['center','row','card','hand'])assert.ok(Math.abs(layouts[0][key]-result[key])<=1,stage+' keeps '+key+' still');
@@ -59,7 +59,7 @@ try{
   }
   const layoutBefore=await page.locator('.hand-page-row').boundingBox();
   await inspect('idle');
-  if(!handheld)await expect(page.locator('#discard-selected')).toBeDisabled();
+  await expect(page.locator('#discard-selected')).toBeEnabled();
   await firstCheck.click();await expect(page.locator('#discard-selected')).toHaveText('1장 버리기');
   await inspect('checked');
   const rowSelected=await page.locator('.hand-page-row').boundingBox();
@@ -94,7 +94,7 @@ try{
   await page.keyboard.press('Escape');await expect(page.locator('.hand-cards>.selected')).toHaveCount(0);
   if(handheld){
    await page.locator('#discard-selected').tap();
-   await expect(page.locator('#discard-selected')).toHaveText('버릴 카드 선택');
+   await expect(page.locator('#discard-selected')).toHaveText('카드 버리기');
    await expect(page.locator('#discard-selected')).toBeDisabled();
    await expect(page.locator('.portrait-discard-cancel')).toBeVisible();
    await expect(page.locator('#attack-submit')).toBeDisabled();await expect(page.locator('.prepare-button')).toBeDisabled();
@@ -107,8 +107,8 @@ try{
    assert.equal(await page.evaluate(()=>JSON.stringify(q.c.getState())),unchanged,'selection mode drag does not commit an ADD');
    await page.keyboard.press('Escape');await page.locator('#discard-selected').click();
    await body.click();assert.equal(await page.locator('.hand-cards>.selected').count(),1,'mobile body tap selects only');
-   await body.tap();await expect(page.locator('#discard-selected')).toHaveText('버릴 카드 선택');
-   await expect(page.locator('.portrait-discard-cancel')).toBeVisible();
+   await body.tap();await expect(page.locator('#discard-selected')).toHaveText('카드 버리기');
+   await expect(page.locator('.portrait-discard-cancel')).toBeHidden();await expect(page.locator('.prepare-button')).toBeEnabled();
    assert.equal(await page.evaluate(()=>JSON.stringify(q.c.getState())),unchanged,'last deselection does not use a card');
    await page.keyboard.press('Escape');
    await page.evaluate(()=>{const id=q.f.grantOperation(q.c,'supply');const s=q.c.getState();s.combat.drawIds=s.combat.drawIds.filter(x=>x!==id);const moved=s.combat.handIds.pop();s.combat.drawIds.push(moved);s.combat.handIds.unshift(id);q.c._state=s;q.show();});
@@ -119,6 +119,9 @@ try{
    const beforeOperation=await page.evaluate(()=>JSON.stringify(q.c.getState()));await operation.locator('.operation-use').click();
    await expect(operation).toHaveClass(/selected/);assert.equal(await page.evaluate(()=>JSON.stringify(q.c.getState())),beforeOperation,'operation use is selection only in discard mode');
    await operation.locator('.card-body').press('Enter');await expect(operation).not.toHaveClass(/selected/);
+   // Deselecting the last card now exits discard mode. Re-enter before checking Space.
+   await expect(page.locator('.portrait-discard-cancel')).toBeHidden();
+   await page.locator('#discard-selected').click();
    await operation.locator('.card-body').press('Space');await expect(operation).toHaveClass(/selected/);
    await expect(page.locator('dialog[open]')).toHaveCount(0);assert.equal(await page.evaluate(()=>JSON.stringify(q.c.getState())),beforeOperation,'operation keyboard selects without detail/use');
    await page.keyboard.press('Escape');

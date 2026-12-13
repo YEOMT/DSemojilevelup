@@ -44,9 +44,9 @@ try{
  });
  await check('mobile-24-boundaries-and-cancellation',async()=>{
   await boot(true);await page.evaluate(()=>q.assigned(Array.from({length:12},()=>['I','go']).flat().join(' '),0));await settle();let s=await state();assert.equal(s.combat.sentenceSlots.length,24);
-  const geometry=await page.locator('.combat-sentence .word-card').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.cardId,x:r.x,y:r.y,w:r.width,h:r.height};}));const rows=[...new Set(geometry.map(x=>Math.round(x.y)))];assert.equal(rows.length,3);for(const y of rows)assert.equal(geometry.filter(x=>Math.round(x.y)===y).length,8);
-  await placeAt(7);await expect(marker()).toHaveCount(1);assert.equal(await marker().evaluate(n=>n.parentElement.dataset.cardId),s.combat.sentenceSlots[7].cardInstanceId);
-  const box=await marker().boundingBox(),left=await card(7).boundingBox(),next=await card(8).boundingBox();assert.ok(box.x>=left.x+left.width-1);assert.ok(box.y<next.y);assert.equal((await state()).combat.sentenceSlots.length,24);
+  const geometry=await page.locator('.combat-sentence .word-card').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return{id:n.dataset.cardId,x:r.x,y:r.y,w:r.width,h:r.height};}));const rows=[...new Set(geometry.map(x=>Math.round(x.y)))];assert.equal(rows.length,3);assert.deepEqual(rows.map(y=>geometry.filter(x=>Math.round(x.y)===y).length),[10,10,4]);
+  await placeAt(9);await expect(marker()).toHaveCount(1);assert.equal(await marker().evaluate(n=>n.parentElement.dataset.cardId),s.combat.sentenceSlots[9].cardInstanceId);
+  const box=await marker().boundingBox(),left=await card(9).boundingBox(),next=await card(10).boundingBox();assert.ok(box.x>=left.x+left.width-1);assert.ok(box.y<next.y);assert.equal((await state()).combat.sentenceSlots.length,24);
   await page.locator('.comma-tool').click();await page.getByRole('button',{name:'위치 목록',exact:true}).click();await page.getByRole('button',{name:'문장 맨 앞',exact:true}).click();assert.equal((await state()).combat.punctuation.comma.afterCardInstanceId,null);await expect(marker()).toHaveClass(/comma-before/);
   await page.locator('.comma-tool').click();await page.getByRole('button',{name:'회수',exact:true}).click();await page.getByRole('button',{name:'문장 뒷부분 보기',exact:true}).click();await settle();await placeAt(23);assert.equal((await state()).combat.punctuation.comma.afterCardInstanceId,s.combat.sentenceSlots[23].cardInstanceId);
   await page.locator('.comma-tool').click();await page.getByRole('button',{name:'취소',exact:true}).click();await card(23).locator('.form-button').click();await page.getByRole('button',{name:/형태 went/}).click();assert.equal((await state()).combat.punctuation.comma.afterCardInstanceId,s.combat.sentenceSlots[23].cardInstanceId);
@@ -68,7 +68,7 @@ try{
   const positions=await page.locator('.combat-sentence .word-card').evaluateAll(ns=>ns.map(n=>Math.round(n.getBoundingClientRect().y)));assert.equal(new Set(positions).size,2);for(const y of new Set(positions))assert.equal(positions.filter(n=>n===y).length,12);
   const before=await state();await page.getByRole('button',{name:'전체화면 전환',exact:true}).click();await page.waitForFunction(()=>!!document.fullscreenElement);await settle();assert.deepEqual(await state(),before);
   const start=await pos(page.locator('.comma-tool')),end=await card(1).boundingBox();await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x+end.width-2,end.y+12,{steps:12});assert.equal(await page.locator('.comma-ghost').evaluate(n=>n.parentElement===document.fullscreenElement),true);await page.mouse.up();await settle();await expect(marker()).toHaveCount(1);assert.equal((await state()).combat.punctuation.comma.afterCardInstanceId,before.combat.sentenceSlots[1].cardInstanceId);
-  await page.getByRole('button',{name:'전체화면 전환',exact:true}).click();await page.waitForFunction(()=>!document.fullscreenElement);
+  await page.getByRole('button',{name:'전체화면 종료',exact:true}).click();await page.waitForFunction(()=>!document.fullscreenElement);
   return{anchorFollowsReorder:true,swapKeepsBoundary:true,returnRetrievesMarker:true,rows:[12,12],fullscreenDragHost:true};
  });
 }finally{await context?.close();await browser.close();await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));}

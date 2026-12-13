@@ -6,7 +6,7 @@ import {fullscreenButton, appInstallButton} from './immersive.js';
 import {applyStageTheme} from './theme.js';
 import { el, button, modal, heading } from './dom.js';
 import './hallOfFame.css';
-export function renderLobby(root,{profiles=[],activeProfile,onStart,onLoad,onProfile,onCreateProfile,onSandbox,onSettings,onRecords,onHallOfFame,hall,hasSaves}={}){
+export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfile,onStart,onLoad,onProfile,onCreateProfile,onSandbox,onSettings,onRecords,onHallOfFame,hall,hasSaves}={}){
   applyStageTheme(null);
   const nameInput=el('input',{id:'player-name',type:'text',maxLength:24,placeholder:'이름을 입력하세요',value:activeProfile?.displayName||'',readOnly:!!activeProfile?.displayName?.trim(),'aria-label':'플레이어 이름',autocomplete:'off'});
   const vocabularyModes=[['BEGINNER','초급'],['STANDARD','중급'],['ADVANCED','고급'],['FREE','자유']];
@@ -22,14 +22,15 @@ export function renderLobby(root,{profiles=[],activeProfile,onStart,onLoad,onPro
   const note=el('small',{id:'share-notice','aria-live':'polite'});
   const sharing=hall?.configured&&el('div',{class:'hall-choice'},
     el('label',{},publish,'공용 랭킹 참여'),
-    el('small',{text:'원정이 끝나면 이름·클리어 전투 수·최고 위력이 공개될 수 있어요.'}),note);
+    note);
   const start=el('button',{type:'submit',class:'primary start-button',id:'start-run',text:'원정 시작하기 →'});
   let touched=false,failed=false,initial,waiting=false;
   const id=activeProfile?.playerId;
   function notice(){
-    note.textContent=failed?'참여 설정을 확인하지 못해요. 이 기기에만 기록돼요.':
-      !publish.checked?'이 기기에만 기록돼요. 이미 공개된 기록은 남아요.':
-      touched?'다음 개인 최고 기록부터 참여해요.':'';
+    note.textContent=!storageAvailable?'이 기기에 저장할 수 없습니다. 현재 화면에서만 기록을 확인할 수 있습니다.':
+      failed?'참여 설정을 확인하지 못해 이 기기에만 기록합니다.':
+      !publish.checked?'새 기록은 이 기기에만 남습니다. 이미 공개된 기록은 유지됩니다.':
+      '원정이 끝나면 이름, 클리어 전투 수, 최고 위력이 공개될 수 있습니다.'+(touched&&id?' 다음 개인 최고 기록부터 참여합니다.':'');
     note.hidden=!note.textContent;
   }
   async function syncChoice(write){
@@ -62,7 +63,7 @@ export function renderLobby(root,{profiles=[],activeProfile,onStart,onLoad,onPro
     start,
     load,
     onHallOfFame&&button('명예의 전당',onHallOfFame,'secondary full-width hall-open-button',{id:'open-hall-of-fame'}),
-    el('p',{class:'local-note',text:'이 기기에 기록되는 개인 원정 · 계정 없이 플레이'})));
+    !sharing&&!storageAvailable?el('p',{class:'local-note',text:'기기 저장을 사용할 수 없습니다.'}):null));
   const preview=el('div',{class:'hero-card-fan','aria-hidden':'true'},[['I','대명사','PRONOUN'],['make','동사','VERB'],['stories','명사','NOUN']].map(([word,pos,type],i)=>el('div',{class:`hero-word-card pos-${type} fan-${i}`},el('span',{text:pos}),el('strong',{text:word}),el('small',{text:'10  ◇'}))));
   const header=el('header',{class:'topbar lobby-topbar'},
     el('a',{class:'brand-small',href:'#lobby',text:'SYNTAX ATLAS'}),
@@ -71,7 +72,7 @@ export function renderLobby(root,{profiles=[],activeProfile,onStart,onLoad,onPro
   const regions=el('div',{class:'chapter-preview region-summary',role:'img','aria-label':'11개 지역, 50번의 전투'},
     '11 REGIONS　',el('span',{text:'✦'}),'　50 BATTLES');
   root.replaceChildren(header,
-    el('main',{class:'lobby'},el('section',{class:'hero'},el('div',{class:'eyebrow hero-eyebrow'},el('span',{class:'tiny-diamond'}),'SENTENCE BECOMES POWER'),el('h1',{},'Syntax',el('br'),el('span',{text:'Atlas'})),el('p',{class:'hero-description',text:'영단어 문장 조합 덱빌딩'}),preview,
+    el('main',{class:'lobby'},el('section',{class:'hero'},el('div',{class:'eyebrow hero-eyebrow'},el('span',{class:'tiny-diamond'}),'SENTENCE BECOMES POWER'),el('h1',{},'Syntax',el('br'),el('span',{text:'Atlas'})),el('p',{class:'hero-description',text:'단어 카드로 영어 문장을 만들어 몬스터를 쓰러뜨리세요.'}),preview,
     regions),setup),
     el('footer',{class:'lobby-footer',lang:'en'},
       el('span',{class:'lobby-slogan',text:'Every world begins with a word.'}),

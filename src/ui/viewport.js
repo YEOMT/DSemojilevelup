@@ -19,7 +19,7 @@ export function handPageForLayout({cardIds,memory,preserveAnchor=true,...geometr
  }
  return view;
 }
-export function portraitHandCapacity(width,gap=4,minCardWidth=0){return width<334||(width-gap*5)/6<minCardWidth?5:6;}
+export function portraitHandCapacity(width,gap=4,minCardWidth=0){return width<306||(width-gap*5)/6<minCardWidth?5:6;}
 /** Landscape gets ten readable cards; narrow screens retain real pagination. */
 export function landscapeHandCapacity(width,gap=4,minCardWidth=0){return Math.max(1,Math.min(10,Math.floor((width+gap)/(Math.max(60,minCardWidth)+gap))));}
 export function cardPager(zone,{label,title,selected=()=>0,pageSize=14,memory={page:0}}={}){
@@ -75,6 +75,9 @@ export function shopViewport(main){
  content.append(...main.querySelectorAll(':scope > .shop-boss-hint,:scope > .shop-equipped,:scope > .entry-grant'));notices.append(summary,content);zone.before(notices);
  let page=0;const nav=document.createElement('nav'),status=document.createElement('span');nav.className='shop-pager';nav.setAttribute('aria-label','상점 상품 페이지');status.setAttribute('aria-live','polite');
  const prev=button('이전 상품',()=>{page--;update();},'quiet'),next=button('다음 상품',()=>{page++;update();},'quiet');nav.append(prev,status,next);zone.after(nav);
+ const shelves=document.createElement('div');shelves.className='shop-shelves';
+ main.querySelector('.shop-footer').before(shelves);
+ shelves.append(zone,nav,main.querySelector('.shop-services'),notices);
  const update=()=>{
    const items = [...zone.children];
    const width = main.clientWidth;
@@ -85,7 +88,8 @@ export function shopViewport(main){
    items.forEach((item,i) => { item.hidden = i < page * size || i >= (page + 1) * size; });
    zone.style.setProperty('--shop-columns',String(size));
    nav.hidden = pages === 1;
-   status.textContent = `상품 ${page + 1}/${pages} · 전체 ${items.length}개`;
+   const first=page*size+1,last=Math.min(first+size-1,items.length);
+   status.textContent=pages===1?'':'상품 '+first+(last===first?'':'~'+last)+' / '+items.length;
    prev.disabled = page === 0;
    next.disabled = page === pages - 1;
  };

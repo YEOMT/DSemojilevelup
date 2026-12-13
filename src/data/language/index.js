@@ -176,7 +176,12 @@ export function languageVersionFor(value) {
  if(value.vocabularyPolicy!==undefined&&value.vocabularyPolicy!=='vocabulary.0.19.0')throw new TypeError('Unsupported vocabulary policy');
  return value.vocabularyPolicy==='vocabulary.0.19.0'?'0.19.0':value.version;
 }
-export function registryForVersion(value) { const version=languageVersionFor(value);return version==='0.19.0'?vocabulary019Registry:version==='0.14.0'?clause014Registry:version==='0.12.1'?polish0121Registry:version==='0.12.0'?learning012Registry:version==='0.11.0'?currentSubmissionRegistry:version==='0.10.2'?recoveryRegistry:['0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1'].includes(version)?campaign010Registry:version==='0.9.0'?campaign09Registry:['0.1.0','0.1.1'].includes(version)?legacyRegistry:version==='0.2.0'?campaign02Registry:version==='0.2.1'?campaign021Registry:version==='0.2.2'?campaign022Registry:version==='0.3.0'?campaign03Registry:version==='0.4.0'?campaign04Registry:['0.5.0','0.5.1'].includes(version)?campaign05Registry:version==='0.6.0'?campaign06Registry:version==='0.6.1'?campaign061Registry:version==='0.7.0'?campaign07Registry:['0.8.0','0.8.1'].includes(version)?campaign08Registry:version===undefined?registry:(()=>{throw new TypeError('Unsupported language version: '+version);})(); }
+// Keep historical receipt validation on the vocabulary registry used at submission.
+const causativeRegistry=freeze({...vocabulary019Registry,causativeBarePolicy:true});
+export function registryForVersion(value) {
+ const version=languageVersionFor(value);
+ if(version==='0.19.0'&&value?.contentManifest?.causativeBarePolicy===true)return causativeRegistry;
+ return version==='0.19.0'?vocabulary019Registry:version==='0.14.0'?clause014Registry:version==='0.12.1'?polish0121Registry:version==='0.12.0'?learning012Registry:version==='0.11.0'?currentSubmissionRegistry:version==='0.10.2'?recoveryRegistry:['0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1'].includes(version)?campaign010Registry:version==='0.9.0'?campaign09Registry:['0.1.0','0.1.1'].includes(version)?legacyRegistry:version==='0.2.0'?campaign02Registry:version==='0.2.1'?campaign021Registry:version==='0.2.2'?campaign022Registry:version==='0.3.0'?campaign03Registry:version==='0.4.0'?campaign04Registry:['0.5.0','0.5.1'].includes(version)?campaign05Registry:version==='0.6.0'?campaign06Registry:version==='0.6.1'?campaign061Registry:version==='0.7.0'?campaign07Registry:['0.8.0','0.8.1'].includes(version)?campaign08Registry:version===undefined?registry:(()=>{throw new TypeError('Unsupported language version: '+version);})(); }
 
 /** Resolve a definition, instance, or definition ID to its registered Lexeme. */
 export function lexemeForCard(card, registry=languageRegistry) {

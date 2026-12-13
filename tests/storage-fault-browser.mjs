@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = resolve(import.meta.dirname, '..');
-const evidenceDir = resolve(root, 'docs/evidence-0.1.1');
+const evidenceDir = resolve(root, process.env.SB_STORAGE_FAULT_OUT||'docs/evidence-0.1.1');
 await mkdir(evidenceDir, { recursive: true });
 const server = createServer(async (req, res) => {
   try {
@@ -16,7 +16,13 @@ const server = createServer(async (req, res) => {
       res.end('<!doctype html><html lang="ko"><meta charset="utf-8"><title>Storage fault harness</title><link rel="stylesheet" href="/src/ui/styles.css"><body><main id="app">실제 IndexedDB 오류 복구 검사</main></body></html>');
       return;
     }
-    if (!path.startsWith('/src/') || path.includes('..')) throw Error('Unavailable test path');
+    if ((!path.startsWith('/src/') && !path.startsWith('/shared/')) || path.includes('..')) throw Error('Unavailable test path');
+    // Bare HTTP needs the stylesheet link that Vite normally adds for side-effect imports.
+    if (path.endsWith('.css') && req.headers['sec-fetch-dest']==='script') {
+      res.setHeader('Content-Type','text/javascript');
+      res.end("const css=document.createElement('link');css.rel='stylesheet';css.href=import.meta.url;document.head.append(css);");
+      return;
+    }
     res.setHeader('Content-Type', path.endsWith('.css') ? 'text/css' : 'text/javascript');
     res.end(await readFile(resolve(root, `.${path}`)));
   } catch { res.statusCode = 404; res.end(); }
@@ -72,13 +78,25 @@ try {
     window.faultTrace = [];
     window.saveAttempts = [];
     window.loadCallbackCount = 0;
+    // Overwrite installs onabort before the conditional read resolves. Subscribe
+    // when the transaction is created, so a later microtask cannot precede our
+    // observation of the native event. Only the transaction receiving the fault counts.
+    let faultTransaction;
+    const transactionFor=store.db.transaction.bind(store.db);
+    store.db.transaction=(...args)=>{
+      const tx=transactionFor(...args);
+      if (faultArmed && tx.mode==='readwrite' && tx.objectStoreNames.contains('slots')) {
+        tx.addEventListener('abort',()=>{if(tx===faultTransaction)faultTrace.push({event:'TRANSACTION_ABORT'});});
+      }
+      return tx;
+    };
     IDBObjectStore.prototype.put = function (...args) {
       const request = nativePut.apply(this, args);
       if (this.name === 'slots' && faultArmed) {
         faultArmed = false;
         const transaction = this.transaction;
         transaction.addEventListener('complete', () => faultTrace.push({ event: 'TRANSACTION_COMPLETE_UNEXPECTED' }));
-        transaction.addEventListener('abort', () => faultTrace.push({ event: 'TRANSACTION_ABORT' }));
+        faultTransaction = transaction;
         request.addEventListener('success', () => {
           faultTrace.push({ event: 'REQUEST_SUCCESS', savePromiseState: saveAttempts.at(-1)?.status ?? 'unknown' });
           transaction.abort();
@@ -100,6 +118,7 @@ try {
   const saveButton = page.getByRole('button', { name: '슬롯 1 저장', exact: true });
   await page.waitForFunction(() => !document.querySelector('[aria-label="슬롯 1 저장"]').disabled);
   await saveButton.click();
+  await page.getByRole('button',{name:'덮어 저장',exact:true}).click();
   await page.waitForFunction(() => document.querySelector('.dialog-body [role="status"]').textContent.includes('완료하지 못했습니다'));
   const abort = await page.evaluate(async () => ({
     faultTrace, saveAttempts, rowUnchanged: JSON.stringify(await readRawSlot()) === JSON.stringify(originalRow),
@@ -119,6 +138,7 @@ try {
 
   // Disarmed fault: the same visible button now performs a real committed overwrite.
   await saveButton.click();
+  await page.getByRole('button',{name:'덮어 저장',exact:true}).click();
   await page.waitForFunction(() => document.querySelector('.dialog-body [role="status"]').textContent.includes('저장했습니다'));
   const retry = await page.evaluate(async () => {
     const row = await readRawSlot(); window.validRow = structuredClone(row);

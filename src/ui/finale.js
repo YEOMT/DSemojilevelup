@@ -134,7 +134,7 @@ export function renderFinalClear(root,state,{onLobby,onSaves,onLeaderboard,onHal
   const clear=isFinalEndingResult(state);
   // Archiving the completed run and keeping the local ranking are separate writes.
   const localStatus=localSaved
-    ? (sessionOnly?'기기에 보관됨 · 기기 랭킹은 이번 세션에만 보관':'기기에 보관됨')
+    ? (sessionOnly?'이 기기에 기록이 자동 저장됐습니다. 기기 랭킹은 이번 세션에만 보관합니다.':'이 기기에 기록이 자동 저장됐습니다.')
     : (sessionOnly?'이번 세션에만 보관 중':'기기 저장이 확인되지 않았습니다.');
   const sentence=best&&bestSentence(best.sentenceText);
   const header=el('header',{class:'finale-result-header'},
@@ -146,7 +146,7 @@ export function renderFinalClear(root,state,{onLobby,onSaves,onLeaderboard,onHal
     el('h2',{text:'YOUR BEST SENTENCE'}),
     best?[sentence.row,el('strong',{class:'finale-best-power',text:best.finalPower.toLocaleString()}),
       el('small',{text:`${stageDisplayName(STAGE_BY_ID[best.stageId]??{id:best.stageId})||best.stageId} · ${best.battleNumber}번째 전투`})]
-      :el('p',{text:'보존된 실제 최고 문장 기록이 없습니다.'}));
+      :el('p',{text:'최고 문장 기록이 없습니다.'}));
   const status=el('div',{class:'finale-save-state',role:'status'},
     el('span',{class:'finale-local-status',text:localStatus}),
     el('span',{class:qa?'finale-registration':'finale-registration finale-registration-status',id:'finale-registration',text:qa?'QA 기록은 공용 랭킹에 등록하지 않습니다.':registrationStatus||'공용 명예의 전당 미연결'}),
@@ -157,7 +157,7 @@ export function renderFinalClear(root,state,{onLobby,onSaves,onLeaderboard,onHal
   }
   const actions=el('div',{class:'reward-footer flow-actions'},
     onHallOfFame?button('명예의 전당으로 →',onHallOfFame,'primary',{id:'finale-hall-of-fame'}):onLeaderboard&&button(LOCAL_LEADERBOARD_LABEL,onLeaderboard,'primary',{id:'finale-leaderboard'}),
-    action('save-final-clear','완료 상태 저장','저장',onSaves),
+    action('save-final-clear','슬롯에 저장','슬롯에 저장',onSaves),
     action('replay-ending','엔딩 다시보기','다시보기',onReplayEnding),
     action('finale-lobby','메인 화면으로','메인으로',onLobby));
   const panel=el('section',{class:'finale-result-panel'},el('div',{class:'finale-result-body'},header,record,status),actions);

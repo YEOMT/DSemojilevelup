@@ -8,7 +8,7 @@ export function bossFeedback(r){
   case 'SVOO_VEIL':
   case 'CLAUSE_LINK_SHIELD':
   case 'EMBER_SCALE_SHIELD':{
-   const label={SVOO_VEIL:'보호 장막',CLAUSE_LINK_SHIELD:'연결의 보호막',EMBER_SCALE_SHIELD:'검댕 비늘'}[id];
+   const label={SVOO_VEIL:'보호 장막',CLAUSE_LINK_SHIELD:'연결 보호막',EMBER_SCALE_SHIELD:'검댕 비늘'}[id];
    dedicated=!!before.active;
    if(before.active&&!after.active)progress=label+' 해제';
    break;
@@ -17,14 +17,14 @@ export function bossFeedback(r){
    dedicated=before.crystalsRemaining>0;
    const n=r.frostCrystalResult?.brokenCrystalCount,remaining=after.crystalsRemaining;
    if(n>0&&before.crystalsRemaining-remaining===n)
-    progress=`빙결핵 ${n}개 파괴 · `+(remaining?`${remaining}/5 남음`:r.killed?'모두 파괴':'격파 가능');
+    progress=r.killed?'격파 완료':remaining?`빙결핵 ${n}개 파괴 · ${remaining}개 남음`:'빙결핵을 모두 파괴했습니다.';
    if(remaining)guard='빙결핵';
    break;
   }
   case 'DUAL_RELATIVE_SEAL':
    dedicated=!before.unlocked;
-   if(!before.unlocked&&after.unlocked)progress='이중 연결 인장 해제';
-   if(!after.unlocked)guard='이중 연결 인장';
+   if(!before.unlocked&&after.unlocked)progress='이중 인장 해제';
+   if(!after.unlocked)guard='이중 인장';
    break;
   case 'FATE_FORESIGHT':
   case 'FATE_CLAUSE_THREADS':
@@ -47,8 +47,8 @@ export function bossFeedback(r){
    break;
   default:return null;
  }
- const protection=guard&&r.preventedDamage>0?`${guard} · HP 1 보호 · 막힌 피해 ${r.preventedDamage}`:'';
- const label=blocked?'예견 · 같은 주절 문형, 피해 0':progress||protection;
+ const protection=guard&&r.preventedDamage>0?`${guard} · 막힌 피해 ${r.preventedDamage}`:'';
+ const label=blocked?'같은 문형을 예견했습니다. 주절의 형식을 바꾸세요.':progress||protection;
  return {label,progress,blocked,dedicated,protection};
 }
 

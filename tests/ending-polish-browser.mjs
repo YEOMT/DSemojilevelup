@@ -113,7 +113,7 @@ async function result(page,width,height){
   await expect(page.locator('.finale-local-status')).toHaveText('이번 세션에만 보관 중');
   await expect(page.locator('#retry-ending-save')).toHaveCount(1);
   await page.evaluate(text=>endingQA.result(text,'여행자',false,true,true),sentences[0]);
-  await expect(page.locator('.finale-local-status')).toHaveText('기기에 보관됨 · 기기 랭킹은 이번 세션에만 보관');
+  await expect(page.locator('.finale-local-status')).toHaveText('이 기기에 기록이 자동 저장됐습니다. 기기 랭킹은 이번 세션에만 보관합니다.');
   await expect(page.locator('#retry-ending-save')).toHaveCount(0);
 }
 

@@ -12,7 +12,7 @@ import {installOrientationGate} from './ui/orientation.js';
 import {installViewport,syncFullscreenButtons} from './ui/viewport.js';
 import {presentOperation} from './ui/operationPresentation.js';
 import {isGuided,isCombatFirst,tutorialCommand,tutorialPanel} from './game/guidedTutorial.js';
-import {attachGuidedCoach,showScoreGate,skipTutorialButton} from './ui/guidedCoach.js';
+import {finishGuidedAttack,attachGuidedCoach,showScoreGate,skipTutorialButton} from './ui/guidedCoach.js';
 import {wordCard} from './ui/cards.js';
 import {cardModel,operationPolishPreview} from './ui/models.js';
 import {attachTutorial,explainFirstAttack,openTutorialPractice} from './ui/tutorial.js';
@@ -52,6 +52,7 @@ import './ui/golemClock.css';
 import './ui/bossSeals.css';
 import './ui/bossArena.css';
 import './ui/releasePolish.css';
+import './ui/studentGuides.css';
 import {resourceRuneCues} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
 import {createFirstPreparationGate,firstPreparationContext} from './ui/firstPreparation.js';
@@ -260,13 +261,14 @@ async function presentResolution(before,resolution){
  }:undefined;
  const outcome=await playAttack(resolution,createDOMPresentation(combatView.element,{audio,hpMax:before.combat.enemyState.maxHp}),{guided,waitForGate,signal,speed:guided?1:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
  if(epoch!==presentationEpoch||owner!==controller)return;
+ if(guided){
+  const done=await finishGuidedAttack(owner,before,resolution,outcome,{
+   current:()=>epoch===presentationEpoch&&owner===controller,signal,
+   interrupt:interruptTutorial,replay:()=>presentResolution(before,resolution)
+  });
+  if(!done||epoch!==presentationEpoch||owner!==controller)return;
+ }else controller.dispatch({type:'FINISH_PRESENTATION',attackId:resolution.attackId});
  presentationAbort=null;
- if(!guided||outcome.status==='FINISHED')controller.dispatch({type:'FINISH_PRESENTATION',attackId:resolution.attackId});
- const stillPending=controller.getState()?.combat?.pendingAttackId===resolution.attackId;
- if(guided&&outcome.status==='INTERRUPTED'&&stillPending){
-  presenting=false;
-  let recovery;recovery=modal('튜토리얼 연출을 중단했습니다',[el('p',{text:'같은 공격 결과를 다시 보여드립니다. 피해와 골드는 다시 계산하지 않습니다.'}),button('같은 결과 다시 보기',()=>{recovery.close();presentResolution(before,resolution);},'primary'),button('튜토리얼 다시 시작',()=>{recovery.close();interruptTutorial('restart');},'secondary'),button('튜토리얼 나가기',()=>{recovery.close();interruptTutorial('exit');},'quiet')],{closeable:false});return;
- }
  const settled=controller.getState(),persisted=await persistRunResult(before,settled);
  if(epoch!==presentationEpoch||owner!==controller)return;
  presenting=false;if(persisted&&finalClear(settled)&&showEnding(settled))return;
@@ -371,7 +373,7 @@ function render(){
     if(state.clearKind==='FINAL_CLEAR'&&state.status==='CONTENT_COMPLETE'){musicDirector.endingResult(state,controller);cleanup=renderFinalClear(root,state,{playerName:state.finale?.clearRecord?.displayName||profile?.displayName,sessionOnly:!store.available||rankingSessionFallback,localSaved:store.available&&persistedEndingRunId===state.runId,onRetryLocal:()=>retryEndingSave(state),onLobby:leaveToLobby,onSaves:()=>openOverlay('saves'),onLeaderboard:showClearLeaderboard,onHallOfFame:showHallOfFame,onReplayEnding:()=>replayEnding(state),registrationStatus:'등록 상태 확인 중…'});refreshHallStatus();return;}
     if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});return;}
   }
-  renderLobby(root,{profiles,activeProfile:profile,hall,hasSaves:async()=>store.available&&
+  renderLobby(root,{storageAvailable:store.available,profiles,activeProfile:profile,hall,hasSaves:async()=>store.available&&
     (await Promise.all(profiles.map(p=>store.listSlots(p.playerId)))).some(slots=>slots.some(s=>!s.empty)),onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,onProfile:id=>{profile=profiles.find(p=>p.playerId===id)||null;controller=null;render();},onCreateProfile:()=>{profile=null;controller=null;render();}});
 }
 window.addEventListener('hashchange',event=>{

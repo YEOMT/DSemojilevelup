@@ -626,7 +626,26 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
  // Declarative perfect/causative and coordinated clauses keep their existing priorities.
  const imperativeTie=c=>c.mood==='IMPERATIVE'&&c.internalFrame==='frame.svoc.bare'? -1:0;
  candidates.sort((a,b)=>(a.mood==='IMPERATIVE'&&b.mood==='IMPERATIVE'?(a.issues.length-b.issues.length||imperativeTie(a)-imperativeTie(b)):0)||(corridor?nominalIfs(b)-nominalIfs(a):0)||(waterways?whObjects(b)-whObjects(a):0)||(desert?(a.interpretationPriority??0)-(b.interpretationPriority??0):0)||a.issues.length-b.issues.length||(corridor?implicitRelatives(a)-implicitRelatives(b):0)||(sky?((a.compositionPriority??2)-(b.compositionPriority??2)):0)||desertAttachmentPriority(a)-desertAttachmentPriority(b)||(learning?((priority.indexOf(a.internalFrame)<0?priority.length:priority.indexOf(a.internalFrame))-(priority.indexOf(b.internalFrame)<0?priority.length:priority.indexOf(b.internalFrame))||a.senseId.localeCompare(b.senseId)):0));
- const best=candidates[0];if(sky)return skyEvidence(best,{tokens,registry,candidateCount:candidates.length,workUnits:work,limits,punctuation});const recovered=best.issues.length>0;
+ let best=candidates[0];
+ // Only resolve the direct-object / bare complement ambiguity of the same
+ // complete clause. A noun reading, a different attachment or a recovery
+ // cannot promote a competing candidate.
+ const direct=best.complement?.directObject;
+ if(registry.causativeBarePolicy && !historicalReceipt && best.internalFrame==='frame.svoo' &&
+    !best.issues.length && direct && direct.end===direct.start+1){
+  const selected=registry.formById[tok(direct.head).selectionId];
+  const lex=registry.lexemeById[selected?.lexemeId];
+  if(lex?.pos==='VERB' && selected.surface.toLowerCase()===lex.lemma.toLowerCase()){
+   best=candidates.find(c=>{
+    const bare=c.complement?.complement;
+    return c.construction==='CAUSATIVE' && c.internalFrame==='frame.svoc.bare' &&
+     c.verbIndex===best.verbIndex && !c.issues.length && c.mood===best.mood &&
+     c.complement.object.start===best.complement.indirectObject.start &&
+     bare?.nonfinite?.formKind==='BARE' && bare.start===direct.start && bare.end===direct.end;
+   })??best;
+  }
+ }
+ if(sky)return skyEvidence(best,{tokens,registry,candidateCount:candidates.length,workUnits:work,limits,punctuation});const recovered=best.issues.length>0;
  const issues=best.issues.map((i,n)=>({...i,id:`issue.${n}`}));
  const unlicensed=[...new Set(issues.filter(i=>i.code==='INVALID_ADVERB_TARGET').flatMap(i=>i.cardIds))];
  const nodes=[];

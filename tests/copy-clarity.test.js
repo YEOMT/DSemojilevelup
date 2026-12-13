@@ -12,9 +12,9 @@ test('display names cover every current and legacy encounter without changing Ko
 });
 test('preparation meanings are interpretation templates, while target summary retains full bonus help',()=>{
  const run=(stageId,roundIndex)=>({version:'0.14.0',progress:{stageId,roundIndex}});
- const grass=preparationGuide(run('stage.01',2));assert.equal(grass.targetLabel,'1·2·3형식');assert.equal(grass.meaningKo,null);
- assert.equal(preparationGuide(run('stage.02',0)).meaningKo,'~에게 ~를 주다.');
- const expected=['현재분사 분사구문','과거분사 분사구문','가정법 과거','가정법 과거완료','분사구문·가정법'];
- for(let i=0;i<5;i++){const g=battleLearningGuide(run('stage.10',i));assert.equal(regionBonusSummary(g),expected[i]+' ×1.25');assert.match(g.bonusHelp.join(' '),/조건절·가정법·과거완료/);}
- assert.equal(regionBonusSummary(battleLearningGuide(run('stage.final',2))),'없음');
+ const grass=preparationGuide(run('stage.01',2));assert.equal(grass.targetLabel,'3형식');assert.equal(grass.meaningKo,null);
+ assert.equal(preparationGuide(run('stage.02',0)).meaningKo,'you는 주는 대상이고, a book은 주는 것입니다.');
+ const expected=['현재분사 분사구문','과거분사 분사구문','가정법 과거','가정법 과거완료','현재분사 분사구문'];
+ for(let i=0;i<5;i++){const g=battleLearningGuide(run('stage.10',i));assert.equal(g.title,expected[i]);assert.equal(regionBonusSummary(g),'분사구문·조건·가정법·과거완료 ×1.25');assert.match(g.bonusHelp.join(' '),/if.*가정법.*had/);}
+ assert.equal(regionBonusSummary(battleLearningGuide(run('stage.final',2))),null);
 });
