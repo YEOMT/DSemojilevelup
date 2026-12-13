@@ -23,7 +23,7 @@ try {
   if(visible!==height)await resize(page,visible);
   const top=page.locator('.lobby-topbar'),card=page.locator('.setup-card');
   await expect(page.locator('.hero h1')).toBeVisible();
-  await expect(page.locator('.hero-description')).toHaveText('영단어 문장 조합 덱빌딩');
+  await expect(page.locator('.hero-description')).toHaveText('단어 카드로 영어 문장을 만들어 몬스터를 쓰러뜨리세요.');
   await expect(page.locator('.hero-eyebrow')).toHaveText('SENTENCE BECOMES POWER');
   await expect(page.locator('.lobby-slogan')).toHaveText('Every world begins with a word.');
   await expect(page.locator('.lobby-signature')).toHaveText('Developed by YeomT');

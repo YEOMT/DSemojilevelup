@@ -3,12 +3,22 @@ import {bossImage} from './bossAssets.js';
 import {el,button,modal} from './dom.js';
 import {runeForVersion,runesForVersion} from '../data/runes.js';
 import {comboEligibility} from '../engine/comboEligibility.js';
-import {describeRune as effectDescription} from '../engine/runes.js';
-import {runeText} from './displayText.js';
-const describeRune=(id,...args)=>runeText(id,effectDescription(id,...args));
+import {runeDescription,runeCondition,runeValue} from './models.js';
 import {installInputGuard,inputRevision} from './inputGuard.js';
 const requiredPack={'rune.svoo':'pack.svoo','rune.past':'pack.time.past','rune.progressive':'pack.time.progressive','rune.svoc':'pack.svoc.basic','rune.presentPerfect':'pack.time.perfect','rune.clauseLink':'pack.clauseLink','rune.infinitive':'pack.infinitive','rune.gerund':'pack.gerund','rune.passive':'pack.passive','rune.relative':'pack.relative','rune.unrealPresent':'pack.corridor'};
-export function runeReadiness(id,run){if(runeForVersion(id,run?.version??'0.10.2')?.group==='UTILITY')return '전투 시작 시 자원에 적용됩니다. 공격 점수 효과가 아닙니다.';return requiredPack[id]&&run&&!comboEligibility(run).unlocks.includes(requiredPack[id])?'아직 해당 문법 보너스가 해금되지 않았습니다. 룬 소유는 유지됩니다.':'문법 조건을 충족한 공격에서 발동합니다.';}
+const grammarNames={svoo:'4형식',svoc:'5형식',past:'과거 시제',progressive:'진행형',presentPerfect:'현재완료',clauseLink:'절 연결',infinitive:'to부정사',gerund:'동명사',passive:'수동태',relative:'관계절',unrealPresent:'가정법 과거'};
+export function runeReadiness(id,run){
+ if(!requiredPack[id]||!run?.eligibility||comboEligibility(run).unlocks.includes(requiredPack[id]))return '';
+ const name=grammarNames[id.slice(5)];
+ return name+(['4형식','5형식','진행형','절 연결','관계절'].includes(name)?'을':'를')+' 배우면 발동합니다.';
+}
+export function runeNotice(id,run){
+ const message=runeReadiness(id,run);
+ return message?el('small',{text:message}):null;
+}
+function levels(rune,version){
+ return [1,2,3].map(level=>el('p',{text:'Lv.'+level+' · '+runeValue(rune,level,version)}));
+}
 export function runeCatalogBody(run,unlocks=[]){
   const version=run?.version??'0.10.2';
   const owned=Object.values(run?.runes?.instances??{});
@@ -18,16 +28,16 @@ export function runeCatalogBody(run,unlocks=[]){
     return el('article',{class:'dictionary-entry rune-catalog-entry',dataset:{runeId:r.id,rarity:r.rarity}},
       runeArt(r,{size:'catalog'}),el('h3',{text:r.nameKo}),
       status&&el('p',{class:'rune-ownership',text:status}),
-      el('p',{text:({COMMON:'일반',UNCOMMON:'고급',RARE:'희귀'})[r.rarity]+' · '+runeText(r.id,r.conditionDescriptionKo)}),
-      ...[1,2,3].map(level=>el('p',{text:`Lv.${level} · ${describeRune(r.id,level,version)}`})),
-      el('small',{text:runeReadiness(r.id,run?.eligibility?run:null)}));
+      el('p',{text:({COMMON:'일반',UNCOMMON:'고급',RARE:'희귀'})[r.rarity]+' · '+runeCondition(r)}),
+      ...levels(r,version),runeNotice(r.id,run),
+      equipped&&equipped.instanceId===run?.combat?.enemyState?.bossMechanic?.sealedRuneInstanceId&&el('small',{text:'봉인 중'}));
   }));
 }
 export function runeCatalog(run){return modal('룬 도감',runeCatalogBody(run),{wide:true});}
 export function runeView(instance,{index=0,total=1,onOrder,readonly=false,entry=false,version='0.3.0',run=null}={}){
  const rune=runeForVersion(instance.runeId,version);
  const node=el('div',{class:'rune-slot',dataset:{runeId:rune.id,runeInstanceId:instance.instanceId,runeIndex:String(index),rarity:rune.rarity,level:String(instance.level)},style:`--rune-color:${rune.color}`});
- const info=()=>modal(`${rune.nameKo} · Lv.${instance.level}`,[runeArt(rune,{size:'detail'}),el('p',{text:runeText(rune.id,rune.conditionDescriptionKo)}),el('p',{text:runeReadiness(rune.id,run)}),...[1,2,3].map(level=>el('p',{text:`Lv.${level} · ${describeRune(rune.id,level,version)}`}))]);
+ const info=()=>modal(`${rune.nameKo} · Lv.${instance.level}`,[runeArt(rune,{size:'detail'}),el('p',{text:runeCondition(rune)}),runeNotice(rune.id,run),mechanic?.sealedRuneInstanceId===instance.instanceId&&el('p',{text:'봉인 중'}),...levels(rune,version)]);
  const orderToggle=button('',()=>{
   const expanded=!node.classList.contains('rune-order-open');
   node.closest('.rune-panel')?.querySelectorAll('.rune-order-open').forEach(other=>{
@@ -40,7 +50,7 @@ export function runeView(instance,{index=0,total=1,onOrder,readonly=false,entry=
  orderToggle.append(runeArt(rune),el('span',{class:'rune-toggle-number',text:String(index+1),'aria-hidden':'true'}));
  const infoButton=button('',info,'rune-info',{disabled:readonly});
  infoButton.append(el('span',{class:'rune-name',text:rune.nameKo}),el('span',{class:'rune-level',text:` · Lv.${instance.level}`}));
- node.append(el('div',{class:'rune-slot-head'},orderToggle,infoButton),el('div',{class:'rune-effect',text:describeRune(rune.id,instance.level,version)}));
+ node.append(el('div',{class:'rune-slot-head'},orderToggle,infoButton),el('div',{class:'rune-effect',text:runeDescription(rune,instance.level,version)}));
  const mechanic=run?.combat?.enemyState?.bossMechanic;
  if(mechanic?.sealedRuneInstanceId===instance.instanceId){
   node.classList.add('rune-sealed');

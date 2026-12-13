@@ -12,6 +12,8 @@ export function freeze0186Start(s){
  s.generationTrace=structuredClone(deck.generationTrace);
  s.contentVersions=structuredClone(CLAUSE014_VERSIONS);
  delete s.vocabularyPolicy;delete s.contentManifest.vocabularyPolicy;
+ // Original pre-0.19 fixtures predate the new-run-only 0.22 parse policy too.
+ delete s.contentManifest.causativeBarePolicy;
  s.contentManifest.cardDefIds=campaignCards(s.version).filter(c=>c.runtimeReady).map(c=>c.id);
  return s;
 }

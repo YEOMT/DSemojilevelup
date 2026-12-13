@@ -6,10 +6,11 @@ import {CLAUSE_RULESET_ID} from '../services/clearLeaderboard.js';
 import {sceneBackdrop} from '../services/sceneAssets.js';
 import './hallOfFame.css';
 
-const labels={UNCONFIGURED:'공용 랭킹 준비 중',INELIGIBLE_RULESET:'이 규칙의 공용 랭킹은 지원하지 않습니다.',LOCAL_ONLY:'기기에 저장됨',OPTED_OUT:'참여 해제 · 이 기기에만 기록돼요.',STORAGE_FAILED:'참여 설정 또는 기기 저장을 확인하지 못했습니다.',PENDING:'온라인 전송 대기',REGISTERED:'등록 완료',OUTSIDE_TOP50:'이번 기록은 등록 기준 밖',KEPT:'기존 등록 기록 유지',REJECTED:'기록을 등록하지 못했습니다'};
+const labels={UNCONFIGURED:'공용 랭킹 준비 중',INELIGIBLE_RULESET:'이 규칙의 공용 랭킹은 지원하지 않습니다.',LOCAL_ONLY:'기기에 저장됨',OPTED_OUT:'참여 해제 · 이 기기에만 기록됩니다.',STORAGE_FAILED:'참여 설정 또는 기기 저장을 확인하지 못했습니다.',PENDING:'온라인 전송 대기',REGISTERED:'등록 완료',OUTSIDE_TOP50:'이번 기록은 등록 기준 밖',KEPT:'기존 등록 기록 유지',REJECTED:'기록을 등록하지 못했습니다'};
 export function hallRegistrationLabel(status){return labels[typeof status==='string'?status:status?.state]||'';}
 export const hallStatusText=hallRegistrationLabel;
 const progress=record=>record.clearedBattles===50?'CLEAR':`${record.clearedBattles} / 50`;
+const rankingStats=(r,index)=>['이 브라우저 기록 · ',el('span',{text:index+1+'위'}),' · ',el('span',{text:progress(r)}),' · ',el('span',{text:'최고 위력 '+r.bestDamage.toLocaleString('ko-KR')})];
 const stats=record=>`${progress(record)} · 최고 위력 ${record.bestDamage.toLocaleString('ko-KR')}`;
 
 function entryRow(record,rank,own){
@@ -168,7 +169,7 @@ export function openHallOfFame(service,{profile,rulesetId=PLAY_FEEDBACK_RULESET,
       list.append(el('div',{class:'hall-columns',role:'row'},['순위','여행자','진행도','최고 위력'].map(text=>el('span',{text,role:'columnheader'}))),
         ...rows.map((row,i)=>entryRow(row,i+1,i===index)));
       if(!rows.length)list.append(el('p',{class:'hall-empty',text:'아직 등록된 기록이 없습니다.'}));
-      if(index>=0)position.textContent=`이 브라우저 기록 · ${index+1}위 · ${stats(rows[index])}`;
+      if(index>=0)position.replaceChildren(...rankingStats(rows[index],index));
       else{
         const outside=uid&&profile?.playerId&&(status.state==='OUTSIDE_TOP50'||(rows.length===50&&['REGISTERED','KEPT'].includes(status.state)));
         position.textContent='확인된 내 순위가 없습니다.';

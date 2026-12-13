@@ -21,7 +21,7 @@ import {EMBER_HINT} from '../data/stage7.js';
 import {applyStageTheme} from './theme.js';
 import {FROST_HINT} from '../data/stage6.js';
 import {sealExplanation as TURN_HAND_SEAL_HINT} from './displayText.js';
-let discardHelpShown=false;
+
 import {isTurnSealed} from '../game/turnHandSeal.js';
 import {SKY_SHIELD_HINT} from '../data/stage4.js';
 import {operationAvailability} from '../game/operations.js';
@@ -52,7 +52,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   let exchangePending=false;
   let lastExchangeAt=retained?.lastExchangeAt??-Infinity;
   const portrait=()=>document.documentElement.dataset.portrait==='true';
-  const mobile=()=>document.documentElement.dataset.handheld==='true';
+
   for(const id of selected)if(!combat.handIds.includes(id))selected.delete(id);
   const guide=battleLearningGuide(state);
   const issue=el('div',{class:'score-label',dataset:{presentation:'label'}});
@@ -61,9 +61,9 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const scoreWrap=el('div',{class:'score-stage'},score,el('div',{class:'score-copy'},issue,learningGuide));
   const sentence=el('div',{class:'sentence-cards combat-sentence',dataset:{cardZone:'sentence',presentation:'sentence'}});
   const hand=el('div',{class:'hand-cards',dataset:{cardZone:'hand'}});
-  function doCommand(cmd){if(!locked)return command(tutorialCommand(state,cmd));}
+  function doCommand(cmd){if(!locked&&(!discardMode||cmd.type==='EXCHANGE'))return command(tutorialCommand(state,cmd));}
   async function openForm(id,{editor=false}={}){
-    if(locked)return;
+    if(locked||discardMode)return;
     if(!editor&&guided&&guidedAllowed(state,tutorialCommand(state,{type:'TUTORIAL_FORM_OPEN',cardId:id}))){const r=await doCommand({type:'TUTORIAL_FORM_OPEN',cardId:id});if(!r?.ok)return;}
     const slot=combat.sentenceSlots.find(s=>s.cardInstanceId===id);if(!slot)return;
     const model=cardModel(state.cardInstances[id],slot.selection,state,state.wordPolishPolicy),index=combat.sentenceSlots.indexOf(slot);
@@ -87,7 +87,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     // rather than consuming an extra click to enter mobile selection mode.
     if(!cardIds.length){
       // A second tap can land on the freshly rendered empty button.
-      if(mobile()&&!guided&&performance.now()-lastExchangeAt>250){discardMode=true;renderHand();}
+      if(!guided&&performance.now()-lastExchangeAt>250){discardMode=true;renderHand();}
       return;
     }
     lastExchangeAt=performance.now();
@@ -96,24 +96,26 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     finally{exchangePending=false;if(hand.isConnected)renderHand();}
   },'secondary',{id:'discard-selected'});
   const cancelExchange=button('취소',()=>{if(locked||exchangePending||guided)return;discardMode=false;selected.clear();renderHand();},'quiet portrait-discard-cancel',{hidden:true});
-  const exchangeCount=el('span',{class:'exchange-count',text:`버리기 ${combat.exchangesRemaining}회`});
-  const toggleSelection=id=>{if(locked||exchangePending||combat.exchangesRemaining===0||!combat.handIds.includes(id))return;if(guided){doCommand({type:'TUTORIAL_SELECT',cardId:id});return;}selected.has(id)?selected.delete(id):selected.add(id);if(mobile())discardMode=true;renderHand();};
+  const tip=el('span',{class:'selection-tip',role:'status',text:'버릴 카드를 고르세요.',hidden:true});
+  const toggleSelection=id=>{if(locked||exchangePending||combat.exchangesRemaining===0||!combat.handIds.includes(id))return;if(guided){doCommand({type:'TUTORIAL_SELECT',cardId:id});return;}selected.has(id)?selected.delete(id):selected.add(id);discardMode=selected.size>0;renderHand();};
   // In explicit mobile discard mode body/use taps select physical cards only.
   // Their normal word/operation actions remain unchanged outside that mode.
-  hand.addEventListener('click',e=>{if(!mobile()||!discardMode||locked||exchangePending)return;const card=e.target.closest('.word-card[data-card-kind]');if(card&&e.target.closest('.card-body,.operation-use')){e.preventDefault();e.stopPropagation();toggleSelection(card.dataset.cardId);}},true);
-  hand.addEventListener('keydown',e=>{if(!['Enter',' '].includes(e.key)||!mobile()||!discardMode||locked||exchangePending)return;const card=e.target.closest('.word-card[data-card-kind]');if(card&&e.target.closest('.card-body,.operation-use')){e.preventDefault();e.stopPropagation();if(!e.repeat)toggleSelection(card.dataset.cardId);}},true);
+  hand.addEventListener('click',e=>{if(!discardMode||locked||exchangePending)return;const card=e.target.closest('.word-card[data-card-kind]');if(card&&e.target.closest('.card-body,.operation-use')){e.preventDefault();e.stopPropagation();toggleSelection(card.dataset.cardId);}},true);
+  hand.addEventListener('keydown',e=>{if(!['Enter',' '].includes(e.key)||!discardMode||locked||exchangePending)return;const card=e.target.closest('.word-card[data-card-kind]');if(card&&e.target.closest('.card-body,.operation-use')){e.preventDefault();e.stopPropagation();if(!e.repeat)toggleSelection(card.dataset.cardId);}},true);
   function renderHand(){
-    const selecting=mobile()&&discardMode;
+    const selecting=discardMode;
     hand.classList.toggle('expanded-hand',combat.handIds.length>10);
     hand.replaceChildren(...combat.handIds.map(id=>wordCard(cardModel(state.cardInstances[id],handSelection(id),state,state.wordPolishPolicy),{zone:'hand',sealed:isTurnSealed(state,id),selected:selected.has(id),readonly:locked||exchangePending,onSelect:()=>toggleSelection(id),onActivate:()=>selecting?toggleSelection(id):doCommand({type:'ADD_CARD',cardId:id}),onUse:()=>selecting?toggleSelection(id):useCard(id),useDisabled:!selecting&&!operationAvailability(state,id).ok,useCount:operationAvailability(state,id).actualDrawCount})));
     if(combat.exchangesRemaining===0)hand.querySelectorAll('.card-select').forEach(n=>{n.disabled=true;});
-    if(!guided&&!discardHelpShown&&(selecting||selected.size)){
-      discardHelpShown=true;toast('여러 장을 골라도 1회만 쓰고 바로 새로 뽑아요.');
+    tip.hidden=!selecting||selected.size>0;
+    confirmExchange.textContent=selected.size?`${selected.size}장 버리기`:'카드 버리기';
+    if(attack){
+     clear.disabled=locked||selecting||exchangePending||!recoverable;
+     sentence.inert=selecting||exchangePending;
     }
-    confirmExchange.textContent=selected.size?`${selected.size}장 버리기`:selecting?'버릴 카드 선택':'버리기';
     confirmExchange.classList.toggle('discard-ready',selected.size>0);
     confirmExchange.classList.toggle('discard-prompt',selecting&&selected.size===0);
-    confirmExchange.disabled=locked||exchangePending||((!mobile()||discardMode||guided)&&selected.size===0)||combat.exchangesRemaining===0;
+    confirmExchange.disabled=locked||exchangePending||((discardMode||guided)&&selected.size===0)||combat.exchangesRemaining===0;
     cancelExchange.hidden=guided||(!selecting&&!selected.size);cancelExchange.disabled=locked||exchangePending;
     hand.classList.toggle('discard-selecting',selecting);
     if(attack)attack.disabled=locked||exchangePending||!combat.sentenceSlots.length||selecting;
@@ -121,7 +123,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     if(!combat.handIds.length)hand.append(el('p',{class:'helper',text:'손패가 비었습니다. 턴 넘기기로 다음 턴 카드를 뽑을 수 있습니다.'}));
     handPager?.update();
   }
-  sentence.append(...combat.sentenceSlots.map(slot=>wordCard(cardModel(state.cardInstances[slot.cardInstanceId],slot.selection,state,state.wordPolishPolicy),{zone:'sentence',readonly:locked,onActivate:id=>doCommand({type:'RETURN_CARD',cardId:id}),onForm:id=>openForm(id),onEdit:id=>openForm(id,{editor:true})})));if(!combat.sentenceSlots.length)sentence.append(el('div',{class:'board-placeholder'},el('p',{text:'손패 카드로 문장을 만드세요.'})));renderHand();
+  sentence.append(...combat.sentenceSlots.map(slot=>wordCard(cardModel(state.cardInstances[slot.cardInstanceId],slot.selection,state,state.wordPolishPolicy),{zone:'sentence',readonly:locked,onActivate:id=>doCommand({type:'RETURN_CARD',cardId:id}),onForm:id=>openForm(id),onEdit:id=>openForm(id,{editor:true})})));if(!combat.sentenceSlots.length&&!guided)sentence.append(el('div',{class:'board-placeholder'},el('p',{text:'손패에서 단어 카드를 눌러 문장을 만드세요.'})));
   const status=el('aside',{class:'status-panel'},el('div',{},el('div',{class:'status-label',text:'남은 턴'}),el('div',{class:'turn-count'},combat.turnsRemaining,el('small',{text:` / ${rules.turnLimit}`})),el('div',{class:'turn-pips','aria-label':`남은 턴 ${combat.turnsRemaining}`},Array.from({length:rules.turnLimit},(_,i)=>el('i',{class:i<combat.turnsRemaining?'filled':''})))),el('div',{class:'resource-row'},el('span',{text:'버리기'}),el('strong',{text:`${combat.exchangesRemaining}회`})),el('div',{class:'resource-row'},el('span',{text:'골드'}),el('strong',{text:`${state.economy.gold} ◈`})),el('div',{class:'status-nav'},button('사전',()=>openOverlay('dictionary'),'quiet',{disabled:locked,dataset:{overlay:'dictionary'}}),button('내 덱',()=>openOverlay('deck'),'quiet',{disabled:locked}),button('도감',()=>openOverlay('records'),'quiet',{disabled:locked}),button('기록',()=>openOverlay('recent'),'quiet',{disabled:locked}),button('저장',()=>openOverlay('saves'),'quiet',{disabled:locked}),button('설정',()=>openOverlay('settings'),'quiet',{disabled:locked})));
   const runePanel=el('aside',{class:'rune-panel',style:`--rune-slots:${Math.max(1,state.runes.slotLimit)}`},el('div',{class:'rune-title'},el('strong',{text:'나의 룬'}),button('?',()=>modal('룬 도움말',[el('p',{text:'룬은 각자의 실제 발동 조건을 만족할 때 효과를 냅니다. 룬을 눌러 효과와 레벨을 확인하세요.'}),el('p',{text:document.documentElement.dataset.handheld==='true'?'공격 룬은 왼쪽에서 오른쪽으로 발동합니다. 번호 버튼에서 순서를 바꿀 수 있습니다.':'공격 룬은 위에서 아래로 발동합니다. 순서를 바꿀 수 있을 때 ▲▼ 또는 손잡이로 순서를 바꾸세요.'})]),'quiet rune-help',{'aria-label':'룬 도움말',disabled:locked}),el('span',{text:`${state.runes.orderedInstanceIds.length} / ${state.runes.slotLimit}`})),...state.runes.orderedInstanceIds.map((id,index)=>runeView(state.runes.instances[id],{index,total:state.runes.orderedInstanceIds.length,readonly:locked||guided,run:state,version:state.version,entry:!combat.battleDirty,onOrder:(from,to)=>{const ids=[...state.runes.orderedInstanceIds];const [r]=ids.splice(from,1);ids.splice(to,0,r);doCommand({type:'REORDER_RUNES',instanceIds:ids});}})),...Array.from({length:state.runes.slotLimit-state.runes.orderedInstanceIds.length},()=>el('div',{class:'rune-slot empty',role:'img','aria-label':'비어 있는 룬 슬롯'})));
   const enemyArea=el('section',{class:'enemy-area'},el('div',{class:'enemy-avatar',dataset:{presentation:'enemy',defeated:String(enemy.hp===0)},style:enemy.hp===0?'opacity:0':null,text:enemy.emoji||'🌱'}),el('div',{class:'enemy-info'},el('div',{class:'enemy-label',text:enemyEnglishName(enemy)}),el('h2',{text:enemyDisplayName(enemy)}),el('div',{class:'hp-track'},el('div',{class:'hp-fill',dataset:{presentation:'hp-fill'},style:`width:${enemy.hp/enemy.maxHp*100}%`})),el('div',{class:'enemy-hp',dataset:{presentation:'hp'},text:`${enemy.hp} / ${enemy.maxHp}`})),el('span',{class:'region-bonus',text:guide.bonus}),enemy.bossMechanic?.id==='SVOO_VEIL'&&el('span',{class:'boss-veil',dataset:{presentation:'boss-veil',active:String(enemy.bossMechanic.active)},text:enemy.bossMechanic.active?'보호 장막 · 피해 ×¼ · 4형식으로 해제':'보호 장막 해제'}));
@@ -137,12 +139,12 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   if(enemy.bossMechanic?.id==='FATE_CLAUSE_THREADS')enemyArea.querySelector('.enemy-info').append(el('span',{class:'clause-threads',dataset:{presentation:'clause-threads'},role:'status','aria-live':'polite',text:Object.entries({ACTIVE:'행동',PASSIVE:'흔적',COUNTERFACTUAL:'가능성'}).map(([key,label])=>`${label} ${enemy.bossMechanic.threads[key]?'●':'○'}`).join(' · ')}));
   if(library){const r=combat.libraryTurnEnds?.at(-1);enemyArea.append(el('div',{class:'library-turn-status',role:'status','aria-live':'polite',dataset:{presentation:'library-turn-end'},text:enemy.bossMechanic?(r?r.killed?'꿈의 도서관장 격파':r.suppressed?'이전 턴 회복 저지':r.actualHeal?`이전 턴 회복 +${r.actualHeal}`:'이전 턴 회복 0':'턴 종료 회복 · 최대 1000'):'빙정은 이번 전투에서만 사용합니다.'}));}
   if(harbor&&enemy.bossMechanic)enemyArea.append(button('장막 공략',()=>modal('항구 수문장',el('p',{text:stage.bossHintKo})),'quiet'));
-  if(waterways){enemyArea.append(el('div',{class:'waterways-tools'},enemyArea.querySelector('.region-bonus'),el('small',{class:'waterways-focus',text:guide.title}),el('small',{text:state.progress.roundIndex===4?'목적격 생략 가능 · 공격 간 누적 없음':state.progress.roundIndex===2?'where·when 빙정은 제출 시 깨집니다.':'주격·목적격은 관계절 안의 역할입니다.'}),button('고대 수호대장 공략',()=>modal('고대 수호대장 · 이중 연결 인장',el('p',{text:WATERWAYS_HINT})),'quiet waterways-strategy',{disabled:locked||guided})));if(enemy.bossMechanic?.id==='DUAL_RELATIVE_SEAL'){enemyArea.querySelector('.enemy-avatar').classList.add('waterways-knight');enemyArea.querySelector('.enemy-avatar').dataset.gateOpen=String(enemy.hp===0&&enemy.bossMechanic.unlocked);enemyArea.querySelector('.enemy-info').append(el('span',{class:'relative-seal',dataset:{presentation:'relative-seal',unlocked:String(enemy.bossMechanic.unlocked)},role:'status','aria-live':'polite',text:enemy.bossMechanic.unlocked?'이중 연결 인장 해제':'이중 연결 인장 · HP 1 보호'}));}}
+  if(waterways){enemyArea.append(el('div',{class:'waterways-tools'},enemyArea.querySelector('.region-bonus'),el('small',{class:'waterways-focus',text:guide.title}),el('small',{text:state.progress.roundIndex===4?'목적격 생략 가능 · 공격 간 누적 없음':state.progress.roundIndex===2?'where·when 빙정은 제출 시 깨집니다.':'주격·목적격은 관계절 안의 역할입니다.'}),button('고대 수호대장 공략',()=>modal('고대 수호대장 · 이중 연결 인장',el('p',{text:WATERWAYS_HINT})),'quiet waterways-strategy',{disabled:locked||guided})));if(enemy.bossMechanic?.id==='DUAL_RELATIVE_SEAL'){enemyArea.querySelector('.enemy-avatar').classList.add('waterways-knight');enemyArea.querySelector('.enemy-avatar').dataset.gateOpen=String(enemy.hp===0&&enemy.bossMechanic.unlocked);enemyArea.querySelector('.enemy-info').append(el('span',{class:'relative-seal',dataset:{presentation:'relative-seal',unlocked:String(enemy.bossMechanic.unlocked)},role:'status','aria-live':'polite',text:enemy.bossMechanic.unlocked?'이중 인장 해제':'이중 인장'}));}}
   if(ember){
     enemyArea.append(el('div',{class:'ember-tools'},enemyArea.querySelector('.region-bonus'),el('small',{class:'ember-focus',text:guide.title}),el('span',{class:'dust-counter',text:`전투 한정 먼지 ${combat.temporaryCardIds.length} / ${combat.dustSupplyTrace.count}장`}),button('먼지와 검댕 비늘',()=>modal('잿불 동굴 · 먼지와 비늘',[el('p',{text:'검은 먼지는 조합하거나 사용할 수 없지만 버릴 수 있습니다. 보급과 재활용으로 뽑힐 수 있으며 전투가 끝나면 모두 사라집니다.'}),el('p',{text:EMBER_HINT})]),'quiet ember-strategy',{disabled:locked||guided})));
     if(enemy.bossMechanic?.id==='EMBER_SCALE_SHIELD')enemyArea.querySelector('.enemy-info').append(el('span',{class:'ember-scale',dataset:{presentation:'ember-scale',active:String(enemy.bossMechanic.active)},role:'status','aria-live':'polite',text:enemy.bossMechanic.active?'검댕 비늘 · 피해 75% 감소':'검댕 비늘 해제'}));
   }
-  if(snow){enemyArea.append(el('div',{class:'canyon-tools snow-tools'},enemyArea.querySelector('.region-bonus'),el('small',{class:'canyon-focus',text:'빙정은 공격 제출 시 깨지고 전투 종료 시 사라집니다.'}),button('빙정과 거울뿔 사슴',()=>modal('거울뿔 사슴 · 빙결핵',el('p',{text:FROST_HINT})),'quiet canyon-strategy',{disabled:locked||guided})));if(enemy.bossMechanic?.id==='FROST_CRYSTAL_LOCK')enemyArea.querySelector('.enemy-info').append(el('div',{class:'frost-crystals',dataset:{presentation:'frost-crystals'},role:'status','aria-live':'polite',text:'◆'.repeat(enemy.bossMechanic.crystalsRemaining)+'◇'.repeat(5-enemy.bossMechanic.crystalsRemaining)+' · 빙결핵 '+enemy.bossMechanic.crystalsRemaining+' / 5 · '+(enemy.bossMechanic.crystalsRemaining?'HP 1 잠금':'잠금 해제')}));}
+  if(snow){enemyArea.append(el('div',{class:'canyon-tools snow-tools'},enemyArea.querySelector('.region-bonus'),el('small',{class:'canyon-focus',text:'빙정은 공격 제출 시 깨지고 전투 종료 시 사라집니다.'}),button('빙정과 거울뿔 사슴',()=>modal('거울뿔 사슴 · 빙결핵',el('p',{text:FROST_HINT})),'quiet canyon-strategy',{disabled:locked||guided})));if(enemy.bossMechanic?.id==='FROST_CRYSTAL_LOCK')enemyArea.querySelector('.enemy-info').append(el('div',{class:'frost-crystals',dataset:{presentation:'frost-crystals'},role:'status','aria-live':'polite',text:'◆'.repeat(enemy.bossMechanic.crystalsRemaining)+'◇'.repeat(5-enemy.bossMechanic.crystalsRemaining)+' · 빙결핵 '+enemy.bossMechanic.crystalsRemaining+' / 5 · '+(enemy.bossMechanic.crystalsRemaining?'격파 방지':'모두 파괴')}));}
   if(desert){
     enemyArea.append(el('div',{class:'canyon-tools desert-tools'},enemyArea.querySelector('.region-bonus'),el('small',{class:'canyon-focus',text:guide.title}),button('스핑크스 공략',()=>modal('소원의 황금 석상 · 이번 턴 봉인',el('p',{text:TURN_HAND_SEAL_HINT})),'quiet canyon-strategy',{disabled:locked||guided})));
     const seal=enemy.bossMechanic;
@@ -176,8 +178,8 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     (node.matches('.enemy-label,h2,.hp-track,.enemy-hp')?vitals:mechanics).append(node);
   }
   enemyInfo.append(vitals,mechanics);
-  const bonusSummary=regionBonusSummary(guide),hasBonus=bonusSummary!=='없음';
-  const bonusLine=hasBonus&&el('div',{class:'region-bonus-line'},el('strong',{text:'지역 보너스'}),
+  const bonusSummary=regionBonusSummary(guide),hasBonus=!!bonusSummary;
+  const bonusLine=hasBonus&&el('button',{type:'button',class:'region-bonus-line quiet',disabled:locked,onclick:()=>openTargetGrammar(state)},
     el('span',{class:'region-bonus'},...bonusSummary.split(/(×[\d.]+)/).map(text=>/^×[\d.]+$/.test(text)?el('b',{class:'region-bonus-rate',text}):text)));
   // The live mechanic indicators remain by HP; help opens without occupying layout space.
   tactics.replaceChildren(el('div',{class:'mobile-resources','aria-label':'전투 자원'},
@@ -185,12 +187,21 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     el('div',{class:'battle-target-guide',dataset:{hasBonus:String(hasBonus)}},bonusLine,
       el('div',{class:'battle-guide-actions'},button('목표 문법',()=>openTargetGrammar(state),'quiet target-grammar',{disabled:locked}),describeBoss(enemy,{run:state})&&button('보스 공략',()=>openBossGuide(enemy,{run:state}),'quiet boss-guide-button',{disabled:locked}))));
   enemyArea.prepend(tactics);
-  let shell=el('main',{class:`game-shell responsive-battle discard-compact ${locked?'presentation-locked':''}`},el('header',{class:'game-header'},el('div',{class:'stage-path'},el('span',{class:'active',text:finale?`FINAL BOSS - ${state.progress.roundIndex+1}`:`STAGE ${Number(state.progress.stageId.slice(-2))}-${state.progress.roundIndex+1}`}),el('span',{text:' / '}),el('h1',{text:stageDisplayName(stage)})),el('span',{class:'brand-small',text:'SYNTAX ATLAS'}),el('div',{class:'header-actions'},soundButton(),fullscreenButton(),button('로비',()=>openOverlay('lobby'),'quiet',{disabled:locked}))),enemyArea,el('div',{class:'combat-middle'},status,el('section',{class:'sentence-area'},el('div',{class:'board-heading'},el('strong',{text:'문장 조합대'}),el('span',{class:'sentence-count',text:`${combat.sentenceSlots.length} / ${rules.sentenceLimit}장`})),scoreWrap,sentence,el('div',{class:'combat-actions'},button('조합대 비우기',()=>doCommand({type:'CLEAR_SENTENCE'}),'quiet',{id:'clear-sentence',title:'손패 빈자리만큼 오른쪽 카드부터 회수합니다.',disabled:locked||!combat.sentenceSlots.length}),button('공격',()=>doCommand({type:'SUBMIT'}),'primary attack-button',{id:'attack-submit',disabled:locked||!combat.sentenceSlots.length}),button('턴 넘기기',()=>doCommand({type:'PREPARE'}),'secondary prepare-button',{disabled:locked}))),runePanel),el('section',{class:'hand-section'},el('div',{class:'exchange-row'},el('div',{class:'exchange-actions'},confirmExchange,cancelExchange),exchangeCount),button('',()=>openOverlay('draw'),'pile-button',{disabled:locked}),el('div',{class:'hand-center'},el('div',{class:'hand-title'},el('span',{text:`나의 손패 ${combat.handIds.length}/${rules.handLimit}`})),hand),button('',()=>openOverlay('discard'),'pile-button pile-discard',{disabled:locked})));
+  let shell=el('main',{class:`game-shell responsive-battle discard-compact ${locked?'presentation-locked':''}`},el('header',{class:'game-header'},el('div',{class:'stage-path'},el('span',{class:'active',text:finale?`FINAL BOSS - ${state.progress.roundIndex+1}`:`STAGE ${Number(state.progress.stageId.slice(-2))}-${state.progress.roundIndex+1}`}),el('span',{text:' / '}),el('h1',{text:stageDisplayName(stage)})),el('span',{class:'brand-small',text:'SYNTAX ATLAS'}),el('div',{class:'header-actions'},soundButton(),fullscreenButton(),button('로비',()=>openOverlay('lobby'),'quiet',{disabled:locked}))),enemyArea,el('div',{class:'combat-middle'},status,el('section',{class:'sentence-area'},el('div',{class:'board-heading'},el('strong',{text:'문장 조합대'}),el('span',{class:'sentence-count',text:`${combat.sentenceSlots.length} / ${rules.sentenceLimit}장`})),scoreWrap,sentence,el('div',{class:'combat-actions'},button('조합대 비우기',()=>doCommand({type:'CLEAR_SENTENCE'}),'quiet',{id:'clear-sentence',title:'손패 빈자리만큼 오른쪽 카드부터 회수합니다.',disabled:locked||!combat.sentenceSlots.length}),button('공격',()=>doCommand({type:'SUBMIT'}),'primary attack-button',{id:'attack-submit',disabled:locked||!combat.sentenceSlots.length}),button('턴 넘기기',()=>doCommand({type:'PREPARE'}),'secondary prepare-button',{disabled:locked}))),runePanel),el('section',{class:'hand-section'},el('div',{class:'exchange-row'},),cancelExchange,tip,button('',()=>openOverlay('draw'),'pile-button',{disabled:locked}),el('div',{class:'hand-center'},el('div',{class:'hand-title'},el('span',{text:`나의 손패 ${combat.handIds.length}/${rules.handLimit}`})),hand),button('',()=>openOverlay('discard'),'pile-button pile-discard',{disabled:locked})));
   // Move the same command button, never clone it: guided targets, disabled state
   // and one-submit semantics are shared by desktop and handheld layouts.
   const actions=shell.querySelector('.combat-actions'),clear=actions.querySelector('#clear-sentence');
   attack=shell.querySelector('#attack-submit');prepare=actions.querySelector('.prepare-button');
-  actions.replaceChildren(prepare,clear,attack);
+  const heading=shell.querySelector('.board-heading'),count=combat.sentenceSlots.length;
+  const recoverable=Math.min(count,Math.max(0,rules.handLimit-combat.handIds.length));
+  clear.hidden=!count;
+  clear.textContent=recoverable&&recoverable<count?'오른쪽 '+recoverable+'장 회수':'↶ 모두 회수';
+  if(!recoverable&&count){
+   clear.title='손패가 가득 찼습니다.';
+   clear.setAttribute('aria-description',clear.title);
+  }
+  heading.querySelector('strong').after(clear);
+  const tools=shell.querySelector('.exchange-row');
   const handSection=shell.querySelector('.hand-section'),drawPile=handSection.querySelector('.pile-button'),discardPile=handSection.querySelector('.pile-discard');
   const infoBand=el('section',{class:'portrait-info-band','aria-label':'지역 보너스와 장착 룬'});shell.append(infoBand);
   const bottomActions=el('nav',{class:'portrait-bottom-actions','aria-label':'전투 행동'});shell.append(bottomActions);
@@ -200,7 +211,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     const currentGuide=shell.querySelector('.battle-target-guide'),currentBand=shell.querySelector('.portrait-info-band');
     if(portrait()){
       currentBand.append(currentGuide,runePanel);
-      bottomActions.append(prepare,drawPile,discardPile,attack);
+
     }else {
       const landscape=document.documentElement.dataset.handheld==='true';
       const tactics=shell.querySelector('.enemy-tactics');
@@ -208,10 +219,23 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
       // presentation anchors and current ordering remain attached to live nodes.
       if(landscape){tactics.append(runePanel);shell.querySelector('.enemy-info').append(currentGuide);}
       else {tactics.append(currentGuide);shell.querySelector('.combat-middle').insertBefore(runePanel,attackRail);}
-      actions.append(prepare,clear);
-      if(drawPile.parentElement!==handSection){handSection.insertBefore(drawPile,handSection.querySelector('.hand-center'));handSection.append(discardPile);}
-      if(landscape)attackRail.append(attack);
-      else actions.append(attack);
+    }
+    const widePhone=!portrait()&&document.documentElement.dataset.handheld==='true';
+    const host=portrait()?bottomActions:widePhone?tools:actions;
+    for(const panel of [actions,bottomActions,tools])panel.classList.toggle('core-actions',panel===host);
+    if(widePhone){
+      handSection.insertBefore(drawPile,handSection.querySelector('.hand-center'));handSection.append(discardPile);
+      shell.querySelector('.sentence-area').append(clear);
+    }else{
+      heading.querySelector('strong').after(clear);
+      tools.append(drawPile,discardPile);
+    }
+    if(attack.parentNode!==host||confirmExchange.parentNode!==host)host.append(prepare,attack,confirmExchange);
+    if(host===actions){
+      actions.style.removeProperty('--attack-offset');
+      const r=actions.getBoundingClientRect(),mid=shell.getBoundingClientRect();
+      const offset=mid.left+mid.width/2-r.x-r.width/2;
+      if(Math.abs(offset)<=(r.width-454)/2)actions.style.setProperty('--attack-offset',offset+'px');
     }
     renderHand();
   };
@@ -278,8 +302,8 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const stageGeometry=new ResizeObserver(()=>{const r=shell.querySelector('.enemy-area').getBoundingClientRect();shell.style.setProperty('--portrait-stage-bottom',`${r.bottom-shell.getBoundingClientRect().top}px`);});stageGeometry.observe(shell.querySelector('.enemy-area'));
   cleanupBoard=observeBoard(sentence);
   if(portrait()&&retained)sentence.scrollTop=retained.boardScroll??0;
-  cleanupDrag=bindCardDrag(shell,d=>{if(d.sourceZone==='hand'&&d.targetZone==='sentence'){if(d.mode==='SWAP'&&d.targetCardId)doCommand({type:'SWAP_CARDS',handCardId:d.cardId,sentenceCardId:d.targetCardId});else doCommand({type:'ADD_CARD',cardId:d.cardId,index:d.index});}else if(d.sourceZone==='sentence'&&d.targetZone==='hand'){if(d.mode==='SWAP'&&d.targetCardId)doCommand({type:'SWAP_CARDS',sentenceCardId:d.cardId,handCardId:d.targetCardId});else doCommand({type:'RETURN_CARD',cardId:d.cardId});}else if(d.sourceZone==='sentence'&&d.targetZone==='sentence'){const from=combat.sentenceSlots.findIndex(s=>s.cardInstanceId===d.cardId);doCommand({type:'REORDER_SENTENCE',cardId:d.cardId,index:d.index-(from<d.index?1:0)});}},{onTap:({cardId,zone})=>zone==='sentence'?doCommand({type:'RETURN_CARD',cardId}):doCommand({type:'ADD_CARD',cardId}),enabled:()=>!locked&&!exchangePending&&!commaTool.placing&&!(mobile()&&discardMode),canDrop:d=>d.sourceZone==='hand'&&d.targetZone==='hand'?false:d.mode==='SWAP'?d.targetCardId!==d.cardId&&!isTurnSealed(state,d.sourceZone==='hand'?d.cardId:d.targetCardId):d.sourceZone===d.targetZone?true:d.targetZone==='sentence'?combat.sentenceSlots.length<rules.sentenceLimit:combat.handIds.length<rules.handLimit});
-  const escape=e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!locked&&!exchangePending&&!guided){discardMode=false;selected.clear();renderHand();}};window.addEventListener('keydown',escape);
+  cleanupDrag=bindCardDrag(shell,d=>{if(d.sourceZone==='hand'&&d.targetZone==='sentence'){if(d.mode==='SWAP'&&d.targetCardId)doCommand({type:'SWAP_CARDS',handCardId:d.cardId,sentenceCardId:d.targetCardId});else doCommand({type:'ADD_CARD',cardId:d.cardId,index:d.index});}else if(d.sourceZone==='sentence'&&d.targetZone==='hand'){if(d.mode==='SWAP'&&d.targetCardId)doCommand({type:'SWAP_CARDS',sentenceCardId:d.cardId,handCardId:d.targetCardId});else doCommand({type:'RETURN_CARD',cardId:d.cardId});}else if(d.sourceZone==='sentence'&&d.targetZone==='sentence'){const from=combat.sentenceSlots.findIndex(s=>s.cardInstanceId===d.cardId);doCommand({type:'REORDER_SENTENCE',cardId:d.cardId,index:d.index-(from<d.index?1:0)});}},{onTap:({cardId,zone})=>zone==='sentence'?doCommand({type:'RETURN_CARD',cardId}):doCommand({type:'ADD_CARD',cardId}),enabled:()=>!locked&&!exchangePending&&!commaTool.placing&&!discardMode,canDrop:d=>d.sourceZone==='hand'&&d.targetZone==='hand'?false:d.mode==='SWAP'?d.targetCardId!==d.cardId&&!isTurnSealed(state,d.sourceZone==='hand'?d.cardId:d.targetCardId):d.sourceZone===d.targetZone?true:d.targetZone==='sentence'?combat.sentenceSlots.length<rules.sentenceLimit:combat.handIds.length<rules.handLimit});
+  const escape=e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')&&!locked&&!exchangePending&&!guided){discardMode=false;selected.clear();renderHand();}};window.addEventListener('keydown',escape);
   const removePhasesListener=()=>document.removeEventListener('atlas:viewport',placePhases);
   let cleaned=false;
   return{battleKey,cleanupMonster,get discardMode(){return discardMode;},get lastExchangeAt(){return lastExchangeAt;},get boardScroll(){return sentence.scrollTop;},handPageMemory:handPager.memory,matches:next=>`${next.runId}:${next.combat?.enemyState.id}:${next.tutorialSession?.sessionId??''}`===battleKey,cleanup({preserveStage=false}={}){if(cleaned)return;cleaned=true;clearFormFeedback(root);removePhasesListener();document.removeEventListener('atlas:viewport',placeActions);if(!preserveStage){cleanupMonster();shell.querySelector('.scene-backdrop')?.cleanup?.();}stageGeometry.disconnect();commaTool.cleanup();handPager.cleanup();cleanupBoard();cleanupRunes();cleanupDrag();window.removeEventListener('keydown',escape);},beginPresentation(){score.hidden=false;if(shell.querySelector('.score-idle'))shell.querySelector('.score-idle').hidden=true;},showAnalysis(analysis){issue.textContent=analysis.messageKo||'문장을 확인하세요.';if(shell.querySelector('.score-idle'))shell.querySelector('.score-idle').hidden=true;for(const id of analysis.issues?.flatMap(i=>i.cardIds||[])||[]){[...shell.querySelectorAll('[data-card-id]')].find(n=>n.dataset.cardId===id)?.classList.add('grammar-error');}},element:shell};

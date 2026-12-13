@@ -1,9 +1,9 @@
+import {chooseServiceCard} from './servicePicker.js';
 import {runeArt} from './runeArt.js';
 import {resolvePresentationRegion} from '../services/presentationRegion.js';
-import {targetGrammarModel,openTargetGrammar} from './targetGrammar.js';
+import {targetGrammarModel,lessonView,openTargetGrammar} from './targetGrammar.js';
 import {openBossGuide} from './bossGuide.js';
 import {describeBoss} from './bossGuideModel.js';
-import {preparationGuide} from '../data/battleLearningGuide.js';
 import {panoramaPreview} from './panoramaPreview.js';
 import './panorama.css';
 import {soundButton} from './soundControls.js';
@@ -11,7 +11,7 @@ import {sceneBackdrop} from '../services/sceneAssets.js';
 import {enemyDisplayName,enemyEnglishName,stageDisplayName} from './displayText.js';
 import {usesPostBossShop} from '../game/shopFlow.js';
 import {introViewport} from './viewport.js';
-import {runeReadiness} from './runes.js';
+import {runeNotice} from './runes.js';
 import {WATERWAYS_HINT} from '../data/stage8.js';
 import {EMBER_HINT} from '../data/stage7.js';
 import {FROST_HINT} from '../data/stage6.js';
@@ -20,7 +20,7 @@ import { el, button, heading, modal, confirmDialog, toast } from './dom.js';
 import { renderCombat } from './combat.js';
 import { isMixedOffer } from '../game/rewards.js';
 import { wordCard } from './cards.js';
-import { cardModel, operationText, runeDescription as describeRuneForUI } from './models.js';
+import { cardModel, operationText, runeUpgrade, runeDescription as describeRuneForUI } from './models.js';
 import {applyStageTheme} from './theme.js';
 import {hasPolishCampaign} from '../data/campaignFeatures.js';
 import { runeForVersion } from '../data/runes.js';
@@ -152,17 +152,16 @@ export function renderBetween(root, state, { onNext, onSaves, onDictionary, onSe
   applyStageTheme(state);
   const next=roundsForRun(state)[encounterIndex];
   const preview={...state,progress:{...state.progress,roundIndex:encounterIndex,battleNumber:next.battleNumber},combat:{enemyState:next}};
-  const g=preparationGuide(preview),target=targetGrammarModel(preview,{preview:true}),boss=next.kind==='REGIONAL_BOSS',singleTopic=target.topics.length===1?target.topics[0]:null,panorama=panoramaPreview(state.progress.stageId,next,enemyDisplayName(next));
-  const pattern=boss?singleTopic?.pattern:g.patternKo,meaning=boss?singleTopic?.meaning:g.meaningKo,example=boss?singleTopic?.example:g.example;
+  const target=targetGrammarModel(preview,{preview:true}),panorama=panoramaPreview(state.progress.stageId,next,enemyDisplayName(next));
   const top=nav({onLobby,onSaves,onDictionary,onSettings});top.classList.add('preparation-topbar');
   top.querySelector('.brand-small').classList.add('eyebrow');
   top.querySelector('.brand-small').textContent=state.progress.stageId==='stage.final'?`FINAL BOSS - ${encounterIndex+1} / ${stageDisplayName(stageForRun(state))}`:`${stageDisplayName(stageForRun(state))} · ${first?'전투 준비':'다음 전투'}`;
   root.replaceChildren(top,el('main',{class:'intro-page battle-preparation panorama-preparation'},panorama.element,
     el('div',{class:'preparation-scroll'},el('div',{class:'preparation-identity'},el('h1',{text:enemyDisplayName(next)}),enemyEnglishName(next)&&el('small',{text:enemyEnglishName(next)}),el('small',{class:next.kind==='NORMAL'?'':'preparation-boss-badge',text:next.kind==='NORMAL'?'일반 전투':'BOSS'})),el('section',{class:'preparation-guide'},
-      el('strong',{text:'목표 문법: '+target.title}),pattern&&el('p',{text:'형태: '+pattern}),meaning&&el('p',{text:'뜻: '+meaning}),
-      example&&el('p',{class:'preparation-example',text:'예문: '+example}),target.bonus&&el('p',{class:'preparation-effect',text:'지역 보너스: '+target.bonus}),
-      boss&&button('목표 문법',()=>openTargetGrammar(preview,{preview:true}),'secondary preparation-target'),
-      describeBoss(next,{run:state,preview:true})&&button('보스 공략',()=>openBossGuide(next,{run:state,preview:true}),'secondary preparation-boss')),
+      lessonView(target),
+      el('div',{class:'preparation-links'},
+        button('목표 문법',()=>openTargetGrammar(preview,{preview:true}),'secondary preparation-target'),
+        describeBoss(next,{run:preview,preview:true})&&button('보스 공략',()=>openBossGuide(next,{run:preview,preview:true}),'secondary preparation-boss'))),
       el('p',{class:'preparation-resources',text:`덱 ${state.activeCardIds.length}장 · 룬 ${state.runes.orderedInstanceIds.length}개 · ${state.economy.gold} 골드`})),
     el('div',{class:'reward-footer preparation-actions flow-actions'},onBack&&button('지역 입장으로',onBack,'secondary',{id:'preparation-back'}),button(first?'전투 시작':'다음 전투',onNext,'primary',{id:first?'first-battle-start':'next-battle'}))));
   const cleanup=()=>{panorama.cleanup();if(preparationViews.get(root)===cleanup)preparationViews.delete(root);};
@@ -173,15 +172,29 @@ export function renderResult(root, state, { onNew, onRetrySeed, onLoad, onSaves,
   applyStageTheme(state);
   const complete = state.status === 'CONTENT_COMPLETE',corridor=state.progress.contentBoundary==='STAGE10_END',library=state.progress.contentBoundary==='STAGE9_END',waterways=state.progress.contentBoundary==='STAGE8_END',ember=state.progress.contentBoundary==='STAGE7_END',snow=state.progress.contentBoundary==='STAGE6_END',desert=state.progress.contentBoundary==='STAGE5_END',sky=state.progress.contentBoundary==='STAGE4_END',harbor=state.progress.contentBoundary==='STAGE2_END',canyon=state.progress.contentBoundary==='STAGE3_END';
   const enemy = state.combat?.enemyState;
-  const actions = complete ? [button('완료 상태 저장', onSaves, 'secondary'), button('기록 보기', onRecords, 'secondary'),button('새 원정', onNew, 'primary', { id: 'new-run-result' })]
-    : [button('불러오기', onLoad, 'secondary'),onRetrySeed && button('같은 시드로 재도전', onRetrySeed, 'secondary'),button('새 원정', onNew, 'primary', { id: 'new-run-result' })];
+  if(!complete){
+    const best=state.finale?.bestAttackSnapshot;
+    const boss=describeBoss(enemy,{run:state}),m=enemy?.bossMechanic;
+    const tip=m?.id==='DUAL_RELATIVE_SEAL'&&!m.unlocked?'다음에는 주격 관계절과 목적격 관계절을 한 문장에 넣으세요.':
+      boss?.examples.length&&boss.sections.length?boss.strategy:null;
+    root.replaceChildren(nav({onLobby}),el('main',{class:'result-page defeat-summary'},
+      el('h1',{text:'이번 원정은 여기까지'}),
+      el('div',{class:'record-grid'},metric(Math.max(0,state.progress.battleNumber-1),'클리어 전투 수'),metric(state.stats.bestAttack,'최고 위력')),
+      best?.sentenceText&&el('section',{},el('h2',{text:'최고의 문장'}),el('p',{text:best.sentenceText})),
+      tip&&el('p',{class:'helper',text:tip}),
+      el('div',{class:'reward-footer flow-actions'},
+       onRetrySeed&&button('같은 시드로 재도전',onRetrySeed,'primary'),button('새 원정',onNew,'secondary',{id:'new-run-result'}),
+       onLoad&&button('불러오기',onLoad,'quiet'),onRecords&&button('기록 보기',onRecords,'quiet'))));
+    return;
+  }
+  const actions = [button('완료 상태 저장', onSaves, 'secondary'), button('기록 보기', onRecords, 'secondary'),button('새 원정', onNew, 'primary', { id: 'new-run-result' })];
   root.replaceChildren(nav({ onLobby }), el('main', { class: 'result-page' },
-    el('span', { class: 'eyebrow', text: complete ? `CHAPTER COMPLETE · VERSION ${harbor?'0.2':state.version}` : 'EXPEDITION ENDED' }),
-    el('div', { class: 'intro-art'+(waterways?' waterways-open-gate':''), text: complete ? corridor?'✦':library?'📚':waterways?'🏇':'🌄' : '🍂',...waterways?{'aria-label':'고대 수호대장이 연 보관소 문'}:{} }),
-    el('h1', { text: complete ? corridor?'별의 회랑 완료':library?'몽환의 대서고 완료':waterways?'고대의 수로도시 완료':ember?'잿불 동굴 완료':snow?'거울의 설원 완료':desert?'소원의 사막 완료':sky?'이음의 하늘섬 완료':canyon?'시간의 협곡 완료':harbor?'전달의 항구 완료':'시작의 초원 클리어' : '이번 원정은 여기까지' }),
-    el('p', { text: complete ? corridor?'별의 회랑을 통과했습니다. 이번 버전의 여정은 여기까지입니다.':library?'총 42전투를 마쳤습니다. 명사절과 가주어·진주어로 꿈의 도서관장을 넘어섰습니다. 다음 지역은 아직 제공하지 않습니다.':waterways?'총 37전투를 마쳤습니다. 고대 수호대장이 보관소로 향하는 길을 열었습니다. 다음 새 원정의 정규 보상 풀에 수로도시 단어가 추가됩니다. 다음 지역 전투는 아직 제공하지 않습니다.':ember?'총 32전투를 마쳤습니다. 잠든 잿불룡을 넘어 잿불 동굴을 건넜습니다. 다음 지역은 아직 제공하지 않습니다.':snow?'총 27전투를 마쳤습니다. 다음 새 원정의 정규 보상 풀에 설원 단어가 추가됩니다. 비교 콤보 해금은 각 원정의 진행을 따릅니다. 다음 지역은 아직 제공하지 않습니다.':desert?'총 22전투를 마쳤습니다. 봉인에 맞서 소원의 사막을 건넜습니다. 다음 지역은 아직 제공하지 않습니다.':sky?'총 17전투를 마쳤습니다. 연결의 보호막을 넘어 하늘길을 열었습니다. 다음 지역은 아직 제공하지 않습니다.':canyon?'총 12전투를 마쳤습니다. 시간의 골렘을 공략하고 룬 슬롯 4칸을 열었습니다. 다음 지역은 아직 제공하지 않습니다.':harbor?'전달의 항구 완료 — 0.2 제공 구간을 모두 플레이했습니다.\n총 7전투를 마쳤습니다. 다음 지역은 후속 버전에서 이어집니다.':'이 저장은 이전 버전의 시작의 초원 구간입니다.\n0.2의 새 지역은 새 원정에서 시작할 수 있습니다.' : `${enemyDisplayName(enemy)}의 남은 HP ${enemy?.hp ?? 0}.\n제한된 턴을 모두 사용했습니다. 새 덱으로 다시 도전할 수 있습니다.` }),
-    el('div', { class: 'record-grid' }, metric(state.stats.bestAttack, '이번 원정 최고 공격'), metric(state.economy.gold, '보유 골드'), metric(complete ? state.stats.attacks : state.combat?.exchangesRemaining ?? 0, complete ? '확정한 공격' : '남은 버리기 횟수')),
-    complete && el('p', { class: 'helper', text: '최종 여정과 엔딩은 아직 제공하지 않습니다. 여행자·난이도 1로 새 원정을 시작할 수 있습니다.' }),
+    el('span', { class: 'eyebrow', text: `CHAPTER COMPLETE · VERSION ${harbor?'0.2':state.version}` }),
+    el('div', { class: 'intro-art'+(waterways?' waterways-open-gate':''), text: corridor?'✦':library?'📚':waterways?'🏇':'🌄',...waterways?{'aria-label':'고대 수호대장이 연 보관소 문'}:{} }),
+    el('h1', { text: corridor?'별의 회랑 완료':library?'몽환의 대서고 완료':waterways?'고대의 수로도시 완료':ember?'잿불 동굴 완료':snow?'거울의 설원 완료':desert?'소원의 사막 완료':sky?'이음의 하늘섬 완료':canyon?'시간의 협곡 완료':harbor?'전달의 항구 완료':'시작의 초원 클리어' }),
+    el('p', { text: corridor?'별의 회랑을 통과했습니다. 이번 버전의 여정은 여기까지입니다.':library?'총 42전투를 마쳤습니다. 명사절과 가주어·진주어로 꿈의 도서관장을 넘어섰습니다. 다음 지역은 아직 제공하지 않습니다.':waterways?'총 37전투를 마쳤습니다. 고대 수호대장이 보관소로 향하는 길을 열었습니다. 다음 새 원정의 정규 보상 풀에 수로도시 단어가 추가됩니다. 다음 지역 전투는 아직 제공하지 않습니다.':ember?'총 32전투를 마쳤습니다. 잠든 잿불룡을 넘어 잿불 동굴을 건넜습니다. 다음 지역은 아직 제공하지 않습니다.':snow?'총 27전투를 마쳤습니다. 다음 새 원정의 정규 보상 풀에 설원 단어가 추가됩니다. 비교 콤보 해금은 각 원정의 진행을 따릅니다. 다음 지역은 아직 제공하지 않습니다.':desert?'총 22전투를 마쳤습니다. 봉인에 맞서 소원의 사막을 건넜습니다. 다음 지역은 아직 제공하지 않습니다.':sky?'총 17전투를 마쳤습니다. 연결의 보호막을 넘어 하늘길을 열었습니다. 다음 지역은 아직 제공하지 않습니다.':canyon?'총 12전투를 마쳤습니다. 시간의 골렘을 공략하고 룬 슬롯 4칸을 열었습니다. 다음 지역은 아직 제공하지 않습니다.':harbor?'전달의 항구 완료 — 0.2 제공 구간을 모두 플레이했습니다.\n총 7전투를 마쳤습니다. 다음 지역은 후속 버전에서 이어집니다.':'이 저장은 이전 버전의 시작의 초원 구간입니다.\n0.2의 새 지역은 새 원정에서 시작할 수 있습니다.' }),
+    el('div', { class: 'record-grid' }, metric(state.stats.bestAttack, '이번 원정 최고 공격'), metric(state.economy.gold, '보유 골드'), metric(state.stats.attacks, '확정한 공격')),
+    el('p', { class: 'helper', text: '최종 여정과 엔딩은 아직 제공하지 않습니다. 여행자·난이도 1로 새 원정을 시작할 수 있습니다.' }),
     el('div', { class: 'reward-footer flow-actions' }, actions)));
 }
 
@@ -203,21 +216,23 @@ export function renderReward(root,state,handlers={}){
       if(result?.needsReplacement)showReplacement(choice);
       else if(result?.needsConfirmation){let d;d=modal('카드 제거 확인',el('p',{text:result.message}),{actions:[button('취소',()=>{d.close();showTargets(choice);},'secondary'),button('확인하고 제거',()=>choose(choice,{...options,confirmRemoval:true}),'primary')]});}
       else if(!result?.ok&&result?.message)toast(result.message);
+      return result;
     }finally{pending=false;}
   }
-  function runeCard(choice,action){const def=runeForVersion(choice.runeId,state.version);return el('section',{class:'reward-choice',style:`--rune-color:${def.color}`,dataset:{choiceId:choice.choiceId,runeId:choice.runeId}},runeArt(def,{size:'offer'}),el('h3',{text:def.nameKo}),el('small',{text:choice.ownedLevel?`강화 후 Lv.${choice.offeredLevel}`:'Lv.1 · 새 룬'}),el('p',{text:runeDescription(def,choice.offeredLevel)}),el('small',{text:runeReadiness(choice.runeId,state)}),button('이 룬 선택',action,'primary'));}
+  function runeCard(choice,action){const def=runeForVersion(choice.runeId,state.version);return el('section',{class:'reward-choice',style:`--rune-color:${def.color}`,dataset:{choiceId:choice.choiceId,runeId:choice.runeId}},runeArt(def,{size:'offer'}),el('h3',{text:def.nameKo}),el('small',{text:choice.ownedLevel?'룬 강화':'Lv.1 · 새 룬'}),el('p',{text:choice.ownedLevel?runeUpgrade(def,choice.ownedLevel,choice.offeredLevel,state.version):runeDescription(def,choice.offeredLevel)}),runeNotice(choice.runeId,state),button(choice.ownedLevel?'룬 강화':'룬 획득',action,'primary'));}
   function showReplacement(choice){modal('교체할 룬을 선택하세요',[el('p',{text:'취소하면 세 후보와 기존 룬이 그대로 유지됩니다.'}),el('div',{class:'reward-choices'},state.runes.orderedInstanceIds.map(id=>{const r=state.runes.instances[id],def=runeForVersion(r.runeId,state.version);return el('section',{class:'reward-choice'},runeArt(def,{size:'offer'}),el('h3',{text:`${def.nameKo} Lv.${r.level}`}),el('p',{text:runeDescription(def,r.level)}),button('이 룬과 교체',()=>choose(choice,{replaceRuneInstanceId:id}),'primary'));}))],{wide:true,onClose:()=>{},actions:button('교체 취소',showChoices,'secondary')});}
-  function showTargets(choice){const polish=choice.serviceKind==='POLISH';modal(polish?'카드 연마':'카드 제거',[
-    el('p',{text:polish?(hasPolishCampaign(state)?'단어 최대 +3 · 영구 운영 최대 +1':'카드 최대 +3'):'선택한 실제 카드만 제거합니다. 기본 문장 경로를 잃으면 추가 확인을 요청합니다.'}),
-    el('div',{class:'reward-target-grid'},choice.targetCardIds.map(id=>{const instance=state.cardInstances[id],model=cardModel(polish?{...instance,polishLevel:(instance.polishLevel??0)+1}:instance,null,state,state.wordPolishPolicy);return el('section',{class:'reward-target',dataset:{targetId:id,polishPreview:polish?'after':undefined}},wordCard(model,{readonly:true,compact:true}),polish&&el('small',{class:'polish-preview-label',text:'연마 후 미리보기'}),polish&&model.cardKind==='OPERATION'&&el('p',{text:operationText(model).effect+' · '+operationText(model).limit}),button(polish?'연마':'이 카드 제거',()=>choose(choice,{targetCardInstanceId:id}),polish?'primary':'destructive'));}))],{wide:true,actions:button('취소',showChoices,'secondary',{id:'cancel-reward-target'})});}
+  function showTargets(choice){
+    chooseServiceCard(state,{kind:choice.serviceKind,ids:choice.targetCardIds,onBack:showChoices,
+     commit:id=>choose(choice,{targetCardInstanceId:id,...(choice.serviceKind==='REMOVE'?{confirmRemoval:true}:{})})});
+  }
   function showChoices(){const summary=state.combat.victorySummary;
     modal(offer.firstRuneIntro?'첫 룬을 선택하세요':'전투 승리 · 보상 하나를 선택하세요',[
       el('p',{class:'victory-summary',text:summary?`획득 골드 +${summary.totalGold}`:'승리 골드 정산 완료'}),
       offer.firstRuneIntro&&el('p',{class:'helper',text:'수정은 완벽한 문장, 호박은 짧은 문장, 구리는 버리기 횟수를 돕습니다.'}),
       el('div',{class:'reward-choices mixed-rewards'},offer.choices.map(choice=>{
         if(choice.kind==='RUNE')return runeCard(choice,()=>choose(choice));
-        if(choice.kind==='SERVICE')return el('section',{class:'reward-choice service-choice',dataset:{choiceId:choice.choiceId,serviceKind:choice.serviceKind}},el('div',{class:'service-symbol',text:choice.serviceKind==='POLISH'?'✦':'−'}),el('h3',{text:choice.serviceKind==='POLISH'?'카드 연마':'카드 제거'}),el('p',{text:'보유 카드 1장 선택'}),button('대상 선택',()=>showTargets(choice),'primary'));
-        const model=cardModel({instanceId:choice.choiceId,cardDefId:choice.cardDefId,polishLevel:0},null,state,state.wordPolishPolicy);return el('section',{class:'reward-choice',dataset:{choiceId:choice.choiceId}},wordCard(model,{readonly:true}),el('p',{text:model.descriptionKo??model.glossKo}),button('이 카드 선택',()=>choose(choice),'primary'));
+        if(choice.kind==='SERVICE')return el('section',{class:'reward-choice service-choice',dataset:{choiceId:choice.choiceId,serviceKind:choice.serviceKind}},el('div',{class:'service-symbol',text:choice.serviceKind==='POLISH'?'✦':'−'}),el('h3',{text:choice.serviceKind==='POLISH'?'카드 연마':'카드 제거'}),el('p',{text:choice.serviceKind==='POLISH'?'카드 한 장을 더 강하게 만듭니다.':'카드 한 장을 덱에서 뺍니다.'}),button(choice.serviceKind==='POLISH'?'연마할 카드 고르기':'제거할 카드 고르기',()=>showTargets(choice),'primary'));
+        const model=cardModel({instanceId:choice.choiceId,cardDefId:choice.cardDefId,polishLevel:0},null,state,state.wordPolishPolicy);return el('section',{class:'reward-choice',dataset:{choiceId:choice.choiceId}},wordCard(model,{readonly:true}),el('p',{text:model.cardKind==='OPERATION'?operationText(model).effect:model.glossKo}),button('덱에 추가',()=>choose(choice),'primary'));
       }))],{wide:true,actions:[button('저장',onSaves,'quiet'),button('사전',onDictionary,'quiet'),button(`건너뛰기 · +${offer.skipGold} 골드`,()=>choose('SKIP'),'secondary flow-forward',{id:'skip-reward'})]});
   }
   showChoices();return backdrop.cleanup;

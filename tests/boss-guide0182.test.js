@@ -54,11 +54,11 @@ test('0.18.2 veil, link shield and ember descriptions retain exact reduction and
  for(const [index,amount]of [[1,75],[3,50],[6,75]]){
   const enemy=structuredClone(allBosses[index]);
   assert.match(text(describeBoss(enemy)),new RegExp(`${amount}%`));
-  assert.match(describeBoss(enemy).statusLines.join(' '),/활성/);
+  assert.match(describeBoss(enemy).statusLines.join(' '),new RegExp('피해 '+amount+'% 감소'));
   enemy.bossMechanic.active=false;assert.match(describeBoss(enemy).statusLines.join(' '),/해제/);
  }
- assert.match(text(describeBoss(allBosses[1])),/주절 4형식/);
- assert.match(text(describeBoss(allBosses[6])),/진행·완료·동명사/);
+ assert.match(text(describeBoss(allBosses[1])),/주절을 4형식으로 만드세요/);
+ assert.match(text(describeBoss(allBosses[6])),/동명사.*현재분사나 과거분사/);
 });
 
 test('0.18.2 golem status follows actual resolved phase, preserving no overflow rule',()=>{
@@ -66,17 +66,17 @@ test('0.18.2 golem status follows actual resolved phase, preserving no overflow 
  const {analysis}=physical('I saw you.');
  const result=resolveTimeGolem(analysis,10000,enemy);
  const m=describeBoss({...enemy,hp:result.enemyHpAfter,bossMechanic:result.bossStateAfter});
- assert.deepEqual(m.statusLines,['코어 파괴 1/3','현재 과제 · 현재 계열']);
- assert.match(text(m),/초과 피해는 다음 부위로 넘어가지 않습니다/);
+ assert.deepEqual(m.statusLines,['현재 코어']);assert.equal(m.examples[0].text,'I am running.');
+ assert.match(text(m),/초과 피해는 다음 코어로 넘어가지 않습니다/);
 });
 
 test('0.21.1 desert counts the current physical sealed copy, not old or preview state',()=>{
  const enemy=structuredClone(allBosses[4]);Object.assign(enemy.bossMechanic,{sealedCardId:'sealed',sealedForTurnIndex:2});
  const run={version,status:'BATTLE',combat:{turnIndex:2,handIds:['sealed','other']},cardInstances:{sealed:{instanceId:'sealed',cardDefId:'card.be',polishLevel:0,specialEffectId:null}}};
- assert.deepEqual(describeBoss(enemy,{run}).statusLines,['밀랍 표시 1장 봉인']);
- run.combat.handIds=['other'];assert.deepEqual(describeBoss(enemy,{run}).statusLines,['봉인 카드가 손패 밖에 있어요']);
- run.combat.handIds.push('sealed');assert.deepEqual(describeBoss(enemy,{run}).statusLines,['밀랍 표시 1장 봉인']);
- run.combat.turnIndex=3;assert.deepEqual(describeBoss(enemy,{run}).statusLines,[]);
+ assert.deepEqual(describeBoss(enemy,{run}).statusLines,['봉인된 카드 1장']);
+ run.combat.handIds=['other'];assert.deepEqual(describeBoss(enemy,{run}).statusLines,['봉인된 카드 0장']);
+ run.combat.handIds.push('sealed');assert.deepEqual(describeBoss(enemy,{run}).statusLines,['봉인된 카드 1장']);
+ run.combat.turnIndex=3;assert.deepEqual(describeBoss(enemy,{run}).statusLines,['봉인된 카드 0장']);
  assert.doesNotMatch(describeBoss(enemy,{run,preview:true}).statusLines.join(' '),/be/);
 });
 
@@ -86,12 +86,12 @@ test('0.18.2 frost reflects actual consumed crystal copies and same-hit HP lock 
  const result=resolveFrostCrystalLock(p.analysis,100,enemy,{attackId:'guide.frost',submittedCards:p.cards,temporaryCardMeta:{[too.instanceId]:{source:'MIRROR_SNOWFIELD',battleId:enemy.id,cardDefId:too.cardDefId,crystalBearing:true}}});
  assert.equal(result.enemyHpAfter,0);assert.equal(result.brokenCrystalCount,1);
  assert.deepEqual(describeBoss({...enemy,hp:result.enemyHpAfter,bossMechanic:result.bossStateAfter}).statusLines,['격파 완료']);
- assert.match(text(describeBoss(enemy)),/비교 문장만 가능한 것은 아닙니다/);
- assert.match(text(describeBoss(enemy)),/영구 일반 카드/);
+ assert.match(text(describeBoss(enemy)),/결정 표시가 있는 빙정 카드.*비교하는 문장/);
+ assert.match(text(describeBoss(enemy)),/그 카드를 한 장 쓸 때마다 빙결핵이 하나씩/);
 });
 
 test('0.18.2 waterways specifies same submission and distinct relative nodes',()=>{
- const m=describeBoss(allBosses[7]);assert.match(text(m),/같은 양수 위력 공격/);assert.match(text(m),/서로 다른 공격의 실적은 누적되지 않습니다/);assert.match(text(m),/목적격 관계사는 생략/);assert.match(text(m),/의문문·관계부사·분사구/);
+ const m=describeBoss(allBosses[7]);assert.match(text(m),/주격 관계절과 목적격 관계절을 한 문장에 함께/);assert.match(text(m),/인장이 풀리기 전에는 수호대장을 격파할 수 없습니다/);assert.match(text(m),/목적격 관계대명사가 생략/);assert.deepEqual(m.examples.map(e=>e.text),['A child who runs likes a book I made.']);assert.doesNotMatch(text(m),/1\/2|HP 1/);
 });
 
 test('0.18.2 library status consumes actual turn receipt, not edited sentence guesses',()=>{
@@ -99,7 +99,7 @@ test('0.18.2 library status consumes actual turn receipt, not edited sentence gu
  const r=resolveLibraryTurnEnd({runId:'guide',battleId:enemy.id,turnIndex:1,actionId:'a1',actionType:'ATTACK',hpBefore:3000,hpAfterAttack:2900,actualDamage:100,analysis:physical('I know that you are happy.').analysis});
  assert.equal(r.suppressed,true);
  const run={combat:{enemyState:enemy,libraryTurnEnds:[r]}};
- assert.deepEqual(describeBoss(enemy,{run}).statusLines,['턴 종료 회복 · 최대 1000','지난 턴 · 회복 저지']);
+ assert.deepEqual(describeBoss(enemy,{run}).statusLines,['턴 종료 시 최대 1000 회복']);assert.match(text(describeBoss(enemy,{run})),/턴을 넘기면 최대 1000 회복합니다/);
  assert.deepEqual(describeBoss(enemy,{run,preview:true}).statusLines,[]);
 });
 
@@ -107,7 +107,7 @@ test('0.18.2 Fate current and both legacy policies follow mechanic, never app ve
  const current=structuredClone(allBosses[9]);current.bossMechanic.rememberedFrame='SV';
  const blocked=resolveFateThreads(physical('Seeing you, I smiled.').analysis,100,current,{attackId:'guide.fate'});
  assert.equal(blocked.blocked,true);
- assert.deepEqual(describeBoss({...current,bossMechanic:blocked.bossStateAfter}).statusLines,['예견 · 1형식','분사구문 · 미해제','가정법 · 미해제']);
+ assert.deepEqual(describeBoss({...current,bossMechanic:blocked.bossStateAfter}).statusLines,['예견 · 1형식','분사구문 실','가정법 실']);
  assert.match(text(describeBoss(current)),/두 실을 모두 풀어도 예견은 남습니다/);
  const three=boss('stage.10',4,null),legacy=getEncounter('stage.10',4,'0.12.1');
  assert.equal(describeBoss(three).mechanicId,'FATE_CLAUSE_THREADS');assert.equal(describeBoss(three).statusLines.length,3);assert.doesNotMatch(text(describeBoss(three)),/예견/);
@@ -117,12 +117,12 @@ test('0.18.2 Fate current and both legacy policies follow mechanic, never app ve
 test('0.18.2 Surface model tracks actual first layer resolution without revealing next task early',()=>{
  const p=physical('I see you.'),enemy=structuredClone(allBosses[10]);
  Object.assign(enemy.bossMechanic,{layersRemaining:2,taskCursor:0,activeTask:{type:'FRAME',target:'SVO'},taskPlan:[{type:'FRAME',target:'SVO'},{type:'OWNED_VERB',target:'lex.help',lemma:'help'}],appliedAttackIds:[],layerReceipts:[]});
- const before=describeBoss(enemy);assert.deepEqual(before.statusLines,['방어막 2/2','현재 과제 · 주절 3형식']);assert.doesNotMatch(text(before),/동사 help/);
+ const before=describeBoss(enemy);assert.deepEqual(before.statusLines,['방어막 2겹','주절 3형식']);assert.doesNotMatch(text(before),/동사 help/);
  const result=resolveSurface(p.analysis,10000,enemy,{attackId:'guide.surface',submittedCards:p.cards});
  const after=describeBoss({...enemy,hp:result.enemyHpAfter,bossMechanic:result.bossStateAfter});
- assert.equal(result.enemyHpAfter,1);assert.deepEqual(after.statusLines,['방어막 1/2','현재 과제 · 동사 help']);
+ assert.equal(result.enemyHpAfter,1);assert.deepEqual(after.statusLines,['방어막 1겹','동사 help']);
  assert.match(text(after),new RegExp(`최대 ${FINALE_INITIAL.surface.regenPerConsumedSurvivingTurn} 회복`));
- assert.equal(after.examples[0].text,null); // No invented sentence for an arbitrary owned verb.
+ assert.deepEqual(after.examples,[]);assert.equal(after.strategy,'help를 본동사로 사용하세요.'); // No invented sentence for an arbitrary owned verb.
 });
 
 test('0.18.2 Deep shows real rune, current tense and actual count in three lines',()=>{
@@ -130,21 +130,21 @@ test('0.18.2 Deep shows real rune, current tense and actual count in three lines
  Object.assign(enemy.bossMechanic,{orderedSealTargets:[target],completedRuneSeals:0,sealedRuneInstanceId:'r1',activeTask:{type:'TENSE',target:'PRESENT_PERFECT'},pendingNextRuneSeal:false,appliedAttackIds:[]});
  const run={version,runes:{instances:{r1:target}}};
  const before=describeBoss(enemy,{run});
- assert.deepEqual(before.statusLines,['봉인 · 에메랄드 룬','해방 과제 · 현재완료','해방 진행도 0/1']);
+ assert.deepEqual(before.statusLines,['에메랄드 룬 봉인','현재완료','카드 0장 봉인']);
  assert.equal(before.examples[0].text,'I have seen you.');
  const p=physical('I have seen you.'),release=evaluateDeepRelease(p.analysis,100,enemy.bossMechanic,{attackId:'guide.deep',submittedCards:p.cards});
  assert.equal(release.unsealedNow,true);
- assert.deepEqual(describeBoss({...enemy,bossMechanic:release.bossStateAfter},{run}).statusLines,['룬 해방 완료 1/1']);
- assert.match(text(before),new RegExp(`단어 카드 최대 ${FINALE_CONFIRMED.deep.handWordSealsPerTurn}장`));
- assert.match(text(before),/×1.25/);
+ assert.deepEqual(describeBoss({...enemy,bossMechanic:release.bossStateAfter},{run}).statusLines,['카드 0장 봉인']);assert.doesNotMatch(text(describeBoss({...enemy,bossMechanic:release.bossStateAfter},{run})),/1\.25배|에메랄드/);
+ assert.match(text(before),new RegExp(`단어 카드가 최대 ${FINALE_CONFIRMED.deep.handWordSealsPerTurn}장`));
+ assert.match(text(before),/1\.25배/);
 });
 
 test('0.18.2 Deep pending/zero-target states never claim fictitious seals or fixed 2 target count',()=>{
  const enemy=structuredClone(allBosses[11]);
  Object.assign(enemy.bossMechanic,{orderedSealTargets:[],completedRuneSeals:0,sealedRuneInstanceId:null,activeTask:null,pendingNextRuneSeal:false});
- assert.deepEqual(describeBoss(enemy).statusLines,[]);
+ assert.deepEqual(describeBoss(enemy).statusLines,['카드 0장 봉인']);assert.doesNotMatch(text(describeBoss(enemy)),/1\.25배|룬 봉인/);
  enemy.bossMechanic.pendingNextRuneSeal=true;enemy.bossMechanic.orderedSealTargets=[{},{}];enemy.bossMechanic.completedRuneSeals=1;
- assert.deepEqual(describeBoss(enemy).statusLines,['다음 룬 봉인 · 다음 턴','해방 진행도 1/2']);
+ assert.deepEqual(describeBoss(enemy).statusLines,['다음 턴에 룬 봉인','카드 0장 봉인']);
 });
 
 test('0.18.2 each Deep tense describes only its assigned main-clause structure',()=>{

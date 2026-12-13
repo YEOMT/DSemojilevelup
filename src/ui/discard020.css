@@ -1,41 +1,17 @@
-/* The button itself is centered. The cancel button is out of flow and
-   only the visible controls participate in hit testing. */
 html[data-portable] body[data-stage-theme] .responsive-battle.discard-compact .exchange-row {
   --discard-height:30px;
   position:absolute; inset:0 0 auto; display:flex; align-items:center; justify-content:center;
   width:100%; max-width:none; height:var(--discard-height); min-height:0; margin:0; padding:0;
   transform:none; z-index:4; pointer-events:none;
 }
-html[data-portable] body[data-stage-theme] .responsive-battle.discard-compact .exchange-actions {
-  position:relative; width:112px; height:var(--discard-height); pointer-events:none;
-}
-html[data-portable] body[data-stage-theme] .responsive-battle.discard-compact .exchange-actions :is(#discard-selected,.portrait-discard-cancel) {
-  width:var(--action-width,100%); min-width:0; max-width:none; height:100%; min-height:0; padding:2px 5px;
-  margin:0; line-height:1.2; font-size:14px; white-space:nowrap; transform:none; pointer-events:auto;
-}
-html[data-portable] body[data-stage-theme] .responsive-battle.discard-compact .exchange-actions .portrait-discard-cancel:not([hidden]) {
-  --action-width:48px; display:block; position:absolute; inset:0 auto auto calc(100% + 6px);
-  color:#fff4d8; background:#183739; border:1px solid #c5c9af; border-radius:7px;
-}
-html[data-portable] body[data-stage-theme] .responsive-battle.discard-compact #discard-selected.discard-ready:enabled {
-  border-color:#ffc0a6; background:linear-gradient(#b64834,#8e3326); color:#fff9ee; font-weight:750;
-}
-html[data-portable] body[data-stage-theme] .responsive-battle.discard-compact #discard-selected.discard-prompt:disabled {
-  opacity:1; border-color:#ead4a5; border-style:dashed; background:#183139; color:#fff4d8;
-}
-html[data-portable] body[data-stage-theme] .responsive-battle.discard-compact .exchange-count {
-  position:absolute; right:2px; font-size:12px; line-height:1.4; color:var(--muted);
-}
 html[data-portable] body[data-stage-theme] .responsive-battle.discard-compact .card-pager {
   margin-right:0; padding-right:0; width:max-content; max-width:calc(50% - 70px); white-space:nowrap;
 }
-/* The resource panel already shows exchanges in both phone directions. */
-html[data-handheld=true] body[data-stage-theme] .responsive-battle.discard-compact .exchange-count { display:none; }
 /* The legacy 3px selection lift entered the command row. Keep the check and
    outline in place without moving the card or its input targets. */
 .responsive-battle.discard-compact .hand-cards .word-card.selected { transform:none; }
 
-/* Portrait keeps the 60px reservation. Page buttons flank the discard row,
+/* Portrait keeps the 60px reservation. Page buttons flank the pile row,
    the live hand title and page number use the line immediately below it. */
 html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact .hand-section {
   height:calc(var(--hand-height) + 30px); min-height:calc(var(--hand-height) + 30px); max-height:calc(var(--hand-height) + 30px);
@@ -59,23 +35,17 @@ html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-
    reserving another 30px below it. The board, hand cards and stage keep their sizes. */
 @media (max-height:510px) {
  html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact {
-  & .hand-section { height:var(--hand-height); min-height:var(--hand-height); max-height:var(--hand-height); }
-  & .exchange-row { --discard-height:32px; justify-content:flex-start; padding-left:calc(50% - 22px); }
-  & .exchange-actions { width:84px; flex:none; }
-  & .exchange-actions :is(#discard-selected,.portrait-discard-cancel) { font-size:11px; padding:1px; }
-  & .exchange-actions .portrait-discard-cancel:not([hidden]) { --action-width:40px; left:calc(100% + 4px); }
-  & .hand-center { padding-top:0; }
-  & .card-pager { height:32px; min-height:32px; }
-  & .card-pager>button { top:0; height:32px; min-height:32px; width:32px; }
-  & .card-pager>span { position:absolute; left:66px; right:calc(50% + 22px); flex-direction:column; gap:0; font-size:9px; line-height:13px; }
-  & .card-pager .pager-hand-title { font-size:9px; }
+  & .hand-section { height:calc(var(--hand-height) + 20px); min-height:calc(var(--hand-height) + 20px); max-height:calc(var(--hand-height) + 20px); }
+  & .exchange-row { --discard-height:30px; }
+  & .hand-center { padding-top:30px; }
+  & .card-pager>button { top:-30px; height:30px; min-height:30px; width:32px; }
  }
 }
 
 /* Landscape pays for a real command row with the old bottom padding and
    spare space between rows. Use the visual height for address-bar layouts. */
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .game-shell.responsive-battle.discard-compact {
-  --hand-height:calc(var(--hand-card-height) + 35px);
+  --hand-height:calc(var(--hand-card-height) + 38px);
   --mobile-middle:clamp(90px,calc(var(--viewport-height) - 252px),138px);
   grid-template-rows:24px minmax(54px,1fr) var(--mobile-middle) var(--hand-height);
   padding-bottom:0; min-height:calc(78px + var(--mobile-middle) + var(--hand-height));
@@ -85,3 +55,76 @@ html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle.discard-compact .exchange-row { --discard-height:34px; }
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle.discard-compact .card-pager { height:34px; line-height:34px; }
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle.discard-compact .card-pager>button { width:32px; height:32px; min-height:32px; }
+
+/* The same three actions move together. Landscape uses the former
+   discard row so a third sentence line remains accessible. */
+html body[data-stage-theme] #app .responsive-battle .core-actions {
+ display:grid; grid-template-columns:128px 178px 128px; align-items:center; justify-content:center;
+ gap:10px; margin-inline:auto; width:100%; min-width:0; max-width:none; padding:0;
+}
+html body[data-stage-theme] #app .responsive-battle .core-actions > button:is(.prepare-button,#attack-submit,#discard-selected) {
+ position:static; display:block; grid-column:auto; grid-row:1; width:100%; min-width:0; max-width:none;
+ height:100%; max-height:48px; min-height:0; padding:1px 2px; margin:0; transform:none; white-space:nowrap;
+ line-height:1.18; font-size:14px; pointer-events:auto;
+}
+html body[data-stage-theme] #app .game-shell .core-actions .prepare-button{color:#dfedf7;background:linear-gradient(#344c5d,#1b2c36);border-color:#78949d}
+html body[data-stage-theme] #app .game-shell .core-actions #discard-selected{color:#ddfff4;background:linear-gradient(#235f5a,#183c3d);border-color:#62aea0}
+html body[data-stage-theme] #app .game-shell .core-actions #discard-selected.discard-ready{background:linear-gradient(#277e72,#15514e);border-color:#98ead6}
+html body[data-stage-theme] #app .game-shell .core-actions #attack-submit{font-size:17px}
+html:not([data-handheld=true][data-portrait=false]) #app .responsive-battle .board-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#app .responsive-battle #clear-sentence{display:block;position:static;padding:0 7px;min-height:0;height:100%;min-width:0;width:auto;line-height:1.1;font-size:12px;border:0;box-shadow:none;background:#10292788;color:#ede6c7;white-space:nowrap}
+#app .responsive-battle #clear-sentence[hidden],#app .responsive-battle .portrait-discard-cancel[hidden]{display:none}
+#app .responsive-battle .empty-board-grid{visibility:hidden;pointer-events:none}
+#app .responsive-battle .combat-sentence .board-placeholder{display:grid;place-content:center;pointer-events:none;text-align:center;word-break:keep-all}
+#app .responsive-battle .exchange-row:not(.core-actions){display:flex;gap:8px}
+#app .responsive-battle .exchange-row .pile-button{
+ display:flex;align-items:center;justify-content:center;flex-direction:row;gap:5px;
+ width:auto;height:100%;min-width:0;min-height:0;padding:0 13px;
+ position:static;transform:none;pointer-events:auto;font-size:12px;line-height:1.15;box-shadow:none;border-radius:8px
+}
+#app .responsive-battle .exchange-row .pile-button::before,#app .responsive-battle .exchange-row .pile-button::after{content:none}
+#app .responsive-battle .exchange-row .pile-button :is(strong,span){display:inline;font:inherit;line-height:inherit}
+#app .responsive-battle .exchange-row .pile-button strong{font-weight:800;color:#ffdfa0}
+#app .responsive-battle .portrait-discard-cancel:not([hidden]){
+ display:block;position:absolute;right:2%;top:1px;z-index:6;padding:2px 9px;min-height:26px;font-size:12px;background:#173c36
+}
+#app .responsive-battle .selection-tip{position:absolute;right:calc(2% + 56px);top:5px;font-size:12px;color:#ffedbf;z-index:5}
+#app .responsive-battle .word-card .obstacle-name{white-space:normal;word-break:keep-all;text-align:center;line-height:1.05;font-size:clamp(11px,1.3vw,16px)}
+html[data-handheld=false] #app .responsive-battle .hand-center{grid-column:2}
+html[data-portrait=true] body[data-stage-theme] #app .responsive-battle .core-actions{
+ grid-template-columns:minmax(0,1fr) minmax(0,1.26fr) minmax(0,1fr);gap:4px;max-width:454px;
+}
+html[data-portrait=true] #app .responsive-battle .exchange-row .pile-button {font-size:11px;padding:0 7px}
+html[data-portrait=true] #app .responsive-battle.comma-enabled .exchange-row:not(.core-actions){padding-left:32px}
+html[data-portrait=true] #app .responsive-battle .portrait-discard-cancel:not([hidden]){
+ right:6px;top:40px;min-height:20px;height:20px;font-size:11px
+}
+html[data-portrait=true] #app .responsive-battle .selection-tip{left:4px;right:auto;top:41px;font-size:10px}
+html[data-portrait=true] #app .responsive-battle .hand-section:has(.selection-tip:not([hidden])) .pager-hand-title{display:none}
+html[data-portrait=true] #app .responsive-battle #clear-sentence{font-size:10px}
+@media(max-height:510px){
+ html[data-portrait=true] #app .responsive-battle .portrait-discard-cancel:not([hidden]){top:30px}
+ html[data-portrait=true] #app .responsive-battle .selection-tip{top:33px}
+}
+html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .responsive-battle .core-actions {
+ grid-template-columns:repeat(1,min(12vw,112px)) min(15vw,148px) min(12vw,112px); gap:4px
+}
+html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .responsive-battle .combat-actions{display:none}
+html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .responsive-battle .mobile-attack-rail{display:none}
+html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .responsive-battle .combat-middle{grid-template-columns:minmax(0,1fr)}
+html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .responsive-battle .sentence-area{grid-template-columns:44px minmax(0,1fr);grid-column:1/-1}
+html[data-handheld=true][data-portrait=false] #app .responsive-battle #clear-sentence{width:44px;white-space:normal;word-break:keep-all;padding:0 2px;grid-column:1;grid-row:1;line-height:1.3}
+html[data-handheld=true][data-portrait=false] #app .responsive-battle .selection-tip{font-size:10px;top:10px}
+@media(max-width:760px){
+ /* Share the empty strip above the draw pile with the pager, clear of the left action. */
+ html[data-handheld=true][data-portrait=false] #app .responsive-battle .card-pager{margin-left:-43px;gap:2px}
+}
+@media(max-width:740px){
+ html[data-handheld=true] body[data-stage-theme] #app .responsive-battle .core-actions > button:is(.prepare-button,#discard-selected){font-size:12px}
+ html[data-handheld=true][data-portrait=false] #app .responsive-battle .selection-tip{font-size:9px;max-width:65px;line-height:1.2;top:4px}
+}
+
+@media(max-height:510px){
+ html[data-portrait=true] body[data-stage-theme] #app .game-shell.responsive-battle .sentence-area{flex-shrink:1}
+}
+html[data-handheld=false] #app .responsive-battle .core-actions{position:relative;left:var(--attack-offset,0px)}

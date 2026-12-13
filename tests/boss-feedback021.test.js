@@ -14,10 +14,10 @@ test('boss direction registers only the supplied 17 PNGs under the project base'
 const hit=(id,before,after,extras={})=>Object.freeze({bossStateBefore:{id,...before},bossStateAfter:{id,...after},actualHpLoss:0,preventedDamage:100,...extras});
 test('progress follows the actual mechanic and can survive zero HP loss',()=>{
  const frost=hit('FROST_CRYSTAL_LOCK',{crystalsRemaining:5},{crystalsRemaining:3},{frostCrystalResult:{brokenCrystalCount:2}});
- assert.equal(bossFeedback(frost).label,'빙결핵 2개 파괴 · 3/5 남음');
- assert.match(bossFeedback(hit('FROST_CRYSTAL_LOCK',{crystalsRemaining:1},{crystalsRemaining:0},{frostCrystalResult:{brokenCrystalCount:1,eligibleFrostCardIds:['a','b']}})).label,/1개 파괴 · 격파 가능/);
+ assert.equal(bossFeedback(frost).label,'빙결핵 2개 파괴 · 3개 남음');
+ assert.match(bossFeedback(hit('FROST_CRYSTAL_LOCK',{crystalsRemaining:1},{crystalsRemaining:0},{frostCrystalResult:{brokenCrystalCount:1,eligibleFrostCardIds:['a','b']}})).label,/빙결핵을 모두 파괴했습니다/);
  assert.match(bossFeedback(hit('DUAL_RELATIVE_SEAL',{unlocked:false},{unlocked:true})).progress,/인장 해제/);
- for(const [id,fields,reason]of [['DUAL_RELATIVE_SEAL',{unlocked:false},'이중 연결 인장'],['FATE_CLAUSE_THREADS',{threads:{ACTIVE:null}},'남은 실'],['FINALE_SURFACE',{layersRemaining:1},'방어막']]){
+ for(const [id,fields,reason]of [['DUAL_RELATIVE_SEAL',{unlocked:false},'이중 인장'],['FATE_CLAUSE_THREADS',{threads:{ACTIVE:null}},'남은 실'],['FINALE_SURFACE',{layersRemaining:1},'방어막']]){
   const result=bossFeedback(hit(id,fields,fields));assert.ok(result.label.includes(reason));assert.doesNotMatch(result.label,/빙결핵/);
  }
  assert.equal(bossFeedback(hit('FINALE_SURFACE',{layersRemaining:2},{layersRemaining:1})).progress,'방어막 해제 · 1겹 남음');

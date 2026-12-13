@@ -1,3 +1,5 @@
+import {effectLabel} from './displayText.js';
+import {dativeExamples} from '../data/battleLearningGuide.js';
 import {runeCatalogBody} from './runes.js';
 import {VERSIONS} from '../contracts.js';
 import {PLAY_FEEDBACK_POLICY} from '../data/playFeedbackPolicy.js';
@@ -97,7 +99,7 @@ export function openDictionary(state) {
 
 function learningBlock(record){
  record=displayLearningRecord(record);
- if(!record)return small('이전 기록 · 검증 가능한 문장 증거가 없습니다.');
+ if(!record)return small('이전 문장 기록이 없습니다.');
  return el('section',{class:'learning-evidence'},el('strong',{text:studentStatus(record)}),
   ...(record.lexicalUses??[]).map(r=>el('p',{class:'lexical-use',text:(record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===r.cardInstanceId)?.surface??'')+' · '+POS_LABELS[r.selectedPos]})),
   el('div',{class:'grammar-badges'},...(record.scoreableTags??[]).filter(tag=>GRAMMAR_GUIDE[tag]).map(tag=>el('span',{class:'badge',text:GRAMMAR_GUIDE[tag].label}))),
@@ -114,11 +116,19 @@ function learningBlock(record){
     ? [el('p',{class:'learning-feedback',text:'피드백 · 문장을 완성하지 못하면 데미지를 줄 수 없습니다. 주어와 동사의 위치를 다시 확인해 보세요.'})]
     : (record.issues??[]).filter(i=>i.messageKo).map(i=>el('p',{class:'learning-feedback',text:'피드백 · '+i.messageKo}))));
 }
+function submittedExplanation(resolution){
+ if(resolution.analysis?.status!=='VALID')return null;
+ const text=resolution.sentenceSnapshot?.orderedTokens?.map(t=>t.surface.toLowerCase()).join(' ');
+ if(resolution.analysis.mainFrameId==='frame.svo'&&text==='i give a book to you')
+  return el('p',{class:'body-copy',text:'이 문장은 3형식입니다. 4형식으로 바꾸려면 give 뒤에 you를 먼저 놓으세요. I give you a book.'});
+ const known=dativeExamples.find(t=>t.example.slice(0,-1).toLowerCase()===text);
+ return resolution.analysis.mainFrameId==='frame.svoo'&&known?small(known.meaning):null;
+}
 function attackRecord(resolution) {
   const table = el('table', { class: 'timeline-table' },
     el('thead', {}, el('tr', {}, ['순서', '효과', '이전', '이후'].map(text => el('th', { text })))),
     el('tbody', {}, (resolution.scoreTimeline ?? []).map((event, index) => el('tr', {},
-      el('td', { text: index + 1 }), el('td', { text: event.labelKo ?? '점수 효과' }),
+      el('td', { text: index + 1 }), el('td', { text: effectLabel(event.labelKo) ?? '점수 효과' }),
       el('td', { text: number(event.before) }), el('td', { text: number(event.after) }),
     ))),
   );
@@ -126,9 +136,9 @@ function attackRecord(resolution) {
     el('summary', {},el('span',{class:'player-sentence',text:sentenceText(resolution)}),el('small',{class:'record-metadata',text:`최종 위력 ${number(resolution.finalPower)} · 실제 피해 ${number(resolution.actualHpLoss)}`})),
     small(`실제 피해 ${number(resolution.actualHpLoss)} · ${resolution.phaseId?'부위 초과 '+number(resolution.phaseExcess)+' (이월 없음)':'오버킬 '+number(resolution.overkill)} · 적 HP ${number(resolution.enemyHpBefore)} → ${number(resolution.enemyHpAfter)}`),
     resolution.resistanceResult?.applied&&small(`저항 전 ${number(resolution.preResistancePower)} → 저항 후 ${number(resolution.postResistancePower)} · 저항 ${resolution.resistanceResult.percent}%`),
-    resolution.foresightResult&&small(resolution.foresightResult.labelKo),
-    resolution.clauseThreadResult&&small(resolution.clauseThreadResult.labelKo),
-    learningBlock(learningRecord(resolution)),table,
+    resolution.foresightResult&&small(effectLabel(resolution.foresightResult.labelKo)),
+    resolution.clauseThreadResult&&small(effectLabel(resolution.clauseThreadResult.labelKo)),
+    submittedExplanation(resolution),learningBlock(learningRecord(resolution)),table,
   );
 }
 
@@ -182,17 +192,15 @@ function recordData(player,state){
   const profile=reviewProfileLearning(state.version==='0.14.0'?{...selected,educationalReview:undefined}:selected);
   const run=state.stats;
   const attacks=run?(run.history?.length?run.history:run.lastAttack?[run.lastAttack]:[]):profile.recentSubmissions??[];
-  return {profile,state,attacks:attacks.slice(0,12),empty:run?'이번 원정에서 아직 공격하지 않았습니다.':'아직 확정된 제출이 없습니다.'};
+  return {profile,state,attacks:attacks.slice(0,12),empty:run?'이번 원정에서 아직 공격하지 않았습니다.':'아직 기록이 없습니다.'};
 }
 
 // The selected ruleset owns its learning records. Historical learningRecord
 // snapshots can have a language ID independent of the parent score policy.
 function bestEvidence(profile){
   if(!profile.bestAttack)return '';
-  const entries=[...Object.values(profile.grammarRecords??{}),...Object.values(profile.nominalRecords??{})];
-  const candidates=[...(profile.recentSubmissions??[]),...entries.flatMap(e=>[e.bestLearning,e.bestComplete,e.firstLearning,e.firstComplete])];
-  const match=candidates.find(r=>r?.finalPower===profile.bestAttack&&r.sentenceSnapshot?.orderedTokens?.length);
-  return match?sentenceText(match):'';
+  const snapshot=profile.bestAttackSnapshot;
+  return snapshot?.finalPower===profile.bestAttack?snapshot.sentenceText??'':'';
 }
 
 function personalSummary(data,{getOwnBest,onDevice,showAll,history}){
@@ -202,11 +210,10 @@ function personalSummary(data,{getOwnBest,onDevice,showAll,history}){
   const evidence=bestEvidence(profile);
   const sentence=el('p',{class:'record-best',text:evidence||(profile.bestAttack?'최고 문장 원문이 남아 있지 않습니다.':'아직 최고 공격 기록이 없습니다.')});
   const summary=el('section',{class:'record-summary'},
-    el('h3',{text:(profile.displayName??'여행자')+'의 개인 기록'}),
     el('div',{class:'record-grid'},metric('최고 공격 위력',number(profile.bestAttack)),progress,metric('누적 실제 피해',number(profile.totalActualDamage))),
     sentence,
     el('div',{class:'record-section'},el('h3',{text:state.stats?'이번 원정 · 최근 공격':'최근 공격'}),button('전체 보기',showAll,'quiet')),
-    attacks.length?attacks.slice(0,3).map(r=>el('div',{class:'record-preview'},el('span',{text:sentenceText(r)}),el('small',{text:'위력 '+number(r.finalPower)+' · 실제 피해 '+number(r.actualHpLoss)}))):small(empty),
+    attacks.length?attacks.slice(0,2).map(r=>el('div',{class:'record-preview'},el('span',{text:sentenceText(r)}),el('small',{text:'위력 '+number(r.finalPower)+' · 실제 피해 '+number(r.actualHpLoss)}))):small(empty),
     el('div',{class:'record-section'},small(`프로필 전체 · 초원 완료 원정 ${number(profile.qualifiedRunIds?.length)}회 · 완주 ${number(profile.storyClearCount)}회`),
       onDevice&&button('내 기기 기록',onDevice,'secondary')),
     history,small('튜토리얼과 연습 화면은 기록하지 않습니다.'));
@@ -226,11 +233,11 @@ export function openRecords(player,run,{initialTab='summary',getOwnBest,onDevice
   view.dialog.classList.add('records-dialog');
   if(trackBack)view.dialog.addEventListener('close',trackRecordBack(view.close),{once:true});
   const title=view.dialog.querySelector('h2');
-  const labels={summary:'내 기록',recent:'최근 공격',grammar:'문장 도감',runes:'룬 도감'};
+  const labels={summary:'요약',recent:'최근 공격',grammar:'문장 도감',runes:'룬 도감'};
   function display(state,previous=''){
     const data=recordData(player,state);
     const tabs=recordTabs('records','기록 보기',Object.entries(labels),(key,panel)=>{
-      title.textContent=labels[key];
+      title.textContent=key==='summary'?(player?.displayName||'여행자')+'의 기록':labels[key];
       if(panel.childElementCount)return;
       if(key==='summary'){
         const history=!previous&&state.version==='0.14.0'&&el('details',{class:'record-history'},

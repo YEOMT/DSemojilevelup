@@ -1,4 +1,4 @@
-import {attachGuidedCoach,showScoreGate} from './guidedCoach.js';
+import {finishGuidedAttack,attachGuidedCoach,showScoreGate} from './guidedCoach.js';
 import {tutorialCommand,isGuided} from '../game/guidedTutorial.js';
 import {openDeck,openDictionary} from './overlays.js';
 import {el,button,modal,toast} from './dom.js';
@@ -39,9 +39,12 @@ export function openTutorialPractice(liveRoot){
  async function present(before,resolution){
   busy=true;clean();const view=renderCombat(board,before,{locked:true});clean=view.cleanup;view.beginPresentation();abort=new AbortController();const signal=abort.signal;
   const result=await playAttack(resolution,createDOMPresentation(view.element),{guided:true,speed:1,signal,waitForGate:practice.getState().tutorialSession.attackCount===2?gate=>{const s=practice.getState();if(s.tutorialSession.completedSteps.includes(Number(gate.cueId.slice(1))))return;return showScoreGate(board,gate,{signal,onInterrupt:interrupt,confirm:()=>practice.dispatch({...tutorialCommand(s,{type:'TUTORIAL_GATE_ACK',attackId:gate.attackId}),cueId:gate.cueId}).ok});}:undefined});
-  busy=false;abort=null;if(closed)return;
-  if(result.status==='FINISHED')practice.dispatch({type:'FINISH_PRESENTATION',attackId:resolution.attackId});
-  else if(practice.getState().combat.pendingAttackId===resolution.attackId){let view;view=modal('튜토리얼 연출 중단',[button('같은 결과 다시 보기',()=>{view.close();present(before,resolution);},'primary'),button('다시 시작',()=>{view.close();interrupt('restart');},'secondary'),button('연습 닫기',()=>{view.close();close();},'quiet')],{closeable:false});return;}render();
+  if(closed||signal!==abort?.signal)return;
+  const done=await finishGuidedAttack(practice,before,resolution,result,{
+   current:()=>!closed&&abort?.signal===signal,signal,interrupt,replay:()=>present(before,resolution)
+  });
+  if(closed||signal!==abort?.signal)return;
+  busy=false;abort=null;if(done||signal.aborted)render();
  }
  async function command(cmd){if(busy||closed)return{ok:false};const before=practice.getState(),result=practice.dispatch(cmd.sessionId?cmd:tutorialCommand(before,cmd));if(!result.ok){toast(result.message);return result;}if(result.resolution)await present(before,result.resolution);else render();return result;}
  function render(){if(closed)return;clean();const s=practice.getState();if(s.status!=='BATTLE'){board.replaceChildren(el('main',{class:'intro-page'},el('h2',{text:'연습을 마쳤습니다'}),button('원래 화면으로 돌아가기',close,'primary')));return;}

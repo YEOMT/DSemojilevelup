@@ -1,43 +1,43 @@
-import {battleLearningGuide,preparationGuide} from '../data/battleLearningGuide.js';
+import {battleLearningGuide} from '../data/battleLearningGuide.js';
 import {stageForRun} from '../data/stages.js';
-import {bossTaskDescription} from './bossGuideModel.js';
-import {el,modal} from './dom.js';
-export const regionBonusSummary=guide=>{
- if(guide.bonus==='최종전 · 지역 배율 ×1')return '없음';
- const text=guide.bonus.replace(/^지역 (?:점수 )?보너스 · /,'');
- const match=text.match(/^(.*?) (×[\d.]+)$/);
- if(!match)return text;
- const target=guide.title==='운명의 직조자'&&match[1].includes('분사구문')?'분사구문·가정법':guide.title;
- const grammaticalTargets=['현재분사 분사구문','과거분사 분사구문','가정법 과거','가정법 과거완료','분사구문·가정법'];
- return grammaticalTargets.includes(target)?`${target} ${match[2]}`:text;
-};
-/** Read only the versioned curriculum and, if present, the committed current task. */
+import {bossTaskDescription,taskInstruction} from './bossGuideModel.js';
+import {el,button,modal} from './dom.js';
+
+export const regionBonusSummary=guide=>guide.bonus;
+
+/** Preparation and combat share the curriculum. Never inspect a future task. */
 export function targetGrammarModel(state,{preview=false}={}){
- const g=battleLearningGuide(state),stage=stageForRun(state),enemy=stage.rounds[state.progress.roundIndex];
- const topic=p=>({label:p.targetLabel,pattern:p.patternKo,meaning:p.meaningKo,example:p.example});
- if(stage.id==='stage.final'){
-  const current=!preview&&state.status==='BATTLE'&&state.combat?.enemyState?.id===enemy.id?state.combat.enemyState.bossMechanic?.activeTask:null;
-  const task=bossTaskDescription(current);
-  const topics=(task?[task]:['SV','SVC','SVO','SVOO','SVOC'].map(target=>bossTaskDescription({type:'FRAME',target}))).map(t=>({label:t.label,pattern:t.pattern,example:t.text}));
-  return {title:task?.label??'문장 구성',bonus:null,topics,conditions:[],notes:[]};
- }
- // Regional boss titles/patterns describe obstacles. Show the same region's
- // existing grammar topics instead; mechanics belong only in the boss guide.
- const topics=enemy.kind==='REGIONAL_BOSS'?
-  stage.rounds.flatMap((e,roundIndex)=>e.kind==='NORMAL'?[topic(preparationGuide({...state,progress:{...state.progress,roundIndex}}))]:[]):[topic(preparationGuide(state))];
- const unique=topics.filter((t,i)=>topics.findIndex(x=>x.label===t.label&&x.pattern===t.pattern)===i);
- const notes=(g.detail?.split('\n')??[]).filter(text=>!/(?:보스|예견|실을)/.test(text));
- return {title:unique.length===1?unique[0].label:g.bonus.replace(/^지역 (?:점수 )?보너스 · /,'').replace(/ ×[\d.]+$/,''),bonus:regionBonusSummary(g),topics:unique,conditions:[...g.bonusHelp],notes};
+ const g=battleLearningGuide(state,{preview});
+ if(g.rate)return {title:g.title,rate:g.rate,index:g.index,topics:g.topics,conditions:g.bonusHelp,bonus:g.bonus};
+ const enemy=stageForRun(state).rounds[state.progress.roundIndex];
+ const current=!preview&&state.status==='BATTLE'&&state.combat?.enemyState?.id===enemy.id?
+  state.combat.enemyState.bossMechanic?.activeTask:null;
+ const task=bossTaskDescription(current);
+ const instruction=taskInstruction(current)??(enemy.battleNumber===49&&!preview?'봉인되지 않은 카드로 문장을 만드세요.':enemy.battleNumber===48&&!preview?'자유롭게 공격하세요.':g.instruction);
+ return {title:task?.label??instruction,bonus:null,instruction,index:0,conditions:[],
+  topics:task?[{label:task.label,pattern:task.pattern,example:task.text}]:[]};
 }
-/** No parser, controller commands, edited-sentence feedback or future task generation. */
+export function teachingExample(t){
+ if(!t?.example)return null;
+ return el('div',{class:'target-example example-chunks',lang:'en','aria-label':t.example},
+  t.parts?t.parts.map(({word,role})=>el('span',{class:'grammar-unit',dataset:{role}},
+   el('b',{text:word}),el('small',{lang:'ko',text:role}))):t.example);
+}
+export function lessonView(model){
+ const {rate,topics,index}=model,body=el('section',{class:'target-topic','aria-live':'polite'});
+ const select=i=>{
+  const t=topics[i];
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+  body.replaceChildren(el('p',{class:'lesson-directive',text:t?.instruction??model.instruction}));
+  const example=teachingExample(t);
+  if(example)body.append(example);
+  if(t?.meaning)body.append(el('p',{class:'target-meaning',text:t.meaning}));
+ };
+ const buttons=topics.length>1?topics.map((t,i)=>button(t.label,()=>select(i),'quiet lesson-choice')):[];
+ select(index);
+ return el('div',{class:'student-lesson'},rate&&el('strong',{class:'target-multiplier',text:'점수 보너스('+rate+'배)'}),
+  buttons.length>0&&el('div',{class:'lesson-options'},el('span',{text:'아래 중 한 가지'}),buttons),body);
+}
 export function openTargetGrammar(state,options){
- const m=targetGrammarModel(state,options);
- return modal('목표 문법',[
-  el('div',{class:'target-heading'},el('h3',{text:m.title}),m.bonus&&el('span',{class:'target-multiplier',text:'지역 보너스 · '+m.bonus})),
-  ...m.topics.map(t=>el('section',{class:'target-topic'},m.topics.length>1&&el('h4',{text:t.label}),
-    t.pattern&&el('div',{class:'target-pattern'},...t.pattern.split(' + ').map((text,i)=>el('span',{text:(i?'+ ':'')+text}))),
-    t.meaning&&el('p',{class:'target-meaning',text:t.meaning}),t.example&&el('blockquote',{class:'target-example',text:t.example}))),
-  m.conditions.length>0&&el('section',{class:'target-conditions'},el('h4',{text:'보너스 조건'}),el('p',{text:m.conditions[1]??m.conditions[0]}),
-    el('details',{},el('summary',{text:'자세한 조건'}),...m.conditions.filter((_,i)=>i!==1).map(text=>el('p',{text})),...m.notes.map(text=>el('p',{text}))))
- ],{size:'grammar'});
+ return modal('목표 문법',lessonView(targetGrammarModel(state,options)),{size:'grammar'});
 }

@@ -171,7 +171,7 @@ try{
  });
  assert.deepEqual(crystals,['xxxxx','_xxxx','_xxx_','__xx_','__x__']);
  const before=await page.evaluate(()=>q.c.getState());assert.equal(before.progress.battleNumber,48);
- await btn('목표 문법').click();await expect(loc('.target-heading')).toBeVisible();
+ await btn('목표 문법').click();await expect(loc('.lesson-directive')).toBeVisible();
  assert.deepEqual(await loc('dialog[open]').evaluate(node=>{
   const t=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),bad=[];
   while(t.nextNode())if(/^0+$/.test(t.currentNode.textContent.trim()))bad.push(t.currentNode.textContent);

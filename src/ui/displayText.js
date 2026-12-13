@@ -26,7 +26,14 @@ const ENEMY_ENGLISH = Object.freeze({
 });
 export const enemyEnglishName = enemy => enemy?.nameEn || ENEMY_ENGLISH[enemyDisplayName(enemy)] || '';
 
-export const sealExplanation='봉인된 카드는 이번 턴에 문장에 넣을 수 없어요. 버리고 새로 뽑을 수 있어요.';
+export const sealExplanation='밀랍 표시가 있는 카드는 이번 턴에 쓸 수 없습니다. 버릴 수 있지만 같은 턴에 다시 뽑아도 봉인은 유지됩니다.';
 export const actionText=message=>/봉인된 카드|봉인된 단어/.test(message)?sealExplanation:
   message?.replace(/(?<!맞)교환/g,'버리기');
 export const runeText=(id,text)=>id==='rune.discards'?text.replace(/교환( 행동)? 횟수/g,'버리기 횟수'):text;
+
+// Keep historic receipts untouched. Format system-generated effect labels only.
+export function effectLabel(value){
+ return value?.replace(/HP\s*1(?:을|에서)?\s*(?:보호|잠금|유지)/gi,'격파 방지')
+  .replaceAll('이중 연결 인장','이중 인장').replaceAll('실제 사본','이 카드')
+  .replaceAll('양수 피해','피해').replaceAll('정상 공격','공격').replaceAll('정상 문장','문장');
+}

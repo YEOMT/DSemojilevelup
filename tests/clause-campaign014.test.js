@@ -41,7 +41,7 @@ test('0.14 exact versioned curriculum and support follow new43–46 without alte
   assert.equal(preparationGuide(run).targetLabel,['현재분사 분사구문','과거분사 분사구문','가정법 과거','가정법 과거완료'][roundIndex]);
   assert.equal(analyzeSentence(physical(preparationGuide(run).example).snapshot,registry).status,'VALID');
  }
- assert.match(battleLearningGuide({version,progress:{stageId:'stage.10',roundIndex:4}}).boss.join(' '),/HP 1/);
+ assert.match(battleLearningGuide({version,progress:{stageId:'stage.10',roundIndex:4}}).boss.join(' '),/세 실을 푸세요/);
  assert.deepEqual(corridorFrostDefinitions(0,[],version),[]);assert.deepEqual(corridorFrostDefinitions(1,[],version),[]);
  assert.deepEqual(corridorFrostDefinitions(2,[],version),['card.if','card.will','card.can']);
  assert.deepEqual(corridorFrostDefinitions(3,['card.have'],version),['card.if','card.will','card.have']);
