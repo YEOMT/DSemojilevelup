@@ -55,8 +55,8 @@ try{
             listTop:async({shouldContinue})=>{
               if(!shouldContinue())throw Error('closed');
               data.reads++;
-              if(wait)await new Promise(resolve=>data.release=resolve);
-              if(error)throw Error('network');
+              if(wait&&data.reads===1)await new Promise(resolve=>data.release=resolve);
+              if(error&&data.reads===1)throw Error('network');
               return {entries,uid:pos?'uid.'+pos:null};
             },
           };
@@ -92,7 +92,7 @@ try{
         if(own){
           await expect(page.locator('.hall-own')).toHaveAttribute('data-rank',String(pos));
           const power=await page.locator('.hall-own .hall-damage').innerText();
-          await expect(page.locator('.hall-own-position')).toContainText(pos+'위 · '+(pos<=2?'CLEAR':'49 / 50')+' · 최고 데미지 '+power);
+          await expect(page.locator('.hall-own-position')).toContainText(pos+'위 · '+(pos<=2?'CLEAR':'49 / 50')+' · 최고 위력 '+power);
         }else await expect(page.locator('.hall-own-position')).toContainText(pos===51?'50위 밖':'확인된 내 순위가 없습니다.');
         assert.equal(await reads(),1);
         const box=await page.locator('.hall-dialog').boundingBox();
@@ -139,7 +139,7 @@ try{
         await tab('공용 랭킹').click();
         await btn('전송 다시 시도').click();
         await expect(page.locator('.hall-connection')).toHaveText('등록 완료');
-        assert.deepEqual(await page.evaluate(()=>[fixture.reads,fixture.retries]),[1,1]);
+        await expect.poll(()=>page.evaluate(()=>[fixture.reads,fixture.retries])).toEqual([2,1]);
         await close();
         await open({state:'PENDING',pos:null,retryError:true});
         await btn('전송 다시 시도').click();
@@ -159,6 +159,9 @@ try{
         await context.setOffline(false);
         await open({error:true});
         await expect(page.locator('.hall-connection')).toContainText('랭킹을 불러오지 못했습니다');
+        await btn('다시 불러오기').click();
+        await expect(page.locator('.hall-entry')).toHaveCount(50);
+        assert.deepEqual(await page.evaluate(()=>[fixture.reads,fixture.retries]),[2,0]);
         await tab('내 기기 기록').click();
         await expect(page.locator('.hall-local-best')).toContainText('My local record.');
         await close();

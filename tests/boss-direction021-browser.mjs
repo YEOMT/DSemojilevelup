@@ -7,9 +7,10 @@ const out=process.env.SB_DIRECTION_OUT??'.local-validation/v021/direction';
 await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch(),errors=[],rows=[];
 const base=process.env.SB_BASE_URL??'http://127.0.0.1:5210/';
-const page=await browser.newPage({viewport:{width:1280,height:720}});
-page.on('pageerror',e=>errors.push(e.message));
-try{
+const desktop=await browser.newPage({viewport:{width:1280,height:720}});
+let page=desktop;
+async function mount(page){
+ page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'?debug=1#lobby');
  await page.locator('#start-run').waitFor();
  await page.evaluate(mountCombatQA);
@@ -86,6 +87,9 @@ try{
    a.impact=data=>{
     impact(data);
     result.at=q.art();
+    result.release=q.root.querySelectorAll('.mantle-release').length;
+    result.pose=q.root.querySelector('.monster-impact-motion')?.dataset.paintPose;
+    result.pulses=[...q.root.querySelectorAll('.guard-joint,.ember-tips')].some(n=>n.getAnimations().length);
     result.label=q.root.querySelector('.score-label')?.textContent;
     result.status=q.root.querySelector('.boss-status-compact')?.textContent;
     result.fx=document.querySelectorAll('.boss-arena-release,.boss-arena-fx').length;
@@ -101,13 +105,16 @@ try{
     if(r.turnEndReceipt&&!r.killed)a.turnEnd(r.turnEndReceipt);
     a.finish(r);
    }
-   if(document.querySelector('.boss-arena-release,.boss-arena-fx'))throw Error('Leftover effect');
+   if(document.querySelector('.boss-arena-release,.boss-arena-fx,.mantle-release'))throw Error('Leftover effect');
    if(JSON.stringify(q.c.getState())!==pending)throw Error('Presentation changed state');
    q.f.checked(q.c,{type:'FINISH_PRESENTATION',attackId:r.attackId});
    if(!r.killed)q.show();
    result.after=q.art();return result;
   };
  });
+}
+try{
+ await mount(desktop);
  const set=(n,setup)=>page.evaluate(([n,setup])=>q.setBoss(n,setup),[n,setup]);
  const hit=async(text,opts={})=>{
   const row=await page.evaluate(args=>q.resolveAttack(args),{text,speed:2,...opts});
@@ -123,6 +130,7 @@ try{
   assert.ok(first.at.includes(key));assert.ok(first.loss>0);
   const open=await hit(text,{full:n===7,off:n===32});
   assert.ok(open.before.includes(key)&&!open.at.includes(key)&&!open.after.includes(key));
+  if(n===32)assert.equal(open.release,0);
   assert.equal(open.fx>0,n!==32);assert.doesNotMatch(open.label,/빙결핵/);
   const restored=await page.evaluate(()=>{
    const saved=JSON.parse(JSON.stringify(q.c.getState()));
@@ -149,7 +157,71 @@ try{
  for(const text of ['A child who runs smiles.','I like a book I made.'])assert.ok((await hit(text)).at.includes('dual_seal'));
  const seal=await hit('A child who runs likes a book I made.');
  assert.ok(!seal.killed&&!seal.at.includes('dual_seal')&&seal.open==='true');
+ const both='A child who runs likes a book I made.';
+ const mantle=()=>page.locator('.boss-mantle:not(.mantle-release)');
+ const measure=async()=>{
+  await page.waitForFunction(()=>document.querySelector('.monster-impact-motion')?.dataset.paintPose==='idle');
+  await page.waitForFunction(()=>[...document.querySelectorAll('.monster-image')].every(i=>i.dataset.ready==='true'));
+  await mantle().locator('[data-pose=idle]').waitFor({state:'visible',timeout:4000});
+  const box=await mantle().evaluate(node=>{
+   const img=[...node.parentNode.querySelectorAll('img.monster-image')].find(i=>i.style.visibility==='visible');
+   const a=node.getBoundingClientRect(),b=img.getBoundingClientRect();
+   const css=getComputedStyle(node);
+   return {aligned:['top','left','width','height'].every(k=>Math.abs(a[k]-b[k])<1),
+    masked:!node.matches('.ember-mantle')||css.maskImage.includes(img.src),
+    input:css.pointerEvents,hidden:node.getAttribute('aria-hidden')};
+  });
+  assert.deepEqual(box,{aligned:true,masked:true,input:'none',hidden:'true'});
+ };
+ const touch=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:690}});
+ await mount(touch);
+ for(const [n,sentence] of [[32,'I have seen you.'],[37,both]]){
+  for(const [width,height] of [[1280,720],[1024,768],[390,690],[320,480],[667,375],[844,310],[844,390],[1366,768]]){
+   page=width<1100?touch:desktop;
+   await page.bringToFront();await page.setViewportSize({width,height});
+   await page.waitForFunction(mobile=>(document.documentElement.dataset.handheld==='true')===mobile,width<1000);
+   console.log('Full body',n,width,height);
+   await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[width,height]);
+   await set(n);await measure();
+   await page.evaluate(()=>Promise.all([...document.querySelectorAll('.monster-image')].map(img=>img.decode())));
+   if([1280,390].includes(width))await capture(n+'-'+width+'-active');
+   if(width===1280){
+    for(const s of n===32?['I run.','I made a book.','I am interesting.']:['A child who runs smiles.','I like a book I made.']){
+     const regular=await hit(s);
+     assert.ok(regular.loss>0&&regular.pulses===(n===32)&&regular.release===0,s);
+     assert.equal(regular.pose,'hit');await measure();
+    }
+   }
+   const cleared=await hit(sentence,{full:width===390});
+   assert.ok(!cleared.killed&&cleared.loss>0);
+   assert.equal(cleared.release,n===32?1:2);
+   assert.equal(await mantle().count(),0);
+   if([1280,390].includes(width))await capture(n+'-'+width+'-released');
+   assert.equal((await hit('I run.')).release,0);
+   assert.equal(await mantle().count(),0);
+  }
+ }
+ await set(37);await page.evaluate(()=>{const s=q.c.getState();s.combat.enemyState.hp=1;q.c._state=s;q.show();});
+ const guard=await hit('I run.');assert.equal(guard.loss,0);assert.ok(guard.pulses);await measure();
+ const finalHit=await hit(both);assert.ok(finalHit.killed&&finalHit.release===2);assert.equal(await mantle().count(),0);
+ page=touch;await page.bringToFront();await page.setViewportSize({width:390,height:690});await set(32);await measure();
+ await page.setViewportSize({width:1280,height:720});await measure();
+ assert.equal((await hit('I am running.')).release,1);
+ await touch.close();page=desktop;await page.bringToFront();await page.setViewportSize({width:1280,height:720});
+ // The real playAttack entry reads prefers-reduced-motion before calling begin.
+ await page.emulateMedia({reducedMotion:'reduce'});
+ assert.ok(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches));
+ for(const [n,sentence] of [[32,'I have seen you.'],[37,both]]){
+  await set(n);await measure();
+  const normal=await hit('I run.',{full:true});
+  assert.equal(normal.pulses,false);await measure();
+  const opened=await hit(sentence,{full:true});
+  assert.ok(opened.loss>0&&!opened.killed);assert.equal(opened.release,0);
+  assert.equal(await mantle().count(),0);
+ }
+ await page.emulateMedia({reducedMotion:'no-preference'});
  await set(42);await capture('42');
+ assert.equal(await mantle().count(),0);
  const heal=await hit('I run.');
  assert.ok(heal.heal>0&&heal.end.includes('grimoire_open'));
  const closed=await hit('I think that you run.',{full:true});
@@ -175,6 +247,19 @@ try{
  await set(7);await page.waitForFunction(()=>document.querySelector('[data-boss-asset="tide_veil"]')?.style.visibility==='hidden');
  assert.match(await page.locator('.boss-status-compact').innerText(),/75%/);
  assert.ok((await hit('I give you a book.')).loss>0);
+ // A missing full sprite must not leave an unmasked pattern in the sky.
+ await set(32);await measure();
+ const missing=await page.locator('.monster-image[src$="32_idle.png"]').evaluate(i=>i.src);
+ await page.route(missing,route=>route.abort());
+ await page.reload();await page.locator('#start-run').waitFor();
+ await page.evaluate(mountCombatQA);
+ await page.evaluate(()=>{
+  const s=q.c.getState();s.progress={stageId:'stage.07',roundIndex:4,battleNumber:32,contentBoundary:null};
+  s.combat=null;q.c._beginBattle(s);q.c._state=s;q.show();
+ });
+ await page.locator('.monster-fallback').waitFor({state:'visible',timeout:8000});
+ assert.equal(await page.locator('.boss-mantle svg:visible').count(),0);
+ assert.match(await page.locator('.boss-status-compact').innerText(),/75%/);
  assert.deepEqual(errors,[]);
  console.log('PASS',rows.length,'controller submissions');
 }finally{

@@ -1,5 +1,4 @@
 import {enemyDisplayName} from './displayText.js';
-import {cardModel} from './models.js';
 import {runeForVersion} from '../data/runes.js';
 import {FINALE_CONFIRMED,FINALE_INITIAL} from '../data/finalePolicy.js';
 import {LIBRARY_CONFIRMED} from '../data/libraryPolicy.js';
@@ -26,10 +25,10 @@ export function bossTaskDescription(task){
  return null;
 }
 
-function sealedWord(run,id){
- const card=run?.cardInstances?.[id];
- if(!card)return '단어 카드';
- return cardModel(card,null,run,run.wordPolishPolicy).surface;
+function handSealLine(run,m,ids){
+ if(run?.status!=='BATTLE'||!ids?.length||!Array.isArray(run.combat?.handIds)||m.sealedForTurnIndex!==run.combat.turnIndex)return '';
+ const count=run.combat.handIds.filter(id=>ids.includes(id)).length;
+ return count?'밀랍 표시 '+count+'장 봉인':'봉인 카드가 손패 밖에 있어요';
 }
 function sealedRune(run,m){
  const rune=run?.runes?.instances?.[m.sealedRuneInstanceId]??m.orderedSealTargets?.find(r=>r.instanceId===m.sealedRuneInstanceId);
@@ -70,11 +69,11 @@ export function describeBoss(enemy,{run,preview=false}={}){
    model.examples=[example('절 연결','절 + and/but/because 등의 접속사 + 절','I run and you smile.')];
    model.cautions=['명사끼리만 잇는 and는 절 연결 공략이 아닙니다.'];break;
   case 'TURN_HAND_SEAL':{
-   const current=!preview&&run?.status==='BATTLE'&&enemy.hp>0&&m.sealedForTurnIndex===run?.combat?.turnIndex;
-   model.strategy='봉인된 사본을 피해 문장을 만들거나 그 카드를 교환하세요.';
-   model.statusLines=current&&m.sealedCardId?[`이번 턴 봉인 · ${sealedWord(run,m.sealedCardId)}`]:[];
-   model.sections=[section('단어 봉인','매 턴 손패 단어 카드 최대 1장을 배치할 수 없습니다. 다른 사본을 쓰거나 봉인 카드를 교환하세요. 운영 카드도 사용할 수 있습니다.')];
-   model.actions=['다른 사본을 쓰거나 봉인 카드를 교환해 문장을 완성하세요.'];
+   const line=handSealLine(run,m,m.sealedCardId?[m.sealedCardId]:[]);
+   model.strategy='봉인된 사본을 피해 문장을 만들거나 봉인된 카드를 버리고 새로 뽑으세요.';
+   model.statusLines=line?[line]:[];
+   model.sections=[section('단어 봉인','매 턴 손패 단어 카드 최대 1장을 배치할 수 없습니다. 다른 사본을 쓰거나 봉인된 카드를 버리고 새로 뽑으세요. 운영 카드도 사용할 수 있습니다.')];
+   model.actions=['다른 사본을 쓰거나 봉인 카드를 버리고 새로 뽑아 문장을 완성하세요.'];
    model.examples=[];
    model.cautions=['그 턴에는 봉인 대상이 바뀌지 않습니다. 같은 카드를 다시 뽑아도 봉인은 유지됩니다.'];break;
   }
@@ -90,7 +89,7 @@ export function describeBoss(enemy,{run,preview=false}={}){
   case 'EMBER_SCALE_SHIELD':
    model.strategy='실제 -ing 또는 p.p. 동사 형태를 정상 공격에 사용하세요.';
    model.statusLines=[preview?'검댕 비늘':m.active?'검댕 비늘 · 활성':'검댕 비늘 · 해제'];
-   model.sections=[section('검댕 비늘','피해 75% 감소. 정상적인 양수 위력 공격에 실제 동사의 -ing·p.p. 형태를 사용하면 그 공격부터 영구 해제됩니다.'),section('해제 방법','진행·완료·동명사·분사·수동 용법 모두 가능합니다. 검은 먼지는 교환할 수 있습니다.')];
+   model.sections=[section('검댕 비늘','피해 75% 감소. 정상적인 양수 위력 공격에 실제 동사의 -ing·p.p. 형태를 사용하면 그 공격부터 영구 해제됩니다.'),section('해제 방법','진행·완료·동명사·분사·수동 용법 모두 가능합니다. 검은 먼지는 버릴 수 있습니다.')];
    model.actions=['진행·완료·동명사·분사·수동 등 문장 안에서 올바른 -ing/p.p. 형태를 사용하세요.'];
    model.examples=[example('현재완료',...TENSES.PRESENT_PERFECT.slice(1)),example('진행',...TENSES.PRESENT_PROGRESSIVE.slice(1))];
    model.cautions=['과거형 made나 독립 형용사 interesting는 해제 근거가 아닙니다.'];break;
@@ -124,7 +123,7 @@ export function describeBoss(enemy,{run,preview=false}={}){
    if(threads)model.sections.push(section(two?'두 실':'세 실',two?'현재·과거분사 분사구문 중 하나 + 가정법 과거·과거완료 중 하나를 사용하세요.':'현재분사=행동, 과거분사=흔적, 가정법 과거·과거완료=가능성.'),section(`${two?'두':'세'} 실 해제 전 격파 불가`,`${foresight?'예견을 통과한 ':''}정상 양수 위력 공격으로 자유 순서·누적 해제합니다. 남은 실은 HP 1을 보호하며, 마지막 실을 푸는 같은 공격부터 격파할 수 있습니다.`));
    model.actions=[foresight?'기억 중인 주절 문형을 확인하고 다른 문형 또는 정상 가정법을 제출하세요.':'아직 풀리지 않은 실의 정상 구조를 제출하세요.'];
    model.examples=[...(threads?[example(...GRAMMARS.PARTICIPIAL_ACTIVE),example(...GRAMMARS.PARTICIPIAL_PASSIVE)]:[]),example(...GRAMMARS.COUNTERFACTUAL)];
-   model.cautions=[...(foresight?['교환·운영·턴 넘기기·문법 오류로 예견은 초기화되지 않습니다. 단독 would/could는 우회 조건이 아닙니다.']:[]),...(two?['두 실을 모두 풀어도 예견은 남습니다.']:[]),...(threads?['진행·동명사·본절 수동태는 분사구문을 대신하지 않습니다. HP 1에서도 양수 공략 위력이면 실을 풀 수 있습니다.']:[])];break;
+   model.cautions=[...(foresight?['버리기·운영·턴 넘기기·문법 오류로 예견은 초기화되지 않습니다. 단독 would/could는 우회 조건이 아닙니다.']:[]),...(two?['두 실을 모두 풀어도 예견은 남습니다.']:[]),...(threads?['진행·동명사·본절 수동태는 분사구문을 대신하지 않습니다. HP 1에서도 양수 공략 위력이면 실을 풀 수 있습니다.']:[])];break;
   }
   case 'FINALE_SURFACE':{
    const ready=!preview&&Number.isInteger(m.layersRemaining),task=ready?bossTaskDescription(m.activeTask):null,remaining=m.layersRemaining;
@@ -140,7 +139,12 @@ export function describeBoss(enemy,{run,preview=false}={}){
    const bonus=rate(FINALE_INITIAL.deep.unlockBonus);
    model.strategy='지정된 주절 시제로 공격해 봉인된 룬을 되찾으세요.';
    model.statusLines=ready?[...(m.sealedRuneInstanceId?[`봉인 · ${sealedRune(run,m)}`]:m.pendingNextRuneSeal?['다음 룬 봉인 · 다음 턴']:[]),...(task?[`해방 과제 · ${task.label}`]:[]),...(count?[`${m.completedRuneSeals===count?'룬 해방 완료':'해방 진행도'} ${m.completedRuneSeals??0}/${count}`]:[])]:[];
-   model.sections=[section('공격 룬 봉인','이전 보스전에서 강했던 공격 룬을 최대 2개까지 차례로 봉인합니다.'),section('룬 해방',`지정된 시제로 유효하게 공격하면 해방됩니다. 룬 적용 전 위력이 양수여야 하며, 해방한 공격부터 해당 룬의 발동 조건을 다시 적용하고 해방 ×${bonus}를 1회 적용합니다. 다음 룬은 다음 턴부터 봉인합니다.`),section('단어 봉인',`매 턴 손패 단어 카드 최대 ${FINALE_CONFIRMED.deep.handWordSealsPerTurn}장은 배치할 수 없지만 교환할 수 있습니다.`)];
+   const line=handSealLine(run,m,m.sealedWordIds);
+   if(ready&&line){
+    if(model.statusLines.length===3)model.statusLines[0]+=' · '+model.statusLines.pop();
+    model.statusLines.push(line);
+   }
+   model.sections=[section('공격 룬 봉인','이전 보스전에서 강했던 공격 룬을 최대 2개까지 차례로 봉인합니다.'),section('룬 해방',`지정된 시제로 유효하게 공격하면 해방됩니다. 룬 적용 전 위력이 양수여야 하며, 해방한 공격부터 해당 룬의 발동 조건을 다시 적용하고 해방 ×${bonus}를 1회 적용합니다. 다음 룬은 다음 턴부터 봉인합니다.`),section('단어 봉인',`매 턴 손패 단어 카드 최대 ${FINALE_CONFIRMED.deep.handWordSealsPerTurn}장은 배치할 수 없지만 버릴 수 있습니다.`)];
    model.actions=task?[`주절을 ${task.label} 구조로 만들어 제출하세요.`]:[];
    model.examples=task?[task]:[];
    model.cautions=['해금된 시제를 주절에 사용해야 합니다. 명령문은 현재 시제, would는 will 미래 과제를 대신하지 않습니다.'];break;

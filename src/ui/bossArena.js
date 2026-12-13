@@ -1,3 +1,4 @@
+import {createBodyDefense} from './bodyDefense.js';
 import {bossImage} from './bossAssets.js';
 import {monsterViewFor} from './monsterArt.js';
 
@@ -153,8 +154,10 @@ export function createBossArena(stage,mechanic,{onCompact}={}){
   const key=keys[0],host=bodyPoints[key]?reaction:slot,nodes=keys.map(makeSlot);
   const animations=new Set(),effects=new Set();
   const icons=new Map();
+  const defense=bodyPoints[key]?createBodyDefense(reaction,key,animate):null;
   let active=activeSlots(mechanic),compact=false,disposed=false,speed=1,sources=[];
   function paint(){
+    defense?.paint(active.length>0);
     nodes.forEach((n,i)=>{
       if(compact||!active.includes(i))n.remove();
       else if(!n.parentNode)host.append(n);
@@ -246,6 +249,7 @@ export function createBossArena(stage,mechanic,{onCompact}={}){
     const next=activeSlots(r.bossStateAfter);
     if(!reduced&&!document.hidden){
       const lost=active.filter(i=>!next.includes(i));
+      if(active.length)defense?.impact(r,lost.length>0);
       if(key!=='frost_core'||lost.length===r.frostCrystalResult?.brokenCrystalCount)lost.forEach(release);
       if(!lost.length&&active.length&&r.actualHpLoss>0&&!compact){
         const n=nodes[0];
@@ -272,7 +276,7 @@ export function createBossArena(stage,mechanic,{onCompact}={}){
     paint();
   }
   function cleanup(){
-    disposed=true;clear();
+    disposed=true;clear();defense?.cleanup();
     observer.disconnect();
     document.removeEventListener('atlas:viewport',resize);
     nodes.forEach(n=>n.remove());

@@ -51,6 +51,7 @@ import './ui/lastSentenceResult.css';
 import './ui/golemClock.css';
 import './ui/bossSeals.css';
 import './ui/bossArena.css';
+import './ui/releasePolish.css';
 import {resourceRuneCues} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
 import {createFirstPreparationGate,firstPreparationContext} from './ui/firstPreparation.js';
@@ -68,7 +69,9 @@ import { audio } from './services/audio.js';
 import {createMusicDirector} from './services/musicContext.js';
 import { registry } from './data/language/index.js';
 import { RunController } from './game/runController.js';
-import { LocalStore, newProfile, applyProfileEvent } from './services/localStore.js';
+import {actionText} from './ui/displayText.js';
+import {checkpoint,unsaved} from './ui/saveSummary.js';
+import { LocalStore, newProfile, applyProfileEvent, canSaveRun } from './services/localStore.js';
 
 installViewport();syncFullscreenButtons();installOrientationGate();
 const musicDirector=createMusicDirector(audio);
@@ -101,7 +104,13 @@ function persistFinalClear(next,record){
  const frozen=structuredClone(next),snapshot=structuredClone(record);
  saveQueue=saveQueue.catch(()=>{}).then(()=>leaderboard().upsertClear(snapshot,{profile:frozen})).catch(async error=>{rankingSessionFallback=true;await sessionLeaderboard.upsertClear(snapshot);toast(`클리어는 완료했습니다. 기록은 이번 세션에 보존합니다: ${error.message}`);});return saveQueue;
 }
-function newController(){hallNetworkEpoch++;persistedEndingRunId=null;firstPreparation.clear();controller=new RunController({profile,onProfileEvent:(event,next)=>{if(event.type==='FINAL50_CLEAR')void persistFinalClear(next,event.clearRecord);else void persistProfile(next);}});}
+let savedCheckpoint=null,localOnlyRun=false;
+function makeController(owner){return new RunController({profile:owner,onProfileEvent:(event,next)=>{if(event.type==='FINAL50_CLEAR')void persistFinalClear(next,event.clearRecord);else void persistProfile(next);}});}
+function newController(next=makeController(profile)){
+ localOnlyRun=false;
+ hallNetworkEpoch++;persistedEndingRunId=null;firstPreparation.clear();controller=next;
+ savedCheckpoint=checkpoint(controller.getState());
+}
 function showClearLeaderboard(options={}){
  const owner=controller,playerId=profile?.playerId,route=location.hash,epoch=hallNetworkEpoch;
  return saveQueue.catch(()=>{}).then(()=>{if(owner!==controller||playerId!==profile?.playerId||route!==location.hash||epoch!==hallNetworkEpoch){options.onClose?.();return;}return openClearLeaderboard(leaderboard(),{profile,version:location.hash!=='#game'||controller?.getState()?.playFeedbackPolicy?'0.15.0':controller?.getState()?.version??'0.15.0',memory:!store.available||rankingSessionFallback,...options});});
@@ -124,8 +133,8 @@ const flushHall=()=>{const shouldContinue=hallRequestGuard();if(shouldContinue()
 function clearCompletionReturn(){if(!store.available)return;saveQueue=saveQueue.catch(()=>{}).then(()=>store.clearCompletedReturn()).catch(error=>console.warn('Completion return pointer',error));return saveQueue;}
 function persistRunResult(before,after,{restored=false}={}){
  if(!profile||!shouldCaptureHallResult(before,after,{restored}))return Promise.resolve();
- const frozen=structuredClone(after),owner=structuredClone(profile),session=controller;
- saveQueue=saveQueue.catch(()=>{}).then(()=>hall.capture(frozen,owner,{debug:debugSession})).then(()=>{
+ const frozen=structuredClone(after),owner=structuredClone(profile),session=controller,participate=!localOnlyRun&&!restored;
+ saveQueue=saveQueue.catch(()=>{}).then(()=>hall.capture(frozen,owner,{debug:debugSession,participate})).then(()=>{
   if(finalClear(frozen)){
    if(!hall.persistent)throw Error('현재 기록은 이 탭에만 보관됩니다.');
    if(controller===session)persistedEndingRunId=frozen.runId;
@@ -165,15 +174,20 @@ async function retryEndingSave(state){
 }
 hall.subscribe(refreshHallStatus);
 window.addEventListener('online',flushHall);
-function changeRoute(route){hallNetworkEpoch++;if(route==='lobby')void clearCompletionReturn();if(location.hash===`#${route}`)render();else location.hash=route;}
+function changeRoute(route){hallNetworkEpoch++;if(route==='lobby'){savedCheckpoint=checkpoint(controller?.getState());void clearCompletionReturn();}if(location.hash===`#${route}`)render();else location.hash=route;}
 async function startRun(config,{sameSeed=false}={}){
   if(starting||presenting)return;starting=true;hallNetworkEpoch++;void audio.unlock();
   try{
     await clearCompletionReturn();
     if(!profile||config.profileId!==profile.playerId){const p=newProfile(config.displayName||'여행자');p.settings={...sessionSettings,vocabularyMode:config.vocabularyMode||'BEGINNER'};await persistProfile(p);}
     else {profile={...profile,displayName:profile.displayName?.trim()?profile.displayName:(config.displayName||'여행자'),settings:{...profile.settings,vocabularyMode:config.vocabularyMode||profile.settings.vocabularyMode}};await persistProfile(profile);}
-    newController();const result=controller.dispatch({type:'NEW_RUN',config:{character:'traveler',difficulty:1,vocabularyMode:config.vocabularyMode||'BEGINNER',...(debugSession?{debug:true}:{}),...(config.seed?{seed:config.seed}:{})},profile});
-    if(!result.ok){toast(result.message);return;}selected.clear();changeRoute('game');
+    newController();localOnlyRun=!!config.localOnly;
+    if(hall.configured&&config.participate!==undefined){
+      try{await hall.setParticipation(profile.playerId,config.participate);}
+      catch{localOnlyRun=true;toast('참여 설정을 저장하지 못해 이번 기록은 이 기기에만 남겨요.');}
+    }
+    const result=controller.dispatch({type:'NEW_RUN',config:{character:'traveler',difficulty:1,vocabularyMode:config.vocabularyMode||'BEGINNER',...(debugSession?{debug:true}:{}),...(config.seed?{seed:config.seed}:{})},profile});
+    if(!result.ok){toast(result.message);return;}savedCheckpoint=checkpoint(controller.getState());selected.clear();changeRoute('game');
   }finally{starting=false;}
 }
 async function runCommand(command){
@@ -182,7 +196,7 @@ async function runCommand(command){
   if(!result.ok){
     if(result.needsTutorialExplanation){explainFirstAttack(()=>{controller.dispatch({type:'ACK_ATTACK_GUIDE'});runCommand(command);});return result;}
     if(result.needsConfirmation&&command.type==='PREPARE')confirmDialog('마지막 행동 턴','이대로 넘기면 패배합니다. 마지막 턴을 준비에 사용하시겠습니까?','턴 넘기기',()=>runCommand({...command,confirmed:true}));
-    else if(!result.needsReplacement&&!result.needsConfirmation){toast(result.message||'이 행동을 처리하지 못했습니다.');if(result.analysis)combatView?.showAnalysis(result.analysis);}
+    else if(!result.needsReplacement&&!result.needsConfirmation){toast(actionText(result.message)||'이 행동을 처리하지 못했습니다.');if(result.analysis)combatView?.showAnalysis(result.analysis);}
     return result;
   }
   if(result.noRender)return result;
@@ -258,7 +272,41 @@ async function presentResolution(before,resolution){
  presenting=false;if(persisted&&finalClear(settled)&&showEnding(settled))return;
  render();
 }
-function leaveToLobby(){if(presenting)return;const state=controller?.getState();if(isGuided(state)){confirmDialog('튜토리얼 나가기','완료나 보상 없이 로비로 돌아갑니다.','튜토리얼 나가기',()=>interruptTutorial('exit'));return;}if(state?.status==='BATTLE')confirmDialog('로비로 돌아가기','진행 중인 원정은 수동 저장한 지점까지만 다시 불러올 수 있습니다. 로비로 돌아가시겠습니까?','로비로',()=>changeRoute('lobby'));else changeRoute('lobby');}
+function leaveToLobby(){
+ if(presenting)return;
+ const state=controller?.getState();
+ if(isGuided(state)){confirmDialog('튜토리얼 나가기','완료나 보상 없이 로비로 돌아갑니다.','튜토리얼 나가기',()=>interruptTutorial('exit'));return;}
+ if(!unsaved(state,savedCheckpoint)){changeRoute('lobby');return;}
+ const view=modal('로비로 돌아가기',el('p',{text:'저장하지 않은 진행은 사라져요.'}),{actions:[
+   button('계속하기',()=>view.close(),'secondary',{autofocus:true}),
+   canSaveRun(state)&&store.available&&profile?button('저장하기',()=>{view.close();showSaves(true);},'primary'):null,
+   button('로비로',()=>{view.close();changeRoute('lobby');},'secondary')
+ ]});
+}
+function showSaves(leaveAfterSave=false){
+ const session=controller,route=location.hash,playing=route==='#game';
+ const state=playing?controller?.getState():null;
+ return openSaves({store,profile,state,dirty:unsaved(state,savedCheckpoint),profiles:playing?[profile]:profiles,
+   onSaved:(saved,view)=>{
+     if(session!==controller||route!==location.hash)return;
+     savedCheckpoint=checkpoint(saved);
+     if(leaveAfterSave&&!unsaved(controller.getState(),savedCheckpoint)){view.close();changeRoute('lobby');}
+   },
+   onLoad:async(loaded,owner,current)=>{
+     const candidate=makeController(owner);
+     const result=candidate.dispatch({type:'RESUME_RUN',state:loaded});
+     if(!result.ok)throw Error(result.message);
+     const record=loaded.finale?.clearRecord;
+     if(record&&record.playerId!==owner.playerId)throw Error('다른 여행자의 완료 기록입니다.');
+     const next=record?applyProfileEvent(owner,{type:'FINAL50_CLEAR',clearRecord:record}):owner;
+     if(!current()||session!==controller||location.hash!==route)throw Error('화면이 변경되었습니다.');
+     profile=next;newController(candidate);selected.clear();
+     if(!finalClear(loaded))void clearCompletionReturn();
+     if(record){controller.setProfile(next);void persistFinalClear(next,record);}
+     await persistRunResult(null,controller.getState(),{restored:true});
+     if(controller===candidate)changeRoute('game');
+   }});
+}
 function openOverlay(kind){
   if(presenting)return;const state=controller?.getState();
   if(kind==='dictionary'&&isGuided(state)&&!isCombatFirst(state)&&tutorialPanel(state.tutorialSession.step)==='deck')kind='deck';
@@ -292,10 +340,7 @@ function openOverlay(kind){
     return openRecords(profile,run,{...options,initialTab});
   }
   if(kind==='settings')return openSettings(settings(),next=>updateSettings(next),()=>openTutorialPractice(root));
-  if(kind==='saves'){
-    if(!profile){toast('프로필을 선택하거나 원정을 먼저 시작하세요.');return;}
-    return openSaves({store,profile,state,onLoad:async loaded=>{if(!finalClear(loaded))await clearCompletionReturn();newController();const result=controller.dispatch({type:'RESUME_RUN',state:loaded});if(!result.ok)throw Error(result.message);if(loaded.finale?.clearRecord&&loaded.finale.clearRecord.playerId===profile.playerId){const restored=applyProfileEvent(profile,{type:'FINAL50_CLEAR',clearRecord:loaded.finale.clearRecord});controller.setProfile(restored);void persistFinalClear(restored,loaded.finale.clearRecord);}await persistRunResult(null,controller.getState(),{restored:true});selected.clear();changeRoute('game');}});
-  }
+  if(kind==='saves')return showSaves();
   if(kind==='lobby')return leaveToLobby();
 }
 function render(){
@@ -324,11 +369,21 @@ function render(){
     if(state.status==='REWARD'){cleanup=renderReward(root,state,{command:runCommand,onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
     if(state.status==='BETWEEN_BATTLES'){cleanup=renderBetween(root,state,{onNext:()=>runCommand({type:'NEXT_BATTLE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
     if(state.clearKind==='FINAL_CLEAR'&&state.status==='CONTENT_COMPLETE'){musicDirector.endingResult(state,controller);cleanup=renderFinalClear(root,state,{playerName:state.finale?.clearRecord?.displayName||profile?.displayName,sessionOnly:!store.available||rankingSessionFallback,localSaved:store.available&&persistedEndingRunId===state.runId,onRetryLocal:()=>retryEndingSave(state),onLobby:leaveToLobby,onSaves:()=>openOverlay('saves'),onLeaderboard:showClearLeaderboard,onHallOfFame:showHallOfFame,onReplayEnding:()=>replayEnding(state),registrationStatus:'등록 상태 확인 중…'});refreshHallStatus();return;}
-    if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,vocabularyMode:state.config.vocabularyMode}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});return;}
+    if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});return;}
   }
-  renderLobby(root,{profiles,activeProfile:profile,onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,onProfile:id=>{profile=profiles.find(p=>p.playerId===id)||null;controller=null;render();},onCreateProfile:()=>{profile=null;controller=null;render();}});
+  renderLobby(root,{profiles,activeProfile:profile,hall,hasSaves:async()=>store.available&&
+    (await Promise.all(profiles.map(p=>store.listSlots(p.playerId)))).some(slots=>slots.some(s=>!s.empty)),onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,onProfile:id=>{profile=profiles.find(p=>p.playerId===id)||null;controller=null;render();},onCreateProfile:()=>{profile=null;controller=null;render();}});
 }
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',event=>{
+  // Browser back must pass the same guard as the lobby button, without remounting the battle.
+  if(new URL(event.oldURL).hash==='#game'&&location.hash!=='#game'&&controller&&
+     (presenting||unsaved(controller.getState(),savedCheckpoint))){
+    history.replaceState(history.state,'','#game');
+    if(!presenting&&!document.querySelector('dialog[open]'))leaveToLobby();
+    return;
+  }
+  render();
+});
 audio.installLifecycle();
 installInputGuard();
 window.addEventListener('error',event=>{console.error('Application error',event.error);toast('화면 처리에 문제가 생겼습니다. 로비로 돌아가 다시 시도할 수 있습니다.');});

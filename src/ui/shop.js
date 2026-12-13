@@ -56,7 +56,7 @@ export function renderShop(root,state,{command,onDictionary,onRecords,onSaves,on
       let view;
       view=modal('카드 제거 확인',el('p',{text:result.message}),{actions:[
         button('취소',()=>{view.close();targets(kind);},'secondary'),
-        button('확인하고 제거',()=>service(kind,id,{confirmRemoval:true}),'primary')]});
+        button('확인하고 제거',()=>service(kind,id,{confirmRemoval:true}),'destructive')]});
     }
   }
   function targets(kind){
@@ -118,8 +118,8 @@ export function renderShop(root,state,{command,onDictionary,onRecords,onSaves,on
         el('div',{class:'entry-grant-cards'},grant.cardInstanceIds.filter(id=>state.cardInstances[id]).map(id=>wordCard(cardModel(state.cardInstances[id],null,state,state.wordPolishPolicy),{readonly:true,compact:true})))),
       el('section',{class:'shop-inventory','aria-label':'고정된 상점 상품'},inventory),
       el('section',{class:'shop-services','aria-label':'상점 서비스'},services),
-      el('footer',{class:'shop-footer flow-actions'},el('p',{class:'helper',text:'상점을 나가면 이번 방문은 끝납니다.'}),
-        button('상점 나가기',()=>confirmDialog('상점을 나가시겠습니까?',postBoss?'이 방문은 끝나며 다시 돌아올 수 없습니다. 다음 지역 입장 화면으로 이동합니다.':'이 방문은 끝나며 다시 돌아올 수 없습니다. 현재 덱을 섞고 '+(finale?'최종전':corridor?'별의 회랑':waterways?'수로도시':snow?'설원':sky?'하늘섬':'항구')+' 첫 전투를 시작합니다.',postBoss?'다음 지역으로':'전투 시작',()=>transaction('LEAVE_SHOP',{})),'primary',{id:'leave-shop'}))));
+      el('footer',{class:'shop-footer flow-actions'},
+        button('상점 나가기',()=>confirmDialog('상점을 나가시겠습니까?',postBoss?'상점을 나가면 다시 돌아올 수 없어요. 다음 지역 입장 화면으로 이동합니다.':'상점을 나가면 다시 돌아올 수 없어요. 현재 덱을 섞고 '+(finale?'최종전':corridor?'별의 회랑':waterways?'수로도시':snow?'설원':sky?'하늘섬':'항구')+' 첫 전투를 시작합니다.',postBoss?'다음 지역으로':'전투 시작',()=>transaction('LEAVE_SHOP',{})),'primary',{id:'leave-shop'}))));
   const background=sceneBackdrop(root,'shop','background',{full:true});
   const viewportCleanup=shopViewport(root.querySelector('.shop-page')),dragCleanup=bindRuneDrag(root.querySelector('.shop-equipped-grid')??root,orderRunes,{enabled:()=>!pending});
   return()=>{background?.cleanup();viewportCleanup();dragCleanup();};

@@ -26,7 +26,7 @@ test('Firestore capture boundary excludes victories, ongoing/restored games and 
 });
 
 test('only a strict ended personal improvement queues; incomplete ties ignore damage and keep the whole prior run',async()=>{
- const db=store(),service=new HallOfFameService({store:db,transport:transport()});
+ const db=store(),service=new HallOfFameService({store:db,transport:transport()});await service.setParticipation(profile.playerId,true);
  await service.capture(run(48,1000,'first'),profile);const first=await db.getHallState();
  await service.capture(run(48,100000,'same-progress'),{...profile,displayName:'renamed'});assert.deepEqual(await db.getHallState(),first);
  await service.capture(run(47,999999,'lower-progress'),profile);assert.deepEqual(await db.getHallState(),first);
@@ -40,13 +40,13 @@ test('legacy pending and registration status stay local; no auth or cutoff query
  const candidate=buildHallCandidate(run(),profile),legacy=mergeHallCapture(emptyHallState(),candidate,profile.playerId,'owner');
  const db=store(legacy),remote=transport(),service=new HallOfFameService({store:db,transport:remote});
  assert.equal((await service.flush()).status,'EMPTY');assert.deepEqual(await db.getHallState(),legacy);assert.equal((await service.getStatus({playerId:profile.playerId})).state,'LOCAL_ONLY');assert.equal(remote.calls.auth,0);
- await service.capture(run(50,20,'new-clear'),profile);assert.equal(Object.keys((await db.getHallState()).pending).length,2);
+ await service.setParticipation(profile.playerId,true);await service.capture(run(50,20,'new-clear'),profile);assert.equal(Object.keys((await db.getHallState()).pending).length,2);
  await service.flush();assert.equal(Object.keys((await db.getHallState()).pending).length,1);assert.deepEqual(Object.values((await db.getHallState()).pending)[0],Object.values(legacy.pending)[0]);
 });
 
 test('cutoff is read once only for a new ended best; ties/outside cut do not submit a board transaction',async()=>{
  const db=store(),remote=transport();remote.readCut=async()=>{remote.calls.cut++;return cut(49,1);};
- const service=new HallOfFameService({store:db,transport:remote});await service.capture(run(49,99999),profile);
+ const service=new HallOfFameService({store:db,transport:remote});await service.setParticipation(profile.playerId,true);await service.capture(run(49,99999),profile);
  assert.equal((await service.flush()).status,'COMPLETE');assert.equal(remote.calls.cut,1);assert.equal(remote.calls.submit,0);assert.equal((await service.getStatus({playerId:profile.playerId})).state,'OUTSIDE_TOP50');
  await service.capture(run(49,999999,'equal-progress'),profile);await service.flush();assert.equal(remote.calls.cut,1);
  await service.capture(run(50,100,'qualifying-clear'),profile);await service.flush();assert.equal(remote.calls.cut,2);assert.equal(remote.calls.submit,1);
@@ -55,12 +55,12 @@ test('cutoff is read once only for a new ended best; ties/outside cut do not sub
 test('local result/archive capture completes without waiting for any network or authentication',async()=>{
  const db=store(),remote=transport();remote.getUid=async()=>new Promise(()=>{});
  const service=new HallOfFameService({store:db,transport:remote});const ended=run(50);
- await service.capture(ended,profile);assert.equal(db.archives.length,1);assert.equal(db.archives[0].completedRun.runId,ended.runId);assert.equal(Object.keys((await db.getHallState()).pending).length,1);assert.deepEqual(remote.calls,{auth:0,cut:0,submit:0,list:0});
+ await service.setParticipation(profile.playerId,true);await service.capture(ended,profile);assert.equal(db.archives.length,1);assert.equal(db.archives[0].completedRun.runId,ended.runId);assert.equal(Object.keys((await db.getHallState()).pending).length,1);assert.deepEqual(remote.calls,{auth:0,cut:0,submit:0,list:0});
 });
 
 test('a combat/new-run guard stops before auth and stops stale auth/cut callbacks before the next request',async()=>{
  for(const blockedAt of ['before-auth','after-auth','after-cut']){
-  const db=store(),remote=transport(),service=new HallOfFameService({store:db,transport:remote});await service.capture(run(),profile);
+  const db=store(),remote=transport(),service=new HallOfFameService({store:db,transport:remote});await service.setParticipation(profile.playerId,true);await service.capture(run(),profile);
   let allowed=blockedAt!=='before-auth',release;
   if(blockedAt==='after-auth')remote.getUid=()=>{remote.calls.auth++;return new Promise(resolve=>{release=()=>resolve('owner');});};
   if(blockedAt==='after-cut')remote.readCut=()=>{remote.calls.cut++;return new Promise(resolve=>{release=()=>resolve(null);});};
@@ -68,6 +68,30 @@ test('a combat/new-run guard stops before auth and stops stale auth/cut callback
   if(blockedAt!=='before-auth'){while(!release)await yieldToCallbacks();allowed=false;release();}
   assert.equal((await pending).status,'PENDING');assert.equal(remote.calls.submit,0);assert.equal(remote.calls.cut,blockedAt==='after-cut'?1:0);assert.equal(Object.keys((await db.getHallState()).pending).length,1);
  }
+});
+
+test('shared UID never gives a bystander the winner’s receipt, even on ties or rejection',async()=>{
+ for(const status of ['REGISTERED','KEPT','OUTSIDE_TOP50','REJECTED']){
+  const remote=transport(),sent=[],service=new HallOfFameService({store:store(),transport:remote});
+  remote.submit=async c=>{sent.push(c.displayName);if(status==='REJECTED')throw Object.assign(Error('invalid'),{code:'invalid-argument'});return {status};};
+  for(const id of ['A','B']){
+   await service.setParticipation(id,true);
+   await service.capture(run(8,id==='B'?9000:50,'shared-'+id),{playerId:id,displayName:id});
+  }
+  await service.flush();assert.deepEqual(sent,['A']);
+  assert.equal((await service.getStatus({playerId:'A'})).state,status);
+  assert.equal((await service.getStatus({playerId:'B'})).state,'LOCAL_ONLY');
+ }
+});
+test('unknown consent is local only and cancellation during the cut check prevents submission',async()=>{
+ const db=store(),remote=transport(),service=new HallOfFameService({store:db,transport:remote});
+ await service.capture(run(3),profile);await service.flush();assert.equal(remote.calls.auth,0);
+ await service.setParticipation(profile.playerId,true);await service.flush();assert.equal(remote.calls.auth,0);
+ await service.capture(run(4,90,'improvement'),profile);
+ remote.readCut=async()=>{await service.setParticipation(profile.playerId,false);return null;};
+ await service.flush();assert.equal(remote.calls.submit,0);
+ assert.equal((await service.getStatus(profile)).state,'OPTED_OUT');
+ assert.equal((await service.getOwnBest(profile)).clearedBattles,4);
 });
 
 test('late ranking-auth completion cannot issue a public board read after the lobby closes',async()=>{
@@ -79,6 +103,6 @@ test('late ranking-auth completion cannot issue a public board read after the lo
 test('Firestore setup/auth/quota/network failures keep durable candidates without an automatic retry loop',async()=>{
  for(const code of ['permission-denied','unauthenticated','unavailable','deadline-exceeded','resource-exhausted','aborted','cancelled','hall/cancelled','invalid-response']){
   const db=store(),remote=transport();remote.readCut=async()=>{remote.calls.cut++;throw Object.assign(Error('temporary'),{code});};
-  const service=new HallOfFameService({store:db,transport:remote});await service.capture(run(),profile);assert.equal((await service.flush()).status,'PENDING',code);await yieldToCallbacks();assert.equal(remote.calls.cut,1,code);assert.equal(remote.calls.submit,0);assert.equal(Object.keys((await db.getHallState()).pending).length,1);
+  const service=new HallOfFameService({store:db,transport:remote});await service.setParticipation(profile.playerId,true);await service.capture(run(),profile);assert.equal((await service.flush()).status,'PENDING',code);await yieldToCallbacks();assert.equal(remote.calls.cut,1,code);assert.equal(remote.calls.submit,0);assert.equal(Object.keys((await db.getHallState()).pending).length,1);
  }
 });

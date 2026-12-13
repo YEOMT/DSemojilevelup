@@ -25,3 +25,8 @@ const ENEMY_ENGLISH = Object.freeze({
  '서피스 스트럭처':'Surface Structure','딥 스트럭처':'Deep Structure','유니버셜 그래머':'Universal Grammar'
 });
 export const enemyEnglishName = enemy => enemy?.nameEn || ENEMY_ENGLISH[enemyDisplayName(enemy)] || '';
+
+export const sealExplanation='봉인된 카드는 이번 턴에 문장에 넣을 수 없어요. 버리고 새로 뽑을 수 있어요.';
+export const actionText=message=>/봉인된 카드|봉인된 단어/.test(message)?sealExplanation:
+  message?.replace(/(?<!맞)교환/g,'버리기');
+export const runeText=(id,text)=>id==='rune.discards'?text.replace(/교환( 행동)? 횟수/g,'버리기 횟수'):text;

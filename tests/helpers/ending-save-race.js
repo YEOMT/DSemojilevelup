@@ -29,7 +29,7 @@ export async function verifyLateEndingSave(page,{rows,expectedRun}){
 /** A real browser Back must close the child dialog without restoring a stale hall. */
 export async function verifyHallBackClose(page){
  await page.locator('#start-run').waitFor();
- await page.getByRole('button',{name:'수동 저장 불러오기',exact:true}).click();
+ await page.getByRole('button',{name:'불러오기',exact:true}).click();
  await page.getByRole('button',{name:'슬롯 1 불러오기',exact:true}).click();
  await expect(page.getByRole('heading',{name:'여정의 끝',exact:true})).toBeVisible();
  await page.locator('#finale-hall-of-fame').click();

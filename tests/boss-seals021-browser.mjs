@@ -112,22 +112,29 @@ try{
   await page.evaluate(n=>q.set(n),battle);await ready();
   const original=await page.evaluate(()=>q.c.getState());
   const amount=battle===22?1:2;
+  const status=page.locator('.boss-status-compact');
+  assert.ok((await status.innerText()).includes('밀랍 표시 '+amount+'장 봉인'));
   await count('.word-seal',amount);await count('.turn-sealed .seal-badge',amount);
-  assert.match(await body.getAttribute('aria-label'),/이번 턴 배치 불가 · 교환 가능/);
+  assert.match(await body.getAttribute('aria-label'),/이번 턴 배치 불가 · 버리기 가능/);
   await tapBody();await body.press('Enter');await dragBody('.combat-sentence');
   assert.deepEqual(await page.evaluate(()=>q.c.getState()),original);
   await sealed.locator('.card-info').click();
-  assert.match(await page.locator('dialog[open]').innerText(),/교환 가능/);
+  assert.match(await page.locator('dialog[open]').innerText(),/봉인된 카드는 이번 턴에 문장에 넣을 수 없어요. 버리고 새로 뽑을 수 있어요./);
   await page.keyboard.press('Escape');
   const freeId=await page.evaluate(()=>q.free);
   await hand.locator('[data-card-id="'+freeId+'"] .card-body').click();
   await count('.combat-sentence .word-card',1);
+  await page.locator('.combat-sentence .form-button').click();
+  await page.getByRole('button',{name:'손패와 맞교환'}).click();
+  assert.equal(await page.getByRole('button',{name:'help · 봉인',exact:true}).isDisabled(),true);
+  await page.keyboard.press('Escape');
   await dragBody('.combat-sentence .word-card');
   assert.equal(await page.evaluate(()=>q.c.getState().combat.sentenceSlots[0].cardInstanceId),freeId);
   await sealed.locator('.card-select').click();await count('.turn-sealed.selected .word-seal',1);
   await page.screenshot({path:out+'/exchange-'+battle+'.png'});
   await page.locator('#discard-selected').click();await count('.word-seal',amount-1);
   assert.ok(await page.evaluate(()=>q.c.getState().combat.discardIds.includes(q.locked)));
+  assert.ok((await status.innerText()).includes(amount===1?'봉인 카드가 손패 밖에 있어요':'밀랍 표시 1장 봉인'));
   // Exchange another physical copy into a designated re-draw of the same sealed ID.
   await page.evaluate(()=>{
    const s=q.c.getState(),c=s.combat;
@@ -137,6 +144,7 @@ try{
    q.render();
   });
   await count('.word-seal',amount);
+  assert.ok((await status.innerText()).includes('밀랍 표시 '+amount+'장 봉인'));
   await page.evaluate(()=>q.render(true));await ready();
   assert.equal(await body.evaluate(n=>n.getAnimations({subtree:true}).length),0);
   const stamps=await page.evaluate(()=>{
@@ -148,6 +156,9 @@ try{
   });
   assert.deepEqual(stamps,[1,amount,false]);
  }
+ await page.evaluate(()=>{const ids=q.c.getState().combat.enemyState.bossMechanic.sealedWordIds;
+  for(const id of ids)q.f.checked(q.c,{type:'EXCHANGE',cardIds:[id]});q.render();});
+ assert.match(await page.locator('.boss-status-compact').innerText(),/봉인 카드가 손패 밖에 있어요/);
  const rune=page.locator('.rune-sealed'),index=Number(await rune.getAttribute('data-rune-index')),held=await rune.getAttribute('data-rune-instance-id');
  await rune.locator('.rune-order-toggle').click();
  await rune.locator(index?'.rune-up':'.rune-down').click();
