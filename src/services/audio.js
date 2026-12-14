@@ -1,4 +1,5 @@
 import { assetUrl } from './assets.js';
+import { scoreFeedback } from '../engine/scoreFeedback.js';
 
 const TYPES = Object.freeze({
   operation: { frequency: 780, duration: .18, wave: 'sine', gain: .075 },
@@ -19,6 +20,63 @@ export function runeVoicePlan({rarity='COMMON',level=1,kind='multiply',sound='ge
   const base=(kind==='release'?740:kind==='resource'?680:kind==='add'?560:sound==='deep'?220:sound==='metal'?480:620)*pitch;
   const ratios=rarity==='RARE'?[.5,1,2.5]:rarity==='UNCOMMON'?[1,1.5]:[1];
   return ratios.map((ratio,i)=>({frequency:base*ratio,wave:sound==='metal'?'triangle':'sine',duration:kind==='add'?.14:kind==='resource'?.16:kind==='release'?.32:.20+(i===0&&rarity==='RARE'?.08:0),delay:i*.012,gain:(.075+.006*(l-1))/ratios.length,endRatio:kind==='add'?1.02:kind==='release'?1.5:1.12}));
+}
+
+function polishVoiceOptions(level,kind) {
+  const l=clamp(Number(level)||1,1,3);
+  return {level:l,rarity:l===3?'RARE':l===2?'UNCOMMON':'COMMON',kind:kind==='success'?'release':'add',sound:'metal',step:l-1};
+}
+
+// Only the envelope uses speed. The timeline has already scaled the available window.
+function fitCue(tones,{speed,actualDurationMs}) {
+  const window=Number.isFinite(actualDurationMs)?(actualDurationMs-10)/1000:Infinity;
+  const tail=Math.max(...tones.map(t=>t.delay+t.duration));
+  const scale=Math.min(1/([1.5,2].includes(speed)?speed:1),window/tail);
+  if(scale<=0)return [];
+  return tones.map(t=>({...t,delay:t.delay*scale,duration:t.duration*scale}));
+}
+
+const leadFrequency=cue=>Number.isFinite(cue.leadHz)?clamp(cue.leadHz,440,880):TYPES.score.frequency;
+
+/** One committed SCORE. The planner owns pitch and ordinal, including repeated rune sources. */
+export function scoreVoicePlan(event,cue={}) {
+  const kind=cue.cueKind,profile=cue.runeProfile;
+  if(kind==='LOSS'&&event.after<event.before){
+    const defense=scoreFeedback(event).kind==='defense';
+    return fitCue([{...(defense?TYPES.blocked:TYPES.penalty),delay:0,endRatio:defense?1.12:.55}],cue);
+  }
+  if(!(event.after>event.before)||profile?.resource)return [];
+  if(kind==='CARD'){
+    const polished=event.polishLevel>0&&event.polishBonus>0;
+    return fitCue(polished?runeVoicePlan(polishVoiceOptions(event.polishLevel,'card')):[{...TYPES.card,delay:0,endRatio:1.12}],cue);
+  }
+  const frequency=leadFrequency(cue);
+  if(kind==='REGION')return fitCue([{...TYPES.score,frequency,gain:.065,delay:0,endRatio:1.01}],cue);
+  const multiply=kind==='MULTIPLY';
+  if(!multiply&&kind!=='ADD')return [];
+
+  // Keep the old one/two/three-voice rune budget. Deep and metallic colours
+  // never transpose the common lead, even after a much brighter rune.
+  const rune=event.sourceType==='RUNE',rarity=profile?.rarity??event.runeRarity;
+  const layers=rune?(rarity==='RARE'?3:rarity==='UNCOMMON'?2:1):2;
+  const wave=profile?.sound==='metal'?'triangle':'sine';
+  const tones=[{frequency,wave,gain:multiply?.085:.09,delay:0,duration:multiply?.22:.14,endRatio:1.01}];
+  if(multiply&&layers>1){
+    const ratio=profile?.sound==='deep'?.5:profile?.sound==='glass'?2:1.5;
+    tones.push({frequency:frequency*ratio,wave,gain:.021,delay:.012,duration:.18,endRatio:1.01});
+    if(layers===3)tones.push({frequency:frequency*2.5,wave:'sine',gain:.011,delay:.024,duration:.13,endRatio:1});
+  }
+  return fitCue(tones,cue);
+}
+
+/** A quiet resolution on the last lead, before the existing charge and release. */
+export function powerVoicePlan(finalPower,cue={}) {
+  if(!Number.isFinite(finalPower)||!(finalPower>0))return [];
+  const frequency=leadFrequency(cue);
+  return fitCue([
+    {frequency,wave:'sine',gain:.06,delay:0,duration:.23,endRatio:1},
+    {frequency:frequency*.5,wave:'triangle',gain:.022,delay:.008,duration:.19,endRatio:1},
+  ],cue);
 }
 
 /** Committed presentation data only: no score/RNG/state is changed by voicing. */
@@ -63,7 +121,7 @@ export class AudioManager {
     this.bgmBus=null;this.bgmVolume=1;this.bgmSources=new Set();this.currentBgm=null;
     this.bgmEpoch=0;this.bgmLoad=null;this.bgmLoadingEpoch=null;this.fetchAudio=fetchAudio;this.fadeSeconds=fadeSeconds;
     this.bgmStatus='IDLE';this.bgmWarnings=new Set();this.listeners=new Set();this.resumeOffsets=new Map();
-    this.attackSounds=new Set();this.impactDuck=null;
+    this.attackSounds=new Set();this.impactDuck=null;this.attackSession=null;
   }
 
   /** Call from a real user gesture. Autoplay rejection is a silent, recoverable false result. */
@@ -105,21 +163,24 @@ export class AudioManager {
     if(!this.impactDuck||previous[0]!==this.muted||previous[1]!==this.volume||previous[2]!==this.bgmVolume)this.resetImpactDuck();
     if (this.master) this.master.gain.value = this.muted ? 0 : .7;
     if (this.sfx) this.sfx.gain.value = this.volume;
-    if (this.muted) this.stopAll();
+    if (this.muted || this.volume===0) this.stopAll();
     this.notify();
   }
 
   /** Synchronous and best effort; no audio failure can hold up a presentation. */
-  play(name, { step = 0, intensity = 1 } = {}) {
+  play(name, { step = 0, intensity = 1, replaySessionId } = {}) {
     const spec = TYPES[name];
     if (!spec || this.muted || this.volume === 0 || !this.context || this.context.state !== 'running' || !this.sfx) return false;
     try {
-      while (this.voices.size >= this.maxVoices) this.stopVoice(this.voices.values().next().value);
-      const context = this.context, now = context.currentTime;
-      const oscillator = context.createOscillator(), gain = context.createGain();
       const note = clamp(Number.isFinite(step) ? step : 0, 0, 12);
       const strength = clamp(Number.isFinite(intensity) ? intensity : 1, .5, 2);
       const frequency = spec.frequency * Math.pow(2, note / 24);
+      if(name==='charge'&&replaySessionId!=null){
+        return Boolean(this.playAttackTones([{...spec,frequency,gain:Math.min(.22,spec.gain*strength),delay:0,endRatio:2,attack:.009}],replaySessionId));
+      }
+      while (this.voices.size >= this.maxVoices) this.stopVoice(this.voices.values().next().value);
+      const context = this.context, now = context.currentTime;
+      const oscillator = context.createOscillator(), gain = context.createGain();
       oscillator.type = spec.wave;
       oscillator.frequency.setValueAtTime(frequency, now);
       oscillator.frequency.exponentialRampToValueAtTime(name === 'impact' ? 35 : name === 'penalty'?frequency*.55:name === 'charge' ? frequency * 2 : frequency * 1.12, now + spec.duration);
@@ -139,6 +200,9 @@ export class AudioManager {
   playRune(options={}) {
     if(this.muted||this.volume===0||!this.context||this.context.state!=='running'||!this.sfx)return false;
     try {
+      if(options.kind==='release'&&options.replaySessionId!=null){
+        return Boolean(this.playAttackTones(runeVoicePlan(options).map(t=>({...t,attack:.008})),options.replaySessionId));
+      }
       const context=this.context;
       for(const tone of runeVoicePlan(options)){
         while(this.voices.size>=this.maxVoices)this.stopVoice(this.voices.values().next().value);
@@ -155,44 +219,78 @@ export class AudioManager {
 
   /** Presentation cue after an actual polish commit or positive card contribution. */
   playPolish({level=1,kind='success'}={}) {
-    const l=clamp(Number(level)||1,1,3);
-    return this.playRune({level:l,rarity:l===3?'RARE':l===2?'UNCOMMON':'COMMON',kind:kind==='success'?'release':'add',sound:'metal',step:l-1});
+    return this.playRune(polishVoiceOptions(level,kind));
+  }
+
+  /** Same-session viewport changes may stop voices, but must not consume a cue twice. */
+  beginAttack(replaySessionId) {
+    if(this.attackSession?.id===replaySessionId)return;
+    if(this.attackSession)this.endAttack(this.attackSession.id);
+    this.attackSession={id:replaySessionId,seen:new Set()};
+  }
+
+  endAttack(replaySessionId) {
+    if(this.attackSession?.id!==replaySessionId)return;
+    this.resetImpact(replaySessionId);
+    this.attackSession=null;
+  }
+
+  playScoreCue(event,cue={}) {
+    const key=cue.displayEventKey??event.eventId;
+    return this.playCue(cue.replaySessionId,'SCORE:'+key,scoreVoicePlan(event,cue));
+  }
+
+  playPowerCue(finalPower,cue={}) {
+    return this.playCue(cue.replaySessionId,'POWER',powerVoicePlan(finalPower,cue));
+  }
+
+  playCue(replaySessionId,key,tones) {
+    if(replaySessionId!=null){
+      const session=this.attackSession;
+      if(session?.id!==replaySessionId||session.seen.has(key))return false;
+      // Locked/muted cues are consumed now. Unlock must never play a backlog.
+      session.seen.add(key);
+    }
+    // Reserve the lead first. Drop harmonies before displacing other sounds.
+    const room=Math.max(1,this.maxVoices-this.voices.size);
+    return Boolean(this.playAttackTones(tones.slice(0,room),replaySessionId));
   }
 
   /** Called once at LUNGE. Returned cancellation never touches other SFX/BGM. */
-  playRelease(profile={}) { return this.playAttackTones(releaseVoicePlan(profile)); }
+  playRelease(profile={},replaySessionId) { return this.playAttackTones(releaseVoicePlan(profile),replaySessionId)??(()=>{}); }
 
   /** Called once at IMPACT; all layers share the existing voice budget/SFX bus. */
-  playImpact(profile={}) {
-    const cancelSound=this.playAttackTones(impactVoicePlan(profile));
-    const duck=this.duckImpact(profile);
-    return ()=>{cancelSound();this.resetImpactDuck(duck);};
+  playImpact(profile={},replaySessionId) {
+    if(replaySessionId!=null&&this.attackSession?.id!==replaySessionId)return ()=>{};
+    const cancelSound=this.playAttackTones(impactVoicePlan(profile),replaySessionId);
+    const duck=this.duckImpact(profile,replaySessionId);
+    return ()=>{cancelSound?.();this.resetImpactDuck(duck);};
   }
 
-  playAttackTones(tones) {
-    const voices=new Set(),group={voices};
-    const cleanup=()=>{for(const voice of [...voices])this.stopVoice(voice);this.attackSounds.delete(group);};
-    if(!tones.length||this.muted||this.volume===0||!this.context||this.context.state!=='running'||!this.sfx)return cleanup;
-    this.attackSounds.add(group);
+  playAttackTones(tones,replaySessionId) {
+    if(replaySessionId!=null&&this.attackSession?.id!==replaySessionId)return null;
+    if(!tones.length||this.muted||this.volume===0||!this.context||this.context.state!=='running'||!this.sfx)return null;
+    const voices=new Set(),group={voices,replaySessionId};
+    const cleanup=()=>{for(const voice of [...voices])this.stopVoice(voice,true);};
     try {
-      const context=this.context;
-      for(const tone of tones){
+      const context=this.context,start=context.currentTime;
+      for(const tone of tones.slice(0,this.maxVoices)){
         while(this.voices.size>=this.maxVoices)this.stopVoice(this.voices.values().next().value);
-        const oscillator=context.createOscillator(),gain=context.createGain(),now=context.currentTime+tone.delay;
-        const voice={oscillator,gain,attackGroup:group};voices.add(voice);this.voices.add(voice);this.attackSounds.add(group);
+        const oscillator=context.createOscillator(),gain=context.createGain(),now=start+tone.delay;
+        const voice={oscillator,gain,attackGroup:group,start:now};voices.add(voice);this.voices.add(voice);this.attackSounds.add(group);
         oscillator.type=tone.wave;oscillator.frequency.setValueAtTime(tone.frequency,now);
         oscillator.frequency.exponentialRampToValueAtTime(tone.frequency*tone.endRatio,now+tone.duration);
-        gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(tone.gain,now+.006);
+        gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(tone.gain,now+Math.min(tone.attack??.006,tone.duration/2));
         gain.gain.exponentialRampToValueAtTime(.0001,now+tone.duration);
         oscillator.connect(gain);gain.connect(this.sfx);oscillator.onended=()=>this.stopVoice(voice);
         oscillator.start(now);oscillator.stop(now+tone.duration+.01);
       }
-    } catch {cleanup();}
+    } catch {cleanup();return null;}
     return cleanup;
   }
 
   /** A short envelope on the existing bus, independent of per-track fades. */
-  duckImpact({power=0,actualHpLoss=0,kind='hit',duckGain}={}) {
+  duckImpact({power=0,actualHpLoss=0,kind='hit',duckGain}={},replaySessionId) {
     if(!Number.isFinite(power)||!(power>=1000)||!(actualHpLoss>0)||kind==='grammar'||kind==='blocked'||this.muted||this.volume===0||!this.bgmBus||this.context?.state!=='running')return null;
     const now=this.context.currentTime,previous=this.impactDuck;
     const ratio=Number.isFinite(duckGain)?clamp(duckGain,.55,1):power>=5000?.6:power>=2000?.7:.8;
@@ -201,7 +299,7 @@ export class AudioManager {
     if(previous&&now<previous.end){
       from=now<previous.bottom?previous.from+(previous.ratio-previous.from)*clamp((now-previous.start)/.018,0,1):previous.ratio+(1-previous.ratio)*clamp((now-previous.bottom)/.32,0,1);
     }
-    const duck={start:now,bottom:now+.018,end:now+.338,from,ratio};
+    const duck={start:now,bottom:now+.018,end:now+.338,from,ratio,replaySessionId};
     try {
       const gain=this.bgmBus.gain,base=.8*this.bgmVolume;
       gain.cancelScheduledValues(now);gain.setValueAtTime(base*from,now);
@@ -218,22 +316,39 @@ export class AudioManager {
   }
 
   /** Attack completion/cancel/visibility cleanup; persistent BGM keeps playing. */
-  resetImpact() {
+  resetImpact(replaySessionId) {
     for(const group of [...this.attackSounds]){
-      for(const voice of [...group.voices])this.stopVoice(voice);
-      this.attackSounds.delete(group);
+      if(replaySessionId!=null&&group.replaySessionId!==replaySessionId)continue;
+      for(const voice of [...group.voices])this.stopVoice(voice,true);
     }
-    this.resetImpactDuck();
+    if(replaySessionId==null||this.impactDuck?.replaySessionId===replaySessionId)this.resetImpactDuck();
   }
 
-  stopVoice(voice) {
+  stopVoice(voice,fade=false) {
     if (!voice || !this.voices.has(voice)) return;
     this.voices.delete(voice);
     const group=voice.attackGroup;
     if(group){group.voices.delete(voice);if(!group.voices.size)this.attackSounds.delete(group);}
-    voice.oscillator.onended = null;
+    const disconnect=()=>{
+      voice.oscillator.onended=null;
+      try { voice.oscillator.disconnect();voice.gain.disconnect(); } catch { /* detached */ }
+    };
+    const now=this.context?.currentTime;
+    if(fade&&!this.muted&&this.volume>0&&this.context?.state==='running'&&now>voice.start){
+      // Ease a sounding note to zero. Pending notes and suspended contexts stop immediately.
+      try {
+        const param=voice.gain.gain;
+        if(param.cancelAndHoldAtTime)param.cancelAndHoldAtTime(now);
+        else {const value=param.value;param.cancelScheduledValues(now);param.setValueAtTime(value,now);}
+        param.linearRampToValueAtTime(0,now+.004);
+        voice.oscillator.onended=disconnect;
+        voice.oscillator.stop(now+.004);
+        return;
+      } catch { /* unsupported automation, use immediate stop */ }
+    }
+    voice.oscillator.onended=null;
     try { voice.oscillator.stop(); } catch { /* already ended */ }
-    try { voice.oscillator.disconnect();voice.gain.disconnect(); } catch { /* detached */ }
+    disconnect();
   }
 
   stopAll() { this.resetImpact();for (const voice of [...this.voices]) this.stopVoice(voice); }

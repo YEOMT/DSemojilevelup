@@ -3,7 +3,7 @@ import {scoreHeatVisual} from './scoreHeat.js';
 // Presentation starting values only. These never feed damage, boss rules or RNG.
 export const IMPACT_THRESHOLDS=Object.freeze([100,300,600,1000,2000,5000]);
 const tuning=[
- [0,0,30,.005,4,1],[1,25,40,.01,8,2],[2,40,50,.015,12,2],
+ [0,24,30,.005,4,1],[1,25,40,.01,8,2],[2,40,50,.015,12,2],
  [3,55,60,.02,18,3],[4,70,70,.03,24,3],[6,90,85,.04,36,4],[8,110,100,.05,48,4],
 ];
 const nonnegative=n=>Number.isSafeInteger(n)&&n>=0?n:0;

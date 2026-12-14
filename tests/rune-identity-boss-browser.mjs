@@ -40,7 +40,7 @@ try{
     const r=checked(c,cmd),resolution=r.resolution;if(!resolution)throw Error('Expected submitted attack');
     bossqa.resolution=resolution;bossqa.committed=c.getState();bossqa.duplicateSubmit=c.dispatch({type:'SUBMIT'});bossqa.duplicateSubmitUnchanged=JSON.stringify(c.getState())===JSON.stringify(bossqa.committed);
     q.show(true,before);q.view.beginPresentation();
-    const audio=new Proxy(q.audio,{get(target,key){if(key==='playRune')return o=>{bossqa.sounds.push(o);return target.playRune(o);};const value=target[key];return typeof value==='function'?value.bind(target):value;}});
+    const audio=new Proxy(q.audio,{get(target,key){if(key==='playRune')return o=>{bossqa.sounds.push(o);return target.playRune(o);};if(key==='playScoreCue')return (e,cue)=>{if(e.sourceType==='RUNE')bossqa.sounds.push({...cue.runeProfile,kind:cue.cueKind.toLowerCase()});return target.playScoreCue(e,cue);};const value=target[key];return typeof value==='function'?value.bind(target):value;}});
     const adapter=q.p.createDOMPresentation(q.view.element,{audio}),begin=adapter.begin,onScore=adapter.onScore,fly=adapter.flyRune,impact=adapter.impact;
     adapter.begin=(...args)=>{begin(...args);const slot=[...q.root.querySelectorAll('.rune-slot')].find(n=>n.dataset.runeInstanceId===sealed);bossqa.releasedAtBegin=!slot.classList.contains('rune-sealed');bossqa.releaseNodes=document.querySelectorAll('.rune-fx-node').length;};
     adapter.flyRune=(event,details)=>{fly(event,details);bossqa.runeFlights.push({eventId:event.eventId,instanceId:event.runeInstanceId,nodes:document.querySelectorAll('.rune-fx-node').length});};

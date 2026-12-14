@@ -7,28 +7,34 @@ import {comboFeel,meaningfulComboEvent,runeFeel} from '../engine/comboFeel.js';
 export function createScoreEffects(root,display=()=>({})){
  let settings={},seen=new Set(),animations=new Set(),particles=new Set();
  const pool=[];
+ const staticMode=()=>settings.effectsOff||settings.reducedMotion||root.ownerDocument.defaultView.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const release=n=>{particles.delete(n);n.remove();if(pool.length<48&&!pool.includes(n))pool.push(n);};
  const animate=(node,frames,options)=>{
-  if(!node?.animate||settings.effectsOff||settings.reducedMotion)return;
+  if(!node?.animate||staticMode())return;
   const timing={duration:280,easing:'ease-out',...options};timing.duration/=settings.speed??1;if(timing.delay)timing.delay/=settings.speed??1;
-  const a=node.animate(frames,timing);animations.add(a);
+  let a;
+  try{a=node.animate(frames,timing);}catch{return;}
+  animations.add(a);
   a.finished.catch(()=>{}).finally(()=>{animations.delete(a);a.cancel();});return a;
  };
  const clear=()=>{for(const a of animations)a.cancel();animations.clear();for(const n of particles)n.remove();particles.clear();root.querySelectorAll('.evidence-static,.combo-static').forEach(n=>n.classList.remove('evidence-static','combo-static'));root.querySelectorAll('[data-feedback]').forEach(n=>{delete n.dataset.feedback;delete n.dataset.comboTier;n.style.removeProperty('color');n.style.removeProperty('text-shadow');});};
  return {
   begin(options){clear();seen.clear();settings=options;},
-  score(event,count){
-   if(seen.has(event.eventId))return;
-   seen.add(event.eventId);const feedback=scoreFeedback(event),meaningful=meaningfulComboEvent(event);const feel=comboFeel(count),weight=event.sourceType==='RUNE'?runeFeel(event.runeRarity??equippedRuneNode(root,event)?.dataset.rarity,event.runeLevel):1;
+  score(event,count,cue){
+   const key=cue?.displayEventKey??event.eventId;
+   if((cue?.replaySessionId!=null&&cue.replaySessionId!==settings.replaySessionId)||seen.has(key))return;
+   seen.add(key);
+   const feedback=scoreFeedback(event),meaningful=meaningfulComboEvent(event),feel=comboFeel(cue?.bonusOrdinal??count);
    const score=display().score??root.querySelector('[data-presentation="score"]'),label=display().label??root.querySelector('[data-presentation="label"]');
    const rune=equippedRuneNode(root,event),color=feedback.kind==='rune'?(runeFxProfile(event.sourceId,event)?.color??getComputedStyle(rune??root).getPropertyValue('--rune-color').trim())||feedback.color:feedback.color;
-   for(const n of [score,label])if(n){n.classList.remove('combo-static');n.dataset.feedback=feedback.kind;n.style.color=color;n.style.textShadow='';}
-   if(feedback.delta<=0){
-    if(feedback.delta<0){animate(score,[{transform:'scale(1)'},{transform:feedback.kind==='defense'?'scale(.94)':'translateY(2px) scale(.93)',offset:.45},{transform:'scale(1)'}],{duration:350});}
-    return;
+   // Both tags stay at their measured size. Only the overlay pulses the digits.
+   if(label){
+    const weight=rune?runeFeel(event.runeRarity??rune.dataset.rarity,event.runeLevel):1;
+    label.dataset.feedback=feedback.kind;
+    label.style.color=color;
+    label.style.textShadow=feedback.delta>0?`0 0 ${meaningful?Math.min(12,feel.glow*weight):3}px ${color}`:'';
    }
-   const pulse=feedback.kind==='card'?1.045:feedback.kind==='rune'?Math.min(1.18,1.11+.02*weight+feel.tier*.006):Math.min(1.12,1.07+feel.tier*.01);
-   for(const n of [score,label])if(n){n.dataset.combo=String(count);n.dataset.comboTier=String(feel.tier);n.style.setProperty('--combo-glow',`${(meaningful?feel.glow*weight:3)}px`);n.style.textShadow=`0 0 ${meaningful?feel.glow*weight:3}px ${color}`;n.classList.add('combo-static');animate(n,[{transform:'scale(1)'},{transform:`scale(${pulse})`,offset:.4},{transform:'scale(1)'}],{duration:280});}
+   if(feedback.delta<=0)return;
    let hidden=0;const ids=[...new Set(event.highlightCardIds??[])];
    ids.forEach((id,i)=>{
     const card=[...root.querySelectorAll('.combat-sentence [data-card-id]')].find(n=>n.dataset.cardId===id);
@@ -44,14 +50,14 @@ export function createScoreEffects(root,display=()=>({})){
      const badge=card.querySelector('.polish-badge'),visual=card.querySelector('.card-motion')??card;
      animate(visual,[{filter:'brightness(1)'},{filter:`brightness(${1.2+level*.12})`,boxShadow:`0 0 ${6+level*3}px #e8c579`,offset:.4},{filter:'brightness(1)'}],{duration:240});
      animate(badge,[{filter:'brightness(1)'},{filter:'brightness(1.8)',textShadow:'0 0 6px #f5d78d',offset:.4},{filter:'brightness(1)'}],{duration:260});
-     if(!target||settings.effectsOff||settings.reducedMotion)continue;
+     if(!target||staticMode())continue;
      const from=card.getBoundingClientRect(),limit=runeFxBudget(root.ownerDocument),available=Math.min(level,Math.max(0,limit-document.querySelectorAll('.combo-particle,.rune-fx-node').length));
      for(let i=0;i<available;i++){const n=pool.pop()??document.createElement('i');n.className='combo-particle polish-score-particle';n.dataset.cardId=id;n.setAttribute('aria-hidden','true');n.style.left=(from.left+from.width/2)+'px';n.style.top=(from.top+6)+'px';n.style.background='#ead091';(document.fullscreenElement??document.body).append(n);particles.add(n);
       const dx=target.left+target.width/2-from.left-from.width/2,dy=target.top+target.height/2-from.top-6,a=animate(n,[{opacity:.8,transform:'translate(0,0) scale(1)'},{opacity:0,transform:`translate(${dx+i*3}px,${dy}px) scale(.3)`}],{duration:260});if(a)a.finished.catch(()=>{}).finally(()=>release(n));else release(n);
      }
     }
    }
-   if(!meaningful||settings.effectsOff||settings.reducedMotion||!score)return;
+   if(!meaningful||staticMode()||!score)return;
    const limit=runeFxBudget(root.ownerDocument),rect=score.getBoundingClientRect();
    const available=Math.min(feel.particles,Math.max(0,limit-document.querySelectorAll('.combo-particle,.rune-fx-node').length));
    for(let i=0;i<available;i++){
