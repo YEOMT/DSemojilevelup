@@ -1,0 +1,123 @@
+{
+  "status": "PASS",
+  "scope": "Production final attack after assigned legal deck/controller48-49, not natural50 or public service",
+  "checks": [
+    {
+      "name": "fresh-game-link-without-archive-shows-lobby",
+      "status": "PASS"
+    },
+    {
+      "name": "seven-originals-production-SyntaxAtlas-subpath",
+      "status": "PASS",
+      "assets": [
+        {
+          "path": "assets/shop/background.png",
+          "url": "http://127.0.0.1:4193/SyntaxAtlas/assets/shop/background.png",
+          "status": 200,
+          "sha256": "5ee46f04fe6b5930d96a3e25443ab91b19e4d0cfccac0b2e8676bb0a5a09eb7c",
+          "bytes": 2638842,
+          "size": [
+            1672,
+            941
+          ]
+        },
+        {
+          "path": "assets/ending/background.png",
+          "url": "http://127.0.0.1:4193/SyntaxAtlas/assets/ending/background.png",
+          "status": 200,
+          "sha256": "030455378faba8bf0fd314e92e594427404799c25eb8916ae37e4f095ca4088c",
+          "bytes": 2006626,
+          "size": [
+            1672,
+            941
+          ]
+        },
+        {
+          "path": "assets/hall/background.png",
+          "url": "http://127.0.0.1:4193/SyntaxAtlas/assets/hall/background.png",
+          "status": 200,
+          "sha256": "c330bed724b2d644d96b28e72300cad47e6fe075ddb13dcb0357cc36a299c833",
+          "bytes": 2214542,
+          "size": [
+            1672,
+            941
+          ]
+        },
+        {
+          "path": "assets/stages/stage-11/48_bgm.mp3",
+          "url": "http://127.0.0.1:4193/SyntaxAtlas/assets/stages/stage-11/48_bgm.mp3",
+          "status": 200,
+          "sha256": "5c45c4ae3218ff164df60a827545bf85ffc99721afda06414e720f0e83edc3ff",
+          "bytes": 4076602
+        },
+        {
+          "path": "assets/stages/stage-11/49_bgm.mp3",
+          "url": "http://127.0.0.1:4193/SyntaxAtlas/assets/stages/stage-11/49_bgm.mp3",
+          "status": 200,
+          "sha256": "dd676f6069566ba5693f5ee35e309105e2168b9374ee5d4d8c05787c08ec4261",
+          "bytes": 5242546
+        },
+        {
+          "path": "assets/stages/stage-11/50_bgm.mp3",
+          "url": "http://127.0.0.1:4193/SyntaxAtlas/assets/stages/stage-11/50_bgm.mp3",
+          "status": 200,
+          "sha256": "e918d92daf5c6eb773f9e1fd4057313d65da11e8e4fc204a441e45462674a273",
+          "bytes": 4196567
+        },
+        {
+          "path": "assets/ending/bgm.mp3",
+          "url": "http://127.0.0.1:4193/SyntaxAtlas/assets/ending/bgm.mp3",
+          "status": 200,
+          "sha256": "1126eefa691a62640550c2641b3a9debb7bfe756cd286a1ce48d5ab152f6cf72",
+          "bytes": 4079663
+        }
+      ]
+    },
+    {
+      "name": "real-QA-final-attack",
+      "power": 29904,
+      "hpLoss": 10000,
+      "killed": true,
+      "status": "PASS"
+    },
+    {
+      "name": "QA-no-auto-ending-archive-before-explicit-replay",
+      "status": "PASS"
+    },
+    {
+      "name": "reload-result-replay-skip-no-settlement-and-disconnected-hall",
+      "status": "PASS"
+    },
+    {
+      "name": "local-write-failure-final-attack",
+      "power": 29904,
+      "hpLoss": 10000,
+      "killed": true,
+      "status": "PASS"
+    },
+    {
+      "name": "atomic-write-failure-keeps-result-playable-without-unsaved-ending",
+      "status": "PASS"
+    },
+    {
+      "name": "explicit-storage-retry-archives-without-auto-ending",
+      "status": "PASS"
+    },
+    {
+      "name": "local-write-failure-final-attack",
+      "power": 29904,
+      "hpLoss": 10000,
+      "killed": true,
+      "status": "PASS"
+    },
+    {
+      "name": "same-run-older-save-does-not-inherit-persistence-success",
+      "status": "PASS"
+    },
+    {
+      "name": "late-replay-save-completion-keeps-lobby",
+      "status": "PASS",
+      "evidence": "Actual IDB archive commit, deferred oncomplete delivery, user lobby navigation, released callback; no new settlement"
+    }
+  ]
+}

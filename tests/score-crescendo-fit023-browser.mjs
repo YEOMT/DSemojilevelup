@@ -1,4 +1,5 @@
 /** Synthetic renderer boundary cases on the real combat layout. No score or HP writes. */
+import {mkdir} from 'node:fs/promises';
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mountCombatQA} from './helpers/combat-ui-browser.js';
@@ -6,10 +7,11 @@ import {mountCombatQA} from './helpers/combat-ui-browser.js';
 const browser=await chromium.launch({args:['--proxy-server=direct://','--proxy-bypass-list=*']});
 const base=process.env.SB_BASE_URL??'http://127.0.0.1:5784/';
 const out=process.env.SB_FIT_OUT??'.local-validation/v0230/fit';
+await mkdir(out,{recursive:true});
 const errors=[];
 try{
- for(const [width,height,speed] of [[1366,768,1],[390,690,1.5],[844,310,2],[320,480,1]]){
-  const page=await browser.newPage({viewport:{width,height},isMobile:width<1000,hasTouch:width<1000});
+ for(const [width,height,speed] of [[1366,768,1],[1280,720,1],[1024,768,1],[390,690,1.5],[844,310,2],[320,480,1]]){
+  const page=await browser.newPage({viewport:{width,height},isMobile:width<=1024,hasTouch:width<=1024});
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(base+'?debug=1#lobby');await page.locator('#start-run').waitFor();await page.evaluate(mountCombatQA);
   const {peaks,bounds}=await page.evaluate(async speed=>{
@@ -29,7 +31,7 @@ try{
    const layout=()=>JSON.stringify([...root.querySelectorAll('.combat-actions button,#clear-sentence,.word-card,.combat-sentence,.enemy-avatar,.rune-panel')].map(rect));
    const clear=root.querySelector('#clear-sentence'),initialVisibility=getComputedStyle(clear).visibility;
    const before=layout(),bodyWidth=document.documentElement.scrollWidth;
-   const scoreTimeline=[99,100,999,1000,1500,2000,3000,123456789012344,5000].map((after,i)=>{
+   const scoreTimeline=[99,100,999,1000,1500,2000,3000,123456789012344,10000,5000].map((after,i)=>{
     const num=after%2?3:2;
     return {eventId:'fit.'+i,sourceType:'RUNE',sourceId:'rune.svo',runeLevel:3,runeRarity:'RARE',operation:'MULTIPLY',
      before:after/num,after,operand:{num,den:1},labelKo:i===7?'주절과 연결된 문장에 적용된 긴 한글 보너스 설명':'3형식 문장'};
@@ -75,7 +77,7 @@ try{
    return {peaks,bounds:{number:edges(overlay.number),label:edges(overlay.label),recall:edges(clear)}};
   },speed);
   if(width===1366)assert.ok(peaks.at(-1)>=1.1799,JSON.stringify(peaks));
-  if(width===320)await page.screenshot({path:out+'/peak.png'});
+  await page.screenshot({path:out+(width===320?'/peak.png':'/peak-'+width+'.png')});
   assert.equal(await page.evaluate(()=>q.clean()),true);
   assert.equal(await page.locator('.score-overlay,.combo-particle').count(),0);
   console.log('PASS',width,height,speed,JSON.stringify({peaks,bounds}));await page.close();

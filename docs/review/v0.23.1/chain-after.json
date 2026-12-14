@@ -1,0 +1,1105 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 690
+  },
+  "recording": true,
+  "browser": "134.0.6998.35",
+  "build": "after",
+  "name": "chain",
+  "speed": 1,
+  "round": 1,
+  "signature": {
+    "seed": "crescendo.1",
+    "battle": 31,
+    "result": {
+      "finalPower": 1136,
+      "actualHpLoss": 1136,
+      "enemyHpBefore": 1200,
+      "enemyHpAfter": 64,
+      "overkill": 0,
+      "status": "BATTLE",
+      "attacks": 1,
+      "turns": 5,
+      "hand": [
+        "starter.12",
+        "starter.08",
+        "starter.28",
+        "starter.19",
+        "starter.01",
+        "starter.02",
+        "starter.03"
+      ],
+      "settlements": 0
+    },
+    "postScore": [
+      [
+        "POWER",
+        620
+      ],
+      [
+        "CHARGE",
+        380
+      ],
+      [
+        "LUNGE",
+        220
+      ],
+      [
+        "IMPACT",
+        70
+      ],
+      [
+        "RECOIL",
+        300
+      ]
+    ],
+    "events": [
+      [
+        "score.0",
+        "assigned.word.28.0",
+        0,
+        60
+      ],
+      [
+        "score.1",
+        "assigned.word.28.1",
+        60,
+        105
+      ],
+      [
+        "score.2",
+        "assigned.word.28.2",
+        105,
+        125
+      ],
+      [
+        "score.3",
+        "assigned.word.28.3",
+        125,
+        145
+      ],
+      [
+        "score.4",
+        "assigned.word.28.4",
+        145,
+        165
+      ],
+      [
+        "score.5",
+        "assigned.word.28.5",
+        165,
+        180
+      ],
+      [
+        "score.6",
+        "assigned.word.28.6",
+        180,
+        200
+      ],
+      [
+        "score.7",
+        "assigned.word.28.7",
+        200,
+        210
+      ],
+      [
+        "score.8",
+        "assigned.word.28.8",
+        210,
+        220
+      ],
+      [
+        "score.9",
+        "COMPLETE_SENTENCE",
+        220,
+        250
+      ],
+      [
+        "score.10",
+        "FRAME.SVO",
+        250,
+        450
+      ],
+      [
+        "score.11",
+        "LINK.CLAUSE",
+        450,
+        720
+      ],
+      [
+        "score.12",
+        "rune.svo",
+        720,
+        1584
+      ],
+      [
+        "score.13",
+        "rune.polished",
+        1584,
+        1592
+      ],
+      [
+        "score.14",
+        "rune.polished",
+        1592,
+        1600
+      ],
+      [
+        "score.15",
+        "rune.polished",
+        1600,
+        1608
+      ],
+      [
+        "score.16",
+        "rune.polished",
+        1608,
+        1616
+      ],
+      [
+        "score.17",
+        "rune.polished",
+        1616,
+        1624
+      ],
+      [
+        "score.18",
+        "NORMAL_RESISTANCE",
+        1624,
+        1136
+      ],
+      [
+        "score.19",
+        "FINAL_POWER",
+        1136,
+        1136
+      ]
+    ]
+  },
+  "seed": "crescendo.1",
+  "battle": 31,
+  "version": "0.14.0",
+  "vocabulary": "vocabulary.0.19.0",
+  "polish": "word-polish.0.18.5",
+  "feedback": "play-feedback.0.15.0",
+  "bgm": "stage.07",
+  "volumes": [
+    0.45,
+    1
+  ],
+  "timings": {
+    "submit": 4.6,
+    "play": 174.6,
+    "firstLockedFrame": 707.4,
+    "complete": 7359.9,
+    "planned": 5240,
+    "viewWork": 2746.1,
+    "ready": 7425.6
+  },
+  "rows": [
+    {
+      "step": "onScore",
+      "at": 741.8,
+      "id": "score.0",
+      "source": "assigned.word.28.0",
+      "after": 60,
+      "write": 744.4,
+      "value": 60,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 762,
+      "context": 4.04,
+      "scheduled": [
+        4.04,
+        4.052,
+        4.064
+      ],
+      "end": 770.8,
+      "plannedAt": 50,
+      "beat": 180,
+      "kind": "CARD",
+      "phase": "CARD_BASE",
+      "before": 0,
+      "category": "card",
+      "gap": null,
+      "plannedGap": null,
+      "writeGap": null,
+      "cueMinusWrite": 17.6,
+      "frameMax": 37
+    },
+    {
+      "step": "onScore",
+      "at": 923.4,
+      "id": "score.1",
+      "source": "assigned.word.28.1",
+      "after": 105,
+      "write": 923.8,
+      "value": 105,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 945.9,
+      "context": 4.22133,
+      "scheduled": [
+        4.22133,
+        4.23333
+      ],
+      "end": 963.8,
+      "plannedAt": 230,
+      "beat": 180,
+      "kind": "CARD",
+      "phase": "CARD_BASE",
+      "before": 60,
+      "category": "card",
+      "gap": 181.6,
+      "plannedGap": 180,
+      "writeGap": 179.4,
+      "cueMinusWrite": 22.1,
+      "frameMax": 53.7
+    },
+    {
+      "step": "onScore",
+      "at": 1106.9,
+      "id": "score.2",
+      "source": "assigned.word.28.2",
+      "after": 125,
+      "write": 1107.4,
+      "value": 125,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 1124.2,
+      "context": 4.4,
+      "scheduled": [
+        4.4
+      ],
+      "end": 1127.4,
+      "plannedAt": 410,
+      "beat": 180,
+      "kind": "CARD",
+      "phase": "CARD_BASE",
+      "before": 105,
+      "category": "card",
+      "gap": 183.5,
+      "plannedGap": 180,
+      "writeGap": 183.6,
+      "cueMinusWrite": 16.8,
+      "frameMax": 50.3
+    },
+    {
+      "step": "onScore",
+      "at": 1293.5,
+      "id": "score.3",
+      "source": "assigned.word.28.3",
+      "after": 145,
+      "write": 1293.9,
+      "value": 145,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 1313.4,
+      "context": 4.58933,
+      "scheduled": [
+        4.58933
+      ],
+      "end": 1316.8,
+      "plannedAt": 590,
+      "beat": 180,
+      "kind": "CARD",
+      "phase": "CARD_BASE",
+      "before": 125,
+      "category": "card",
+      "gap": 186.6,
+      "plannedGap": 180,
+      "writeGap": 186.5,
+      "cueMinusWrite": 19.5,
+      "frameMax": 55.6
+    },
+    {
+      "step": "onScore",
+      "at": 1481.3,
+      "id": "score.4",
+      "source": "assigned.word.28.4",
+      "after": 165,
+      "write": 1481.6,
+      "value": 165,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 1500.1,
+      "context": 4.78133,
+      "scheduled": [
+        4.78133
+      ],
+      "end": 1503.1,
+      "plannedAt": 770,
+      "beat": 180,
+      "kind": "CARD",
+      "phase": "CARD_BASE",
+      "before": 145,
+      "category": "card",
+      "gap": 187.8,
+      "plannedGap": 180,
+      "writeGap": 187.7,
+      "cueMinusWrite": 18.5,
+      "frameMax": 32.5
+    },
+    {
+      "step": "onScore",
+      "at": 1663.7,
+      "id": "score.5",
+      "source": "assigned.word.28.5",
+      "after": 180,
+      "write": 1664.1,
+      "value": 180,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 1685,
+      "context": 4.96,
+      "scheduled": [
+        4.96
+      ],
+      "end": 1685.7,
+      "plannedAt": 950,
+      "beat": 180,
+      "kind": "CARD",
+      "phase": "CARD_BASE",
+      "before": 165,
+      "category": "card",
+      "gap": 182.4,
+      "plannedGap": 180,
+      "writeGap": 182.5,
+      "cueMinusWrite": 20.9,
+      "frameMax": 33.5
+    },
+    {
+      "step": "onScore",
+      "at": 1843.6,
+      "id": "score.6",
+      "source": "assigned.word.28.6",
+      "after": 200,
+      "write": 1843.9,
+      "value": 200,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 1862.7,
+      "context": 5.14133,
+      "scheduled": [
+        5.14133
+      ],
+      "end": 1863.6,
+      "plannedAt": 1130,
+      "beat": 180,
+      "kind": "CARD",
+      "phase": "CARD_BASE",
+      "before": 180,
+      "category": "card",
+      "gap": 179.9,
+      "plannedGap": 180,
+      "writeGap": 179.8,
+      "cueMinusWrite": 18.8,
+      "frameMax": 37.2
+    },
+    {
+      "step": "onScore",
+      "at": 2025.8,
+      "id": "score.7",
+      "source": "assigned.word.28.7",
+      "after": 210,
+      "write": 2027.2,
+      "value": 210,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 2048.1,
+      "context": 5.33067,
+      "scheduled": [
+        5.33067
+      ],
+      "end": 2048.8,
+      "plannedAt": 1310,
+      "beat": 180,
+      "kind": "CARD",
+      "phase": "CARD_BASE",
+      "before": 200,
+      "category": "card",
+      "gap": 182.2,
+      "plannedGap": 180,
+      "writeGap": 183.3,
+      "cueMinusWrite": 20.9,
+      "frameMax": 38.7
+    },
+    {
+      "step": "onScore",
+      "at": 2210.4,
+      "id": "score.8",
+      "source": "assigned.word.28.8",
+      "after": 220,
+      "write": 2210.8,
+      "value": 220,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 2233,
+      "context": 5.50933,
+      "scheduled": [
+        5.50933
+      ],
+      "end": 2233.8,
+      "plannedAt": 1490,
+      "beat": 180,
+      "kind": "CARD",
+      "phase": "CARD_BASE",
+      "before": 210,
+      "category": "card",
+      "gap": 184.6,
+      "plannedGap": 180,
+      "writeGap": 183.6,
+      "cueMinusWrite": 22.2,
+      "frameMax": 62.8
+    },
+    {
+      "step": "onScore",
+      "at": 2428.1,
+      "id": "score.9",
+      "source": "COMPLETE_SENTENCE",
+      "after": 250,
+      "write": 2428.5,
+      "value": 250,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 2461.2,
+      "context": 5.74133,
+      "scheduled": [
+        5.74133
+      ],
+      "end": 2473.7,
+      "plannedAt": 1670,
+      "beat": 180,
+      "kind": "ADD",
+      "phase": "COMPLETE_BONUS",
+      "before": 220,
+      "category": "grammar",
+      "gap": 217.7,
+      "plannedGap": 180,
+      "writeGap": 217.7,
+      "cueMinusWrite": 32.7,
+      "frameMax": 50.6
+    },
+    {
+      "step": "onScore",
+      "at": 2620.8,
+      "id": "score.10",
+      "source": "FRAME.SVO",
+      "after": 450,
+      "write": 2621.3,
+      "value": 450,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 2646.9,
+      "context": 5.93067,
+      "scheduled": [
+        5.93067,
+        5.93994
+      ],
+      "end": 2664.8,
+      "plannedAt": 1850,
+      "beat": 180,
+      "kind": "MULTIPLY",
+      "phase": "MAIN_FRAME",
+      "before": 250,
+      "category": "grammar",
+      "gap": 192.7,
+      "plannedGap": 180,
+      "writeGap": 192.8,
+      "cueMinusWrite": 25.6,
+      "frameMax": 54.5
+    },
+    {
+      "step": "onScore",
+      "at": 2802.2,
+      "id": "score.11",
+      "source": "LINK.CLAUSE",
+      "after": 720,
+      "write": 2803.1,
+      "value": 720,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 2828,
+      "context": 6.10933,
+      "scheduled": [
+        6.10933,
+        6.11861
+      ],
+      "end": 2847.6,
+      "plannedAt": 2030,
+      "beat": 180,
+      "kind": "MULTIPLY",
+      "phase": "LINKS",
+      "before": 450,
+      "category": "grammar",
+      "gap": 181.4,
+      "plannedGap": 180,
+      "writeGap": 181.8,
+      "cueMinusWrite": 24.9,
+      "frameMax": 112.8
+    },
+    {
+      "step": "pulseRune",
+      "at": 2847.7,
+      "id": "score.12",
+      "source": "rune.svo",
+      "after": 1584,
+      "end": 2888.5,
+      "nodes": 18
+    },
+    {
+      "step": "flyRune",
+      "at": 2888.7,
+      "id": "score.12",
+      "source": "rune.svo",
+      "after": 1584,
+      "trailMs": 92.09999996423721,
+      "end": 2906,
+      "nodes": 20,
+      "duration": 92.09999996423721,
+      "delay": 0
+    },
+    {
+      "step": "onScore",
+      "at": 3011.8,
+      "id": "score.12",
+      "source": "rune.svo",
+      "after": 1584,
+      "write": 3012.2,
+      "value": 1584,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 3081.8,
+      "context": 6.36,
+      "scheduled": [
+        6.36
+      ],
+      "end": 3108.5,
+      "plannedAt": 2210,
+      "beat": 180,
+      "kind": "MULTIPLY",
+      "phase": "RUNES",
+      "before": 720,
+      "category": "rune",
+      "gap": 209.6,
+      "plannedGap": 180,
+      "writeGap": 209.1,
+      "cueMinusWrite": 69.6,
+      "frameMax": 136.9,
+      "flightLead": 123.1
+    },
+    {
+      "step": "pulseRune",
+      "at": 3108.5,
+      "id": "score.13",
+      "source": "rune.polished",
+      "after": 1592,
+      "end": 3113.3,
+      "nodes": 21
+    },
+    {
+      "step": "flyRune",
+      "at": 3113.4,
+      "id": "score.13",
+      "source": "rune.polished",
+      "after": 1592,
+      "trailMs": 90,
+      "end": 3115.4,
+      "nodes": 23,
+      "duration": 90,
+      "delay": 0
+    },
+    {
+      "step": "onScore",
+      "at": 3207.6,
+      "id": "score.13",
+      "source": "rune.polished",
+      "after": 1592,
+      "write": 3210.6,
+      "value": 1592,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 3281.8,
+      "context": 6.56,
+      "scheduled": [
+        6.56
+      ],
+      "end": 3302.3,
+      "plannedAt": 2390,
+      "beat": 180,
+      "kind": "ADD",
+      "phase": "RUNES",
+      "before": 1584,
+      "category": "rune",
+      "gap": 195.8,
+      "plannedGap": 180,
+      "writeGap": 198.4,
+      "cueMinusWrite": 71.2,
+      "frameMax": 117.4,
+      "flightLead": 94.2
+    },
+    {
+      "step": "pulseRune",
+      "at": 3302.3,
+      "id": "score.14",
+      "source": "rune.polished",
+      "after": 1600,
+      "end": 3303.6,
+      "nodes": 21
+    },
+    {
+      "step": "flyRune",
+      "at": 3303.7,
+      "id": "score.14",
+      "source": "rune.polished",
+      "after": 1600,
+      "trailMs": 90,
+      "end": 3305.1,
+      "nodes": 23,
+      "duration": 90,
+      "delay": 0
+    },
+    {
+      "step": "onScore",
+      "at": 3401,
+      "id": "score.14",
+      "source": "rune.polished",
+      "after": 1600,
+      "write": 3401.3,
+      "value": 1600,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 3473.2,
+      "context": 6.74933,
+      "scheduled": [
+        6.74933
+      ],
+      "end": 3512.3,
+      "plannedAt": 2570,
+      "beat": 180,
+      "kind": "ADD",
+      "phase": "RUNES",
+      "before": 1592,
+      "category": "rune",
+      "gap": 193.4,
+      "plannedGap": 180,
+      "writeGap": 190.7,
+      "cueMinusWrite": 71.9,
+      "frameMax": 189.4,
+      "flightLead": 97.3
+    },
+    {
+      "step": "pulseRune",
+      "at": 3512.4,
+      "id": "score.15",
+      "source": "rune.polished",
+      "after": 1608,
+      "end": 3549.6,
+      "nodes": 21
+    },
+    {
+      "step": "flyRune",
+      "at": 3549.8,
+      "id": "score.15",
+      "source": "rune.polished",
+      "after": 1608,
+      "trailMs": 90,
+      "end": 3554.2,
+      "nodes": 23,
+      "duration": 90,
+      "delay": 0
+    },
+    {
+      "step": "onScore",
+      "at": 3645.1,
+      "id": "score.15",
+      "source": "rune.polished",
+      "after": 1608,
+      "write": 3648,
+      "value": 1608,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 3773.1,
+      "context": 7.05067,
+      "scheduled": [
+        7.05067
+      ],
+      "end": 3833.5,
+      "plannedAt": 2750,
+      "beat": 180,
+      "kind": "ADD",
+      "phase": "RUNES",
+      "before": 1600,
+      "category": "rune",
+      "gap": 244.1,
+      "plannedGap": 180,
+      "writeGap": 246.7,
+      "cueMinusWrite": 125.1,
+      "frameMax": 257,
+      "flightLead": 95.3
+    },
+    {
+      "step": "pulseRune",
+      "at": 3835.6,
+      "id": "score.16",
+      "source": "rune.polished",
+      "after": 1616,
+      "end": 3837,
+      "nodes": 21
+    },
+    {
+      "step": "flyRune",
+      "at": 3837.1,
+      "id": "score.16",
+      "source": "rune.polished",
+      "after": 1616,
+      "trailMs": 90,
+      "end": 3845.8,
+      "nodes": 23,
+      "duration": 90,
+      "delay": 0
+    },
+    {
+      "step": "onScore",
+      "at": 3989.3,
+      "id": "score.16",
+      "source": "rune.polished",
+      "after": 1616,
+      "write": 3989.7,
+      "value": 1616,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 4128,
+      "context": 7.41067,
+      "scheduled": [
+        7.41067
+      ],
+      "end": 4170.4,
+      "plannedAt": 2930,
+      "beat": 180,
+      "kind": "ADD",
+      "phase": "RUNES",
+      "before": 1608,
+      "category": "rune",
+      "gap": 344.2,
+      "plannedGap": 180,
+      "writeGap": 341.7,
+      "cueMinusWrite": 138.3,
+      "frameMax": 266.3,
+      "flightLead": 152.2
+    },
+    {
+      "step": "pulseRune",
+      "at": 4170.4,
+      "id": "score.17",
+      "source": "rune.polished",
+      "after": 1624,
+      "end": 4205.7,
+      "nodes": 21
+    },
+    {
+      "step": "flyRune",
+      "at": 4205.8,
+      "id": "score.17",
+      "source": "rune.polished",
+      "after": 1624,
+      "trailMs": 90,
+      "end": 4208.6,
+      "nodes": 23,
+      "duration": 90,
+      "delay": 0
+    },
+    {
+      "step": "onScore",
+      "at": 4305.8,
+      "id": "score.17",
+      "source": "rune.polished",
+      "after": 1624,
+      "write": 4306.2,
+      "value": 1624,
+      "popMs": 108,
+      "cue": "playScoreCue",
+      "request": 4418.6,
+      "context": 7.70133,
+      "scheduled": [
+        7.70133
+      ],
+      "end": 4448.3,
+      "plannedAt": 3110,
+      "beat": 180,
+      "kind": "ADD",
+      "phase": "RUNES",
+      "before": 1616,
+      "category": "rune",
+      "gap": 316.5,
+      "plannedGap": 180,
+      "writeGap": 316.5,
+      "cueMinusWrite": 112.4,
+      "frameMax": 194.6,
+      "flightLead": 100
+    },
+    {
+      "step": "onScore",
+      "at": 4485.5,
+      "id": "score.18",
+      "source": "NORMAL_RESISTANCE",
+      "after": 1136,
+      "write": 4489.6,
+      "value": 1136,
+      "popMs": 90,
+      "cue": "playScoreCue",
+      "request": 4542.1,
+      "context": 7.82133,
+      "scheduled": [
+        7.82133
+      ],
+      "end": 4545.4,
+      "plannedAt": 3290,
+      "beat": 180,
+      "kind": "LOSS",
+      "phase": "RESISTANCE",
+      "before": 1624,
+      "category": "other",
+      "gap": 179.7,
+      "plannedGap": 180,
+      "writeGap": 183.4,
+      "cueMinusWrite": 52.5,
+      "frameMax": 68.1
+    },
+    {
+      "step": "onScore",
+      "at": 4680.8,
+      "id": "score.19",
+      "source": "FINAL_POWER",
+      "after": 1136,
+      "write": 4684.5,
+      "value": 1136,
+      "end": 4733,
+      "plannedAt": 3470,
+      "beat": 180,
+      "kind": "NEUTRAL",
+      "phase": "FINAL_POWER",
+      "before": 1136,
+      "category": "other",
+      "gap": 195.3,
+      "plannedGap": 180,
+      "writeGap": 194.9,
+      "cueMinusWrite": null,
+      "frameMax": 93
+    },
+    {
+      "step": "setPower",
+      "at": 4929.5,
+      "end": 4929.8
+    },
+    {
+      "step": "powerCue",
+      "at": 4929.9,
+      "popMs": 310,
+      "cue": "playPowerCue",
+      "request": 4930.3,
+      "context": 8.21067,
+      "scheduled": [
+        8.21067,
+        8.21867
+      ],
+      "end": 4930.7
+    },
+    {
+      "step": "charge",
+      "at": 5560.1,
+      "cue": "charge",
+      "request": 5576.7,
+      "context": 8.85067,
+      "scheduled": [
+        8.86133
+      ],
+      "end": 5702.2
+    },
+    {
+      "step": "lunge",
+      "at": 6092.4,
+      "cue": "playRelease",
+      "request": 6298.1,
+      "context": 9.58133,
+      "scheduled": [
+        9.58133,
+        9.58933
+      ],
+      "end": 6375.8
+    },
+    {
+      "step": "impact",
+      "at": 6596.1,
+      "cue": "playImpact",
+      "request": 6745.3,
+      "context": 10.02133,
+      "scheduled": [
+        10.02133,
+        10.02933,
+        10.02133
+      ],
+      "end": 6843.4
+    },
+    {
+      "step": "recoil",
+      "at": 6943.6,
+      "end": 7037.6
+    },
+    {
+      "step": "setPower",
+      "at": 7357.5,
+      "end": 7357.6
+    }
+  ],
+  "result": {
+    "finalPower": 1136,
+    "actualHpLoss": 1136,
+    "enemyHpBefore": 1200,
+    "enemyHpAfter": 64,
+    "overkill": 0,
+    "status": "BATTLE",
+    "attacks": 1,
+    "turns": 5,
+    "hand": [
+      "starter.12",
+      "starter.08",
+      "starter.28",
+      "starter.19",
+      "starter.01",
+      "starter.02",
+      "starter.03"
+    ],
+    "settlements": 0
+  },
+  "postScore": [
+    [
+      "POWER",
+      620
+    ],
+    [
+      "CHARGE",
+      380
+    ],
+    [
+      "LUNGE",
+      220
+    ],
+    [
+      "IMPACT",
+      70
+    ],
+    [
+      "RECOIL",
+      300
+    ]
+  ],
+  "status": "FINISHED",
+  "reason": null,
+  "frames": {
+    "count": 206,
+    "p95": 112.8,
+    "max": 298.6
+  },
+  "media": {
+    "width": 390,
+    "height": 690,
+    "seconds": 8.7,
+    "peak": 0.4026
+  },
+  "longTasks": [
+    [
+      0.8,
+      706
+    ],
+    [
+      2800.8,
+      105
+    ],
+    [
+      3005.5,
+      110
+    ],
+    [
+      3206.9,
+      98
+    ],
+    [
+      3400.4,
+      154
+    ],
+    [
+      3588.6,
+      55
+    ],
+    [
+      3644.6,
+      201
+    ],
+    [
+      3986.5,
+      222
+    ],
+    [
+      4300.7,
+      147
+    ],
+    [
+      4485.1,
+      60
+    ],
+    [
+      4680.4,
+      57
+    ],
+    [
+      4826.5,
+      61
+    ],
+    [
+      5559.9,
+      142
+    ],
+    [
+      5729,
+      53
+    ],
+    [
+      5926,
+      72
+    ],
+    [
+      6092.3,
+      283
+    ],
+    [
+      6596,
+      247
+    ],
+    [
+      6843.6,
+      61
+    ],
+    [
+      6943.5,
+      94
+    ],
+    [
+      7060.8,
+      56
+    ],
+    [
+      7127.6,
+      69
+    ],
+    [
+      7204.3,
+      62
+    ],
+    [
+      7357.2,
+      67
+    ]
+  ]
+}

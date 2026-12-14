@@ -43,7 +43,8 @@ test('presentation: readable duration and, speed settings preserve exact score e
   const resolution = attack();
   const base = buildPresentationTimeline(resolution);
   const duration = timeline => timeline.reduce((sum, step) => sum + step.duration, 0);
-  assert.ok(duration(base) >= 3000 && duration(base) <= 5000);
+  assert.equal(duration(base),50 + 5*180 + 420 + 300 + 220 + 24 + base.at(-1).duration);
+  assert.ok(base.filter(s=>s.kind==='SCORE').every(s=>s.duration===180));
   for (const speed of [1.5, 2]) {
     const scaled = buildPresentationTimeline(resolution, { speed });
     // Game-feel contract: keep gather/lunge visible at 2x instead of scaling below their floor.

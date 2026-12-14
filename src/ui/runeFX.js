@@ -1,6 +1,11 @@
 import {runeFxProfile,RUNE_MOTIFS,isRuneScoreEvent,runeEventKey} from './runeFxProfiles.js';
 const sessions=new WeakMap(),NS='http://www.w3.org/2000/svg';
 export function runeFxBudget(doc){const win=doc.defaultView;return doc.documentElement.dataset.portable==='true'||win.innerWidth<940||win.matchMedia?.('(pointer: coarse)').matches?24:48;}
+// Optional sparks and flourishes must leave room for the current arrival wave
+// and the next rune's path + moving light even on a 24-node mobile budget.
+export function runeFxRoom(doc,essential=false){
+ return Math.max(0,runeFxBudget(doc)-doc.querySelectorAll('.rune-fx-node,.combo-particle').length-(essential?0:3));
+}
 export function equippedRuneNode(root,event){
  const nodes=[...root.querySelectorAll('.rune-slot[data-rune-id]')];
  return event.runeInstanceId?nodes.find(n=>n.dataset.runeInstanceId===event.runeInstanceId&&n.dataset.runeId===event.sourceId):nodes.find(n=>n.dataset.runeId===event.sourceId);
@@ -22,24 +27,30 @@ export function releasedRuneForAttack(resolution){
 export function createRuneEffects(root,{score=()=>null,audio}={}){
  const doc=root.ownerDocument,win=doc.defaultView;let options={},nodes=new Set(),animations=new Set(),state={seen:new Set()};
  const staticMode=()=>options.effectsOff||options.reducedMotion||win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const limit=()=>runeFxBudget(doc);
- const room=()=>limit()-doc.querySelectorAll('.rune-fx-node,.combo-particle').length;
+ const flightNodes=new Set();
+ let arrival=null;
+ const retire=n=>{
+  if(!n)return;
+  for(const a of n.getAnimations({subtree:true}))a.cancel();
+  remove(n);
+ };
+ const land=()=>{for(const n of flightNodes)retire(n);flightNodes.clear();};
  const remove=n=>{nodes.delete(n);n.remove();};
- const clear=()=>{for(const a of animations)a.cancel();animations.clear();for(const n of nodes)n.remove();nodes.clear();};
+ const clear=()=>{for(const a of animations)a.cancel();animations.clear();for(const n of nodes)n.remove();nodes.clear();flightNodes.clear();arrival=null;};
  const dispose=()=>{clear();doc.removeEventListener('atlas:viewport',clear);doc.removeEventListener('fullscreenchange',clear);doc.removeEventListener('visibilitychange',hide);win.removeEventListener('resize',clear);};
  const hide=()=>{if(doc.hidden)clear();};
  function animate(n,frames,duration=300,{removeAfter=false,delay=0,actual=false}={}){
   if(!n?.animate||staticMode()){if(removeAfter)remove(n);return;}
   let a;
   try{
-   a=n.animate(frames,{duration:actual?duration:Math.max(65,duration/(options.speed??1)),delay:delay/(options.speed??1),easing:'ease-out'});
+   a=n.animate(frames,{duration:actual?duration:Math.max(65,duration/(options.speed??1)),delay:actual?delay:delay/(options.speed??1),easing:actual?'linear':'ease-out',fill:actual?'backwards':'none'});
    if(actual&&a.startTime===null&&doc.timeline?.currentTime!=null)a.startTime=doc.timeline.currentTime;
   }catch{a?.cancel();if(removeAfter)remove(n);return;}
   animations.add(a);a.finished.catch(()=>{}).finally(()=>{animations.delete(a);a.cancel();if(removeAfter)remove(n);});
   if(doc.hidden&&options.guided)a.pause();return a;
  }
- function node(kind,p,point){
-  if(staticMode()||!point||room()<=0)return null;
+ function node(kind,p,point,essential=false){
+  if(staticMode()||!point||!runeFxRoom(doc,essential))return null;
   const n=kind==='motif'||kind==='trail'?doc.createElementNS(NS,'svg'):doc.createElement('i');n.classList.add('rune-fx-node','rune-fx-'+kind);if(kind==='trail')n.classList.add('rune-flight');n.dataset.runeId=p.id;n.dataset.rarity=p.rarity;n.dataset.level=p.level;n.setAttribute('aria-hidden','true');n.style.setProperty('--rune-fx-color',p.color);n.style.setProperty('--rune-fx-frame',p.frame);n.style.left=point.x+'px';n.style.top=point.y+'px';n.style.pointerEvents='none';(doc.fullscreenElement??doc.body).append(n);nodes.add(n);return n;
  }
  function motif(p,at,{release=false,delay=0}={}){
@@ -47,14 +58,15 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
   const path=doc.createElementNS(NS,'path');path.setAttribute('d',RUNE_MOTIFS[p.motif]);n.append(path);
   animate(n,[{opacity:0,transform:'scale(.6) rotate(-12deg)'},{opacity:.95,transform:`scale(${p.weight}) rotate(0deg)`,offset:.35},{opacity:0,transform:`scale(${release?1.8:1.25} ) rotate(${release?15:0}deg)`}],release?420:340,{removeAfter:true,delay});return n;
  }
- function trail(p,a,b,duration,actual=false){
-  if(!a||!b)return;const n=node('trail',p,{x:0,y:0});if(!n)return;
+ function trail(p,a,b,duration,actual=false,delay=0){
+  if(!a||!b)return;const n=node('trail',p,{x:0,y:0},actual);if(!n)return;
+  if(actual)flightNodes.add(n);
   n.style.width='100%';n.style.height='100%';n.dataset.trail=p.trail;
   const dx=b.x-a.x,dy=b.y-a.y,arc=['arc','wave','orbit','split'].includes(p.trail)?Math.min(70,Math.abs(dx)*.18+20):0;
   const paths=p.trail==='split'?[-1,1]:[1];
-  for(const side of paths){const path=doc.createElementNS(NS,'path');path.setAttribute('d',`M${a.x} ${a.y} Q${a.x+dx*.5} ${a.y+dy*.5-arc*side} ${b.x} ${b.y}`);path.setAttribute('pathLength','1');path.style.strokeDasharray='.18 .82';if(side<0)path.classList.add('rune-fx-frame');n.append(path);if(p.rarity==='RARE'&&side>0){const frame=path.cloneNode();frame.classList.add('rune-fx-frame');frame.style.strokeDasharray='.05 .95';n.append(frame);animate(frame,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.45,opacity:1,offset:.45},{strokeDashoffset:0,opacity:0}],duration,{actual});}animate(path,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.5,opacity:.9,offset:.45},{strokeDashoffset:0,opacity:0}],duration,{actual});}
-  animate(n,[{opacity:1},{opacity:0}],duration,{removeAfter:true,actual});
-  const spark=node('spark',p,a);if(spark)animate(spark,[{transform:'translate(0,0) rotate(45deg)',opacity:.3},{transform:`translate(${dx*.5}px,${dy*.5-arc}px) rotate(135deg) scale(${p.weight})`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(225deg) scale(.4)`,opacity:0}],duration,{removeAfter:true,actual});
+  for(const side of paths){const path=doc.createElementNS(NS,'path');path.setAttribute('d',`M${a.x} ${a.y} Q${a.x+dx*.5} ${a.y+dy*.5-arc*side} ${b.x} ${b.y}`);path.setAttribute('pathLength','1');path.style.strokeDasharray='.18 .82';if(side<0)path.classList.add('rune-fx-frame');n.append(path);if(p.rarity==='RARE'&&side>0){const frame=path.cloneNode();frame.classList.add('rune-fx-frame');frame.style.strokeDasharray='.05 .95';n.append(frame);animate(frame,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.45,opacity:1,offset:.45},{strokeDashoffset:0,opacity:0}],duration,{actual,delay});}animate(path,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.5,opacity:.9,offset:.45},{strokeDashoffset:0,opacity:0}],duration,{actual,delay});}
+  animate(n,[{opacity:1},{opacity:0}],duration,{removeAfter:true,actual,delay});
+  const spark=node('spark',p,a,actual);if(actual&&spark)flightNodes.add(spark);if(spark)animate(spark,[{transform:'translate(0,0) rotate(45deg)',opacity:.3},{transform:`translate(${dx*.5}px,${dy*.5-arc}px) rotate(135deg) scale(${p.weight})`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(225deg) scale(.4)`,opacity:0}],duration,{removeAfter:true,actual,delay});
  }
  function profile(event,rune){return runeFxProfile(event.sourceId,{runeRarity:event.runeRarity??rune?.dataset.rarity,runeLevel:event.runeLevel??rune?.dataset.level});}
  function consume(event,phase,cue){
@@ -86,13 +98,16 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
   begin(settings={},resolution={}){dispose();options=settings;state=sessions.get(root);const id=settings.replaySessionId??resolution.attackId;if(!state||state.id!==id){state={id,seen:new Set()};sessions.set(root,state);}doc.addEventListener('atlas:viewport',clear);doc.addEventListener('fullscreenchange',clear);doc.addEventListener('visibilitychange',hide);win.addEventListener('resize',clear);release(resolution);},
   awaken(event,cue){if(!consume(event,'awaken',cue))return;const rune=equippedRuneNode(root,event),p=profile(event,rune);if(!p)return;
    const image=rune?.querySelector('.rune-art')??rune,point=runeFxVisibleBox(image);if(point){animate(image,[{filter:'brightness(1)',transform:'scale(1)'},{filter:`brightness(${1.4+p.weight*.25}) drop-shadow(0 0 5px ${p.frame})`,transform:`scale(${1+.10*p.weight})`,offset:.4},{filter:'brightness(1)',transform:'scale(1)'}],240);motif(p,point);}
-   const cards=[...new Set(event.highlightCardIds??[])].map(id=>[...root.querySelectorAll('.combat-sentence [data-card-id]')].find(n=>n.dataset.cardId===id));let previous=null;
-   for(const [i,card]of cards.entries()){const box=runeFxVisibleBox(card);if(!box)continue;const body=card.querySelector('.card-motion')??card;animate(body,[{boxShadow:'0 0 0 transparent'},{boxShadow:`inset 0 0 0 2px ${p.color}, 0 0 ${5*p.weight}px ${p.color}`,offset:.4},{boxShadow:'0 0 0 transparent'}],320,{delay:Math.min(100,i*14)});if(i<4)motif(p,box,{delay:i*18});if(p.trail==='chain'&&previous)trail(p,previous,box,200);previous=box;}
+   const byId=new Map([...root.querySelectorAll('.combat-sentence [data-card-id]')].map(n=>[n.dataset.cardId,n]));
+   const cards=[...new Set(event.highlightCardIds??[])].map(id=>byId.get(id));
+   const boxes=cards.map(runeFxVisibleBox);
+   let previous=null;
+   for(const [i,card]of cards.entries()){const box=boxes[i];if(!box)continue;const body=card.querySelector('.card-motion')??card;animate(body,[{boxShadow:'0 0 0 transparent'},{boxShadow:`inset 0 0 0 2px ${p.color}, 0 0 ${5*p.weight}px ${p.color}`,offset:.4},{boxShadow:'0 0 0 transparent'}],320,{delay:Math.min(100,i*14)});if(i<4)motif(p,box,{delay:i*18});if(p.trail==='chain'&&previous)trail(p,previous,box,200);previous=box;}
   },
-  transfer(event,{duration=220,cue}={}){if(!consume(event,'transfer',cue))return;const rune=equippedRuneNode(root,event),p=profile(event,rune);if(!p)return;trail(p,runeFxVisibleBox(rune?.querySelector('.rune-art')??rune),runeFxVisibleBox(score()),duration,true);},
-  amplify(event,cue){if(!consume(event,'amplify',cue))return;const rune=equippedRuneNode(root,event),p=profile(event,rune),point=runeFxVisibleBox(score());if(!p||!point)return;
-   const wave=node('wave',p,point);if(wave){wave.style.margin='-14px';wave.dataset.operation=event.operation;wave.dataset.before=event.before;wave.dataset.after=event.after;animate(wave,[{opacity:.9,transform:'scale(.3)'},{opacity:0,transform:`scale(${event.operation==='ADD'?1.6:2.5*p.weight})`}],300,{removeAfter:true});}
-   const count=Math.min(room(),doc.documentElement.dataset.portable==='true'?3:p.rarity==='RARE'?8:4);for(let i=0;i<count;i++){const spark=node('spark',p,point);if(!spark)break;const angle=(i*137.5+(cue?.bonusOrdinal??1)*31)*Math.PI/180,dist=18+p.level*4;animate(spark,[{opacity:.9,transform:'translate(0,0) rotate(45deg)'},{opacity:0,transform:`translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) rotate(150deg)`}],320,{removeAfter:true});}
+  transfer(event,{duration=150,delay=0,cue}={}){if(!consume(event,'transfer',cue))return;land();const rune=equippedRuneNode(root,event),p=profile(event,rune);if(!p)return;trail(p,runeFxVisibleBox(rune?.querySelector('.rune-art')??rune),runeFxVisibleBox(score()),duration,true,delay);},
+  amplify(event,cue){if(!consume(event,'amplify',cue))return;land();retire(arrival);const rune=equippedRuneNode(root,event),p=profile(event,rune),point=runeFxVisibleBox(score());if(!p||!point)return;
+   const wave=node('wave',p,point,true);arrival=wave;if(wave){wave.style.margin='-14px';wave.dataset.operation=event.operation;wave.dataset.before=event.before;wave.dataset.after=event.after;animate(wave,[{opacity:.9,transform:'scale(.3)'},{opacity:0,transform:`scale(${event.operation==='ADD'?1.6:2.5*p.weight})`}],300,{removeAfter:true});}
+   const count=Math.min(runeFxRoom(doc),doc.documentElement.dataset.portable==='true'?3:p.rarity==='RARE'?8:4);for(let i=0;i<count;i++){const spark=node('spark',p,point);if(!spark)break;const angle=(i*137.5+(cue?.bonusOrdinal??1)*31)*Math.PI/180,dist=18+p.level*4;animate(spark,[{opacity:.9,transform:'translate(0,0) rotate(45deg)'},{opacity:0,transform:`translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) rotate(150deg)`}],320,{removeAfter:true});}
   },
   resource({runeId,instanceId,level,rarity,anchor}){const p=runeFxProfile(runeId,{runeRarity:rarity,runeLevel:level});if(!p?.resource)return;const rune=equippedRuneNode(root,{sourceId:runeId,runeInstanceId:instanceId});motif(p,runeFxVisibleBox(anchor));const point=runeFxVisibleBox(rune?.querySelector('.rune-art')??rune);motif(p,point);trail(p,point,runeFxVisibleBox(anchor),320);audio?.playRune?.({...p,kind:'resource'});},
   pause(paused){for(const a of animations)paused?a.pause():a.play();},
