@@ -1,0 +1,14 @@
+{"seed":"crescendo.1","battle":1,"version":"0.14.0","vocabulary":"vocabulary.0.19.0","polish":"word-polish.0.18.5","feedback":"play-feedback.0.15.0","bgm":"stage.01","volumes":[0.45,1],"timings":{"submit":6,"play":228.9,"firstLockedFrame":633.9,"complete":5445.2,"planned":4074,"viewWork":1048.7,"ready":5638.6},"attackId":"run.44bb687d-1aa1-4451-98ec-7c940e2be41c:battle.1:attack.1","result":{"finalPower":88,"actualHpLoss":77,"enemyHpBefore":77,"enemyHpAfter":0,"overkill":11,"status":"REWARD","attacks":1,"turns":5,"hand":["starter.11","starter.26","starter.04","starter.21"],"settlements":1},"status":"FINISHED","reason":null,"frames":{"count":215,"p95":61.5,"max":181.4},"media":{"width":390,"height":690,"seconds":7.02,"peak":0.4144}}
+{"step":"onScore","at":688.4,"id":"score.0","source":"starter.07","after":15,"write":696.2,"value":15,"cue":"playScoreCue","request":728.8,"context":2.94133,"scheduled":[2.94133],"end":738.2}
+{"step":"onScore","at":908.8,"id":"score.1","source":"starter.18","after":25,"write":909.3,"value":25,"cue":"playScoreCue","request":927.7,"context":3.14133,"scheduled":[3.14133],"end":928.6}
+{"step":"onScore","at":1104.9,"id":"score.2","source":"COMPLETE_SENTENCE","after":55,"write":1105.9,"value":55,"cue":"playScoreCue","request":1127.8,"context":3.34133,"scheduled":[3.34133],"end":1133.4}
+{"step":"onScore","at":1692.2,"id":"score.3","source":"FRAME.SV","after":71,"write":1692.6,"value":71,"cue":"playScoreCue","request":1739.7,"context":3.94933,"scheduled":[3.94933,3.96133],"end":1755.1}
+{"step":"onScore","at":2385.5,"id":"score.4","source":"stage.01","after":88,"write":2385.8,"value":88,"cue":"playScoreCue","request":2458.7,"context":4.66933,"scheduled":[4.66933],"end":2459.7}
+{"step":"onScore","at":3010.8,"id":"score.5","source":"FINAL_POWER","after":88,"write":3011.2,"value":88,"end":3047.9}
+{"step":"setPower","at":3599.8,"end":3600.1}
+{"step":"powerCue","at":3600.2,"cue":"playPowerCue","request":3600.6,"context":5.81067,"scheduled":[5.81067,5.81867],"end":3601.2}
+{"step":"charge","at":4024.8,"cue":"charge","request":4051.1,"context":6.26133,"scheduled":[6.26133],"end":4191.1}
+{"step":"lunge","at":4492.2,"cue":"playRelease","request":4562.5,"context":6.77067,"scheduled":[6.77067],"end":4581.9}
+{"step":"impact","at":4807.3,"cue":"playImpact","request":4858,"context":7.06933,"scheduled":[7.06933],"end":4919.9}
+{"step":"recoil","at":4944.6,"end":4983}
+{"step":"setPower","at":5443.4,"end":5443.5}

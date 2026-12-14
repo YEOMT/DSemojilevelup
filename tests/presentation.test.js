@@ -48,11 +48,15 @@ test('presentation: readable duration and, speed settings preserve exact score e
     const scaled = buildPresentationTimeline(resolution, { speed });
     // Game-feel contract: keep gather/lunge visible at 2x instead of scaling below their floor.
     for(const [i,step]of scaled.entries())assert.equal(step.duration,
-      Math.max(step.kind==='CHARGE'?180:step.kind==='LUNGE'?140:0,Math.round(base[i].duration/speed)));
+      Math.max(step.kind==='CHARGE'?180:step.kind==='LUNGE'?140:step.kind==='IMPACT'?16:0,Math.round(base[i].duration/speed)));
     assert.deepEqual(scaled.filter(step => step.event).map(step => step.event), resolution.scoreTimeline);
   }
-  assert.equal(duration(buildPresentationTimeline(resolution, { effectsOff: true })),duration(base));
-  assert.equal(duration(buildPresentationTimeline(resolution, { reducedMotion: true })),duration(base));
+  // A 50-point hit now holds for 24 ms. Static modes keep the original no-hold path.
+  assert.equal(base.find(s=>s.kind==='IMPACT').duration,24);
+  for(const option of ['effectsOff','reducedMotion']){
+    assert.deepEqual(buildPresentationTimeline(resolution,{[option]:true}),
+      base.map(step=>step.kind==='IMPACT'?{...step,duration:0}:step));
+  }
   assert.throws(() => buildPresentationTimeline(resolution, { speed: 7 }), RangeError);
 });
 

@@ -7,7 +7,8 @@ import {bossFeedback} from '../ui/bossFeedback.js';
 import {scoreFeedback,scoreFeedbackLabel} from './scoreFeedback.js';
 import {monsterViewFor} from '../ui/monsterArt.js';
 import {finaleStatusText} from '../ui/finale.js';
-import {meaningfulComboEvent} from './comboFeel.js';
+import {buildScoreCrescendoPlan} from './scoreCrescendo.js';
+import {runeFxProfile} from '../ui/runeFxProfiles.js';
 import {createRuneEffects} from '../ui/runeFX.js';
 import {createScoreEffects} from '../ui/scoreEffects.js';
 import {frameLabel} from './foresight.js';
@@ -59,17 +60,23 @@ export function buildPresentationTimeline(resolution, { speed = 1, effectsOff = 
   const duration=value=>Math.round(value/speed);const profile=impactProfile(resolution,{effectsOff,reducedMotion});
   const turnEnd=resolution.turnEndReceipt&&!resolution.turnEndReceipt.killed?[{kind:'TURN_END',receipt:resolution.turnEndReceipt,duration:duration(850)}]:[];
   if(resolution.zeroReason==='INCOMPLETE_SENTENCE')return [{kind:'LOCK',duration:50},{kind:'POWER',duration:180},{kind:'IMPACT',duration:1200},...turnEnd];
-  let combo=0;const seenEvents=new Set();
-  const scores=resolution.scoreTimeline.flatMap(event=>{
-    const rune=event.sourceType==='RUNE';
-    const meaningful=meaningfulComboEvent(event)&&!seenEvents.has(event.eventId);
-    seenEvents.add(event.eventId);if(meaningful)combo++;
-    const score={kind:'SCORE',event,combo,duration:event.after<event.before?Math.max(350,duration(700)):duration(event.phase==='CARD_BASE'?170:rune?520:550)};
-    return rune?[{kind:'RUNE_FLIGHT',runeEvent:event,combo,duration:duration(220)},score]:[score];
+  const scores=buildScoreCrescendoPlan(resolution).flatMap(cue=>{
+    const event=resolution.scoreTimeline[cue.eventIndex];
+    const meta={cue,combo:cue.bonusOrdinal};
+    const score={kind:'SCORE',event,...meta,duration:Math.max(cue.cueKind==='LOSS'?350:0,duration(cue.baseDurationMs))};
+    return event.sourceType==='RUNE'?[{kind:'RUNE_FLIGHT',runeEvent:event,...meta,duration:duration(220)},score]:[score];
   });
-  return [{kind:'LOCK',duration:duration(50)},...scores,{kind:'POWER',duration:duration(420)},{kind:'CHARGE',duration:Math.max(180,duration(300))},
-    {kind:'LUNGE',duration:Math.max(140,duration(220))},{kind:'IMPACT',duration:duration(profile.hitStop)},{kind:'RECOIL',duration:duration(profile.settle)},...(resolution.phaseBreak?[{kind:'PHASE_BREAK_READ',duration:duration(1000)}]:[]),...turnEnd];
+  const high=resolution.finalPower>=1000, peak=resolution.finalPower>=5000;
+  const hold=profile.hitStop>0?Math.max(16,duration(profile.hitStop)):0;
+  return [{kind:'LOCK',duration:duration(50)},...scores,{kind:'POWER',duration:duration(peak?700:high?620:420)},
+    {kind:'CHARGE',duration:Math.max(180,duration(peak?460:high?380:300))},
+    {kind:'LUNGE',duration:Math.max(140,duration(220))},{kind:'IMPACT',duration:hold},{kind:'RECOIL',duration:duration(profile.settle)},...(resolution.phaseBreak?[{kind:'PHASE_BREAK_READ',duration:duration(1000)}]:[]),...turnEnd];
 }
+
+// Session ownership is ephemeral. A guide may replay the same committed attack.
+let replaySequence=0;
+const playbacks=new WeakMap();
+const newReplayId=()=>'replay.'+(++replaySequence);
 
 /**
  * All viewContext callbacks are synchronous display updates. Completion never changes game state.
@@ -81,6 +88,8 @@ export function buildPresentationTimeline(resolution, { speed = 1, effectsOff = 
 export async function playAttack(resolution, viewContext = {}, options = {}) {
   options = { ...options, reducedMotion: options.reducedMotion ?? globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false };
   const timeline = buildPresentationTimeline(resolution, options);
+  const replaySessionId=newReplayId();
+  const owner=viewContext.presentationRoot??viewContext;
   const document = options.document ?? globalThis.document;
   const basis = resolution.visualBasis?.intensityBaseline ?? resolution.visualBasis?.baselinePower ?? 100;
   const intensity = clamp(resolution.finalPower / (Number.isFinite(basis) && basis > 0 ? basis : 100), .35, 3);
@@ -89,8 +98,14 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
   let reason = null, timer = null, wake = null, impacted = false,clock=null,gateCancel=null,viewWorkMs=0;
   const now=options.clock?.now??(()=>performance.now());
   const interrupt = value => { reason ??= value; if (timer !== null) clearTimeout(timer); wake?.(); clock?.close();gateCancel?.(); };
+  playbacks.get(owner)?.supersede();
+  playbacks.set(owner,{replaySessionId,supersede(){
+    interrupt('replaced');
+    safeCall(viewContext,'cancel');
+  }});
+  const ownsView=()=>playbacks.get(owner)?.replaySessionId===replaySessionId;
   const onAbort = () => interrupt('aborted');
-  const onVisibility = () => { if(options.guided)safeCall(viewContext,'setPaused',Boolean(document?.hidden));else if(document?.hidden)interrupt('hidden'); };
+  const onVisibility = () => { if(!ownsView())return; if(options.guided)safeCall(viewContext,'setPaused',Boolean(document?.hidden));else if(document?.hidden)interrupt('hidden'); };
   const wait = ms => new Promise(resolve => {
     const done = () => { if (timer !== null) clearTimeout(timer); timer = null; wake = null; resolve(); };
     wake = done; timer = setTimeout(done, ms);
@@ -122,18 +137,27 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
   if (document?.hidden&&!options.guided) interrupt('hidden');
   try {
     invoke('setLocked', true);
-    invoke('begin', resolution, { ...options, intensity });
-    let scoreStep = 0;
+    invoke('begin', resolution, { ...options, intensity, replaySessionId });
+    let scoreStep=0,lastLeadHz=440;
     for (const [timelineIndex,step] of timeline.entries()) {
       if (reason) break;
-      if(step.kind==='RUNE_FLIGHT'){invoke('pulseRune',step.runeEvent.sourceId,step.runeEvent);invoke('flyRune',step.runeEvent,{duration:step.duration,combo:step.combo});}
-      else if (step.kind === 'SCORE') {
+      const cue=step.cue&&{...step.cue,replaySessionId,speed:options.speed??1,actualDurationMs:step.duration};
+      if(step.kind==='RUNE_FLIGHT'&&!cue.duplicate){
+        invoke('pulseRune',step.runeEvent.sourceId,step.runeEvent,cue);
+        invoke('flyRune',step.runeEvent,{duration:step.duration,combo:step.combo,cue});
+      }
+      else if (step.kind === 'SCORE'&&!cue.duplicate) {
+        if(cue.leadHz)lastLeadHz=cue.leadHz;
         invoke('clearHighlights');
         const mainFrame=step.event.phase==='MAIN_FRAME';
         invoke('highlight', step.event.highlightCardIds ?? step.event.cardIds ?? [], mainFrame ? resolution.analysis?.resolvedTokenRoles ?? [] : [], mainFrame ? resolution.analysis?.nodes?.filter(node=>['INDIRECT_OBJECT','DIRECT_OBJECT'].includes(node.grammaticalRole))??[] : []);
-        invoke('onScore', step.event, { step: scoreStep++, intensity,combo:step.combo });
+        invoke('onScore', step.event, { step: scoreStep++, intensity,combo:step.combo,cue });
 
-      } else if (step.kind === 'POWER') invoke('setPower', resolution.finalPower);
+      } else if (step.kind === 'POWER') {
+        invoke('setPower', resolution.finalPower);
+        if(resolution.finalPower>0)invoke('powerCue',{cueKind:'POWER',displayEventKey:'power',replaySessionId,leadHz:lastLeadHz,
+          speed:options.speed??1,actualDurationMs:step.duration,pulsePeak:resolution.finalPower>=1000?1.10:1.05});
+      }
       else if (step.kind === 'CHARGE') invoke('charge', { duration: step.duration, intensity });
       else if (step.kind === 'LUNGE') invoke('lunge', { duration: step.duration, intensity });
       else if (step.kind === 'IMPACT') { impacted = true; invoke('impact', {...impact,duration:step.duration}); }
@@ -159,10 +183,11 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
     options.signal?.removeEventListener('abort', onAbort);
     document?.removeEventListener?.('visibilitychange', onVisibility);
     // Fast-forward the display only. The controller owns the already-committed damage and settlement.
-    for (const [method, args] of options.guided&&reason?[['cancel',[]],['setLocked',[false]]]:[
-      ['setPower', [resolution.finalPower]], ...(!impacted ? [['impact', [impact]]] : []),
+    if(ownsView())for (const [method, args] of options.guided&&reason?[['cancel',[]],['setLocked',[false]]]:[
+      ['setPower', [resolution.finalPower]], ...(!impacted ? [['impact', [{...impact,silent:true}]]] : []),
       ['clearHighlights', []], ['finish', [resolution, { reason }]], ['setLocked', [false]],
     ]) { try { safeCall(viewContext, method, ...args); } catch { reason ??= 'view-error'; } }
+    if(ownsView())playbacks.delete(owner);
   }
   return { status: reason ? options.guided?'INTERRUPTED':'FAST_FORWARDED' : 'FINISHED', reason, attackId: resolution.attackId,plannedDuration,watchdogMs,viewWorkMs };
 }
@@ -207,10 +232,16 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
   const runeEffects=createRuneEffects(root,{score:()=>overlay.number,audio});
   let current = null, settings = {}, animations = [],effectNodes=[],lungeAnimation=null,attackBody=null,attackLayer=null,visualSnapshot=null;
   const fallbacks=new Set();
+  let active=false,lastIndex=-1,powerPlayed=false;
+  const applied=new Set();
+  const currentCue=cue=>active&&!powerPlayed&&(!cue||cue.replaySessionId===settings.replaySessionId);
+  const sound=(method,...args)=>{
+    if(!root.ownerDocument.hidden)try{audio?.[method]?.(...args);}catch{/* Optional SFX never interrupt the visual timeline. */}
+  };
   const pausedAnimations=new Set();
   let coreAnimations=[],viewportKey=null,viewportHost=null,errorTimer=null,gatherPoint=null,combatImpact=null,profile=null;
   const viewportSignature=()=>{const s=find(root,'sentence')?.getBoundingClientRect(),v=root.ownerDocument.defaultView?.visualViewport;return [s?.x,s?.y,s?.width,s?.height,v?.width,v?.height,v?.offsetLeft,v?.offsetTop].join('|');};
-  const text = (name, value) => { overlay.text(name,value);const node = find(root, name); if (node) {node.textContent = String(value);if(name==='score')node.style.setProperty('--score-digits',String(String(value).length));} };
+  const text = (name, value,updateOverlay=true) => { if(updateOverlay)overlay.text(name,value);const node = find(root, name); if (node) {node.textContent = String(value);if(name==='score')node.style.setProperty('--score-digits',String(String(value).length));} };
   const animate = (node, frames, duration, fill='none') => {
     if (!node?.animate || settings.effectsOff || settings.reducedMotion) return;
     try { const animation=node.animate(frames, { duration, easing: 'ease-out', fill });animations.push(animation);if(root.ownerDocument.hidden&&settings.guided)animation.pause();return animation; } catch { /* final DOM is independent */ }
@@ -310,7 +341,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     const key=viewportSignature(),host=root.ownerDocument.fullscreenElement??root.ownerDocument.body;
     if(key===viewportKey&&host===viewportHost)return;
     viewportKey=key;viewportHost=host;
-    audio?.resetImpact?.();
+    audio?.resetImpact?.(settings.replaySessionId);
     if(['IMPACT','RECOIL'].includes(root.dataset.corePhase))monsterViewFor(find(root,'enemy'))?.reset(current?.killed,current?.bossStateAfter);
     // Keep the submitted copies and their phase clock. Only geometry is replaceable.
     const sources=visualSnapshot.cardIds.map(id=>findCard(root,id)),boxes=sources.map(n=>n?.getBoundingClientRect());
@@ -345,14 +376,19 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     lungeAnimation?.effect?.updateTiming({easing:'cubic-bezier(.5,0,.85,.45)'});
   };
   const adapter = {
+    presentationRoot:root,
     setPaused(paused){scoreEffects.pause(paused);runeEffects.pause(paused);overlay.pause(paused);combatImpact?.pause(paused);monsterViewFor(find(root,'enemy'))?.pause(paused);
-      if(paused){for(const a of animations)if(a.playState==='running'){pausedAnimations.add(a);a.pause();}audio?.resetImpact?.();audio?.stopAll?.();}
+      if(paused){for(const a of animations)if(a.playState==='running'){pausedAnimations.add(a);a.pause();}audio?.resetImpact?.(settings.replaySessionId);}
       else{for(const a of pausedAnimations)if(a.playState==='paused')a.play();pausedAnimations.clear();}
     },
     setLocked(locked) { root.dataset.presenting = String(locked); root.setAttribute('aria-busy', String(locked)); },
     begin(resolution, options) {
+      if(active&&options.replaySessionId===settings.replaySessionId)return;
+      if(active)adapter.cancel();
+      active=true;applied.clear();lastIndex=-1;powerPlayed=false;
+      if(!options.replaySessionId)options={...options,replaySessionId:newReplayId()};
       current = resolution; settings = options;pausedAnimations.clear();scoreEffects.begin(options);root.ownerDocument.addEventListener('atlas:viewport',resizeEffects);
-      combatImpact?.cleanup();audio?.resetImpact?.();
+      combatImpact?.cleanup();audio?.beginAttack?.(settings.replaySessionId);
       const mobile=root.ownerDocument.documentElement.dataset.handheld==='true';
       profile=impactProfile(resolution,{...options,mobile,shortLandscape:mobile&&root.ownerDocument.defaultView.matchMedia('(orientation:landscape) and (max-height:340px)').matches});
       combatImpact=createCombatImpact(root,profile,options);
@@ -361,7 +397,12 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       const enemy = find(root, 'enemy');monsterViewFor(enemy)?.begin(options,resolution);bossViewFor(root)?.begin(resolution); if (enemy) { enemy.style.opacity = '1'; enemy.dataset.defeated = 'false'; }
       root.style.setProperty('--attack-intensity', String(options.intensity));
     },
-    onScore(event, { step, intensity,combo=0 }) {
+    onScore(event, { step, combo=0, cue }) {
+      // Reject stale callbacks before changing the label, number or heat.
+      const index=cue?.eventIndex??step;
+      const key=cue?.displayEventKey??event.eventId??index;
+      if(!currentCue(cue)||applied.has(key)||index<=lastIndex)return;
+      applied.add(key);lastIndex=index;
       event=polishPresentationEvent(event,current);
       effectNodes.forEach(n=>n.remove());effectNodes=[];
       if(event.sourceId==='CLAUSE.RELATIVE')for(const r of current.analysis.relativeClauses??[]){
@@ -379,16 +420,21 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       const label=event.sourceId==='stage.01'?(event.labelKo??event.phase).replace('기본 문형','1·2·3형식'):(effectLabel(event.labelKo)??event.phase);
       // Show only this committed effect; the full timeline remains in attack records.
       const feedback=scoreFeedback(event);
-      text('label',scoreFeedbackLabel(event,label)); text('score', event.after);
+      const detail=scoreFeedbackLabel(event,label);
+      text('label',detail,false);text('score',event.after,false);
       const score = find(root, 'score'); if (score) { score.title = `${event.before} → ${event.after}`; score.dataset.before = String(event.before); score.dataset.after = String(event.after); }
-      scoreEffects.score(event,combo);overlay.score(event);runeEffects.amplify(event);
+      overlay.score(event,cue,detail);
+      runeEffects.amplify(event,cue);
+      if(cue&&cue.cueKind!=='NEUTRAL'){
+        const tone=event.sourceType==='RUNE'?{...cue,runeProfile:runeFxProfile(event.sourceId,event)}:cue;
+        sound('playScoreCue',event,tone);
+      }
+      scoreEffects.score(event,combo,cue);
       if(feedback.kind==='grammar-loss'){
         for(const id of event.highlightCardIds??[]){const card=findCard(root,id);if(card){card.classList.remove('presentation-highlight');card.classList.add('grammar-error');}}
         if(event.sourceId==='PUNCTUATION.COMMA')root.querySelector('.comma-marker')?.classList.add('grammar-error');
         errorTimer=setTimeout(()=>root.querySelectorAll('.grammar-error').forEach(n=>n.classList.remove('grammar-error')),350);
       }
-      if(event.phase==='CARD_BASE'&&event.polishLevel>0&&event.polishBonus>0&&feedback.delta>0)audio?.playPolish?.({level:event.polishLevel,kind:'card'});
-      else if(event.sourceType!=='RUNE')audio?.play?.(feedback.delta<0?(feedback.kind==='defense'?'blocked':'penalty'):event.phase==='CARD_BASE'?'card':'score', { step, intensity });
     },
     highlight(cardIds, roles = [], argumentsByNode=[]) {
       for (const id of cardIds) {
@@ -413,15 +459,25 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       }
     },
     clearHighlights,
-    pulseRune(sourceId,event={}) {
-      runeEffects.awaken(event.eventId?event:current?.scoreTimeline.find(e=>e.sourceType==='RUNE'&&e.sourceId===sourceId));
+    pulseRune(sourceId,event,cue) {
+      if(currentCue(cue)&&(!cue||cue.eventIndex>lastIndex))
+        runeEffects.awaken(event??current?.scoreTimeline.find(e=>e.sourceType==='RUNE'&&e.sourceId===sourceId),cue);
     },
-    flyRune(event,details){runeEffects.transfer(event,details);},
+    flyRune(event,details){
+      const cue=details?.cue;
+      if(currentCue(cue)&&(!cue||cue.eventIndex>lastIndex))runeEffects.transfer(event,details);
+    },
     turnEnd(receipt){showHp(receipt.hpAfterTurnEnd);syncBossStatus(find(root,'boss-status'),{turnEnd:receipt,...bossMotion()});const hp=find(root,'hp');if(hp&&receipt.actualHeal>0)hp.style.color='#a4e8a1';const label=receipt.suppressed?'명사절 · 가주어 적중 — 이번 턴 회복 저지':receipt.actualHeal?`${receipt.bossId==='FINALE_SURFACE'?'서피스 스트럭처':'꿈의 도서관장'} 회복 +${receipt.actualHeal}`:`${receipt.bossId==='FINALE_SURFACE'?'서피스 스트럭처':'꿈의 도서관장'} 회복 0 · 최대 체력`;text('label',label);text('library-turn-end',label);root.dataset.corePhase='TURN_END';},
     setPower(power) { overlay.restoreHeat();text('power', `${power} 위력`); text('score', power); },
+    powerCue(cue) {
+      if(!currentCue(cue)||!current?.finalPower)return;
+      powerPlayed=true;
+      overlay.power(cue);
+      sound('playPowerCue',current.finalPower,cue);
+    },
     charge({ duration, intensity }) {
       root.dataset.corePhase='CHARGE';
-      text('label', '힘을 모읍니다'); audio?.play?.('charge', { intensity });
+      text('label', '힘을 모읍니다'); sound('play','charge',{intensity,replaySessionId:settings.replaySessionId});
       combatImpact?.charge(duration);
       if(settings.effectsOff||settings.reducedMotion){animateCore(find(root,'score'),[{opacity:1},{opacity:.7},{opacity:1}],duration);return;}
       drawCharge(duration);
@@ -429,16 +485,16 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     lunge({ duration }) {
       root.dataset.corePhase='LUNGE';
       text('label', '문장 공격!');
-      combatImpact?.lunge(duration);audio?.playRelease?.(profile);
+      combatImpact?.lunge(duration);sound('playRelease',profile,settings.replaySessionId);
       if(settings.effectsOff||settings.reducedMotion)return;
       drawLunge(duration);
     },
-    impact({ hpAfter, finalPower, actualHpLoss, killed, overkill, intensity,feel,zeroReason,feedbackKo }) {
+    impact({ silent=false, hpAfter, finalPower, actualHpLoss, killed, overkill, intensity,feel,zeroReason,feedbackKo }) {
       root.dataset.corePhase='IMPACT';showBossState(current?.bossStateAfter);if(current?.bossStateAfter?.id==='DUAL_RELATIVE_SEAL'){const enemy=find(root,'enemy');if(enemy)enemy.dataset.gateOpen=String(current.bossStateAfter.unlocked);}
       // Freeze the existing copies at contact. Burst/recoil starts only in RECOIL.
       lungeAnimation?.finish();for(const a of coreAnimations)a?.finish();
       const feedback=bossFeedback(current);
-      combatImpact?.impact({dedicated:feedback?.dedicated});audio?.playImpact?.(profile);
+      combatImpact?.impact({dedicated:feedback?.dedicated});if(!silent)sound('playImpact',profile,settings.replaySessionId);
       for(const id of current?.consumedTemporaryCardIds??[]){const card=findCard(root,id);if(card){card.dataset.shattered='true';animateCore(card,[{filter:'brightness(1)'},{filter:'brightness(2)',opacity:.5},{filter:'brightness(1)',opacity:.25}],280);}}
       showHp(hpAfter); text('label', actualHpLoss === 0 ? (zeroReason==='INCOMPLETE_SENTENCE'?feedbackKo:zeroReason==='ACCURACY_ZERO'?'형태를 확인해 보세요 · 피해 0':'방어에 막힘 · 피해 0') : killed ? `격파! · ${actualHpLoss} 피해` : `${actualHpLoss} 피해!`);
       if(feedback?.label)text('label',feedback.label);
@@ -466,17 +522,16 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       if(feel.tier==='BLOCKED'||monsterViewFor(enemy))return;
       animateCore(enemy,killed?[{transform:'translateX(0) rotate(0)',opacity:1},{transform:`translateX(${feel.recoil}px) rotate(8deg)`,opacity:.8},{transform:`translateX(${feel.recoil}px) rotate(12deg)`,opacity:0}]:[{transform:'translateX(0)'},{transform:'translateX('+feel.recoil+'px) scale(.94,1.05)'},{transform:'translateX(0) scale(1)'}],duration);
     },
-    cancel(){syncArena(current);combatImpact?.cleanup();combatImpact=null;audio?.resetImpact?.();visualSnapshot=null;overlay.clear();monsterViewFor(find(root,'enemy'))?.reset(current?.killed,current?.bossStateAfter);root.ownerDocument.removeEventListener('atlas:viewport',resizeEffects);scoreEffects.clear();runeEffects.clear();for(const a of animations){try{a.cancel();}catch{}}animations=[];clearCore();effectNodes.forEach(n=>n.remove());effectNodes=[];clearHighlights();adapter.clearConnections();audio?.stopAll?.();root.dataset.corePhase='CANCELLED';},
+    cancel(){active=false;syncArena(current);combatImpact?.cleanup();combatImpact=null;audio?.endAttack?.(settings.replaySessionId);visualSnapshot=null;overlay.clear();monsterViewFor(find(root,'enemy'))?.reset(current?.killed,current?.bossStateAfter);root.ownerDocument.removeEventListener('atlas:viewport',resizeEffects);scoreEffects.clear();runeEffects.clear();for(const a of animations){try{a.cancel();}catch{}}animations=[];clearCore();effectNodes.forEach(n=>n.remove());effectNodes=[];clearHighlights();adapter.clearConnections();root.dataset.corePhase='CANCELLED';},
     finish(resolution) {
       pausedAnimations.clear();
-      combatImpact?.cleanup();combatImpact=null;audio?.resetImpact?.();
+      active=false;combatImpact?.cleanup();combatImpact=null;audio?.endAttack?.(settings.replaySessionId);
       overlay.clear();visualSnapshot=null;root.ownerDocument.removeEventListener('atlas:viewport',resizeEffects);
       scoreEffects.clear();runeEffects.clear();
       clearCore();root.dataset.corePhase='FINISHED';
       for (const animation of animations) { try { animation.cancel(); } catch { /* no-op */ } } animations = [];
       effectNodes.forEach(n=>n.remove());effectNodes=[];
       const score=find(root,'score');if(score){score.style.textShadow='';score.style.fontWeight='';}
-      audio?.stopAll?.();
       showHp(resolution.turnEndReceipt?.hpAfterTurnEnd??resolution.enemyHpAfter);showBossState(resolution.bossStateAfter);syncArena(resolution);
       const enemy = find(root, 'enemy');monsterViewFor(enemy)?.reset(resolution.killed,resolution.bossStateAfter); if (enemy) { enemy.style.opacity = resolution.killed ? '0' : '1'; enemy.dataset.defeated = String(Boolean(resolution.killed)); }
       clearHighlights(); adapter.clearConnections();

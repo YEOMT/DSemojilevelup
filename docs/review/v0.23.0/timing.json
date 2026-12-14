@@ -1,0 +1,125 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 690
+  },
+  "touch": true,
+  "speed": 1,
+  "recording": false,
+  "browser": "134.0.6998.35",
+  "units": "ms from pointerup. ready is the first frame with enabled reward or prepare button.",
+  "frames": "requestAnimationFrame intervals during presentation. firstLockedFrame is separate.",
+  "sampleCountPerCase": 1,
+  "samples": [
+    {
+      "build": "before",
+      "scenario": "small",
+      "seed": "crescendo.1",
+      "battle": 1,
+      "finalPower": 88,
+      "status": "FINISHED",
+      "submit": 2.6,
+      "play": 69.9,
+      "firstLockedFrame": 228.4,
+      "complete": 4651.1,
+      "planned": 3980,
+      "viewWork": 550.9,
+      "ready": 4727.1,
+      "impact": 4100.9,
+      "frames": {
+        "count": 257,
+        "p95": 18.5,
+        "max": 74.3
+      },
+      "meanScoreWork": 35.1,
+      "maxScoreWork": 41.6,
+      "runeRequestMinusWrite": []
+    },
+    {
+      "build": "before",
+      "scenario": "chain",
+      "seed": "crescendo.1",
+      "battle": 31,
+      "finalPower": 1136,
+      "status": "FINISHED",
+      "submit": 3.1,
+      "play": 155.8,
+      "firstLockedFrame": 681.2,
+      "complete": 13088.4,
+      "planned": 10230,
+      "viewWork": 2477.7,
+      "ready": 13138.2,
+      "impact": 12549.9,
+      "frames": {
+        "count": 533,
+        "p95": 63.2,
+        "max": 150.4
+      },
+      "meanScoreWork": 65,
+      "maxScoreWork": 91.2,
+      "runeRequestMinusWrite": [
+        -261.6,
+        -255.4,
+        -240.9,
+        -241.1,
+        -246.8,
+        -241.8
+      ]
+    },
+    {
+      "build": "after",
+      "scenario": "small",
+      "seed": "crescendo.1",
+      "battle": 1,
+      "finalPower": 88,
+      "status": "FINISHED",
+      "submit": 3.2,
+      "play": 75.3,
+      "firstLockedFrame": 222.5,
+      "complete": 4627.1,
+      "planned": 4074,
+      "viewWork": 415.8,
+      "ready": 4709.8,
+      "impact": 4063.4,
+      "frames": {
+        "count": 257,
+        "p95": 18.6,
+        "max": 87.2
+      },
+      "meanScoreWork": 13.9,
+      "maxScoreWork": 19.8,
+      "runeRequestMinusWrite": []
+    },
+    {
+      "build": "after",
+      "scenario": "chain",
+      "seed": "crescendo.1",
+      "battle": 31,
+      "finalPower": 1136,
+      "status": "FINISHED",
+      "submit": 3.3,
+      "play": 145.6,
+      "firstLockedFrame": 625.1,
+      "complete": 12780.4,
+      "planned": 10750,
+      "viewWork": 1753.4,
+      "ready": 12835.5,
+      "impact": 12242.5,
+      "frames": {
+        "count": 608,
+        "p95": 38.2,
+        "max": 136.9
+      },
+      "meanScoreWork": 33.3,
+      "maxScoreWork": 56.8,
+      "runeRequestMinusWrite": [
+        38.4,
+        36.6,
+        33.2,
+        31.9,
+        28,
+        35.8
+      ]
+    }
+  ]
+}
