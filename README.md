@@ -1,4 +1,6 @@
-앱 **0.23.0** · [연쇄 점수 연출과 전투 피드백 검증](docs/SCORE_CRESCENDO_0.23.0_REPORT.md) · [변경 내역](CHANGELOG.md)
+앱 **0.23.1** · [점수 리듬 전후 영상과 플레이어 검증](docs/PLAYER_QA_SCORE_RHYTHM_0.23.1_REPORT.md) · [변경 내역](CHANGELOG.md)
+
+> 앱 **0.23.0** · [연쇄 점수 연출과 전투 피드백 검증](docs/SCORE_CRESCENDO_0.23.0_REPORT.md) · [변경 내역](CHANGELOG.md)
 
 > 앱 **0.22.2** · [최종전 음악과 입력 안정성 검증](docs/FINAL_BATTLE_STABILITY_0.22.2_REPORT.md) · [변경 내역](CHANGELOG.md)
 

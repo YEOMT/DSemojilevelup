@@ -1,0 +1,340 @@
+{
+  "viewport": [
+    390,
+    690
+  ],
+  "speed": 1,
+  "recording": true,
+  "firstCheck": {
+    "assertion": "missing visible trail score.13",
+    "status": "FINISHED",
+    "reason": null,
+    "timings": {
+      "submit": 5.1,
+      "play": 163.1,
+      "firstLockedFrame": 730.2,
+      "complete": 7873.1,
+      "planned": 5240,
+      "viewWork": 3156.8,
+      "ready": 7965.8
+    },
+    "frames": {
+      "count": 198,
+      "p95": 125.7,
+      "max": 497.1
+    },
+    "flights": [
+      {
+        "step": "pulseRune",
+        "at": 3086.8,
+        "id": "score.12",
+        "source": "rune.svo",
+        "after": 1584,
+        "end": 3360.2
+      },
+      {
+        "step": "flyRune",
+        "at": 3360.3,
+        "id": "score.12",
+        "source": "rune.svo",
+        "after": 1584,
+        "trailMs": 90,
+        "end": 3407.9,
+        "duration": 90
+      },
+      {
+        "step": "pulseRune",
+        "at": 3615.8,
+        "id": "score.13",
+        "source": "rune.polished",
+        "after": 1592,
+        "end": 3675.4
+      },
+      {
+        "step": "flyRune",
+        "at": 3675.5,
+        "id": "score.13",
+        "source": "rune.polished",
+        "after": 1592,
+        "end": 3676.5,
+        "duration": 90
+      },
+      {
+        "step": "pulseRune",
+        "at": 3831.4,
+        "id": "score.14",
+        "source": "rune.polished",
+        "after": 1600,
+        "end": 3833.4
+      },
+      {
+        "step": "flyRune",
+        "at": 3833.4,
+        "id": "score.14",
+        "source": "rune.polished",
+        "after": 1600,
+        "end": 3835.9,
+        "duration": 121.89999997615814
+      },
+      {
+        "step": "pulseRune",
+        "at": 4233.2,
+        "id": "score.15",
+        "source": "rune.polished",
+        "after": 1608,
+        "end": 4270.2
+      },
+      {
+        "step": "flyRune",
+        "at": 4270.3,
+        "id": "score.15",
+        "source": "rune.polished",
+        "after": 1608,
+        "end": 4272.6,
+        "duration": 90
+      },
+      {
+        "step": "pulseRune",
+        "at": 4482.5,
+        "id": "score.16",
+        "source": "rune.polished",
+        "after": 1616,
+        "end": 4519.2
+      },
+      {
+        "step": "flyRune",
+        "at": 4519.3,
+        "id": "score.16",
+        "source": "rune.polished",
+        "after": 1616,
+        "end": 4520.6,
+        "duration": 90
+      },
+      {
+        "step": "pulseRune",
+        "at": 4861.2,
+        "id": "score.17",
+        "source": "rune.polished",
+        "after": 1624,
+        "end": 4894.6
+      },
+      {
+        "step": "flyRune",
+        "at": 4894.6,
+        "id": "score.17",
+        "source": "rune.polished",
+        "after": 1624,
+        "end": 4897.9,
+        "duration": 90
+      }
+    ]
+  },
+  "secondCheck": {
+    "assertion": "FAST_FORWARDED instead of FINISHED",
+    "status": "FAST_FORWARDED",
+    "reason": "timeout",
+    "timings": {
+      "submit": 195.1,
+      "play": 3161.5,
+      "firstLockedFrame": 5087.1,
+      "complete": 18259.7,
+      "planned": 5240,
+      "viewWork": 4808.1,
+      "ready": 19215
+    },
+    "frames": {
+      "count": 27,
+      "p95": 4141.7,
+      "max": 4472.5
+    },
+    "flights": [
+      {
+        "step": "pulseRune",
+        "at": 14296,
+        "id": "score.12",
+        "source": "rune.svo",
+        "after": 1584,
+        "end": 14520.4,
+        "nodes": 18
+      },
+      {
+        "step": "flyRune",
+        "at": 14520.6,
+        "id": "score.12",
+        "source": "rune.svo",
+        "after": 1584,
+        "trailMs": 90,
+        "end": 14564.4,
+        "nodes": 20,
+        "duration": 90,
+        "delay": 0
+      },
+      {
+        "step": "pulseRune",
+        "at": 14883.5,
+        "id": "score.13",
+        "source": "rune.polished",
+        "after": 1592,
+        "end": 15063,
+        "nodes": 24
+      },
+      {
+        "step": "flyRune",
+        "at": 15063,
+        "id": "score.13",
+        "source": "rune.polished",
+        "after": 1592,
+        "end": 15063.7,
+        "nodes": 24,
+        "duration": 90,
+        "delay": 0
+      }
+    ]
+  },
+  "fixed": {
+    "status": "FINISHED",
+    "reason": null,
+    "timings": {
+      "submit": 4.6,
+      "play": 174.6,
+      "firstLockedFrame": 707.4,
+      "complete": 7359.9,
+      "planned": 5240,
+      "viewWork": 2746.1,
+      "ready": 7425.6
+    },
+    "frames": {
+      "count": 206,
+      "p95": 112.8,
+      "max": 298.6
+    },
+    "flights": [
+      {
+        "step": "pulseRune",
+        "at": 2847.7,
+        "id": "score.12",
+        "source": "rune.svo",
+        "after": 1584,
+        "end": 2888.5,
+        "nodes": 18
+      },
+      {
+        "step": "flyRune",
+        "at": 2888.7,
+        "id": "score.12",
+        "source": "rune.svo",
+        "after": 1584,
+        "trailMs": 92.09999996423721,
+        "end": 2906,
+        "nodes": 20,
+        "duration": 92.09999996423721,
+        "delay": 0
+      },
+      {
+        "step": "pulseRune",
+        "at": 3108.5,
+        "id": "score.13",
+        "source": "rune.polished",
+        "after": 1592,
+        "end": 3113.3,
+        "nodes": 21
+      },
+      {
+        "step": "flyRune",
+        "at": 3113.4,
+        "id": "score.13",
+        "source": "rune.polished",
+        "after": 1592,
+        "trailMs": 90,
+        "end": 3115.4,
+        "nodes": 23,
+        "duration": 90,
+        "delay": 0
+      },
+      {
+        "step": "pulseRune",
+        "at": 3302.3,
+        "id": "score.14",
+        "source": "rune.polished",
+        "after": 1600,
+        "end": 3303.6,
+        "nodes": 21
+      },
+      {
+        "step": "flyRune",
+        "at": 3303.7,
+        "id": "score.14",
+        "source": "rune.polished",
+        "after": 1600,
+        "trailMs": 90,
+        "end": 3305.1,
+        "nodes": 23,
+        "duration": 90,
+        "delay": 0
+      },
+      {
+        "step": "pulseRune",
+        "at": 3512.4,
+        "id": "score.15",
+        "source": "rune.polished",
+        "after": 1608,
+        "end": 3549.6,
+        "nodes": 21
+      },
+      {
+        "step": "flyRune",
+        "at": 3549.8,
+        "id": "score.15",
+        "source": "rune.polished",
+        "after": 1608,
+        "trailMs": 90,
+        "end": 3554.2,
+        "nodes": 23,
+        "duration": 90,
+        "delay": 0
+      },
+      {
+        "step": "pulseRune",
+        "at": 3835.6,
+        "id": "score.16",
+        "source": "rune.polished",
+        "after": 1616,
+        "end": 3837,
+        "nodes": 21
+      },
+      {
+        "step": "flyRune",
+        "at": 3837.1,
+        "id": "score.16",
+        "source": "rune.polished",
+        "after": 1616,
+        "trailMs": 90,
+        "end": 3845.8,
+        "nodes": 23,
+        "duration": 90,
+        "delay": 0
+      },
+      {
+        "step": "pulseRune",
+        "at": 4170.4,
+        "id": "score.17",
+        "source": "rune.polished",
+        "after": 1624,
+        "end": 4205.7,
+        "nodes": 21
+      },
+      {
+        "step": "flyRune",
+        "at": 4205.8,
+        "id": "score.17",
+        "source": "rune.polished",
+        "after": 1624,
+        "trailMs": 90,
+        "end": 4208.6,
+        "nodes": 23,
+        "duration": 90,
+        "delay": 0
+      }
+    ]
+  }
+}

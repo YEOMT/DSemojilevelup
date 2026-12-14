@@ -1,0 +1,366 @@
+{
+  "scope": "QA last-shop restore, real UI and Web Audio, physical listening NOT RUN",
+  "checks": [
+    {
+      "battle": 48,
+      "power": 15752,
+      "killed": false
+    },
+    {
+      "battle": 48,
+      "power": 26956,
+      "killed": true
+    },
+    {
+      "battle": 49,
+      "power": 33695,
+      "killed": true
+    },
+    {
+      "battle": 50,
+      "power": 29904,
+      "killed": true
+    }
+  ],
+  "errors": [],
+  "screens": [
+    {
+      "file": "48-prepare.png",
+      "ms": 7854.199999988079,
+      "url": "stages/stage-11/48_bgm.mp3",
+      "startedAt": 4.530666666666667,
+      "position": 0.1200000000000001,
+      "context": "running"
+    },
+    {
+      "file": "48-battle.png",
+      "ms": 10795.699999988079,
+      "url": "stages/stage-11/48_bgm.mp3",
+      "startedAt": 4.530666666666667,
+      "position": 3.0586666666666664,
+      "context": "running"
+    },
+    {
+      "file": "49-prepare.png",
+      "ms": 88331.69999998808,
+      "url": "stages/stage-11/49_bgm.mp3",
+      "startedAt": 85.02133333333333,
+      "position": 0.12000000000000455,
+      "context": "running"
+    },
+    {
+      "file": "49-battle.png",
+      "ms": 91186.19999998808,
+      "url": "stages/stage-11/49_bgm.mp3",
+      "startedAt": 85.02133333333333,
+      "position": 2.9680000000000035,
+      "context": "running"
+    },
+    {
+      "file": "50-prepare.png",
+      "ms": 131247.5,
+      "url": "stages/stage-11/50_bgm.mp3",
+      "startedAt": 127.94933333333333,
+      "position": 0.10133333333334349,
+      "context": "running"
+    },
+    {
+      "file": "50-battle.png",
+      "ms": 132441.69999998808,
+      "url": "stages/stage-11/50_bgm.mp3",
+      "startedAt": 127.94933333333333,
+      "position": 1.3013333333333321,
+      "context": "running"
+    }
+  ],
+  "status": "PASS",
+  "events": [
+    {
+      "kind": "start",
+      "url": "stages/stage-10/bgm.mp3",
+      "ms": 4598.800000011921,
+      "audioTime": 1.3893333333333333,
+      "voices": 1
+    },
+    {
+      "kind": "end",
+      "ms": 6711.5,
+      "audioTime": 3.509333333333333,
+      "voices": 0
+    },
+    {
+      "kind": "start",
+      "url": "stages/stage-11/48_bgm.mp3",
+      "ms": 7732.5,
+      "audioTime": 4.530666666666667,
+      "voices": 1
+    },
+    {
+      "kind": "end",
+      "ms": 87194,
+      "audioTime": 84,
+      "voices": 0
+    },
+    {
+      "kind": "start",
+      "url": "stages/stage-11/49_bgm.mp3",
+      "ms": 88218,
+      "audioTime": 85.02133333333333,
+      "voices": 1
+    },
+    {
+      "kind": "end",
+      "ms": 130134,
+      "audioTime": 126.94133333333333,
+      "voices": 0
+    },
+    {
+      "kind": "start",
+      "url": "stages/stage-11/50_bgm.mp3",
+      "ms": 131147.69999998808,
+      "audioTime": 127.94933333333333,
+      "voices": 1
+    },
+    {
+      "kind": "end",
+      "ms": 159841.60000002384,
+      "audioTime": 156.66133333333335,
+      "voices": 0
+    },
+    {
+      "kind": "start",
+      "url": "ending/bgm.mp3",
+      "ms": 161168.30000001192,
+      "audioTime": 157.98133333333334,
+      "voices": 1
+    },
+    {
+      "kind": "end",
+      "ms": 162880.69999998808,
+      "audioTime": 159.70133333333334,
+      "voices": 0
+    },
+    {
+      "kind": "start",
+      "url": "lobby/bgm.mp3",
+      "ms": 163895.30000001192,
+      "audioTime": 160.70933333333332,
+      "voices": 1
+    }
+  ],
+  "ms": 164015.60000002384,
+  "voices": [
+    {
+      "url": "lobby/bgm.mp3",
+      "startedAt": 160.70933333333332,
+      "position": 0.12000000000000455,
+      "context": "running"
+    }
+  ],
+  "resources": [
+    {
+      "file": "lobby/background.png",
+      "start": 494.5,
+      "end": 542.6000000238419,
+      "bytes": 2748213
+    },
+    {
+      "file": "lobby/bgm.mp3",
+      "start": 1340.699999988079,
+      "end": 1554.1000000238419,
+      "bytes": 3756233
+    },
+    {
+      "file": "lobby/background.png",
+      "start": 1393.6000000238419,
+      "end": 1534.300000011921,
+      "bytes": 2748213
+    },
+    {
+      "file": "stages/stage-10/bgm.mp3",
+      "start": 2015.1000000238419,
+      "end": 2264.699999988079,
+      "bytes": 4947981
+    },
+    {
+      "file": "stages/stage-11/entry.png",
+      "start": 2543.600000023842,
+      "end": 2738.199999988079,
+      "bytes": 3023852
+    },
+    {
+      "file": "stages/stage-11/entry.png",
+      "start": 5210.5,
+      "end": 5364.100000023842,
+      "bytes": 3023852
+    },
+    {
+      "file": "stages/stage-11/48_combat.png",
+      "start": 5274.800000011921,
+      "end": 5408.600000023842,
+      "bytes": 3207476
+    },
+    {
+      "file": "stages/stage-11/48_combat.png",
+      "start": 5592.100000023842,
+      "end": 5735.399999976158,
+      "bytes": 3207476
+    },
+    {
+      "file": "stages/stage-11/48_bgm.mp3",
+      "start": 5597.899999976158,
+      "end": 5863.399999976158,
+      "bytes": 4076902
+    },
+    {
+      "file": "stages/stage-11/monsters/48_idle.png",
+      "start": 5598.399999976158,
+      "end": 5834.699999988079,
+      "bytes": 2626434
+    },
+    {
+      "file": "stages/stage-11/monsters/48_hit.png",
+      "start": 5967.300000011921,
+      "end": 7363,
+      "bytes": 2593358
+    },
+    {
+      "file": "stages/stage-11/monsters/48_idle.png",
+      "start": 9611.199999988079,
+      "end": 9971,
+      "bytes": 2626434
+    },
+    {
+      "file": "stages/stage-11/monsters/48_hit.png",
+      "start": 9612,
+      "end": 9968.800000011921,
+      "bytes": 2593358
+    },
+    {
+      "file": "stages/stage-11/48_combat.png",
+      "start": 9824.5,
+      "end": 10077.100000023842,
+      "bytes": 3207476
+    },
+    {
+      "file": "stages/stage-11/49_bgm.mp3",
+      "start": 85698.69999998808,
+      "end": 85845.39999997616,
+      "bytes": 5242846
+    },
+    {
+      "file": "stages/stage-11/49_combat.png",
+      "start": 85699.10000002384,
+      "end": 85834.89999997616,
+      "bytes": 3507600
+    },
+    {
+      "file": "stages/stage-11/monsters/49_idle.png",
+      "start": 85699.30000001192,
+      "end": 85793,
+      "bytes": 1551055
+    },
+    {
+      "file": "stages/stage-11/monsters/49_hit.png",
+      "start": 85995.89999997616,
+      "end": 86051.30000001192,
+      "bytes": 1589219
+    },
+    {
+      "file": "stages/stage-11/monsters/49_idle.png",
+      "start": 90194.10000002384,
+      "end": 90442.10000002384,
+      "bytes": 1551055
+    },
+    {
+      "file": "stages/stage-11/monsters/49_hit.png",
+      "start": 90194.89999997616,
+      "end": 90471.80000001192,
+      "bytes": 1589219
+    },
+    {
+      "file": "stages/stage-11/49_combat.png",
+      "start": 90329.30000001192,
+      "end": 90494.60000002384,
+      "bytes": 3507600
+    },
+    {
+      "file": "stages/stage-11/50_bgm.mp3",
+      "start": 128639.89999997616,
+      "end": 128768.60000002384,
+      "bytes": 4196867
+    },
+    {
+      "file": "stages/stage-11/50_combat.png",
+      "start": 128640.69999998808,
+      "end": 128732.89999997616,
+      "bytes": 2690003
+    },
+    {
+      "file": "stages/stage-11/monsters/50_idle.png",
+      "start": 128641.10000002384,
+      "end": 128737.19999998808,
+      "bytes": 1623225
+    },
+    {
+      "file": "stages/stage-11/monsters/50_hit.png",
+      "start": 128930.10000002384,
+      "end": 128973.39999997616,
+      "bytes": 1936597
+    },
+    {
+      "file": "stages/stage-11/monsters/50_idle.png",
+      "start": 131774.80000001192,
+      "end": 131943.39999997616,
+      "bytes": 1623225
+    },
+    {
+      "file": "stages/stage-11/monsters/50_hit.png",
+      "start": 131775.19999998808,
+      "end": 131944.80000001192,
+      "bytes": 1936597
+    },
+    {
+      "file": "stages/stage-11/50_combat.png",
+      "start": 131865.39999997616,
+      "end": 131994.89999997616,
+      "bytes": 2690003
+    },
+    {
+      "file": "ending/bgm.mp3",
+      "start": 158349.19999998808,
+      "end": 158619.39999997616,
+      "bytes": 4079963
+    },
+    {
+      "file": "ending/background.png",
+      "start": 158406.10000002384,
+      "end": 158504.69999998808,
+      "bytes": 2006926
+    },
+    {
+      "file": "ending/background.png",
+      "start": 158758.60000002384,
+      "end": 158831.5,
+      "bytes": 2006926
+    },
+    {
+      "file": "lobby/bgm.mp3",
+      "start": 161387.5,
+      "end": 161495.5,
+      "bytes": 3756233
+    },
+    {
+      "file": "lobby/background.png",
+      "start": 161387.69999998808,
+      "end": 161503.89999997616,
+      "bytes": 2748213
+    },
+    {
+      "file": "lobby/background.png",
+      "start": 161642.39999997616,
+      "end": 161779.69999998808,
+      "bytes": 2748213
+    }
+  ]
+}
