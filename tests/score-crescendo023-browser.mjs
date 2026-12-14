@@ -59,7 +59,9 @@ try{
     check(n===count,'early score cue');
     if(!options.effectsOff&&!options.reducedMotion){
      const flight=[...document.querySelectorAll('.rune-flight')].at(-1);
-     check(flight?.getAnimations()[0]?.effect.getTiming().duration===Math.round(220/speed),'flight speed');
+     check(flight?.getAnimations()[0]?.effect.getTiming().duration===Math.round(150/speed),'flight speed');
+     check(flight.getAnimations()[0].effect.getTiming().delay===30/speed,'lead in');
+     check(details.duration+details.delay===180/speed,'flight and beat end together');
     }
    };
    view.onScore=(e,ctx)=>{

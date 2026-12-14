@@ -1,5 +1,7 @@
 import { meaningfulComboEvent } from './comboFeel.js';
 
+export const SCORE_BEAT_MS = 180;
+export const RUNE_TRAVEL_MS = 150;
 const scale = [0, 2, 4, 5, 7, 9, 11, 12];
 
 function classify(event) {
@@ -35,9 +37,6 @@ export function buildScoreCrescendoPlan({scoreTimeline}) {
     const pulsePeak = cueKind === 'MULTIPLY' ? 1.10 + .06 * progress
       : cueKind === 'ADD' ? 1.07 + .02 * progress
       : cueKind === 'CARD' ? 1.035 : cueKind === 'REGION' ? 1.05 : 1;
-    const baseDurationMs = cueKind === 'LOSS' ? 700 : cueKind === 'MULTIPLY' ? 620
-      : scoreTimeline[eventIndex].phase === 'CARD_BASE' ? 170
-      : scoreTimeline[eventIndex].sourceType === 'RUNE' ? 520 : 550;
-    return {...cue, bonus, bonusCount, isLastBonus: bonus && bonusOrdinal === bonusCount, pitchSlot, leadHz, pulsePeak, baseDurationMs};
+    return {...cue, bonus, bonusCount, isLastBonus: bonus && bonusOrdinal === bonusCount, pitchSlot, leadHz, pulsePeak, baseDurationMs:SCORE_BEAT_MS};
   });
 }

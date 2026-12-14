@@ -7,7 +7,7 @@ import {bossFeedback} from '../ui/bossFeedback.js';
 import {scoreFeedback,scoreFeedbackLabel} from './scoreFeedback.js';
 import {monsterViewFor} from '../ui/monsterArt.js';
 import {finaleStatusText} from '../ui/finale.js';
-import {buildScoreCrescendoPlan} from './scoreCrescendo.js';
+import {buildScoreCrescendoPlan,RUNE_TRAVEL_MS} from './scoreCrescendo.js';
 import {runeFxProfile} from '../ui/runeFxProfiles.js';
 import {createRuneEffects} from '../ui/runeFX.js';
 import {createScoreEffects} from '../ui/scoreEffects.js';
@@ -54,18 +54,27 @@ function validateResolution(resolution) {
 }
 
 /** A readable bounded sequence; all numbers are copied from the engine's events, never recomputed. */
-export function buildPresentationTimeline(resolution, { speed = 1, effectsOff = false, reducedMotion = false } = {}) {
+export function buildPresentationTimeline(resolution, { speed = 1, effectsOff = false, reducedMotion = false, guided = false, waitForGate } = {}) {
   validateResolution(resolution);
   if (!ALLOWED_SPEEDS.includes(speed)) throw new RangeError('Presentation speed must be 1, 1.5, or 2');
   const duration=value=>Math.round(value/speed);const profile=impactProfile(resolution,{effectsOff,reducedMotion});
   const turnEnd=resolution.turnEndReceipt&&!resolution.turnEndReceipt.killed?[{kind:'TURN_END',receipt:resolution.turnEndReceipt,duration:duration(850)}]:[];
   if(resolution.zeroReason==='INCOMPLETE_SENTENCE')return [{kind:'LOCK',duration:50},{kind:'POWER',duration:180},{kind:'IMPACT',duration:1200},...turnEnd];
-  const scores=buildScoreCrescendoPlan(resolution).flatMap(cue=>{
+  const scores=[];
+  for(const cue of buildScoreCrescendoPlan(resolution)){
+    if(cue.duplicate)continue;
     const event=resolution.scoreTimeline[cue.eventIndex];
     const meta={cue,combo:cue.bonusOrdinal};
-    const score={kind:'SCORE',event,...meta,duration:Math.max(cue.cueKind==='LOSS'?350:0,duration(cue.baseDurationMs))};
-    return event.sourceType==='RUNE'?[{kind:'RUNE_FLIGHT',runeEvent:event,...meta,duration:duration(220)},score]:[score];
-  });
+    const previous=scores.at(-1);
+    if(event.sourceType==='RUNE'){
+      const flight={kind:'RUNE_FLIGHT',runeEvent:event,...meta,duration:duration(RUNE_TRAVEL_MS)};
+      // A reading gate must close before its next rune can leave the slot.
+      const gated=guided&&waitForGate&&['CARD_BASE','COMPLETE_BONUS'].includes(previous?.event.phase);
+      if(!previous||gated)scores.push(flight);
+      else previous.flight=flight;
+    }
+    scores.push({kind:'SCORE',event,...meta,duration:duration(cue.baseDurationMs)});
+  }
   const high=resolution.finalPower>=1000, peak=resolution.finalPower>=5000;
   const hold=profile.hitStop>0?Math.max(16,duration(profile.hitStop)):0;
   return [{kind:'LOCK',duration:duration(50)},...scores,{kind:'POWER',duration:duration(peak?700:high?620:420)},
@@ -141,12 +150,12 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
     let scoreStep=0,lastLeadHz=440;
     for (const [timelineIndex,step] of timeline.entries()) {
       if (reason) break;
+      // Charge synchronous view work against this beat only. Never catch up by
+      // skipping a score or carrying a late frame into a later beat.
+      const beatStart=now();
+      const remaining=()=>options.wait||options.guided?step.duration:step.duration-Math.max(0,now()-beatStart);
       const cue=step.cue&&{...step.cue,replaySessionId,speed:options.speed??1,actualDurationMs:step.duration};
-      if(step.kind==='RUNE_FLIGHT'&&!cue.duplicate){
-        invoke('pulseRune',step.runeEvent.sourceId,step.runeEvent,cue);
-        invoke('flyRune',step.runeEvent,{duration:step.duration,combo:step.combo,cue});
-      }
-      else if (step.kind === 'SCORE'&&!cue.duplicate) {
+      if (step.kind === 'SCORE') {
         if(cue.leadHz)lastLeadHz=cue.leadHz;
         invoke('clearHighlights');
         const mainFrame=step.event.phase==='MAIN_FRAME';
@@ -163,10 +172,26 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
       else if (step.kind === 'IMPACT') { impacted = true; invoke('impact', {...impact,duration:step.duration}); }
       if(step.kind==='TURN_END')invoke('turnEnd',step.receipt);
       if(step.kind==='RECOIL')invoke('recoil',{...impact,duration:step.duration});
+      const flight=step.kind==='RUNE_FLIGHT'?step:step.flight;
+      let dwell=step.duration;
+      if(flight&&!reason){
+        const lead={...flight.cue,replaySessionId,speed:options.speed??1,actualDurationMs:flight.duration};
+        invoke('pulseRune',flight.runeEvent.sourceId,flight.runeEvent,lead);
+        // Use the end of this beat for travel. On slow frames retain enough
+        // time for the trail to be visible before the arrival cue.
+        const budget=Math.max(Math.round(flight.duration*.6),remaining());
+        const duration=Math.min(flight.duration,budget);
+        const delay=budget-duration;
+        lead.actualDurationMs=duration;
+        const launch=now();
+        if(!reason)invoke('flyRune',flight.runeEvent,{duration,delay,combo:flight.combo,cue:lead});
+        dwell=options.wait||options.guided?budget:Math.max(32,budget-(now()-launch));
+      }else if(step.kind==='SCORE')dwell=Math.max(32,remaining());
+      if(reason)break;
       if(options.guided){
-        if(options.wait)await Promise.race([Promise.resolve().then(()=>options.wait(step.duration)),clock.wait(step.duration+2000).then(()=>{if(!reason)interrupt('timeout');})]);
-        else await clock.wait(step.duration);
-      }else await wait(step.duration);
+        if(options.wait)await Promise.race([Promise.resolve().then(()=>options.wait(dwell)),clock.wait(dwell+2000).then(()=>{if(!reason)interrupt('timeout');})]);
+        else await clock.wait(dwell);
+      }else await wait(dwell);
       const cueId=step.kind==='SCORE'&&step.event.phase==='CARD_BASE'&&timeline[timelineIndex+1]?.event?.phase!=='CARD_BASE'?'T26':step.kind==='SCORE'&&step.event.phase==='COMPLETE_BONUS'?'T27':step.kind==='POWER'?'T28':null;
       if(options.guided&&options.waitForGate&&cueId&&!reason){
         clock.pause(true);

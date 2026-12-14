@@ -52,7 +52,7 @@ test('crescendo: frozen real attack and repeated physical rune hits, pitched ide
     const played=[],flight=[],powers=[];
     const result=await playAttack(resolution,{
       onScore(e,{cue}){played.push(e);assert.equal(cue.leadHz,plan[played.length-1].leadHz);sessions.add(cue.replaySessionId);},
-      flyRune(e,{cue}){flight.push(e);assert.equal(cue.actualDurationMs,Math.round(220/speed));},
+      flyRune(e,{cue}){flight.push(e);assert.equal(cue.actualDurationMs,Math.round(150/speed));},
       powerCue(cue){powers.push(cue);},
     },{speed,guided:true,wait:async()=>{}});
     assert.equal(result.status,'FINISHED');
@@ -71,7 +71,7 @@ test('crescendo: contact floor, charge and confirmation are timed once, never on
       {...receipt(p,[mult]),...override},{speed,...opts}).map(s=>[s.kind,s.duration]));
     for(const p of [1,99,100,999,1000,4999,5000]){
       const t=steps(p);
-      assert.equal(t.SCORE,Math.round(620/speed));
+      assert.equal(t.SCORE,Math.round(180/speed));
       assert.equal(t.POWER,Math.round((p>=5000?700:p>=1000?620:420)/speed));
       assert.equal(t.CHARGE,Math.max(180,Math.round((p>=5000?460:p>=1000?380:300)/speed)));
       assert.ok(t.IMPACT>=16);

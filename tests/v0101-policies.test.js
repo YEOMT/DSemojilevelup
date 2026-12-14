@@ -61,7 +61,7 @@ for(const row of read('presentation_cases.json').cases.filter(x=>x.event))test('
 test('0.10.1 duplicate event, flight and new attack visual counts; bounded continuous feel',()=>{
  const event={eventId:'a.1',phase:'RUNES',sourceType:'RUNE',operation:'ADD',operand:30,before:100,after:130};
  const r={scoreTimeline:[event,event],finalPower:130,enemyHpBefore:500,enemyHpAfter:370,actualHpLoss:130};
- const steps=buildPresentationTimeline(r);assert.deepEqual(steps.filter(s=>s.kind==='SCORE').map(s=>s.combo),[1,1]);assert.equal(steps.filter(s=>s.kind==='RUNE_FLIGHT').length,2);assert.equal(buildPresentationTimeline({...r,scoreTimeline:[]})[0].kind,'LOCK');
+ const steps=buildPresentationTimeline(r);assert.deepEqual(steps.filter(s=>s.kind==='SCORE').map(s=>s.combo),[1]);assert.equal(steps.filter(s=>s.kind==='RUNE_FLIGHT').length,1);assert.equal(r.scoreTimeline.length,2);assert.equal(buildPresentationTimeline({...r,scoreTimeline:[]})[0].kind,'LOCK');
  for(let n=1;n<=30;n++){assert.ok(comboFeel(n).scale<=1.12);assert.ok(comboFeel(n).progress>=comboFeel(n-1).progress);}assert.equal(runeFeel('RARE',3),1.62);
 });
 test('0.10.1 S031–S034 ordered engine arithmetic and unchanged Stage8 resistance',()=>{

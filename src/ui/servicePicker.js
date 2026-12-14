@@ -4,6 +4,15 @@ import {cardDisplayScore,cardModel,operationText,operationPolishPreview} from '.
 import {getRemovalWarning} from '../game/rewards.js';
 import {canPolish} from '../data/cardCatalog.js';
 
+// A preview only. Losing the last will is recoverable if it is offered again.
+export function golemRemovalHint(state,id){
+ const {stageId,battleNumber}=state.progress;
+ if(stageId!=='stage.03'||battleNumber<8||battleNumber>=12||!state.entryGrants?.['stage.03']?.applied)return '';
+ const isWill=key=>state.cardInstances[key]?.cardDefId==='card.will';
+ return isWill(id)&&state.activeCardIds.includes(id)&&!state.activeCardIds.some(key=>key!==id&&isWill(key))
+   ?'마지막 will입니다. 다시 얻지 못하면 시간의 골렘의 미래 부위를 공략할 수 없습니다.':'';
+}
+
 // Only confirm dispatches a command. The selected physical card survives sorting.
 export function chooseServiceCard(state,{kind,ids,price,commit,onBack}){
  const polish=kind==='POLISH',paid=price!=null,action=polish?'연마':'제거';
@@ -65,6 +74,8 @@ export function chooseServiceCard(state,{kind,ids,price,commit,onBack}){
     const lost=warning.match(/확인된 ([1-5]형식(?:·[1-5]형식)*) 문장 경로/);
     list.append(el('p',{class:'entry-warning',text:lost?'이 카드를 빼면 '+lost[1]+' 문장을 만들기 어려울 수 있습니다.':warning}));
    }
+   const hint=golemRemovalHint(state,selected.id);
+   if(hint)list.append(el('p',{class:'entry-warning',text:hint}));
    refresh();cancel.focus();return;
   }
   pending=true;approve.disabled=true;cancel.disabled=true;

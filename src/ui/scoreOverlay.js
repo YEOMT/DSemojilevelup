@@ -1,7 +1,7 @@
 import {createScoreHeat,scoreHeatVisual} from '../engine/scoreHeat.js';
 import {scoreFeedback} from '../engine/scoreFeedback.js';
 import {buildScoreCrescendoPlan} from '../engine/scoreCrescendo.js';
-import {runeFxBudget} from './runeFX.js';
+import {runeFxRoom} from './runeFX.js';
 import {runeFxProfile} from './runeFxProfiles.js';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -113,7 +113,7 @@ export function createScoreOverlay(root){
  function tier(next){value=next;const p=scoreHeatVisual(value);host.dataset.tier=String(p.tier);host.dataset.flame=String(p.flame);host.dataset.whiteHot=String(p.whiteHot);host.style.setProperty('--heat-scale',p.scale);host.style.setProperty('--heat-glow',`${4+p.tier}px`);host.style.setProperty('--heat-color',p.color);host.style.setProperty('--heat-neon',p.glow);number.textContent=String(value);}
  function embers(state){
   if(staticMode()||state.delta<=0||(!state.burst&&state.value<1000))return;
-  const room=Math.max(0,runeFxBudget(doc)-doc.querySelectorAll('.combo-particle,.rune-fx-node').length),count=Math.min(room,doc.documentElement.dataset.portable==='true'?2:state.tier>=8?5:3),r=number.getBoundingClientRect();
+  const room=runeFxRoom(doc),count=Math.min(room,doc.documentElement.dataset.portable==='true'?2:state.tier>=8?5:3),r=number.getBoundingClientRect();
   for(let i=0;i<count;i++){const n=doc.createElement('i');n.className='combo-particle score-heat-ember';n.setAttribute('aria-hidden','true');n.style.pointerEvents='none';n.style.background=scoreHeatVisual(state.value).glow;n.style.left=(r.left+r.width*(i+1)/(count+1))+'px';n.style.top=(r.bottom-4)+'px';(doc.fullscreenElement??doc.body).append(n);particles.add(n);animate(n,[{opacity:.9,transform:'translateY(0) scale(1)'},{opacity:0,transform:`translate(${i%2?6:-6}px,-${12+state.tier*2}px) scale(.2)`}],380/(settings.speed??1),true);}
  }
  function clear(){heat.reset();stopEffects();observer?.disconnect();observer=null;host?.remove();host=number=label=null;geometry=null;root.classList.remove('has-score-overlay');doc.removeEventListener('fullscreenchange',viewport);doc.removeEventListener('atlas:viewport',viewport);doc.removeEventListener('visibilitychange',hide);win.removeEventListener('resize',viewport);}

@@ -9,6 +9,7 @@ import {createServer} from 'vite';
 import {spawnSync} from 'node:child_process';
 import {mkdir, writeFile, readdir} from 'node:fs/promises';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 
 const work='.local-validation/v0230', out='docs/review/v0.23.0';
@@ -17,19 +18,38 @@ const args=process.argv.slice(2),timingOnly=args.includes('--timing-only');
 const samples=[],comparisons=new Map();
 const select=choices=>args.some(x=>choices.includes(x))?choices.filter(x=>args.includes(x)):choices;
 
-async function setup(chain){
+export async function setup(input){
+  const {chain,speed=1}=typeof input==='boolean'?{chain:input}:input;
   const {RunController}=await import('/src/game/runController.js');
   const {newProfile}=await import('/src/services/localStore.js');
   const {checked,assignSentence}=await import('/tests/helpers/waterways-state.js');
   const {renderCombat}=await import('/src/ui/combat.js');
   const {renderReward}=await import('/src/ui/progression.js');
-  const {playAttack,createDOMPresentation}=await import('/src/engine/presentation.js');
+  const {playAttack,createDOMPresentation,buildPresentationTimeline}=await import('/src/engine/presentation.js');
   const {audio}=await import('/src/services/audio.js');
   const {resolveMusicContext,musicManifest}=await import('/src/services/musicContext.js');
   const c=new RunController({profile:{...newProfile('Atlas'),guidedTutorialCompletedVersion:'0.2.1'}});
   const seed='crescendo.1';
   checked(c,{type:'NEW_RUN',config:{seed}});
-  if(!chain){
+  if(input.crystals){
+    // Matched renderer fixtures. Only the initial crystal count differs.
+    const {placeAssigned}=await import('/tests/helpers/snow-state.js');
+    const s=c.getState();
+    s.runId='fixture.peak';
+    s.progress={stageId:'stage.06',roundIndex:4,battleNumber:27,contentBoundary:null};
+    s.config.qaFixture=true;s.tutorial.visible=false;s.combat=null;
+    s.eligibility.runOwnUnlocks.push('pack.svoo','pack.clauseLink');
+    for(const runeId of ['rune.svc','rune.perfectSentence','rune.clauseLink']){
+      const instanceId='qa.'+runeId;
+      s.runes.orderedInstanceIds.push(instanceId);
+      s.runes.instances[instanceId]={instanceId,runeId,level:3};
+    }
+    c._beginBattle(s);
+    s.combat.enemyState.hp=1;
+    Object.assign(s.combat.enemyState.bossMechanic,{crystalsRemaining:input.crystals,brokenCount:5-input.crystals});
+    c._state=s;
+    placeAssigned(c,'I am as good as you and you are happy.',{polish:3});
+  }else if(!chain){
     checked(c,{type:'START_BATTLE'});
     const s=c.getState();
     for(const word of ['card.i','card.run']){
@@ -98,6 +118,8 @@ async function setup(chain){
       const {attackId,finalPower,actualHpLoss,enemyHpBefore,enemyHpAfter,overkill}=r;
       trace.attackId=attackId;
       trace.result={finalPower,actualHpLoss,enemyHpBefore,enemyHpAfter,overkill};
+      if(input.crystals)trace.result.crystals=[input.crystals,r.bossStateAfter.crystalsRemaining];
+      window.rhythmProbe?.({plan:buildPresentationTimeline(r,{speed}),frames,trace,ms});
       view=show(before,true);
       view.beginPresentation();
       const adapter=createDOMPresentation(view.element,{audio,hpMax:before.combat.enemyState.maxHp});
@@ -119,12 +141,12 @@ async function setup(chain){
           const row={step:key,at:ms()};
           if(event)Object.assign(row,{id:event.eventId.slice(attackId.length+1),source:event.sourceId,after:event.after});
           rows.push(row);active=row;
-          try{return invoke(...a);}finally{row.end=ms();active=null;}
+          try{return invoke(...a);}finally{row.end=ms();active=null;window.rhythmProbe?.({row,args:a});}
         };
       }
       adapter.onError=error=>{trace.error=String(error);};
       timings.play=ms();
-      const outcome=await playAttack(r,adapter,{speed:1});
+      const outcome=await playAttack(r,adapter,{speed});
       timings.complete=ms();
       trace.status=outcome.status;trace.reason=outcome.reason;
       timings.planned=outcome.plannedDuration;
@@ -147,7 +169,7 @@ async function setup(chain){
   }
 }
 
-async function record(){
+export async function record(){
   // Mix only the existing game buses, without opening any system audio inputs.
   const bus=audio.context.createMediaStreamDestination();
   audio.master.connect(bus);audio.bgmBus.connect(bus);
@@ -170,7 +192,7 @@ async function record(){
   recorder.start();return now;
 }
 
-async function captureFrames(page){
+export async function captureFrames(page){
   const cdp=await page.context().newCDPSession(page),frames=[];
   cdp.on('Page.screencastFrame',({data,metadata,sessionId})=>{
     void cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
@@ -183,8 +205,8 @@ async function captureFrames(page){
   };
 }
 
-async function mux(frames,audio,origin,seconds,file){
-  const audioFile=work+'/capture-audio.webm';
+export async function mux(frames,audio,origin,seconds,file,dir=work){
+  const audioFile=dir+'/capture-audio.webm';
   await writeFile(audioFile,Buffer.from(audio,'base64'));
   // Resample by Chromium's compositor timestamps after the run to keep encoding off the animation thread.
   const buffers=[];
@@ -201,13 +223,22 @@ async function mux(frames,audio,origin,seconds,file){
   assert.equal(ff.status,0,ff.error?.message||String(ff.stderr));console.log(frames.length,ff.stderr.toString().slice(-450));
 }
 
-function checkAndSummarize(t,build,scenario){
+export function checkAndSummarize(t,build,scenario){
   const {seed,battle,version,vocabulary,polish,feedback,bgm,volumes,result,rows}=t;
   assert.equal(t.status,'FINISHED');
   assert.equal(result.attacks,1);
-  assert.ok(scenario==='chain'?result.finalPower>1000:result.finalPower>=30&&result.finalPower<100);
   const scores=rows.filter(r=>r.step==='onScore');
-  assert.equal(scores.length,scenario==='chain'?20:6);
+  if(['protected','release'].includes(scenario)){
+    const wins=scenario==='release';
+    assert.equal(result.finalPower,7480);
+    assert.equal(result.actualHpLoss,wins?1:0);
+    assert.deepEqual(result.crystals,wins?[2,0]:[5,3]);
+    assert.equal(result.status,wins?'REWARD':'BATTLE');
+    assert.equal(scores.length,18);
+  }else{
+    assert.ok(scenario==='chain'?result.finalPower>1000:result.finalPower>=30&&result.finalPower<100);
+    assert.equal(scores.length,scenario==='chain'?20:6);
+  }
   for(const row of scores)assert.equal(row.value,row.after);
   const witness={seed,battle,version,vocabulary,polish,feedback,bgm,volumes,result,
     events:scores.map(r=>[r.id,r.source,r.after])};
@@ -263,6 +294,8 @@ async function capture(browser,origin,build,scenario){
   }finally{await page.close();}
 }
 
+if(import.meta.url===pathToFileURL(process.argv[1]).href)await main();
+async function main(){
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch();
 try{
@@ -285,3 +318,4 @@ try{
     await writeFile(out+'/timing.json',JSON.stringify(report,null,2)+'\n');
   }
 }finally{await browser.close();}
+}

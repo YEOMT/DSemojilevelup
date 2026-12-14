@@ -1,4 +1,4 @@
-import {equippedRuneNode,runeFxBudget} from './runeFX.js';
+import {equippedRuneNode,runeFxRoom} from './runeFX.js';
 import {runeFxProfile} from './runeFxProfiles.js';
 import {scoreFeedback} from '../engine/scoreFeedback.js';
 import {comboFeel,meaningfulComboEvent,runeFeel} from '../engine/comboFeel.js';
@@ -51,15 +51,15 @@ export function createScoreEffects(root,display=()=>({})){
      animate(visual,[{filter:'brightness(1)'},{filter:`brightness(${1.2+level*.12})`,boxShadow:`0 0 ${6+level*3}px #e8c579`,offset:.4},{filter:'brightness(1)'}],{duration:240});
      animate(badge,[{filter:'brightness(1)'},{filter:'brightness(1.8)',textShadow:'0 0 6px #f5d78d',offset:.4},{filter:'brightness(1)'}],{duration:260});
      if(!target||staticMode())continue;
-     const from=card.getBoundingClientRect(),limit=runeFxBudget(root.ownerDocument),available=Math.min(level,Math.max(0,limit-document.querySelectorAll('.combo-particle,.rune-fx-node').length));
+     const from=card.getBoundingClientRect(),available=Math.min(level,runeFxRoom(root.ownerDocument));
      for(let i=0;i<available;i++){const n=pool.pop()??document.createElement('i');n.className='combo-particle polish-score-particle';n.dataset.cardId=id;n.setAttribute('aria-hidden','true');n.style.left=(from.left+from.width/2)+'px';n.style.top=(from.top+6)+'px';n.style.background='#ead091';(document.fullscreenElement??document.body).append(n);particles.add(n);
       const dx=target.left+target.width/2-from.left-from.width/2,dy=target.top+target.height/2-from.top-6,a=animate(n,[{opacity:.8,transform:'translate(0,0) scale(1)'},{opacity:0,transform:`translate(${dx+i*3}px,${dy}px) scale(.3)`}],{duration:260});if(a)a.finished.catch(()=>{}).finally(()=>release(n));else release(n);
      }
     }
    }
    if(!meaningful||staticMode()||!score)return;
-   const limit=runeFxBudget(root.ownerDocument),rect=score.getBoundingClientRect();
-   const available=Math.min(feel.particles,Math.max(0,limit-document.querySelectorAll('.combo-particle,.rune-fx-node').length));
+   const rect=score.getBoundingClientRect();
+   const available=Math.min(feel.particles,runeFxRoom(root.ownerDocument));
    for(let i=0;i<available;i++){
     const n=pool.pop()??document.createElement('i');n.className='combo-particle';n.setAttribute('aria-hidden','true');n.style.left=`${rect.left+rect.width/2}px`;n.style.top=`${rect.top+rect.height/2}px`;
     // Deterministic geometry avoids touching either game or presentation RNG.
