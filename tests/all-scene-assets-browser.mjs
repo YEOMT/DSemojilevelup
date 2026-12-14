@@ -2,6 +2,7 @@
 import {chromium,expect} from '@playwright/test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import {buildFinaleUiPlan} from './helpers/finale-ui-plan.js';
 const base=process.env.SB_BASE_URL??'http://127.0.0.1:5185/';
 const out=process.env.SB_SCENES_OUT??'.local-validation/scene-restore/browser';
 await fs.mkdir(out,{recursive:true});
@@ -72,16 +73,72 @@ try{
   if(shopTargets[n]){const target=shopTargets[n];await page.evaluate(target=>q.shop(target),target);await ready('.scene-backdrop-full');assert.match(await background('.scene-backdrop-full'),/assets\/shop\/background.png/);sameSource(entry,await snapshot());report.shops.push({target,visibleRegion:stage,music:await snapshot()});}
   report.regions.push({stage,entry,attack,after:await snapshot(),pcmPeak:pcm,transition});console.log('PASS',stage,'entry/prep/battle/attack/BGM');
  }
- // The supplied phase music starts only in BATTLE; entry/preparation stays silent.
+ // Drive the post-shop campaign with the controller's exact commands. No invented BETWEEN_BATTLES state.
+ const {profile,initialState,transcript}=buildFinaleUiPlan({postBossShop:true});
+ const requests=[];
+ page.on('request',r=>{if(/stage-11\/(48|49|50)_/.test(r.url()))requests.push(r.url().split('/').pop());});
+ await page.evaluate(async({profile,initialState,commands})=>{
+  const {RunController}=await import('/src/game/runController.js'),{checked}=await import('/tests/helpers/finale-state.js');
+  const {createFirstPreparationGate}=await import('/src/ui/firstPreparation.js');
+  const {renderIntro,renderBetween}=await import('/src/ui/progression.js');
+  const gate=createFirstPreparationGate();
+  q.clean();q.c=new RunController({profile});checked(q.c,{type:'RESUME_RUN',state:initialState});
+  function step(type){
+   const command=commands.shift();
+   if(command?.type!==type)throw Error('Expected '+type+', received '+command?.type);
+   checked(q.c,command);return q.c.getState();
+  }
+  q.preview=()=>{
+   q.clean();
+   const s=q.c.getState(),first=s.status==='STAGE_INTRO';
+   if(first&&!gate.open(q.c,s))throw Error('Missing first panorama');
+   if(!first&&s.status!=='BETWEEN_BATTLES')throw Error('Unexpected '+s.status);
+   q.trace=[];
+   q.cleanup=renderBetween(q.root,s,{first,encounterIndex:first?0:s.progress.roundIndex+1,onNext:()=>{
+    step(first?gate.take(q.c,s).type:'NEXT_BATTLE');q.show('battle');
+   }});
+   q.director.sync('#game',s,q.owner,gate.current(q.c,s));
+  };
+  q.fight=()=>{
+   while(q.c.getState().status==='BATTLE'){
+    const s=step(commands[0].type);
+    if(s.status==='BATTLE')q.sync(s);
+   }
+   return q.c.getState().status;
+  };
+  q.fight();q.sync();step('SKIP_REWARD');q.sync();
+  if(q.c.getState().status!=='SHOP'||q.audio.bgmSnapshot().requested!=='stage.10')throw Error('Wrong final shop');
+  const intro=step('LEAVE_SHOP');q.sync(intro);
+  q.cleanup=renderIntro(q.root,intro,{onStart:q.preview});
+ },{profile,initialState,commands:transcript.map(t=>t.command)});
+ await ready('.scene-backdrop-full');assert.match(await background('.scene-backdrop-full'),/stage-11\/entry.png/);
+ await page.waitForFunction(()=>q.audio.bgmSources.size===0&&!q.audio.bgmTransition);
+ assert.equal((await snapshot()).requested,null);assert.ok(!requests.some(f=>f.endsWith('.mp3')));
+ await page.locator('#enter-stage').click();
  for(let index=0;index<3;index++){
-  await page.evaluate(index=>{q.setup('stage.final',index);q.show(index===0?'entry':'prep');},index);
-  if(index===0){await ready('.scene-backdrop-full');assert.match(await background('.scene-backdrop-full'),/stage-11\/entry.png/);await page.locator('#enter-stage').click();}
-  await ready('.preparation-scene');assert.match(await background('.preparation-scene'),new RegExp(`${48+index}_combat.png`));
-  await page.waitForFunction(()=>q.audio.bgmSources.size===0&&!q.audio.bgmTransition);assert.equal((await snapshot()).requested,null);
-  await page.locator('#first-battle-start').click();await ready('.combat-backdrop');assert.match(await background('.combat-backdrop'),new RegExp(`${48+index}_combat.png`));
+  const number=48+index;
+  if(index)await page.evaluate(()=>q.preview());
+  await ready('.preparation-scene');assert.match(await background('.preparation-scene'),new RegExp(number+'_combat.png'));
   const musicKey='stage.final.'+(48+index);await musicReady(musicKey);const music=await snapshot();assert.equal(music.requested,musicKey);assert.equal(music.sources.length,1);assert.equal(music.sources[0].assetId,musicKey);assert.equal(music.sources[0].loop,true);assert.equal(music.gain,Math.fround(.8));assert.ok(music.sources[0].duration>1);
+  const transition=await page.evaluate(()=>q.trace);
+  if(index){
+   const gap=transition.find(t=>t.status==='SILENT_GAP'),start=transition.find(t=>t.status==='FADING_IN');
+   assert.ok(transition.some(t=>t.status==='FADING_OUT')&&gap&&start&&start.time-gap.time>=1);
+  }
+  assert.ok(transition.every(t=>t.sources.length<=1));
   const pcm=await page.evaluate(()=>{const data=q.audio.currentBgm.source.buffer.getChannelData(0);let peak=0;for(let i=0;i<data.length;i+=128)peak=Math.max(peak,Math.abs(data[i]));return peak;});assert.ok(pcm>0);
-  report.final.push({battle:48+index,background:await background('.combat-backdrop'),music,pcmPeak:pcm});
+  await page.screenshot({path:out+'/'+number+'-prepare.png'});
+  await page.locator(index?'#next-battle':'#first-battle-start').click();
+  await ready('.combat-backdrop');assert.match(await background('.combat-backdrop'),new RegExp(number+'_combat.png'));
+  const battle=await snapshot();sameSource(music,battle);
+  await page.screenshot({path:out+'/'+number+'-battle.png'});
+  const status=await page.evaluate(()=>q.fight());
+  assert.equal(status,index===2?'CONTENT_COMPLETE':'BETWEEN_BATTLES');
+  sameSource(music,await snapshot());
+  assert.equal(requests.filter(f=>f===number+'_bgm.mp3').length,1);
+  assert.ok(requests.every(f=>parseInt(f,10)<=number),requests.join(','));
+  report.final.push({battle:number,background:await background('.combat-backdrop'),music,entered:battle,pcmPeak:pcm,transition,requests:[...requests]});
+  console.log('PASS',number,'panorama → battle, controller commands, one MP3 source');
  }
  assert.deepEqual(report.errors,[]);report.status='PASS';
 }catch(e){report.status='FAIL';report.failure=e.stack;throw e;}finally{await fs.writeFile(out+'/report.json',JSON.stringify(report,null,2));await browser.close();}

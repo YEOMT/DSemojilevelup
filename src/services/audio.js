@@ -259,7 +259,8 @@ export class AudioManager {
   async loadBgm(epoch){
     const requested=this.bgm;
     if(!requested||epoch!==this.bgmEpoch||this.bgmLoadingEpoch===epoch||this.bgmStatus==='ERROR')return;
-    if(this.currentBgm?.url===requested.url)return;
+    // A voice already fading out has a scheduled stop, even if we just returned to its scene.
+    if(this.currentBgm?.url===requested.url&&!this.bgmTransition)return;
     this.bgmLoadingEpoch=epoch;const abort=new AbortController();this.bgmLoad=abort;
     const timeout=setTimeout(()=>abort.abort(),15000);if(!this.bgmTransition)this.bgmStatus='LOADING';this.notify();
     try{
