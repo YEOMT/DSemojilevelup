@@ -9,7 +9,7 @@ const complete=run=>Object.assign(run,{status:'CONTENT_COMPLETE',clearKind:'FINA
 const flush=()=>new Promise(r=>setImmediate(r)),tick=()=>new Promise(r=>setTimeout(r,35));
 function context(){const param=()=>({value:0,setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v){this.target=v;},cancelScheduledValues(){}});return {state:'running',currentTime:0,destination:{},createGain(){return{gain:param(),connect(){},disconnect(){}};},async decodeAudioData(){return{duration:90};},createBufferSource(){return{playbackRate:{value:1},connect(){},disconnect(){},start(when,offset){this.starts=(this.starts??0)+1;this.offset=offset;},stop(when){this.stopped=when;}};}};}
 
-test('v0.20 music: actual final enemy identity, verified fallback, preparation silence and completed-result music',()=>{
+test('v0.20 music: actual final enemy identity, verified fallback, invalid progress and completed-result music',()=>{
  const run=finalRun();
  for(const [index,name]of ['surface','deep','universal'].entries()){
   run.combat.enemyState.id=`boss.final.${name}`;
@@ -19,9 +19,28 @@ test('v0.20 music: actual final enemy identity, verified fallback, preparation s
  run.combat=null;run.progress.roundIndex=1;run.progress.battleNumber=49;assert.equal(resolveMusicContext('#game',run),'stage.final.49');
  run.progress.battleNumber=50;assert.equal(resolveMusicContext('#game',run),'stage.final');
  run.status='BETWEEN_BATTLES';run.combat={enemyState:{id:'boss.final.surface'}};assert.equal(resolveMusicContext('#game',run),'stage.final');
+ run.progress.battleNumber=49;assert.equal(resolveMusicContext('#game',run),'stage.final.50');
+ run.progress.roundIndex=0;run.progress.battleNumber=48;assert.equal(resolveMusicContext('#game',run),'stage.final.49');
  run.status='SHOP';run.config={shopFlowPolicy:'BOSS_REWARD_FIRST_V1'};run.shop={stageId:'stage.final',closed:false};assert.equal(resolveMusicContext('#game',run),'stage.10');
  complete(run);assert.equal(resolveMusicContext('#game',run),'ending');assert.equal(resolveMusicContext('#lobby',run),'lobby');
  run.clearKind='STAGE10_END';assert.equal(resolveMusicContext('#game',run),'stage.final');
+});
+test('finale: actual enemyId, verified old battle ids, stale progress and unknown keys',()=>{
+ const run=finalRun(),enemy=run.combat.enemyState;
+ for(const [i,phase]of ['surface','deep','universal'].entries()){
+  Object.assign(run.progress,{roundIndex:i,battleNumber:48+i});
+  enemy.id='battle.final.0'+(i+1);enemy.enemyId='boss.final.'+phase;
+  assert.equal(resolveMusicContext('#game',run),'stage.final.'+(48+i));
+  delete enemy.enemyId;
+  assert.equal(resolveMusicContext('#game',run),'stage.final.'+(48+i));
+  enemy.id='boss.final.surface';enemy.enemyId='boss.final.'+phase;
+  assert.equal(resolveMusicContext('#game',run),'stage.final.'+(48+i));
+  for(const bad of ['unknown','constructor','__proto__','']){
+   enemy.enemyId=bad;assert.equal(resolveMusicContext('#game',run),'stage.final');
+  }
+ }
+ delete enemy.enemyId;enemy.id='battle.final.01';assert.equal(resolveMusicContext('#game',run),'stage.final');
+ run.status='BETWEEN_BATTLES';assert.equal(resolveMusicContext('#game',run),'stage.final');
 });
 test('v0.20 director: repeated battle/result/hall, title hold, early skip, replay and abandoned title',()=>{
  const calls=[],audio={setBgmAsset:(key,manifest,options)=>calls.push({key,options})},d=createMusicDirector(audio),owner={},run=finalRun();
@@ -42,6 +61,19 @@ test('v0.20 audio: fast title/skip retargets existing fade and one-second silent
   const ending=a.currentBgm;assert.equal(ending.source.loop,true);assert.equal(ending.source.playbackRate.value,1);assert.equal(a.bgmBus.gain.value,.8);assert.equal(a.master.gain.value,.7);
   ctx.currentTime=15;d.endingResult(run,owner);d.sync('#game',run,owner);a.configure({muted:true});a.configure({muted:false});assert.equal(a.currentBgm,ending);assert.equal(ending.source.starts,1);
   d.sync('#lobby',run,owner);assert.equal(a.bgmTransition.voice,ending);ctx.currentTime=16.5;ending.source.onended();ctx.currentTime=17.51;await tick();assert.equal(a.currentBgm.assetId,'lobby');assert.equal(a.bgmSources.size,1);
+ }finally{a.disposeClosedContext();}
+});
+
+test('return to 48 during its scheduled fade: replace the stopping voice once, after the same gap',async()=>{
+ const ctx=context(),a=new AudioManager({contextFactory:()=>ctx,fetchAudio:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})});
+ try{
+  const request=n=>a.setBgmAsset('stage.final.'+n,musicManifest,{sequential:true});
+  request(48);assert.equal(a.bgmSnapshot().context,'locked');await a.unlock();await flush();
+  const old=a.currentBgm;ctx.currentTime=3;request(49);request(48);await flush();
+  assert.equal(a.bgmSources.size,1);ctx.currentTime=4.5;old.source.onended();
+  ctx.currentTime=5.51;await tick();
+  assert.notEqual(a.currentBgm,old);assert.equal(a.currentBgm.assetId,'stage.final.48');
+  assert.equal(a.bgmSources.size,1);assert.equal(a.currentBgm.source.starts,1);
  }finally{a.disposeClosedContext();}
 });
 

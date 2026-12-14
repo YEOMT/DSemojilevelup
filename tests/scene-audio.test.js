@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {AudioManager} from '../src/services/audio.js';
+import {createFirstPreparationGate} from '../src/ui/firstPreparation.js';
 import {resolveMusicContext,musicManifest} from '../src/services/musicContext.js';
 import {MONSTER_ASSETS,SCENE_ASSETS,sceneAssetUrl} from '../src/services/sceneAssets.js';
 import {SHOP_FLOW_POLICY} from '../src/game/shopFlow.js';
@@ -29,6 +30,12 @@ test('music context: boss reward/shop/choices retain source region, actual intro
     run.progress.stageId=next;run.status='SHOP';run.shop={stageId:next,closed:false};assert.equal(resolveMusicContext('#game',run),previous);
     run.status='STAGE_INTRO';run.shop={stageId:next,closed:true};run.combat=null;assert.equal(resolveMusicContext('#game',run),next);
   }
+  // The actual UI gate, not the shop's target or its closed flag, identifies the first panorama.
+  const gate=createFirstPreparationGate(),owner={};
+  run.progress.roundIndex=0;run.progress.battleNumber=48;
+  assert.equal(gate.open(owner,run),true);
+  assert.equal(resolveMusicContext('#game',run,gate.current(owner,run)),'stage.final.48');
+  gate.clear();assert.equal(resolveMusicContext('#game',run,gate.current(owner,run)),'stage.final');
   for(const [stage,field,previous]of [['stage.04','entryChoice','stage.03'],['stage.08','waterwaysEntryChoice','stage.07']]){
     run.progress.stageId=stage;run.shop=null;run[field]={pending:true};assert.equal(resolveMusicContext('#game',run),previous);
   }

@@ -1,4 +1,6 @@
-앱 **0.22.1** · [다음 장면 이미지 준비와 로딩 측정](docs/IMAGE_PRELOAD_0.22.1_REPORT.md) · [변경 내역](CHANGELOG.md)
+앱 **0.22.2** · [최종전 음악과 입력 안정성 검증](docs/FINAL_BATTLE_STABILITY_0.22.2_REPORT.md) · [변경 내역](CHANGELOG.md)
+
+> 앱 **0.22.1** · [다음 장면 이미지 준비와 로딩 측정](docs/IMAGE_PRELOAD_0.22.1_REPORT.md) · [변경 내역](CHANGELOG.md)
 
 > 앱 **0.21.1** · [저장 보호, 공용 기기 랭킹과 보스 방어 효과](docs/RELEASE_POLISH_0.21.1_REPORT.md) · [변경 내역](CHANGELOG.md)
 

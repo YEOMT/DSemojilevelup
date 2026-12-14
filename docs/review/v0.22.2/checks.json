@@ -1,0 +1,859 @@
+{
+  "baseline": "fbbc9dd8be6b17ae422accd58e55d3746c93f1ec",
+  "beforeAfter": [
+    {
+      "phase": "BATTLE 47",
+      "roundIndex": 4,
+      "id": "battle.10.05",
+      "enemyId": "boss.stage10",
+      "v0221": "stage.10",
+      "v0222": "stage.10"
+    },
+    {
+      "phase": "REWARD 47",
+      "roundIndex": 4,
+      "id": "battle.10.05",
+      "enemyId": "boss.stage10",
+      "v0221": "stage.10",
+      "v0222": "stage.10"
+    },
+    {
+      "phase": "SHOP 48",
+      "roundIndex": 0,
+      "v0221": "stage.10",
+      "v0222": "stage.10"
+    },
+    {
+      "phase": "STAGE_INTRO 48",
+      "roundIndex": 0,
+      "v0221": "stage.final",
+      "v0222": "stage.final"
+    },
+    {
+      "phase": "STAGE_INTRO 48 panorama",
+      "roundIndex": 0,
+      "v0221": "stage.final",
+      "v0222": "stage.final.48"
+    },
+    {
+      "phase": "BATTLE 48",
+      "roundIndex": 0,
+      "id": "battle.final.01",
+      "enemyId": "boss.final.surface",
+      "v0221": "stage.final",
+      "v0222": "stage.final.48"
+    },
+    {
+      "phase": "BETWEEN_BATTLES 48",
+      "roundIndex": 0,
+      "id": "battle.final.01",
+      "enemyId": "boss.final.surface",
+      "v0221": "stage.final",
+      "v0222": "stage.final.49"
+    },
+    {
+      "phase": "BATTLE 49",
+      "roundIndex": 1,
+      "id": "battle.final.02",
+      "enemyId": "boss.final.deep",
+      "v0221": "stage.final",
+      "v0222": "stage.final.49"
+    },
+    {
+      "phase": "BETWEEN_BATTLES 49",
+      "roundIndex": 1,
+      "id": "battle.final.02",
+      "enemyId": "boss.final.deep",
+      "v0221": "stage.final",
+      "v0222": "stage.final.50"
+    },
+    {
+      "phase": "BATTLE 50",
+      "roundIndex": 2,
+      "id": "battle.final.03",
+      "enemyId": "boss.final.universal",
+      "v0221": "stage.final",
+      "v0222": "stage.final.50"
+    },
+    {
+      "phase": "CONTENT_COMPLETE 50",
+      "roundIndex": 2,
+      "id": "battle.final.03",
+      "enemyId": "boss.final.universal",
+      "v0221": "ending",
+      "v0222": "ending"
+    }
+  ],
+  "tests": "# tests 2370\r\n# suites 0\r\n# pass 2370\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 655336.0703",
+  "data": 4705,
+  "imageChecks": "PASS transitions {\"reward\":19274,\"choose\":20620,\"next\":20649,\"clear\":20650,\"advance\":21863,\"region\":21869,\"start48\":27237,\"boss48\":33900,\"preview49\":33981,\"ready49\":34734,\"start49\":37160,\"boss49\":37283,\"preview50\":37324,\"ready50\":41417,\"start50\":42711,\"boss50\":42885}\nPASS profile, shop routing, no duplicate bodies",
+  "faults": "PASS saveData\nPASS slow-2g\nPASS 2g\nPASS hidden\nPASS offline\nPASS 404 once, single retry on entry\nPASS no idle callback and rejected decode\nPASS stale queue detached\nPASS Chromium offline battle and input",
+  "media": {
+    "status": "PASS",
+    "transitions": [
+      {
+        "label": "48 → 49 (fast preparation)",
+        "next": "stage.final.49",
+        "silentSeconds": 1.0213333333333328,
+        "trace": [
+          {
+            "time": 9.650666666666666,
+            "status": "FADING_OUT",
+            "requested": "stage.final.49",
+            "sources": [
+              {
+                "assetId": "stage.final.48",
+                "url": "/assets/stages/stage-11/48_bgm.mp3",
+                "startedAt": 8.050666666666666,
+                "position": 1.5999999999999996,
+                "duration": 179.6,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 9.650666666666666,
+            "status": "FADING_OUT",
+            "requested": "stage.final.49",
+            "sources": [
+              {
+                "assetId": "stage.final.48",
+                "url": "/assets/stages/stage-11/48_bgm.mp3",
+                "startedAt": 8.050666666666666,
+                "position": 1.5999999999999996,
+                "duration": 179.6,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 9.650666666666666,
+            "status": "FADING_OUT",
+            "requested": "stage.final.49",
+            "sources": [
+              {
+                "assetId": "stage.final.48",
+                "url": "/assets/stages/stage-11/48_bgm.mp3",
+                "startedAt": 8.050666666666666,
+                "position": 1.5999999999999996,
+                "duration": 179.6,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 11.16,
+            "status": "SILENT_GAP",
+            "requested": "stage.final.49",
+            "sources": []
+          },
+          {
+            "time": 12.181333333333333,
+            "status": "LOADING",
+            "requested": "stage.final.49",
+            "sources": []
+          },
+          {
+            "time": 12.181333333333333,
+            "status": "FADING_IN",
+            "requested": "stage.final.49",
+            "sources": [
+              {
+                "assetId": "stage.final.49",
+                "url": "/assets/stages/stage-11/49_bgm.mp3",
+                "startedAt": 12.181333333333333,
+                "position": 0,
+                "duration": 222.4,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 13.701333333333332,
+            "status": "PLAYING",
+            "requested": "stage.final.49",
+            "sources": [
+              {
+                "assetId": "stage.final.49",
+                "url": "/assets/stages/stage-11/49_bgm.mp3",
+                "startedAt": 12.181333333333333,
+                "position": 1.5199999999999996,
+                "duration": 222.4,
+                "loop": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "49 → 50 (fast preparation)",
+        "next": "stage.final.50",
+        "silentSeconds": 1.0106666666666655,
+        "trace": [
+          {
+            "time": 13.789333333333333,
+            "status": "FADING_OUT",
+            "requested": "stage.final.50",
+            "sources": [
+              {
+                "assetId": "stage.final.49",
+                "url": "/assets/stages/stage-11/49_bgm.mp3",
+                "startedAt": 12.181333333333333,
+                "position": 1.6080000000000005,
+                "duration": 222.4,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 13.789333333333333,
+            "status": "FADING_OUT",
+            "requested": "stage.final.50",
+            "sources": [
+              {
+                "assetId": "stage.final.49",
+                "url": "/assets/stages/stage-11/49_bgm.mp3",
+                "startedAt": 12.181333333333333,
+                "position": 1.6080000000000005,
+                "duration": 222.4,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 13.789333333333333,
+            "status": "FADING_OUT",
+            "requested": "stage.final.50",
+            "sources": [
+              {
+                "assetId": "stage.final.49",
+                "url": "/assets/stages/stage-11/49_bgm.mp3",
+                "startedAt": 12.181333333333333,
+                "position": 1.6080000000000005,
+                "duration": 222.4,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 15.290666666666667,
+            "status": "SILENT_GAP",
+            "requested": "stage.final.50",
+            "sources": []
+          },
+          {
+            "time": 16.301333333333332,
+            "status": "LOADING",
+            "requested": "stage.final.50",
+            "sources": []
+          },
+          {
+            "time": 16.301333333333332,
+            "status": "FADING_IN",
+            "requested": "stage.final.50",
+            "sources": [
+              {
+                "assetId": "stage.final.50",
+                "url": "/assets/stages/stage-11/50_bgm.mp3",
+                "startedAt": 16.301333333333332,
+                "position": 0,
+                "duration": 184.8,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 17.84,
+            "status": "PLAYING",
+            "requested": "stage.final.50",
+            "sources": [
+              {
+                "assetId": "stage.final.50",
+                "url": "/assets/stages/stage-11/50_bgm.mp3",
+                "startedAt": 16.301333333333332,
+                "position": 1.5386666666666677,
+                "duration": 184.8,
+                "loop": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "ending → lobby",
+        "next": "lobby",
+        "silentSeconds": 4.698666666666668,
+        "trace": [
+          {
+            "time": 30.101333333333333,
+            "status": "FADING_OUT",
+            "requested": "lobby",
+            "sources": [
+              {
+                "assetId": "ending",
+                "url": "/assets/ending/bgm.mp3",
+                "startedAt": 28.48,
+                "position": 1.6213333333333324,
+                "duration": 183.88,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 30.101333333333333,
+            "status": "FADING_OUT",
+            "requested": "lobby",
+            "sources": [
+              {
+                "assetId": "ending",
+                "url": "/assets/ending/bgm.mp3",
+                "startedAt": 28.48,
+                "position": 1.6213333333333324,
+                "duration": 183.88,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 30.101333333333333,
+            "status": "FADING_OUT",
+            "requested": "lobby",
+            "sources": [
+              {
+                "assetId": "ending",
+                "url": "/assets/ending/bgm.mp3",
+                "startedAt": 28.48,
+                "position": 1.6213333333333324,
+                "duration": 183.88,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 31.610666666666667,
+            "status": "SILENT_GAP",
+            "requested": "lobby",
+            "sources": []
+          },
+          {
+            "time": 32.61066666666667,
+            "status": "LOADING",
+            "requested": "lobby",
+            "sources": []
+          },
+          {
+            "time": 36.309333333333335,
+            "status": "FADING_IN",
+            "requested": "lobby",
+            "sources": [
+              {
+                "assetId": "lobby",
+                "url": "/assets/lobby/bgm.mp3",
+                "startedAt": 36.309333333333335,
+                "position": 0,
+                "duration": 168.2,
+                "loop": true
+              }
+            ]
+          },
+          {
+            "time": 37.821333333333335,
+            "status": "PLAYING",
+            "requested": "lobby",
+            "sources": [
+              {
+                "assetId": "lobby",
+                "url": "/assets/lobby/bgm.mp3",
+                "startedAt": 36.309333333333335,
+                "position": 1.5120000000000005,
+                "duration": 168.2,
+                "loop": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "sceneAssets": {
+    "status": "PASS",
+    "files": 146,
+    "regions": [
+      "stage.01",
+      "stage.02",
+      "stage.03",
+      "stage.04",
+      "stage.05",
+      "stage.06",
+      "stage.07",
+      "stage.08",
+      "stage.09",
+      "stage.10"
+    ],
+    "shops": [
+      "stage.02",
+      "stage.04",
+      "stage.06",
+      "stage.08",
+      "stage.10",
+      "stage.final"
+    ],
+    "final": [
+      {
+        "battle": 48,
+        "background": "url(\"/assets/stages/stage-11/48_combat.png\")",
+        "music": {
+          "requested": "stage.final.48",
+          "status": "PLAYING",
+          "context": "running",
+          "gain": 0.800000011920929,
+          "sources": [
+            {
+              "assetId": "stage.final.48",
+              "url": "/assets/stages/stage-11/48_bgm.mp3",
+              "startedAt": 152.12,
+              "position": 1.5600000000000023,
+              "duration": 179.6,
+              "loop": true
+            }
+          ]
+        },
+        "entered": {
+          "requested": "stage.final.48",
+          "status": "PLAYING",
+          "context": "running",
+          "gain": 0.800000011920929,
+          "sources": [
+            {
+              "assetId": "stage.final.48",
+              "url": "/assets/stages/stage-11/48_bgm.mp3",
+              "startedAt": 152.12,
+              "position": 6.98933333333332,
+              "duration": 179.6,
+              "loop": true
+            }
+          ]
+        },
+        "pcmPeak": 0.48406982421875,
+        "transition": [
+          {
+            "time": 150.34933333333333,
+            "status": "LOADING",
+            "sources": []
+          },
+          {
+            "time": 150.34933333333333,
+            "status": "LOADING",
+            "sources": []
+          },
+          {
+            "time": 152.12,
+            "status": "FADING_IN",
+            "sources": [
+              "stage.final.48"
+            ]
+          },
+          {
+            "time": 153.64,
+            "status": "PLAYING",
+            "sources": [
+              "stage.final.48"
+            ]
+          }
+        ],
+        "requests": [
+          "48_combat.png",
+          "48_bgm.mp3"
+        ]
+      },
+      {
+        "battle": 49,
+        "background": "url(\"/assets/stages/stage-11/49_combat.png\")",
+        "music": {
+          "requested": "stage.final.49",
+          "status": "PLAYING",
+          "context": "running",
+          "gain": 0.800000011920929,
+          "sources": [
+            {
+              "assetId": "stage.final.49",
+              "url": "/assets/stages/stage-11/49_bgm.mp3",
+              "startedAt": 166.66933333333333,
+              "position": 1.5519999999999925,
+              "duration": 222.4,
+              "loop": true
+            }
+          ]
+        },
+        "entered": {
+          "requested": "stage.final.49",
+          "status": "PLAYING",
+          "context": "running",
+          "gain": 0.800000011920929,
+          "sources": [
+            {
+              "assetId": "stage.final.49",
+              "url": "/assets/stages/stage-11/49_bgm.mp3",
+              "startedAt": 166.66933333333333,
+              "position": 2.8400000000000034,
+              "duration": 222.4,
+              "loop": true
+            }
+          ]
+        },
+        "pcmPeak": 0.5130615234375,
+        "transition": [
+          {
+            "time": 161.70933333333332,
+            "status": "FADING_OUT",
+            "sources": [
+              "stage.final.48"
+            ]
+          },
+          {
+            "time": 161.70933333333332,
+            "status": "FADING_OUT",
+            "sources": [
+              "stage.final.48"
+            ]
+          },
+          {
+            "time": 161.70933333333332,
+            "status": "FADING_OUT",
+            "sources": [
+              "stage.final.48"
+            ]
+          },
+          {
+            "time": 163.21066666666667,
+            "status": "SILENT_GAP",
+            "sources": []
+          },
+          {
+            "time": 164.25066666666666,
+            "status": "LOADING",
+            "sources": []
+          },
+          {
+            "time": 166.66933333333333,
+            "status": "FADING_IN",
+            "sources": [
+              "stage.final.49"
+            ]
+          },
+          {
+            "time": 168.21066666666667,
+            "status": "PLAYING",
+            "sources": [
+              "stage.final.49"
+            ]
+          }
+        ],
+        "requests": [
+          "48_combat.png",
+          "48_bgm.mp3",
+          "49_bgm.mp3",
+          "49_combat.png"
+        ]
+      },
+      {
+        "battle": 50,
+        "background": "url(\"/assets/stages/stage-11/50_combat.png\")",
+        "music": {
+          "requested": "stage.final.50",
+          "status": "PLAYING",
+          "context": "running",
+          "gain": 0.800000011920929,
+          "sources": [
+            {
+              "assetId": "stage.final.50",
+              "url": "/assets/stages/stage-11/50_bgm.mp3",
+              "startedAt": 172.70133333333334,
+              "position": 1.5199999999999818,
+              "duration": 184.8,
+              "loop": true
+            }
+          ]
+        },
+        "entered": {
+          "requested": "stage.final.50",
+          "status": "PLAYING",
+          "context": "running",
+          "gain": 0.800000011920929,
+          "sources": [
+            {
+              "assetId": "stage.final.50",
+              "url": "/assets/stages/stage-11/50_bgm.mp3",
+              "startedAt": 172.70133333333334,
+              "position": 2.1786666666666576,
+              "duration": 184.8,
+              "loop": true
+            }
+          ]
+        },
+        "pcmPeak": 0.52880859375,
+        "transition": [
+          {
+            "time": 170.2,
+            "status": "FADING_OUT",
+            "sources": [
+              "stage.final.49"
+            ]
+          },
+          {
+            "time": 170.2,
+            "status": "FADING_OUT",
+            "sources": [
+              "stage.final.49"
+            ]
+          },
+          {
+            "time": 170.2,
+            "status": "FADING_OUT",
+            "sources": [
+              "stage.final.49"
+            ]
+          },
+          {
+            "time": 171.70133333333334,
+            "status": "SILENT_GAP",
+            "sources": []
+          },
+          {
+            "time": 172.70133333333334,
+            "status": "LOADING",
+            "sources": []
+          },
+          {
+            "time": 172.70133333333334,
+            "status": "FADING_IN",
+            "sources": [
+              "stage.final.50"
+            ]
+          },
+          {
+            "time": 174.21066666666667,
+            "status": "PLAYING",
+            "sources": [
+              "stage.final.50"
+            ]
+          }
+        ],
+        "requests": [
+          "48_combat.png",
+          "48_bgm.mp3",
+          "49_bgm.mp3",
+          "49_combat.png",
+          "50_bgm.mp3",
+          "50_combat.png"
+        ]
+      }
+    ]
+  },
+  "runtime": [
+    "PASS locked → trusted tap, mute, suspended context + simulated visibility return",
+    "PASS rapid transitions, stale response after lobby",
+    "PASS 404 controls, retry and lobby",
+    "PASS decode controls, retry and lobby",
+    {
+      "cache": [
+        {
+          "round": 0,
+          "n": 1,
+          "scenes": 2,
+          "urls": 4,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 0,
+          "n": 10,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 0,
+          "n": 20,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 0,
+          "n": 30,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 0,
+          "n": 40,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 0,
+          "n": 48,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 0,
+          "n": 49,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 0,
+          "n": 50,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 1,
+          "n": 1,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 1,
+          "n": 10,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 1,
+          "n": 20,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 1,
+          "n": 30,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 1,
+          "n": 40,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 1,
+          "n": 48,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 1,
+          "n": 49,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 1,
+          "n": 50,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 2,
+          "n": 1,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 2,
+          "n": 10,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 2,
+          "n": 20,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 2,
+          "n": 30,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 2,
+          "n": 40,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 2,
+          "n": 48,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 2,
+          "n": 49,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        },
+        {
+          "round": 2,
+          "n": 50,
+          "scenes": 2,
+          "urls": 6,
+          "warm": 0,
+          "flight": false
+        }
+      ]
+    },
+    "PASS sequential warm, deviceMemory 2 [{\"file\":\"combat.png\",\"at\":12635.199999988079,\"end\":12648.699999988079},{\"file\":\"04_idle.png\",\"at\":12702.199999988079,\"end\":12709.199999988079}]",
+    "PASS sequential warm, deviceMemory 8 [{\"file\":\"combat.png\",\"at\":12753,\"end\":12770.599999964237},{\"file\":\"13_idle.png\",\"at\":12819,\"end\":12826.599999964237},{\"file\":\"13_hit.png\",\"at\":12856.899999976158,\"end\":12864.899999976158}]",
+    "PASS restored 48 input with held MP3 and PNG, real lobby exit before late responses"
+  ],
+  "chromium": "134.0.6998.35"
+}

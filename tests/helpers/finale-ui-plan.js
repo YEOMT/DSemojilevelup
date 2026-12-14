@@ -1,3 +1,4 @@
+import {SHOP_FLOW_POLICY} from '../../src/game/shopFlow.js';
 import {assignedFinale,checked} from './finale-state.js';
 import {isTurnSealed} from '../../src/game/turnHandSeal.js';
 import {matchFinaleTask} from '../../src/game/finaleTasks.js';
@@ -10,9 +11,13 @@ import {comboEligibility} from '../../src/engine/comboEligibility.js';
  * is a public Controller command. No natural-campaign or real-ranking claim.
  * Pure candidate evaluations choose actions; only actual submitted resolutions are returned.
  */
-export function buildFinaleUiPlan(){
+export function buildFinaleUiPlan({postBossShop=false}={}){
 const seed='finale.ui.1';
 const {c,initialState,profile}=assignedFinale({seed,extraWords:['read','have','book','book']});
+if(postBossShop){
+  initialState.config.shopFlowPolicy=SHOP_FLOW_POLICY;
+  c._state=structuredClone(initialState);
+}
 const transcript=[],attacks=[];
 const command=cmd=>{const result=checked(c,cmd);transcript.push({command:cmd,...(result.resolution?{resolution:result.resolution}: {})});return result;};
 function physical(text,{past=false}={}){

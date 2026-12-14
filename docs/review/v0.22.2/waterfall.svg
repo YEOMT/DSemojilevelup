@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="914" viewBox="0 0 1060 914" role="img">
+<title>Syntax Atlas 0.22.2 · Final battle requests and Web Audio starts</title>
+<desc>One production run. The three views use the same scale. Each origin is the first request for that phase. All times are milliseconds from navigation.</desc>
+<rect width="1060" height="914" fill="#10202c"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f5f5ea">
+<text x="36" y="46" font-size="25" font-weight="bold">Final battle media</text>
+<text x="36" y="74" font-size="15" fill="#bccdd9">0.22.2 · Chromium · /SyntaxAtlas/ · 1366 × 768 · cold HTTP cache (no-store)</text>
+<text x="1018" y="46" text-anchor="end" font-size="14" fill="#96d4ff">PNG transfer</text>
+<text x="898" y="46" text-anchor="end" font-size="14" fill="#82e2bd">MP3 transfer</text>
+<text x="773" y="46" text-anchor="end" font-size="14" fill="#ffce74">Audio start</text>
+<text x="36" y="113" font-size="19" font-weight="bold">48   Surface</text>
+<text x="1018" y="113" text-anchor="end" fill="#bbcbd5" font-size="14">Origin 3815 ms</text>
+<path d="M 237 127 v 197" stroke="#324a58"/><text x="237" y="113" font-size="13" text-anchor="middle" fill="#adc0cc">+0s</text>
+<path d="M 376 127 v 197" stroke="#324a58"/><text x="376" y="113" font-size="13" text-anchor="middle" fill="#adc0cc">+1s</text>
+<path d="M 515 127 v 197" stroke="#324a58"/><text x="515" y="113" font-size="13" text-anchor="middle" fill="#adc0cc">+2s</text>
+<path d="M 654 127 v 197" stroke="#324a58"/><text x="654" y="113" font-size="13" text-anchor="middle" fill="#adc0cc">+3s</text>
+<path d="M 793 127 v 197" stroke="#324a58"/><text x="793" y="113" font-size="13" text-anchor="middle" fill="#adc0cc">+4s</text>
+<path d="M 932 127 v 197" stroke="#324a58"/>
+<text x="36" y="147" font-size="14" fill="#d2e0e7">48_combat.png</text>
+<rect x="237" y="137" width="4" height="10" rx="2" fill="#96d4ff"/>
+<text x="249" y="147" font-size="12" fill="#bccdd9">30 ms</text>
+<text x="36" y="169" font-size="14" fill="#d2e0e7">48_combat.png</text>
+<rect x="263" y="159" width="17" height="10" rx="2" fill="#96d4ff"/>
+<text x="288" y="169" font-size="12" fill="#bccdd9">119 ms</text>
+<text x="36" y="191" font-size="14" fill="#d2e0e7">48_bgm.mp3</text>
+<rect x="264" y="181" width="20" height="10" rx="2" fill="#82e2bd"/>
+<text x="292" y="191" font-size="12" fill="#bccdd9">142 ms</text>
+<text x="36" y="213" font-size="14" fill="#d2e0e7">48_idle.png</text>
+<rect x="264" y="203" width="13" height="10" rx="2" fill="#96d4ff"/>
+<text x="285" y="213" font-size="12" fill="#bccdd9">93 ms</text>
+<text x="36" y="235" font-size="14" fill="#d2e0e7">48_hit.png</text>
+<rect x="304" y="225" width="172" height="10" rx="2" fill="#96d4ff"/>
+<text x="484" y="235" font-size="12" fill="#bccdd9">1235 ms</text>
+<text x="36" y="257" font-size="14" fill="#d2e0e7">48_idle.png</text>
+<rect x="720" y="247" width="40" height="10" rx="2" fill="#96d4ff"/>
+<text x="768" y="257" font-size="12" fill="#bccdd9">289 ms</text>
+<text x="36" y="279" font-size="14" fill="#d2e0e7">48_hit.png</text>
+<rect x="720" y="269" width="40" height="10" rx="2" fill="#96d4ff"/>
+<text x="768" y="279" font-size="12" fill="#bccdd9">287 ms</text>
+<text x="36" y="301" font-size="14" fill="#d2e0e7">48_combat.png</text>
+<rect x="737" y="291" width="24" height="10" rx="2" fill="#96d4ff"/>
+<text x="769" y="301" font-size="12" fill="#bccdd9">169 ms</text>
+<path d="M 570 127 V 320" stroke="#ffce74" stroke-dasharray="4,3"/>
+<text x="577" y="323" font-size="14" fill="#ffce74">Play +2392 ms</text>
+<path d="M36 334 h982" stroke="#395767"/>
+<text x="36" y="364" font-size="19" font-weight="bold">49   Deep</text>
+<text x="1018" y="364" text-anchor="end" fill="#bbcbd5" font-size="14">Origin 114618 ms</text>
+<path d="M 237 378 v 197" stroke="#324a58"/><text x="237" y="364" font-size="13" text-anchor="middle" fill="#adc0cc">+0s</text>
+<path d="M 376 378 v 197" stroke="#324a58"/><text x="376" y="364" font-size="13" text-anchor="middle" fill="#adc0cc">+1s</text>
+<path d="M 515 378 v 197" stroke="#324a58"/><text x="515" y="364" font-size="13" text-anchor="middle" fill="#adc0cc">+2s</text>
+<path d="M 654 378 v 197" stroke="#324a58"/><text x="654" y="364" font-size="13" text-anchor="middle" fill="#adc0cc">+3s</text>
+<path d="M 793 378 v 197" stroke="#324a58"/><text x="793" y="364" font-size="13" text-anchor="middle" fill="#adc0cc">+4s</text>
+<path d="M 932 378 v 197" stroke="#324a58"/>
+<text x="36" y="398" font-size="14" fill="#d2e0e7">49_bgm.mp3</text>
+<rect x="237" y="388" width="43" height="10" rx="2" fill="#82e2bd"/>
+<text x="288" y="398" font-size="12" fill="#bccdd9">311 ms</text>
+<text x="36" y="420" font-size="14" fill="#d2e0e7">49_combat.png</text>
+<rect x="237" y="410" width="31" height="10" rx="2" fill="#96d4ff"/>
+<text x="276" y="420" font-size="12" fill="#bccdd9">220 ms</text>
+<text x="36" y="442" font-size="14" fill="#d2e0e7">49_idle.png</text>
+<rect x="237" y="432" width="12" height="10" rx="2" fill="#96d4ff"/>
+<text x="257" y="442" font-size="12" fill="#bccdd9">84 ms</text>
+<text x="36" y="464" font-size="14" fill="#d2e0e7">49_hit.png</text>
+<rect x="302" y="454" width="232" height="10" rx="2" fill="#96d4ff"/>
+<text x="542" y="464" font-size="12" fill="#bccdd9">1666 ms</text>
+<text x="36" y="486" font-size="14" fill="#d2e0e7">49_idle.png</text>
+<rect x="748" y="476" width="21" height="10" rx="2" fill="#96d4ff"/>
+<text x="777" y="486" font-size="12" fill="#bccdd9">156 ms</text>
+<text x="36" y="508" font-size="14" fill="#d2e0e7">49_hit.png</text>
+<rect x="748" y="498" width="24" height="10" rx="2" fill="#96d4ff"/>
+<text x="780" y="508" font-size="12" fill="#bccdd9">176 ms</text>
+<text x="36" y="530" font-size="14" fill="#d2e0e7">49_combat.png</text>
+<rect x="757" y="520" width="22" height="10" rx="2" fill="#96d4ff"/>
+<text x="787" y="530" font-size="12" fill="#bccdd9">157 ms</text>
+<path d="M 585 378 V 549" stroke="#ffce74" stroke-dasharray="4,3"/>
+<text x="592" y="552" font-size="14" fill="#ffce74">Play +2506 ms</text>
+<path d="M36 585 h982" stroke="#395767"/>
+<text x="36" y="615" font-size="19" font-weight="bold">50   Universal</text>
+<text x="1018" y="615" text-anchor="end" fill="#bbcbd5" font-size="14">Origin 154977 ms</text>
+<path d="M 237 629 v 197" stroke="#324a58"/><text x="237" y="615" font-size="13" text-anchor="middle" fill="#adc0cc">+0s</text>
+<path d="M 376 629 v 197" stroke="#324a58"/><text x="376" y="615" font-size="13" text-anchor="middle" fill="#adc0cc">+1s</text>
+<path d="M 515 629 v 197" stroke="#324a58"/><text x="515" y="615" font-size="13" text-anchor="middle" fill="#adc0cc">+2s</text>
+<path d="M 654 629 v 197" stroke="#324a58"/><text x="654" y="615" font-size="13" text-anchor="middle" fill="#adc0cc">+3s</text>
+<path d="M 793 629 v 197" stroke="#324a58"/><text x="793" y="615" font-size="13" text-anchor="middle" fill="#adc0cc">+4s</text>
+<path d="M 932 629 v 197" stroke="#324a58"/>
+<text x="36" y="649" font-size="14" fill="#d2e0e7">50_bgm.mp3</text>
+<rect x="237" y="639" width="13" height="10" rx="2" fill="#82e2bd"/>
+<text x="258" y="649" font-size="12" fill="#bccdd9">96 ms</text>
+<text x="36" y="671" font-size="14" fill="#d2e0e7">50_combat.png</text>
+<rect x="237" y="661" width="11" height="10" rx="2" fill="#96d4ff"/>
+<text x="256" y="671" font-size="12" fill="#bccdd9">82 ms</text>
+<text x="36" y="693" font-size="14" fill="#d2e0e7">50_idle.png</text>
+<rect x="237" y="683" width="10" height="10" rx="2" fill="#96d4ff"/>
+<text x="255" y="693" font-size="12" fill="#bccdd9">71 ms</text>
+<text x="36" y="715" font-size="14" fill="#d2e0e7">50_hit.png</text>
+<rect x="271" y="705" width="5" height="10" rx="2" fill="#96d4ff"/>
+<text x="284" y="715" font-size="12" fill="#bccdd9">35 ms</text>
+<text x="36" y="737" font-size="14" fill="#d2e0e7">50_idle.png</text>
+<rect x="662" y="727" width="23" height="10" rx="2" fill="#96d4ff"/>
+<text x="693" y="737" font-size="12" fill="#bccdd9">168 ms</text>
+<text x="36" y="759" font-size="14" fill="#d2e0e7">50_hit.png</text>
+<rect x="662" y="749" width="24" height="10" rx="2" fill="#96d4ff"/>
+<text x="694" y="759" font-size="12" fill="#bccdd9">173 ms</text>
+<text x="36" y="781" font-size="14" fill="#d2e0e7">50_combat.png</text>
+<rect x="672" y="771" width="19" height="10" rx="2" fill="#96d4ff"/>
+<text x="699" y="781" font-size="12" fill="#bccdd9">141 ms</text>
+<path d="M 585 629 V 800" stroke="#ffce74" stroke-dasharray="4,3"/>
+<text x="592" y="803" font-size="14" fill="#ffce74">Play +2501 ms</text>
+<path d="M36 836 h982" stroke="#395767"/>
+<text x="36" y="868" font-size="14" fill="#ccd8e0">One MP3 fetch and one loop per phase. Repeated PNG rows include display requests with HTTP caching disabled.</text>
+<text x="36" y="891" font-size="14" fill="#ccd8e0">The first 48 background is preloaded at region entry. The 48 music request starts at the panorama.</text></g></svg>

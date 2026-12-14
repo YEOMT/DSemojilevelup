@@ -360,7 +360,10 @@ function render(){
   if(import.meta.env.DEV&&location.hash==='#sandbox'){
     cleanup=renderSandbox(root,{onBack:()=>changeRoute('lobby'),presentationSample:(board,ids)=>{connect(board,ids[0],ids.slice(1));}});return;
   }
-  queueMicrotask(()=>musicDirector.sync(location.hash,controller?.getState(),controller));
+  queueMicrotask(()=>{
+    const current=controller?.getState();
+    musicDirector.sync(location.hash,current,controller,firstPreparation.current(controller,current));
+  });
   if(location.hash==='#game'&&state){
     if(state.status==='STAGE_INTRO'){
       const owner=controller,valid=()=>owner===controller&&location.hash==='#game'&&controller.getState().runId===state.runId&&controller.getState().revision===state.revision;
