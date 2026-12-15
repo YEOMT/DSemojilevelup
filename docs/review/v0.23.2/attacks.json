@@ -1,0 +1,3260 @@
+{
+  "method": "Playback instrumentation and real controller submissions in Playwright Chromium. Rounds and decks assigned except starting pair. The clock does not measure speaker latency or guarantee display refresh.",
+  "events": [
+    "event suffix",
+    "source",
+    "before",
+    "after",
+    "DOM write ms",
+    "audio request ms",
+    "oscillator count"
+  ],
+  "midSample": [
+    "left",
+    "top",
+    "width",
+    "height",
+    "progress"
+  ],
+  "sourceHash": "SHA-256 of LF-normalized presentation, scoreCrescendo, audio, scoreOverlay, scoreEffects and runeFX concatenated in capture-final-polish0232.mjs order",
+  "runs": [
+    {
+      "case": "small",
+      "build": "before",
+      "app": "0.23.1",
+      "contract": "0.14.0",
+      "commit": "fef51464dcef3f229d1603aa6185fb95da8ea702",
+      "sourceSHA256": "f4ad0139e9eafbcbbf0ee11ce87ab48393204b7b0858406ff1cfe474f6117e85",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "seed": "crescendo.1",
+      "battle": 1,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.01",
+      "result": {
+        "finalPower": 88,
+        "actualHpLoss": 77,
+        "enemyHpBefore": 77,
+        "enemyHpAfter": 0,
+        "overkill": 11,
+        "status": "REWARD",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.11",
+          "starter.26",
+          "starter.04",
+          "starter.21"
+        ],
+        "settlements": 1
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 1.3,
+        "play": 108.7,
+        "firstLockedFrame": 295.3,
+        "complete": 3159.4,
+        "planned": 2544,
+        "viewWork": 571.7,
+        "ready": 3262.9
+      },
+      "beat": 180,
+      "scoreCount": 6,
+      "runeCount": 0,
+      "numberExact": true,
+      "notes": 5,
+      "scoreGapMinMedianMax": [
+        183,
+        188,
+        190
+      ],
+      "maxAudioRequestLag": 26.8,
+      "runePlannedEndToWriteMs": [],
+      "tail": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          420
+        ],
+        [
+          "CHARGE",
+          300
+        ],
+        [
+          "LUNGE",
+          220
+        ],
+        [
+          "IMPACT",
+          24
+        ],
+        [
+          "RECOIL",
+          450
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 8,
+        "sourceCount": 2,
+        "visibleSourcesMax": 2,
+        "copiesMin": 2,
+        "firstY": 382,
+        "lastY": 295,
+        "midSample": [
+          622,
+          342,
+          80,
+          106,
+          0.6
+        ]
+      },
+      "lunge": {
+        "samples": 4,
+        "sourceCount": 2,
+        "visibleSourcesMax": 2,
+        "copiesMin": 2,
+        "firstY": 292,
+        "lastY": 193,
+        "midSample": [
+          653,
+          232,
+          60,
+          78,
+          0.5
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 4,
+      "maxLongTask": 93,
+      "frames": {
+        "count": 84,
+        "p95": 74.6,
+        "max": 137.6
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 4.56,
+        "peak": 0.4166
+      },
+      "events": [
+        [
+          "score.0",
+          "starter.07",
+          0,
+          15,
+          330.2,
+          357,
+          1
+        ],
+        [
+          "score.1",
+          "starter.18",
+          15,
+          25,
+          516.6,
+          529.8,
+          1
+        ],
+        [
+          "score.2",
+          "COMPLETE_SENTENCE",
+          25,
+          55,
+          699.3,
+          712.2,
+          1
+        ],
+        [
+          "score.3",
+          "FRAME.SV",
+          55,
+          71,
+          889.2,
+          907.1,
+          2
+        ],
+        [
+          "score.4",
+          "stage.01",
+          71,
+          88,
+          1077.1,
+          1090.5,
+          1
+        ],
+        [
+          "score.5",
+          "FINAL_POWER",
+          88,
+          88,
+          1264.7,
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "small",
+      "build": "after",
+      "app": "0.23.2",
+      "contract": "0.14.0",
+      "commit": "ef8eea27b4460ae827d4fd52934bd23641b6ba27",
+      "sourceSHA256": "7b495fd12d0855d5157c7990400528b6fe018bd8753ee0d25145f8ef25bebfcd",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "seed": "crescendo.1",
+      "battle": 1,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.01",
+      "result": {
+        "finalPower": 88,
+        "actualHpLoss": 77,
+        "enemyHpBefore": 77,
+        "enemyHpAfter": 0,
+        "overkill": 11,
+        "status": "REWARD",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.11",
+          "starter.26",
+          "starter.04",
+          "starter.21"
+        ],
+        "settlements": 1
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 0.9,
+        "play": 71.4,
+        "firstLockedFrame": 134.7,
+        "complete": 3886.8,
+        "planned": 3504,
+        "viewWork": 337.8,
+        "ready": 3987
+      },
+      "beat": 260,
+      "scoreCount": 6,
+      "runeCount": 0,
+      "numberExact": true,
+      "notes": 5,
+      "scoreGapMinMedianMax": [
+        258,
+        264,
+        274
+      ],
+      "maxAudioRequestLag": 13.2,
+      "runePlannedEndToWriteMs": [],
+      "tail": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          420
+        ],
+        [
+          "CHARGE",
+          600
+        ],
+        [
+          "LUNGE",
+          400
+        ],
+        [
+          "IMPACT",
+          24
+        ],
+        [
+          "RECOIL",
+          450
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 20,
+        "sourceCount": 2,
+        "visibleSourcesMax": 0,
+        "copiesMin": 2,
+        "firstY": 397,
+        "lastY": 295,
+        "midSample": [
+          620,
+          345,
+          80,
+          107,
+          0.5
+        ]
+      },
+      "lunge": {
+        "samples": 12,
+        "sourceCount": 2,
+        "visibleSourcesMax": 0,
+        "copiesMin": 2,
+        "firstY": 294,
+        "lastY": 175,
+        "midSample": [
+          654,
+          224,
+          59,
+          77,
+          0.5
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 2,
+      "maxLongTask": 91,
+      "frames": {
+        "count": 133,
+        "p95": 56.9,
+        "max": 124.4
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 5.28,
+        "peak": 0.4149
+      },
+      "events": [
+        [
+          "score.0",
+          "starter.07",
+          0,
+          15,
+          173.2,
+          185.6,
+          1
+        ],
+        [
+          "score.1",
+          "starter.18",
+          15,
+          25,
+          431.5,
+          442.6,
+          1
+        ],
+        [
+          "score.2",
+          "COMPLETE_SENTENCE",
+          25,
+          55,
+          705.1,
+          717.3,
+          1
+        ],
+        [
+          "score.3",
+          "FRAME.SV",
+          55,
+          71,
+          968.2,
+          980.8,
+          2
+        ],
+        [
+          "score.4",
+          "stage.01",
+          71,
+          88,
+          1232.8,
+          1246,
+          1
+        ],
+        [
+          "score.5",
+          "FINAL_POWER",
+          88,
+          88,
+          1496.6,
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "chain",
+      "build": "before",
+      "app": "0.23.1",
+      "contract": "0.14.0",
+      "commit": "fef51464dcef3f229d1603aa6185fb95da8ea702",
+      "sourceSHA256": "f4ad0139e9eafbcbbf0ee11ce87ab48393204b7b0858406ff1cfe474f6117e85",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "seed": "crescendo.1",
+      "battle": 31,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.07",
+      "result": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 1,
+        "play": 191.5,
+        "firstLockedFrame": 687.5,
+        "complete": 6780.5,
+        "planned": 5240,
+        "viewWork": 2080.5,
+        "ready": 6842.6
+      },
+      "beat": 180,
+      "scoreCount": 20,
+      "runeCount": 6,
+      "numberExact": true,
+      "notes": 19,
+      "scoreGapMinMedianMax": [
+        179,
+        188,
+        243
+      ],
+      "maxAudioRequestLag": 93.9,
+      "runePlannedEndToWriteMs": [
+        46.7,
+        37.5,
+        21.6,
+        42.1,
+        0.9,
+        5.3
+      ],
+      "tail": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          620
+        ],
+        [
+          "CHARGE",
+          380
+        ],
+        [
+          "LUNGE",
+          220
+        ],
+        [
+          "IMPACT",
+          70
+        ],
+        [
+          "RECOIL",
+          300
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 9,
+        "sourceCount": 9,
+        "visibleSourcesMax": 9,
+        "copiesMin": 9,
+        "firstY": 398,
+        "lastY": 295,
+        "midSample": [
+          492,
+          343,
+          73,
+          98,
+          0.6
+        ]
+      },
+      "lunge": {
+        "samples": 2,
+        "sourceCount": 9,
+        "visibleSourcesMax": 9,
+        "copiesMin": 9,
+        "firstY": 293,
+        "lastY": 195,
+        "midSample": [
+          647,
+          195,
+          49,
+          64,
+          0.7
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 16,
+      "maxLongTask": 145,
+      "frames": {
+        "count": 145,
+        "p95": 141.8,
+        "max": 210.5
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 8.16,
+        "peak": 0.4077
+      },
+      "events": [
+        [
+          "score.0",
+          "assigned.word.28.0",
+          0,
+          60,
+          731,
+          751.9,
+          3
+        ],
+        [
+          "score.1",
+          "assigned.word.28.1",
+          60,
+          105,
+          910.2,
+          933,
+          2
+        ],
+        [
+          "score.2",
+          "assigned.word.28.2",
+          105,
+          125,
+          1091.6,
+          1111.4,
+          1
+        ],
+        [
+          "score.3",
+          "assigned.word.28.3",
+          125,
+          145,
+          1282.8,
+          1302.5,
+          1
+        ],
+        [
+          "score.4",
+          "assigned.word.28.4",
+          145,
+          165,
+          1480.2,
+          1497.6,
+          1
+        ],
+        [
+          "score.5",
+          "assigned.word.28.5",
+          165,
+          180,
+          1660.4,
+          1678.6,
+          1
+        ],
+        [
+          "score.6",
+          "assigned.word.28.6",
+          180,
+          200,
+          1841.7,
+          1857.9,
+          1
+        ],
+        [
+          "score.7",
+          "assigned.word.28.7",
+          200,
+          210,
+          2022.7,
+          2042.4,
+          1
+        ],
+        [
+          "score.8",
+          "assigned.word.28.8",
+          210,
+          220,
+          2210.9,
+          2229.8,
+          1
+        ],
+        [
+          "score.9",
+          "COMPLETE_SENTENCE",
+          220,
+          250,
+          2398,
+          2415.5,
+          1
+        ],
+        [
+          "score.10",
+          "FRAME.SVO",
+          250,
+          450,
+          2579,
+          2602.1,
+          2
+        ],
+        [
+          "score.11",
+          "LINK.CLAUSE",
+          450,
+          720,
+          2763.5,
+          2795.9,
+          2
+        ],
+        [
+          "score.12",
+          "rune.svo",
+          720,
+          1584,
+          2988.3,
+          3046.1,
+          1
+        ],
+        [
+          "score.13",
+          "rune.polished",
+          1584,
+          1592,
+          3231.2,
+          3293.1,
+          1
+        ],
+        [
+          "score.14",
+          "rune.polished",
+          1592,
+          1600,
+          3456.6,
+          3522.5,
+          1
+        ],
+        [
+          "score.15",
+          "rune.polished",
+          1600,
+          1608,
+          3694.2,
+          3788.1,
+          1
+        ],
+        [
+          "score.16",
+          "rune.polished",
+          1608,
+          1616,
+          3919.6,
+          3996.3,
+          1
+        ],
+        [
+          "score.17",
+          "rune.polished",
+          1616,
+          1624,
+          4127.6,
+          4183.1,
+          1
+        ],
+        [
+          "score.18",
+          "NORMAL_RESISTANCE",
+          1624,
+          1136,
+          4309.2,
+          4349.6,
+          1
+        ],
+        [
+          "score.19",
+          "FINAL_POWER",
+          1136,
+          1136,
+          4523,
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "chain",
+      "build": "after",
+      "app": "0.23.2",
+      "contract": "0.14.0",
+      "commit": "ef8eea27b4460ae827d4fd52934bd23641b6ba27",
+      "sourceSHA256": "7b495fd12d0855d5157c7990400528b6fe018bd8753ee0d25145f8ef25bebfcd",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "seed": "crescendo.1",
+      "battle": 31,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.07",
+      "result": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 1.1,
+        "play": 172.4,
+        "firstLockedFrame": 315.8,
+        "complete": 8152.3,
+        "planned": 7320,
+        "viewWork": 1719.2,
+        "ready": 8213.2
+      },
+      "beat": 260,
+      "scoreCount": 20,
+      "runeCount": 6,
+      "numberExact": true,
+      "notes": 19,
+      "scoreGapMinMedianMax": [
+        260,
+        265,
+        298
+      ],
+      "maxAudioRequestLag": 97.4,
+      "runePlannedEndToWriteMs": [
+        34.9,
+        2.8,
+        8.8,
+        11.1,
+        13.7,
+        1
+      ],
+      "tail": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          620
+        ],
+        [
+          "CHARGE",
+          680
+        ],
+        [
+          "LUNGE",
+          400
+        ],
+        [
+          "IMPACT",
+          70
+        ],
+        [
+          "RECOIL",
+          300
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 20,
+        "sourceCount": 9,
+        "visibleSourcesMax": 0,
+        "copiesMin": 9,
+        "firstY": 398,
+        "lastY": 295,
+        "midSample": [
+          461,
+          354,
+          75,
+          100,
+          0.5
+        ]
+      },
+      "lunge": {
+        "samples": 9,
+        "sourceCount": 9,
+        "visibleSourcesMax": 0,
+        "copiesMin": 9,
+        "firstY": 293,
+        "lastY": 193,
+        "midSample": [
+          644,
+          226,
+          54,
+          71,
+          0.5
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 19,
+      "maxLongTask": 153,
+      "frames": {
+        "count": 214,
+        "p95": 106.3,
+        "max": 244.4
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 9.54,
+        "peak": 0.3897
+      },
+      "events": [
+        [
+          "score.0",
+          "assigned.word.28.0",
+          0,
+          60,
+          352.5,
+          375.6,
+          3
+        ],
+        [
+          "score.1",
+          "assigned.word.28.1",
+          60,
+          105,
+          613.2,
+          635,
+          2
+        ],
+        [
+          "score.2",
+          "assigned.word.28.2",
+          105,
+          125,
+          876,
+          899.3,
+          1
+        ],
+        [
+          "score.3",
+          "assigned.word.28.3",
+          125,
+          145,
+          1152.4,
+          1171.2,
+          1
+        ],
+        [
+          "score.4",
+          "assigned.word.28.4",
+          145,
+          165,
+          1419.3,
+          1436.1,
+          1
+        ],
+        [
+          "score.5",
+          "assigned.word.28.5",
+          165,
+          180,
+          1679.1,
+          1698.1,
+          1
+        ],
+        [
+          "score.6",
+          "assigned.word.28.6",
+          180,
+          200,
+          1939.7,
+          1959,
+          1
+        ],
+        [
+          "score.7",
+          "assigned.word.28.7",
+          200,
+          210,
+          2203.4,
+          2221,
+          1
+        ],
+        [
+          "score.8",
+          "assigned.word.28.8",
+          210,
+          220,
+          2469.7,
+          2487,
+          1
+        ],
+        [
+          "score.9",
+          "COMPLETE_SENTENCE",
+          220,
+          250,
+          2730.6,
+          2748.4,
+          1
+        ],
+        [
+          "score.10",
+          "FRAME.SVO",
+          250,
+          450,
+          2995.6,
+          3027.5,
+          2
+        ],
+        [
+          "score.11",
+          "LINK.CLAUSE",
+          450,
+          720,
+          3258.6,
+          3281.6,
+          2
+        ],
+        [
+          "score.12",
+          "rune.svo",
+          720,
+          1584,
+          3551.6,
+          3595.4,
+          1
+        ],
+        [
+          "score.13",
+          "rune.polished",
+          1584,
+          1592,
+          3813.1,
+          3875.2,
+          1
+        ],
+        [
+          "score.14",
+          "rune.polished",
+          1592,
+          1600,
+          4081.4,
+          4178.8,
+          1
+        ],
+        [
+          "score.15",
+          "rune.polished",
+          1600,
+          1608,
+          4349.6,
+          4425.9,
+          1
+        ],
+        [
+          "score.16",
+          "rune.polished",
+          1608,
+          1616,
+          4622,
+          4704.6,
+          1
+        ],
+        [
+          "score.17",
+          "rune.polished",
+          1616,
+          1624,
+          4881.7,
+          4965.1,
+          1
+        ],
+        [
+          "score.18",
+          "NORMAL_RESISTANCE",
+          1624,
+          1136,
+          5179.3,
+          5207.1,
+          1
+        ],
+        [
+          "score.19",
+          "FINAL_POWER",
+          1136,
+          1136,
+          5443.8,
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "long",
+      "build": "before",
+      "app": "0.23.1",
+      "contract": "0.14.0",
+      "commit": "fef51464dcef3f229d1603aa6185fb95da8ea702",
+      "sourceSHA256": "f4ad0139e9eafbcbbf0ee11ce87ab48393204b7b0858406ff1cfe474f6117e85",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "seed": "crescendo.1",
+      "battle": 1,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.01",
+      "result": {
+        "finalPower": 51065,
+        "actualHpLoss": 77,
+        "enemyHpBefore": 77,
+        "enemyHpAfter": 0,
+        "overkill": 50988,
+        "status": "REWARD",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [],
+        "settlements": 1
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 0.8,
+        "play": 294.3,
+        "firstLockedFrame": 1462.3,
+        "complete": 16457.7,
+        "planned": 11890,
+        "viewWork": 7227.4,
+        "ready": 16548.8
+      },
+      "beat": 180,
+      "scoreCount": 55,
+      "runeCount": 26,
+      "numberExact": true,
+      "notes": 54,
+      "scoreGapMinMedianMax": [
+        180,
+        203.5,
+        308
+      ],
+      "maxAudioRequestLag": 150.8,
+      "runePlannedEndToWriteMs": [
+        40.1,
+        19.3,
+        25.3,
+        13,
+        37.8,
+        13.1,
+        3.8,
+        30.2,
+        13.6,
+        61.1,
+        12.6,
+        2.1,
+        29.6,
+        12.1,
+        6.7,
+        1.9,
+        35,
+        5.5,
+        4.3,
+        9.8,
+        4.2,
+        34,
+        12,
+        6.2,
+        3.7,
+        10.4
+      ],
+      "tail": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          700
+        ],
+        [
+          "CHARGE",
+          460
+        ],
+        [
+          "LUNGE",
+          220
+        ],
+        [
+          "IMPACT",
+          110
+        ],
+        [
+          "RECOIL",
+          450
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 6,
+        "sourceCount": 24,
+        "visibleSourcesMax": 24,
+        "copiesMin": 24,
+        "firstY": 349,
+        "lastY": 250,
+        "midSample": [
+          517,
+          280,
+          61,
+          82,
+          0.7
+        ]
+      },
+      "lunge": {
+        "samples": 1,
+        "sourceCount": 24,
+        "visibleSourcesMax": 24,
+        "copiesMin": 24,
+        "firstY": 248,
+        "lastY": 248,
+        "midSample": [
+          620,
+          248,
+          57,
+          75,
+          0
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 78,
+      "maxLongTask": 358,
+      "frames": {
+        "count": 208,
+        "p95": 206.9,
+        "max": 487.7
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 17.88,
+        "peak": 0.4334
+      },
+      "events": [
+        [
+          "score.0",
+          "assigned.word.28.0",
+          0,
+          60,
+          1530.5,
+          1564.5,
+          3
+        ],
+        [
+          "score.1",
+          "assigned.word.28.1",
+          60,
+          120,
+          1710.2,
+          1746.9,
+          3
+        ],
+        [
+          "score.2",
+          "assigned.word.28.2",
+          120,
+          180,
+          1892.2,
+          1919.4,
+          3
+        ],
+        [
+          "score.3",
+          "assigned.word.28.3",
+          180,
+          235,
+          2085.8,
+          2111,
+          3
+        ],
+        [
+          "score.4",
+          "assigned.word.28.4",
+          235,
+          290,
+          2275.8,
+          2321.6,
+          3
+        ],
+        [
+          "score.5",
+          "assigned.word.28.5",
+          290,
+          345,
+          2457.2,
+          2489.5,
+          3
+        ],
+        [
+          "score.6",
+          "assigned.word.28.6",
+          345,
+          405,
+          2649.2,
+          2680.4,
+          3
+        ],
+        [
+          "score.7",
+          "assigned.word.28.7",
+          405,
+          465,
+          2835.9,
+          2862.7,
+          3
+        ],
+        [
+          "score.8",
+          "assigned.word.28.8",
+          465,
+          525,
+          3015.7,
+          3044.6,
+          3
+        ],
+        [
+          "score.9",
+          "assigned.word.28.9",
+          525,
+          580,
+          3203.4,
+          3232.5,
+          3
+        ],
+        [
+          "score.10",
+          "assigned.word.28.10",
+          580,
+          635,
+          3386.3,
+          3417.9,
+          3
+        ],
+        [
+          "score.11",
+          "assigned.word.28.11",
+          635,
+          690,
+          3589,
+          3624.2,
+          3
+        ],
+        [
+          "score.12",
+          "assigned.word.28.12",
+          690,
+          745,
+          3779.1,
+          3806.8,
+          3
+        ],
+        [
+          "score.13",
+          "assigned.word.28.13",
+          745,
+          805,
+          3964.1,
+          3991.3,
+          3
+        ],
+        [
+          "score.14",
+          "assigned.word.28.14",
+          805,
+          860,
+          4149.6,
+          4177.3,
+          3
+        ],
+        [
+          "score.15",
+          "assigned.word.28.15",
+          860,
+          915,
+          4330.5,
+          4356.7,
+          3
+        ],
+        [
+          "score.16",
+          "assigned.word.28.16",
+          915,
+          970,
+          4520.1,
+          4548.3,
+          3
+        ],
+        [
+          "score.17",
+          "assigned.word.28.17",
+          970,
+          1025,
+          4707.7,
+          4739.7,
+          3
+        ],
+        [
+          "score.18",
+          "assigned.word.28.18",
+          1025,
+          1080,
+          4911.3,
+          4942.6,
+          3
+        ],
+        [
+          "score.19",
+          "assigned.word.28.19",
+          1080,
+          1140,
+          5092.4,
+          5120.9,
+          3
+        ],
+        [
+          "score.20",
+          "assigned.word.28.20",
+          1140,
+          1195,
+          5314.6,
+          5344.3,
+          3
+        ],
+        [
+          "score.21",
+          "assigned.word.28.21",
+          1195,
+          1250,
+          5517.9,
+          5548.2,
+          3
+        ],
+        [
+          "score.22",
+          "assigned.word.28.22",
+          1250,
+          1305,
+          5701.6,
+          5730.2,
+          3
+        ],
+        [
+          "score.23",
+          "assigned.word.28.23",
+          1305,
+          1360,
+          5926.9,
+          5956.6,
+          3
+        ],
+        [
+          "score.24",
+          "COMPLETE_SENTENCE",
+          1360,
+          1390,
+          6151.5,
+          6210.9,
+          1
+        ],
+        [
+          "score.25",
+          "FRAME.SVOO",
+          1390,
+          3058,
+          6334.1,
+          6390.1,
+          2
+        ],
+        [
+          "score.26",
+          "LINK.CLAUSE",
+          3058,
+          4892,
+          6515.8,
+          6558.6,
+          2
+        ],
+        [
+          "score.27",
+          "MODIFIER.ADJECTIVE",
+          4892,
+          4897,
+          6707.1,
+          6743.2,
+          1
+        ],
+        [
+          "score.28",
+          "rune.svoo",
+          4897,
+          15670,
+          6969.1,
+          7031.7,
+          2
+        ],
+        [
+          "score.29",
+          "rune.polished",
+          15670,
+          15682,
+          7195,
+          7282.9,
+          1
+        ],
+        [
+          "score.30",
+          "rune.polished",
+          15682,
+          15694,
+          7447.7,
+          7525.7,
+          1
+        ],
+        [
+          "score.31",
+          "rune.polished",
+          15694,
+          15706,
+          7676.8,
+          7753,
+          1
+        ],
+        [
+          "score.32",
+          "rune.polished",
+          15706,
+          15718,
+          7929.9,
+          8008.4,
+          1
+        ],
+        [
+          "score.33",
+          "rune.polished",
+          15718,
+          15730,
+          8160.2,
+          8234.3,
+          1
+        ],
+        [
+          "score.34",
+          "rune.polished",
+          15730,
+          15742,
+          8374.5,
+          8448.8,
+          1
+        ],
+        [
+          "score.35",
+          "rune.polished",
+          15742,
+          15754,
+          8619,
+          8702.4,
+          1
+        ],
+        [
+          "score.36",
+          "rune.polished",
+          15754,
+          15766,
+          8860.3,
+          8945.9,
+          1
+        ],
+        [
+          "score.37",
+          "rune.polished",
+          15766,
+          15778,
+          9167.9,
+          9311.4,
+          1
+        ],
+        [
+          "score.38",
+          "rune.polished",
+          15778,
+          15790,
+          9472.5,
+          9623.3,
+          1
+        ],
+        [
+          "score.39",
+          "rune.polished",
+          15790,
+          15802,
+          9749.6,
+          9864.4,
+          1
+        ],
+        [
+          "score.40",
+          "rune.polished",
+          15802,
+          15814,
+          10045,
+          10160.8,
+          1
+        ],
+        [
+          "score.41",
+          "rune.polished",
+          15814,
+          15826,
+          10325.4,
+          10412.7,
+          1
+        ],
+        [
+          "score.42",
+          "rune.polished",
+          15826,
+          15838,
+          10539.2,
+          10621.7,
+          1
+        ],
+        [
+          "score.43",
+          "rune.polished",
+          15838,
+          15850,
+          10770.2,
+          10850.8,
+          1
+        ],
+        [
+          "score.44",
+          "rune.polished",
+          15850,
+          15862,
+          11033.2,
+          11110.4,
+          1
+        ],
+        [
+          "score.45",
+          "rune.polished",
+          15862,
+          15874,
+          11232.6,
+          11309.2,
+          1
+        ],
+        [
+          "score.46",
+          "rune.polished",
+          15874,
+          15886,
+          11455,
+          11525.4,
+          1
+        ],
+        [
+          "score.47",
+          "rune.polished",
+          15886,
+          15898,
+          11676.2,
+          11757.5,
+          1
+        ],
+        [
+          "score.48",
+          "rune.polished",
+          15898,
+          15910,
+          11878,
+          11956.7,
+          1
+        ],
+        [
+          "score.49",
+          "rune.polished",
+          15910,
+          15922,
+          12132.3,
+          12206.6,
+          1
+        ],
+        [
+          "score.50",
+          "rune.polished",
+          15922,
+          15934,
+          12360.2,
+          12439.3,
+          1
+        ],
+        [
+          "score.51",
+          "rune.polished",
+          15934,
+          15946,
+          12561.2,
+          12661.4,
+          1
+        ],
+        [
+          "score.52",
+          "rune.polished",
+          15946,
+          15958,
+          12807.4,
+          12886.5,
+          1
+        ],
+        [
+          "score.53",
+          "rune.longSentence",
+          15958,
+          51065,
+          13046.8,
+          13139,
+          3
+        ],
+        [
+          "score.54",
+          "FINAL_POWER",
+          51065,
+          51065,
+          13236.5,
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "long",
+      "build": "after",
+      "app": "0.23.2",
+      "contract": "0.14.0",
+      "commit": "ef8eea27b4460ae827d4fd52934bd23641b6ba27",
+      "sourceSHA256": "7b495fd12d0855d5157c7990400528b6fe018bd8753ee0d25145f8ef25bebfcd",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "seed": "crescendo.1",
+      "battle": 1,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.01",
+      "result": {
+        "finalPower": 51065,
+        "actualHpLoss": 77,
+        "enemyHpBefore": 77,
+        "enemyHpAfter": 0,
+        "overkill": 50988,
+        "status": "REWARD",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [],
+        "settlements": 1
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 1.5,
+        "play": 287.4,
+        "firstLockedFrame": 561.9,
+        "complete": 18706,
+        "planned": 16760,
+        "viewWork": 6312.4,
+        "ready": 18794
+      },
+      "beat": 260,
+      "scoreCount": 55,
+      "runeCount": 26,
+      "numberExact": true,
+      "notes": 54,
+      "scoreGapMinMedianMax": [
+        259,
+        266,
+        315
+      ],
+      "maxAudioRequestLag": 174,
+      "runePlannedEndToWriteMs": [
+        54,
+        5,
+        21.2,
+        7.5,
+        4,
+        5.7,
+        7.2,
+        5.2,
+        4,
+        2.1,
+        4.7,
+        10.6,
+        8.2,
+        21.2,
+        34.1,
+        18.1,
+        4.2,
+        1.8,
+        18.4,
+        13.8,
+        41.5,
+        9.4,
+        5.8,
+        6.7,
+        0.8,
+        5.1
+      ],
+      "tail": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          700
+        ],
+        [
+          "CHARGE",
+          750
+        ],
+        [
+          "LUNGE",
+          400
+        ],
+        [
+          "IMPACT",
+          110
+        ],
+        [
+          "RECOIL",
+          450
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 15,
+        "sourceCount": 24,
+        "visibleSourcesMax": 0,
+        "copiesMin": 24,
+        "firstY": 355,
+        "lastY": 249,
+        "midSample": [
+          436,
+          304,
+          64,
+          87,
+          0.5
+        ]
+      },
+      "lunge": {
+        "samples": 5,
+        "sourceCount": 24,
+        "visibleSourcesMax": 0,
+        "copiesMin": 24,
+        "firstY": 248,
+        "lastY": 175,
+        "midSample": [
+          631,
+          211,
+          49,
+          64,
+          0.4
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 75,
+      "maxLongTask": 224,
+      "frames": {
+        "count": 309,
+        "p95": 209.5,
+        "max": 301.5
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 20.1,
+        "peak": 0.4403
+      },
+      "events": [
+        [
+          "score.0",
+          "assigned.word.28.0",
+          0,
+          60,
+          624,
+          661.9,
+          3
+        ],
+        [
+          "score.1",
+          "assigned.word.28.1",
+          60,
+          120,
+          883,
+          909.7,
+          3
+        ],
+        [
+          "score.2",
+          "assigned.word.28.2",
+          120,
+          180,
+          1150.5,
+          1176.2,
+          3
+        ],
+        [
+          "score.3",
+          "assigned.word.28.3",
+          180,
+          235,
+          1413.8,
+          1435.8,
+          3
+        ],
+        [
+          "score.4",
+          "assigned.word.28.4",
+          235,
+          290,
+          1679,
+          1704.7,
+          3
+        ],
+        [
+          "score.5",
+          "assigned.word.28.5",
+          290,
+          345,
+          1943.5,
+          1972,
+          3
+        ],
+        [
+          "score.6",
+          "assigned.word.28.6",
+          345,
+          405,
+          2213.8,
+          2240.9,
+          3
+        ],
+        [
+          "score.7",
+          "assigned.word.28.7",
+          405,
+          465,
+          2501.3,
+          2532.8,
+          3
+        ],
+        [
+          "score.8",
+          "assigned.word.28.8",
+          465,
+          525,
+          2763.5,
+          2785.8,
+          3
+        ],
+        [
+          "score.9",
+          "assigned.word.28.9",
+          525,
+          580,
+          3026.8,
+          3055.3,
+          3
+        ],
+        [
+          "score.10",
+          "assigned.word.28.10",
+          580,
+          635,
+          3291.8,
+          3320.8,
+          3
+        ],
+        [
+          "score.11",
+          "assigned.word.28.11",
+          635,
+          690,
+          3557,
+          3582.9,
+          3
+        ],
+        [
+          "score.12",
+          "assigned.word.28.12",
+          690,
+          745,
+          3821.6,
+          3849.5,
+          3
+        ],
+        [
+          "score.13",
+          "assigned.word.28.13",
+          745,
+          805,
+          4085.8,
+          4120.6,
+          3
+        ],
+        [
+          "score.14",
+          "assigned.word.28.14",
+          805,
+          860,
+          4351.9,
+          4378.8,
+          3
+        ],
+        [
+          "score.15",
+          "assigned.word.28.15",
+          860,
+          915,
+          4611.9,
+          4636.4,
+          3
+        ],
+        [
+          "score.16",
+          "assigned.word.28.16",
+          915,
+          970,
+          4875.7,
+          4897.4,
+          3
+        ],
+        [
+          "score.17",
+          "assigned.word.28.17",
+          970,
+          1025,
+          5145.8,
+          5175.2,
+          3
+        ],
+        [
+          "score.18",
+          "assigned.word.28.18",
+          1025,
+          1080,
+          5405.3,
+          5433.4,
+          3
+        ],
+        [
+          "score.19",
+          "assigned.word.28.19",
+          1080,
+          1140,
+          5667.5,
+          5699.9,
+          3
+        ],
+        [
+          "score.20",
+          "assigned.word.28.20",
+          1140,
+          1195,
+          5973.4,
+          6013.7,
+          3
+        ],
+        [
+          "score.21",
+          "assigned.word.28.21",
+          1195,
+          1250,
+          6237.7,
+          6261.5,
+          3
+        ],
+        [
+          "score.22",
+          "assigned.word.28.22",
+          1250,
+          1305,
+          6501.9,
+          6529.5,
+          3
+        ],
+        [
+          "score.23",
+          "assigned.word.28.23",
+          1305,
+          1360,
+          6767.8,
+          6795.2,
+          3
+        ],
+        [
+          "score.24",
+          "COMPLETE_SENTENCE",
+          1360,
+          1390,
+          7033.6,
+          7067.7,
+          1
+        ],
+        [
+          "score.25",
+          "FRAME.SVOO",
+          1390,
+          3058,
+          7322.2,
+          7396.4,
+          2
+        ],
+        [
+          "score.26",
+          "LINK.CLAUSE",
+          3058,
+          4892,
+          7588,
+          7633.7,
+          2
+        ],
+        [
+          "score.27",
+          "MODIFIER.ADJECTIVE",
+          4892,
+          4897,
+          7884,
+          7917.9,
+          1
+        ],
+        [
+          "score.28",
+          "rune.svoo",
+          4897,
+          15670,
+          8196.6,
+          8263.3,
+          2
+        ],
+        [
+          "score.29",
+          "rune.polished",
+          15670,
+          15682,
+          8460.3,
+          8634.3,
+          1
+        ],
+        [
+          "score.30",
+          "rune.polished",
+          15682,
+          15694,
+          8775.6,
+          8859.2,
+          1
+        ],
+        [
+          "score.31",
+          "rune.polished",
+          15694,
+          15706,
+          9042.2,
+          9119.4,
+          1
+        ],
+        [
+          "score.32",
+          "rune.polished",
+          15706,
+          15718,
+          9305.6,
+          9384.9,
+          1
+        ],
+        [
+          "score.33",
+          "rune.polished",
+          15718,
+          15730,
+          9570.5,
+          9648,
+          1
+        ],
+        [
+          "score.34",
+          "rune.polished",
+          15730,
+          15742,
+          9836.4,
+          9917.9,
+          1
+        ],
+        [
+          "score.35",
+          "rune.polished",
+          15742,
+          15754,
+          10100.9,
+          10182.5,
+          1
+        ],
+        [
+          "score.36",
+          "rune.polished",
+          15754,
+          15766,
+          10364.1,
+          10444.7,
+          1
+        ],
+        [
+          "score.37",
+          "rune.polished",
+          15766,
+          15778,
+          10625.5,
+          10701.1,
+          1
+        ],
+        [
+          "score.38",
+          "rune.polished",
+          15778,
+          15790,
+          10889.4,
+          10981.9,
+          1
+        ],
+        [
+          "score.39",
+          "rune.polished",
+          15790,
+          15802,
+          11159.1,
+          11239.9,
+          1
+        ],
+        [
+          "score.40",
+          "rune.polished",
+          15802,
+          15814,
+          11426.6,
+          11508.2,
+          1
+        ],
+        [
+          "score.41",
+          "rune.polished",
+          15814,
+          15826,
+          11707.1,
+          11825.5,
+          1
+        ],
+        [
+          "score.42",
+          "rune.polished",
+          15826,
+          15838,
+          11998.2,
+          12106.1,
+          1
+        ],
+        [
+          "score.43",
+          "rune.polished",
+          15838,
+          15850,
+          12275.5,
+          12382.4,
+          1
+        ],
+        [
+          "score.44",
+          "rune.polished",
+          15850,
+          15862,
+          12542.2,
+          12664.6,
+          1
+        ],
+        [
+          "score.45",
+          "rune.polished",
+          15862,
+          15874,
+          12801.7,
+          12904.1,
+          1
+        ],
+        [
+          "score.46",
+          "rune.polished",
+          15874,
+          15886,
+          13079.2,
+          13196.5,
+          1
+        ],
+        [
+          "score.47",
+          "rune.polished",
+          15886,
+          15898,
+          13352.3,
+          13453.5,
+          1
+        ],
+        [
+          "score.48",
+          "rune.polished",
+          15898,
+          15910,
+          13652.9,
+          13730.9,
+          1
+        ],
+        [
+          "score.49",
+          "rune.polished",
+          15910,
+          15922,
+          13921.5,
+          14002.2,
+          1
+        ],
+        [
+          "score.50",
+          "rune.polished",
+          15922,
+          15934,
+          14186.4,
+          14286.6,
+          1
+        ],
+        [
+          "score.51",
+          "rune.polished",
+          15934,
+          15946,
+          14452.3,
+          14546.3,
+          1
+        ],
+        [
+          "score.52",
+          "rune.polished",
+          15946,
+          15958,
+          14712.3,
+          14827.3,
+          1
+        ],
+        [
+          "score.53",
+          "rune.longSentence",
+          15958,
+          51065,
+          14982.5,
+          15109.2,
+          3
+        ],
+        [
+          "score.54",
+          "FINAL_POWER",
+          51065,
+          51065,
+          15269.4,
+          null,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "mobile",
+      "build": "before",
+      "app": "0.23.1",
+      "contract": "0.14.0",
+      "commit": "fef51464dcef3f229d1603aa6185fb95da8ea702",
+      "sourceSHA256": "f4ad0139e9eafbcbbf0ee11ce87ab48393204b7b0858406ff1cfe474f6117e85",
+      "viewport": {
+        "width": 844,
+        "height": 310
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "seed": "crescendo.1",
+      "battle": 1,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.01",
+      "result": {
+        "finalPower": 51065,
+        "actualHpLoss": 77,
+        "enemyHpBefore": 77,
+        "enemyHpAfter": 0,
+        "overkill": 50988,
+        "status": "REWARD",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [],
+        "settlements": 1
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 0.6,
+        "play": 281.9,
+        "firstLockedFrame": 1576.9,
+        "complete": 17400,
+        "planned": 11890,
+        "viewWork": 8165.9,
+        "ready": 17500
+      },
+      "beat": 180,
+      "scoreCount": 55,
+      "runeCount": 26,
+      "numberExact": true,
+      "notes": 54,
+      "scoreGapMinMedianMax": [
+        178,
+        227.5,
+        292
+      ],
+      "maxAudioRequestLag": 110.5,
+      "runePlannedEndToWriteMs": [
+        58.6,
+        39.3,
+        2.7,
+        6.9,
+        1.6,
+        17.3,
+        1,
+        6.7,
+        5.9,
+        9.6,
+        4.1,
+        9.4,
+        6.7,
+        10.2,
+        2.8,
+        27,
+        26.7,
+        0.2,
+        28.4,
+        24.7,
+        20.2,
+        4.9,
+        19.8,
+        8.4,
+        8.4,
+        12.1
+      ],
+      "tail": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          700
+        ],
+        [
+          "CHARGE",
+          460
+        ],
+        [
+          "LUNGE",
+          220
+        ],
+        [
+          "IMPACT",
+          110
+        ],
+        [
+          "RECOIL",
+          450
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 3,
+        "sourceCount": 24,
+        "visibleSourcesMax": 24,
+        "copiesMin": 24,
+        "firstY": 103,
+        "lastY": 38,
+        "midSample": [
+          333,
+          40,
+          58,
+          53,
+          0.9
+        ]
+      },
+      "lunge": {
+        "samples": 1,
+        "sourceCount": 24,
+        "visibleSourcesMax": 24,
+        "copiesMin": 24,
+        "firstY": 32,
+        "lastY": 32,
+        "midSample": [
+          368,
+          32,
+          56,
+          51,
+          0
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 75,
+      "maxLongTask": 430,
+      "frames": {
+        "count": 266,
+        "p95": 227.8,
+        "max": 525.4
+      }
+    },
+    {
+      "case": "mobile",
+      "build": "after",
+      "app": "0.23.2",
+      "contract": "0.14.0",
+      "commit": "ef8eea27b4460ae827d4fd52934bd23641b6ba27",
+      "sourceSHA256": "7b495fd12d0855d5157c7990400528b6fe018bd8753ee0d25145f8ef25bebfcd",
+      "viewport": {
+        "width": 844,
+        "height": 310
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "seed": "crescendo.1",
+      "battle": 1,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.01",
+      "result": {
+        "finalPower": 51065,
+        "actualHpLoss": 77,
+        "enemyHpBefore": 77,
+        "enemyHpAfter": 0,
+        "overkill": 50988,
+        "status": "REWARD",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [],
+        "settlements": 1
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 0.9,
+        "play": 233.8,
+        "firstLockedFrame": 465.2,
+        "complete": 18419.5,
+        "planned": 16760,
+        "viewWork": 5722.1,
+        "ready": 18509.4
+      },
+      "beat": 260,
+      "scoreCount": 55,
+      "runeCount": 26,
+      "numberExact": true,
+      "notes": 54,
+      "scoreGapMinMedianMax": [
+        260,
+        266,
+        300
+      ],
+      "maxAudioRequestLag": 101.8,
+      "runePlannedEndToWriteMs": [
+        15,
+        7.6,
+        13.6,
+        5.3,
+        11.6,
+        7.7,
+        6.7,
+        6.9,
+        25.7,
+        14.9,
+        27,
+        1.3,
+        2.9,
+        26.7,
+        1.3,
+        6.2,
+        29.7,
+        5.7,
+        9.4,
+        1.2,
+        2.8,
+        21.6,
+        5,
+        41,
+        8.8,
+        19.5
+      ],
+      "tail": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          700
+        ],
+        [
+          "CHARGE",
+          750
+        ],
+        [
+          "LUNGE",
+          400
+        ],
+        [
+          "IMPACT",
+          110
+        ],
+        [
+          "RECOIL",
+          450
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 33,
+        "sourceCount": 24,
+        "visibleSourcesMax": 0,
+        "copiesMin": 24,
+        "firstY": 105,
+        "lastY": 32,
+        "midSample": [
+          208,
+          70,
+          64,
+          58,
+          0.5
+        ]
+      },
+      "lunge": {
+        "samples": 14,
+        "sourceCount": 24,
+        "visibleSourcesMax": 0,
+        "copiesMin": 24,
+        "firstY": 32,
+        "lastY": 59,
+        "midSample": [
+          375,
+          45,
+          46,
+          42,
+          0.5
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 65,
+      "maxLongTask": 199,
+      "frames": {
+        "count": 569,
+        "p95": 149.6,
+        "max": 261.6
+      }
+    },
+    {
+      "case": "fast",
+      "build": "before",
+      "app": "0.23.1",
+      "contract": "0.14.0",
+      "commit": "fef51464dcef3f229d1603aa6185fb95da8ea702",
+      "sourceSHA256": "f4ad0139e9eafbcbbf0ee11ce87ab48393204b7b0858406ff1cfe474f6117e85",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1.5,
+      "seed": "crescendo.1",
+      "battle": 31,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.07",
+      "result": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 0.9,
+        "play": 154.6,
+        "firstLockedFrame": 590.8,
+        "complete": 4967.5,
+        "planned": 3493,
+        "viewWork": 1762.8,
+        "ready": 5025.1
+      },
+      "beat": 120,
+      "scoreCount": 20,
+      "runeCount": 6,
+      "numberExact": true,
+      "notes": 19,
+      "scoreGapMinMedianMax": [
+        120,
+        144,
+        217
+      ],
+      "maxAudioRequestLag": 54.8,
+      "runePlannedEndToWriteMs": [
+        4.2,
+        14.2,
+        8.4,
+        72.6,
+        22.9,
+        5.4
+      ],
+      "tail": [
+        [
+          "LOCK",
+          33
+        ],
+        [
+          "POWER",
+          413
+        ],
+        [
+          "CHARGE",
+          253
+        ],
+        [
+          "LUNGE",
+          147
+        ],
+        [
+          "IMPACT",
+          47
+        ],
+        [
+          "RECOIL",
+          200
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 8,
+        "sourceCount": 9,
+        "visibleSourcesMax": 9,
+        "copiesMin": 9,
+        "firstY": 395,
+        "lastY": 295,
+        "midSample": [
+          518,
+          335,
+          72,
+          96,
+          0.6
+        ]
+      },
+      "lunge": {
+        "samples": 1,
+        "sourceCount": 9,
+        "visibleSourcesMax": 9,
+        "copiesMin": 9,
+        "firstY": 285,
+        "lastY": 285,
+        "midSample": [
+          639,
+          285,
+          64,
+          84,
+          0.1
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 13,
+      "maxLongTask": 125,
+      "frames": {
+        "count": 125,
+        "p95": 127.9,
+        "max": 174.8
+      }
+    },
+    {
+      "case": "fast",
+      "build": "after",
+      "app": "0.23.2",
+      "contract": "0.14.0",
+      "commit": "ef8eea27b4460ae827d4fd52934bd23641b6ba27",
+      "sourceSHA256": "7b495fd12d0855d5157c7990400528b6fe018bd8753ee0d25145f8ef25bebfcd",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 1.5,
+      "seed": "crescendo.1",
+      "battle": 31,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.07",
+      "result": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 1.3,
+        "play": 200.6,
+        "firstLockedFrame": 340.7,
+        "complete": 5853.3,
+        "planned": 4873,
+        "viewWork": 1413.1,
+        "ready": 5911.6
+      },
+      "beat": 173,
+      "scoreCount": 20,
+      "runeCount": 6,
+      "numberExact": true,
+      "notes": 19,
+      "scoreGapMinMedianMax": [
+        174,
+        179,
+        270
+      ],
+      "maxAudioRequestLag": 53.8,
+      "runePlannedEndToWriteMs": [
+        99.1,
+        2.1,
+        20.7,
+        6.3,
+        45.4,
+        34.2
+      ],
+      "tail": [
+        [
+          "LOCK",
+          33
+        ],
+        [
+          "POWER",
+          413
+        ],
+        [
+          "CHARGE",
+          453
+        ],
+        [
+          "LUNGE",
+          267
+        ],
+        [
+          "IMPACT",
+          47
+        ],
+        [
+          "RECOIL",
+          200
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 21,
+        "sourceCount": 9,
+        "visibleSourcesMax": 0,
+        "copiesMin": 9,
+        "firstY": 400,
+        "lastY": 295,
+        "midSample": [
+          482,
+          347,
+          74,
+          99,
+          0.5
+        ]
+      },
+      "lunge": {
+        "samples": 10,
+        "sourceCount": 9,
+        "visibleSourcesMax": 0,
+        "copiesMin": 9,
+        "firstY": 295,
+        "lastY": 161,
+        "midSample": [
+          644,
+          222,
+          54,
+          70,
+          0.5
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 16,
+      "maxLongTask": 125,
+      "frames": {
+        "count": 187,
+        "p95": 99.5,
+        "max": 166.7
+      }
+    },
+    {
+      "case": "double",
+      "build": "before",
+      "app": "0.23.1",
+      "contract": "0.14.0",
+      "commit": "fef51464dcef3f229d1603aa6185fb95da8ea702",
+      "sourceSHA256": "f4ad0139e9eafbcbbf0ee11ce87ab48393204b7b0858406ff1cfe474f6117e85",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 2,
+      "seed": "crescendo.1",
+      "battle": 31,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.07",
+      "result": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 1.5,
+        "play": 183.5,
+        "firstLockedFrame": 609.5,
+        "complete": 4284.9,
+        "planned": 2650,
+        "viewWork": 1773,
+        "ready": 4346.7
+      },
+      "beat": 90,
+      "scoreCount": 20,
+      "runeCount": 6,
+      "numberExact": true,
+      "notes": 19,
+      "scoreGapMinMedianMax": [
+        89,
+        124,
+        184
+      ],
+      "maxAudioRequestLag": 59.7,
+      "runePlannedEndToWriteMs": [
+        6.2,
+        13.5,
+        2.7,
+        0.8,
+        19.3,
+        35.6
+      ],
+      "tail": [
+        [
+          "LOCK",
+          25
+        ],
+        [
+          "POWER",
+          310
+        ],
+        [
+          "CHARGE",
+          190
+        ],
+        [
+          "LUNGE",
+          140
+        ],
+        [
+          "IMPACT",
+          35
+        ],
+        [
+          "RECOIL",
+          150
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 3,
+        "sourceCount": 9,
+        "visibleSourcesMax": 9,
+        "copiesMin": 9,
+        "firstY": 391,
+        "lastY": 309,
+        "midSample": [
+          570,
+          317,
+          70,
+          92,
+          0.8
+        ]
+      },
+      "lunge": {
+        "samples": 2,
+        "sourceCount": 9,
+        "visibleSourcesMax": 9,
+        "copiesMin": 9,
+        "firstY": 294,
+        "lastY": 181,
+        "midSample": [
+          648,
+          181,
+          46,
+          61,
+          0.8
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 19,
+      "maxLongTask": 125,
+      "frames": {
+        "count": 86,
+        "p95": 139.3,
+        "max": 168.8
+      }
+    },
+    {
+      "case": "double",
+      "build": "after",
+      "app": "0.23.2",
+      "contract": "0.14.0",
+      "commit": "ef8eea27b4460ae827d4fd52934bd23641b6ba27",
+      "sourceSHA256": "7b495fd12d0855d5157c7990400528b6fe018bd8753ee0d25145f8ef25bebfcd",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "browser": "134.0.6998.35",
+      "speed": 2,
+      "seed": "crescendo.1",
+      "battle": 31,
+      "volumes": [
+        0.45,
+        1
+      ],
+      "bgm": "stage.07",
+      "result": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "reason": null,
+      "residual": 0,
+      "errors": [],
+      "timings": {
+        "submit": 1.2,
+        "play": 151.1,
+        "firstLockedFrame": 266.9,
+        "complete": 4598,
+        "planned": 3660,
+        "viewWork": 1472.8,
+        "ready": 4660.8
+      },
+      "beat": 130,
+      "scoreCount": 20,
+      "runeCount": 6,
+      "numberExact": true,
+      "notes": 19,
+      "scoreGapMinMedianMax": [
+        130,
+        141,
+        190
+      ],
+      "maxAudioRequestLag": 97.1,
+      "runePlannedEndToWriteMs": [
+        14.5,
+        17.7,
+        0.8,
+        60.6,
+        39.9,
+        16.1
+      ],
+      "tail": [
+        [
+          "LOCK",
+          25
+        ],
+        [
+          "POWER",
+          310
+        ],
+        [
+          "CHARGE",
+          340
+        ],
+        [
+          "LUNGE",
+          200
+        ],
+        [
+          "IMPACT",
+          35
+        ],
+        [
+          "RECOIL",
+          150
+        ]
+      ],
+      "layer": [
+        "fixed",
+        "1000",
+        "visible"
+      ],
+      "charge": {
+        "samples": 14,
+        "sourceCount": 9,
+        "visibleSourcesMax": 0,
+        "copiesMin": 9,
+        "firstY": 398,
+        "lastY": 295,
+        "midSample": [
+          450,
+          357,
+          75,
+          101,
+          0.4
+        ]
+      },
+      "lunge": {
+        "samples": 5,
+        "sourceCount": 9,
+        "visibleSourcesMax": 0,
+        "copiesMin": 9,
+        "firstY": 293,
+        "lastY": 161,
+        "midSample": [
+          642,
+          250,
+          58,
+          76,
+          0.3
+        ]
+      },
+      "impactCalls": 1,
+      "tasksOver50": 14,
+      "maxLongTask": 124,
+      "frames": {
+        "count": 122,
+        "p95": 123,
+        "max": 180.3
+      }
+    }
+  ]
+}

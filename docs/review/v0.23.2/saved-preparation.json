@@ -1,0 +1,45 @@
+{
+  "scope": "Actual seeded opening/save/input plus explicitly assigned views/card layouts; Chromium touch emulation, not physical devices or a natural 50-battle run. IDs identify coverage references, not full independent certification of every clause.",
+  "checks": [
+    {
+      "name": "saved-preparation",
+      "ids": [
+        "A12",
+        "B22"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "scope": "Assigned legal sentence and controller-produced BETWEEN_BATTLES state, saved through LocalStore then loaded through actual app UI; not natural campaign or a historical user-export artifact",
+        "contract": "0.14.0",
+        "slot": 2,
+        "preview": {
+          "scene": "/assets/stages/stage-01/combat.png",
+          "monster": "/assets/stages/stage-01/monsters/02_idle.png",
+          "body": {
+            "boss": "false",
+            "bodyLeft": "334.066135734072",
+            "bodyTop": "35.50000000000001",
+            "bodyWidth": "175.86772853185596",
+            "bodyHeight": "130.5",
+            "normalTargetHeight": "130.5",
+            "targetHeight": "130.5",
+            "safetyCapped": "false"
+          },
+          "name": "꽃 달팽이"
+        },
+        "previewStateAndRngUnchanged": true,
+        "nextRevisionDelta": 1,
+        "nextEnemy": "enemy.stage1.02",
+        "activeCards": 34
+      }
+    }
+  ],
+  "errors": [],
+  "captures": [],
+  "browser": "134.0.6998.35",
+  "status": "PASS",
+  "notRun": [
+    "physical iOS/Android/Kakao touch, rotation and audio listening",
+    "natural 50-battle playthrough"
+  ]
+}
