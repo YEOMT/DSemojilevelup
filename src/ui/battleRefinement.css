@@ -7,7 +7,13 @@ html[data-handheld=false][data-portable] body[data-stage-theme] .game-shell.resp
   --board-gap: 4px;
   --board-pad: 3px;
   --middle-height: calc(var(--board-zone-height) + var(--action-height) + 34px);
-  --hand-height: calc(var(--hand-card-height) + 33px);
+  /* Pager, command row clearance, frame and panel borders all belong in the row. */
+  --hand-pager-height: 32px;
+  --hand-clearance: 8px;
+  --hand-border-budget: 1px;
+  --hand-content: calc(var(--hand-pager-height) + var(--hand-card-height));
+  --hand-min: calc(var(--hand-content) + var(--hand-clearance) + 6px + var(--hand-border-budget));
+  --hand-height: var(--hand-min);
 }
 html[data-portable=true][data-handheld=false] body[data-stage-theme] .game-shell.responsive-battle {
   --hand-body: clamp(48px, calc(48px + (var(--viewport-height) - 510px) / 15), 54px);
@@ -38,8 +44,9 @@ html[data-handheld=false][data-portable] body[data-stage-theme] .responsive-batt
 }
 html[data-handheld=false][data-portable] .responsive-battle .score-number { translate: none; }
 html[data-handheld=false][data-portable] body[data-stage-theme] .responsive-battle .hand-section {
-  padding-top: 0;
-  grid-template-rows: 32px var(--hand-card-height);
+  --hand-command-top: calc(6px + (var(--hand-height) - var(--hand-min)) / 2);
+  padding-block: 6px var(--hand-clearance);
+  grid-template-rows: var(--hand-pager-height) var(--hand-card-height);
 }
 html[data-handheld=false][data-portable] .responsive-battle .hand-title { display: none; }
 html[data-handheld=false][data-portable] .responsive-battle .pager-hand-title { display: inline; margin-right: 12px; }
@@ -135,7 +142,9 @@ html[data-portable=true] .lobby-install .app-install { min-height: 28px; font-si
 html[data-portable=false][data-handheld=false] body[data-stage-theme] .game-shell.responsive-battle {
   --battle-content: calc(var(--viewport-height) - 78px - var(--inset-bottom) - var(--inset-top));
   --middle-height: max(calc(var(--board-zone-height) + var(--action-height) + 34px), var(--battle-content) * .35);
-  --hand-height: max(calc(var(--hand-card-height) + 33px), var(--battle-content) * .25);
+  --hand-clearance: 11px;
+  --hand-border-budget: 2px;
+  --hand-height: max(var(--hand-min), var(--battle-content) * .25);
   --board-body: clamp(55px, calc(var(--battle-content) * .175 - 84px), 144px);
   --hand-body: clamp(60px, calc(var(--battle-content) * .25 - 46px - var(--hand-foot)), 138px);
   --form-height: clamp(28px, 3vh, 36px);

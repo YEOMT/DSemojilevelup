@@ -10,8 +10,9 @@ import {createHash} from 'node:crypto';
 
 test('scene assets: fifty monsters, all ten regions and separate final backgrounds',()=>{
   const files=[...new Set([...Object.values(SCENE_ASSETS).flatMap(v=>[v.background,v.entry,v.combat,v.bgm,...Object.values(v.combatByEnemy??{}),...Object.values(v.bgmByEnemy??{})].filter(Boolean)),...Object.values(MONSTER_ASSETS).flatMap(v=>[v.idle,v.hit,...Object.values(v.states??{}).flatMap(p=>[p.idle,p.hit])].filter(Boolean))])];
-  // v0.20 adds three supplied backdrops and four supplied music files.
-  assert.equal(Object.keys(MONSTER_ASSETS).length,50);assert.equal(files.length,146);for(const path of files)assert.ok(fs.statSync('public/'+path).size>0);
+  // The defeat scene adds one image without replacing the ending or hall artwork.
+  assert.equal(SCENE_ASSETS.defeat.background,'assets/defeat/background.png');
+  assert.equal(Object.keys(MONSTER_ASSETS).length,50);assert.equal(files.length,147);for(const path of files)assert.ok(fs.statSync('public/'+path).size>0);
   for(let n=1;n<=10;n++){const number=String(n).padStart(2,'0'),scene=SCENE_ASSETS['stage.'+number];for(const [kind,ext]of [['entry','png'],['combat','png'],['bgm','mp3']])assert.equal(scene[kind],`assets/stages/stage-${number}/${kind}.${ext}`);}
   assert.equal(sceneAssetUrl(undefined),null);assert.equal(SCENE_ASSETS['stage.final'].bgm,undefined);
   assert.ok(MONSTER_ASSETS['enemy.stage2.03'].idle.endsWith('06_idle.png'));

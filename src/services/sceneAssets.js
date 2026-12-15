@@ -6,6 +6,7 @@ import {LATER_MONSTER_ASSETS} from './monsterAssetsLater.js';
 export const SCENE_ASSETS = Object.freeze({
   lobby:{background:'assets/lobby/background.png',bgm:'assets/lobby/bgm.mp3',position:'50% 50%'},
   shop:{background:'assets/shop/background.png',position:'50% 50%'},
+  defeat:{background:'assets/defeat/background.png',position:'var(--defeat-focus,50% 50%)'},
   ending:{background:'assets/ending/background.png',bgm:'assets/ending/bgm.mp3',position:'65% 50%'},
   hall:{background:'assets/hall/background.png',position:'50% 50%'},
   'stage.01':{entry:'assets/stages/stage-01/entry.png',combat:'assets/stages/stage-01/combat.png',bgm:'assets/stages/stage-01/bgm.mp3',position:'50% 60%'},
