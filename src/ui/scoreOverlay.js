@@ -100,6 +100,11 @@ export function createScoreOverlay(root){
   label.style.maxWidth=Math.max(1,bounds.labelMax)+'px';
   label.style.removeProperty('font-size');
   geometry=reserveLabel(bounds,label);
+  // Keep a wrapped boss explanation from squeezing out the power figure.
+  if(bounds.portrait&&geometry.maxHeight<26&&label.offsetHeight>25){
+   label.style.fontSize='10px';
+   geometry=reserveLabel(bounds,label);
+  }
   // Exceptionally long explanations may need an extra line in the portrait strip.
   for(let i=0;i<3&&geometry.maxHeight<16&&label.offsetHeight;i++){
    const size=parseFloat(win.getComputedStyle(label).fontSize);

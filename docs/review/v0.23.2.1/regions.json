@@ -1,0 +1,376 @@
+[
+  {
+    "n": 1,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "shop",
+        "stage.02",
+        4,
+        "SHOP",
+        "92cac8456abc8dfab600eab6d1b9577c417e0ae9330b417017700c430135e8bd"
+      ],
+      [
+        "intro",
+        "stage.02",
+        4,
+        "STAGE_INTRO",
+        "3b9c7ce242277d13a6d6d197274819ce2bd297e53b852113f6d1dd03fd9120c3"
+      ],
+      [
+        "battle",
+        "stage.02",
+        4,
+        "BATTLE",
+        "21da4abae48ed991e719f58164dc81c091778a36bfe90291976d46dc08d0b94b"
+      ]
+    ],
+    "shots": [
+      [
+        "shop",
+        "시작의 초원 · 상점",
+        "shop/background.png"
+      ],
+      [
+        "intro",
+        "전달의 항구",
+        "stages/stage-02/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 2,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "intro",
+        "stage.03",
+        8,
+        "STAGE_INTRO",
+        "0a4bba955f14d36bca318a589e303562b120b43d2be4d6f367c03f778bc3a9ca"
+      ],
+      [
+        "battle",
+        "stage.03",
+        8,
+        "BATTLE",
+        "966612ff99930807a9f152dd25c3f19a771e5d65f7bcd3f8c0b8e4dca66bac2e"
+      ]
+    ],
+    "shots": [
+      [
+        "intro",
+        "시간의 협곡",
+        "stages/stage-03/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 3,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "shop",
+        "stage.04",
+        13,
+        "SHOP",
+        "e655a4df147887e7e5447429850602b853e319b01f8a3d9996926e747810246c"
+      ],
+      [
+        "intro",
+        "stage.04",
+        13,
+        "STAGE_INTRO",
+        "6f3997247f5efed7899d1382c5648706868db0942d72be56d4a09a46f620443f"
+      ],
+      [
+        "battle",
+        "stage.04",
+        13,
+        "BATTLE",
+        "dba50ba3bf711cc912a1e26ce7d040c0781037f4b17108af5aa70b51dbbb96d3"
+      ]
+    ],
+    "shots": [
+      [
+        "shop",
+        "시간의 협곡 · 상점",
+        "shop/background.png"
+      ],
+      [
+        "intro",
+        "이음의 하늘섬",
+        "stages/stage-04/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 4,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "intro",
+        "stage.05",
+        18,
+        "STAGE_INTRO",
+        "ccf57dbee1f25f149795a1682fcd3c6b931ed0c418ac31e46c90874cfcbdfa46"
+      ],
+      [
+        "battle",
+        "stage.05",
+        18,
+        "BATTLE",
+        "7506797dbf9a8be7ee4b30e1880d405f3ad789a55eaf84562142046d1c580d3d"
+      ]
+    ],
+    "shots": [
+      [
+        "intro",
+        "소원의 사막",
+        "stages/stage-05/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 5,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "shop",
+        "stage.06",
+        23,
+        "SHOP",
+        "c02f4a5c592443551ccf81b5d29cf1950adfe8a76241e1259b6c651e5e36376d"
+      ],
+      [
+        "intro",
+        "stage.06",
+        23,
+        "STAGE_INTRO",
+        "1601ae53a94be037019d00237a2fbe6617061d7a8bf84ee36cf2853cdd13f3f5"
+      ],
+      [
+        "battle",
+        "stage.06",
+        23,
+        "BATTLE",
+        "d3bae254ee848cf601f08c4e6986be0b28876add04d4b218948be361673a746a"
+      ]
+    ],
+    "shots": [
+      [
+        "shop",
+        "소원의 사막 · 상점",
+        "shop/background.png"
+      ],
+      [
+        "intro",
+        "거울의 설원",
+        "stages/stage-06/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 6,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "intro",
+        "stage.07",
+        28,
+        "STAGE_INTRO",
+        "ec1744d8aece6e660374e3aaecf4bb7143c3e545098fd5047719f4f5cc9212b6"
+      ],
+      [
+        "battle",
+        "stage.07",
+        28,
+        "BATTLE",
+        "e7064e4dee8a193d2c94ed5cea4d20f37a97fb07dbc4af407aee054ede19c65f"
+      ]
+    ],
+    "shots": [
+      [
+        "intro",
+        "잿불 동굴",
+        "stages/stage-07/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 7,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "shop",
+        "stage.08",
+        33,
+        "SHOP",
+        "8cd3a7c3083e73cc68f497655dfda44fcbc5d110b891e7a50b3de7042b2ace4e"
+      ],
+      [
+        "intro",
+        "stage.08",
+        33,
+        "STAGE_INTRO",
+        "871365febfc3347e2c325318bde1f22dc5be21cbf25f31d49d805f279941fecc"
+      ],
+      [
+        "battle",
+        "stage.08",
+        33,
+        "BATTLE",
+        "188e2ae59eb97d213e590dd69958559bb17ac99248e169f94fa311fa31768d69"
+      ]
+    ],
+    "shots": [
+      [
+        "shop",
+        "잿불 동굴 · 상점",
+        "shop/background.png"
+      ],
+      [
+        "intro",
+        "고대의 수로도시",
+        "stages/stage-08/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 8,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "intro",
+        "stage.09",
+        38,
+        "STAGE_INTRO",
+        "402130c5697c0eeaaa957346709677b890b22894d572996cf6e4728a9f630312"
+      ],
+      [
+        "battle",
+        "stage.09",
+        38,
+        "BATTLE",
+        "939b92a7ddf227fbf34241749369c1d3be8f98bd5ac5e7f5b84dd03d982db9d8"
+      ]
+    ],
+    "shots": [
+      [
+        "intro",
+        "몽환의 대서고",
+        "stages/stage-09/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 9,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "shop",
+        "stage.10",
+        43,
+        "SHOP",
+        "188a4e080afa91861095db3bceeb5cec3523d3817dd02429009ebb2187043bf6"
+      ],
+      [
+        "intro",
+        "stage.10",
+        43,
+        "STAGE_INTRO",
+        "15386bdd893fa94b80fd9e0416d8c1bc8f5679f5577a20a824eea1c657d90e8a"
+      ],
+      [
+        "battle",
+        "stage.10",
+        43,
+        "BATTLE",
+        "8ca151834c397802877a2c05954ae6d61bcb2dbd0103b88ca595345b74c8822f"
+      ]
+    ],
+    "shots": [
+      [
+        "shop",
+        "몽환의 대서고 · 상점",
+        "shop/background.png"
+      ],
+      [
+        "intro",
+        "별의 회랑",
+        "stages/stage-10/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 10,
+    "version": "0.14.0",
+    "compared": true,
+    "path": [
+      [
+        "shop",
+        "stage.final",
+        48,
+        "SHOP",
+        "c8fedcc2a09f709ddf68967022f578adbf1ed4976509f7fc001b987578339de4"
+      ],
+      [
+        "intro",
+        "stage.final",
+        48,
+        "STAGE_INTRO",
+        "d1048304173fb989d6a066f2c71b5abafc94280cd5f830448a6a718b51cdaed2"
+      ],
+      [
+        "battle",
+        "stage.final",
+        48,
+        "BATTLE",
+        "93d64aa54f8c3457220f12b3392d8c4b0d79dd732af60e5fe3d3c28678697d54"
+      ]
+    ],
+    "shots": [
+      [
+        "shop",
+        "별의 회랑 · 마지막 준비 상점",
+        "shop/background.png"
+      ],
+      [
+        "intro",
+        "통사의 근원",
+        "stages/stage-11/entry.png"
+      ]
+    ]
+  },
+  {
+    "n": 0,
+    "version": "0.12.1",
+    "compared": true,
+    "path": [
+      [
+        "legacy",
+        "stage.02",
+        4,
+        "STAGE_INTRO",
+        "411681de5121ef0e1d8783368e2765122b9dbe973934fac6539ad261bf595d1f"
+      ],
+      [
+        "legacy-shop",
+        "stage.02",
+        4,
+        "SHOP",
+        "57d5a28b72f40b6e66ca814e2d7c5faf3e1b2b111eba47205648073a9b261daa"
+      ]
+    ],
+    "shots": []
+  }
+]

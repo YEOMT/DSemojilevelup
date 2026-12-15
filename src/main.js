@@ -62,7 +62,7 @@ import {installInputGuard} from './ui/inputGuard.js';
 import { renderLobby } from './ui/lobby.js';
 import { renderSandbox } from './ui/sandbox.js';
 import { renderCombat } from './ui/combat.js';
-import { renderIntro, renderStageClear, renderReward, renderBetween, renderResult } from './ui/progression.js';
+import { renderIntro, renderReward, renderBetween, renderResult } from './ui/progression.js';
 import { renderShop } from './ui/shop.js';
 import { openDeck, openDictionary, openRecords, openSettings, openSaves, openRecentAttack } from './ui/overlays.js';
 import { el, button, modal, toast, confirmDialog } from './ui/dom.js';
@@ -193,9 +193,28 @@ async function startRun(config,{sameSeed=false}={}){
     if(!result.ok){toast(result.message);return;}savedCheckpoint=checkpoint(controller.getState());selected.clear();changeRoute('game');
   }finally{starting=false;}
 }
+// The old clear screen's only forward command. Consume it at the command boundary,
+// never on render. Unprepared intros aren't saveable: keep the exact legal
+// pre-transition checkpoint for manual saves until this controller advances.
+const stageBoundaries=new WeakMap();
+function continueJourney(session,command){
+  const result=session.dispatch(command);
+  if(result.ok&&command.type==='ENTER_STAGE')stageBoundaries.delete(session);
+  if(!result.ok||!['CHOOSE_REWARD','SKIP_REWARD','RESUME_RUN'].includes(command.type))return result;
+  const boundary=session.getState();
+  if(boundary.status!=='STAGE_CLEAR')return result;
+  const advanced=session.dispatch({type:'NEXT_STAGE'});
+  if(!advanced.ok)return advanced;
+  stageBoundaries.set(session,{at:checkpoint(session.getState()),boundary});
+  return result;
+}
+function savePoint(state){
+  const entry=stageBoundaries.get(controller);
+  return entry&&state?.status==='STAGE_INTRO'&&entry.at===checkpoint(state)?entry.boundary:state;
+}
 async function runCommand(command){
   if(presenting)return{ok:false,message:'공격 연출 중입니다.'};
-  void audio.unlock();const before=controller.getState();const movementBefore=['EXCHANGE','PREPARE'].includes(command.type)?captureCardMovement(root):null;if(['CHOOSE_STAGE4_CONNECTOR','CHOOSE_STAGE8_WORD'].includes(command.type))command={...command,expectedRevision:before.revision,commandId:`entry.choice.${before.runId}.${before.revision}`};const result=controller.dispatch(command.sessionId?command:tutorialCommand(before,command));
+  void audio.unlock();const before=controller.getState();const movementBefore=['EXCHANGE','PREPARE'].includes(command.type)?captureCardMovement(root):null;if(['CHOOSE_STAGE4_CONNECTOR','CHOOSE_STAGE8_WORD'].includes(command.type))command={...command,expectedRevision:before.revision,commandId:`entry.choice.${before.runId}.${before.revision}`};const result=continueJourney(controller,command.sessionId?command:tutorialCommand(before,command));
   if(!result.ok){
     if(result.needsTutorialExplanation){explainFirstAttack(()=>{controller.dispatch({type:'ACK_ATTACK_GUIDE'});runCommand(command);});return result;}
     if(result.needsConfirmation&&command.type==='PREPARE')confirmDialog('마지막 행동 턴','이대로 넘기면 패배합니다. 마지막 턴을 준비에 사용하시겠습니까?','턴 넘기기',()=>runCommand({...command,confirmed:true}));
@@ -303,22 +322,22 @@ function leaveToLobby(){
  if(!unsaved(state,savedCheckpoint)){changeRoute('lobby');return;}
  const view=modal('로비로 돌아가기',el('p',{text:'저장하지 않은 진행은 사라집니다.'}),{actions:[
    button('계속하기',()=>view.close(),'secondary',{autofocus:true}),
-   canSaveRun(state)&&store.available&&profile?button('저장하기',()=>{view.close();showSaves(true);},'primary'):null,
+   canSaveRun(savePoint(state))&&store.available&&profile?button('저장하기',()=>{view.close();showSaves(true);},'primary'):null,
    button('로비로',()=>{view.close();changeRoute('lobby');},'secondary')
  ]});
 }
 function showSaves(leaveAfterSave=false){
  const session=controller,route=location.hash,playing=route==='#game';
  const state=playing?controller?.getState():null;
- return openSaves({store,profile,state,dirty:unsaved(state,savedCheckpoint),profiles:playing?[profile]:profiles,
+ return openSaves({store,profile,state:savePoint(state),dirty:unsaved(state,savedCheckpoint),profiles:playing?[profile]:profiles,
    onSaved:(saved,view)=>{
      if(session!==controller||route!==location.hash)return;
-     savedCheckpoint=checkpoint(saved);
+     savedCheckpoint=checkpoint(state);
      if(leaveAfterSave&&!unsaved(controller.getState(),savedCheckpoint)){view.close();changeRoute('lobby');}
    },
    onLoad:async(loaded,owner,current)=>{
      const candidate=makeController(owner);
-     const result=candidate.dispatch({type:'RESUME_RUN',state:loaded});
+     const result=continueJourney(candidate,{type:'RESUME_RUN',state:loaded});
      if(!result.ok)throw Error(result.message);
      const record=loaded.finale?.clearRecord;
      if(record&&record.playerId!==owner.playerId)throw Error('다른 여행자의 완료 기록입니다.');
@@ -388,10 +407,9 @@ function render(){
   if(location.hash==='#game'&&state){
     if(state.status==='STAGE_INTRO'){
       const owner=controller,valid=()=>owner===controller&&location.hash==='#game'&&controller.getState().runId===state.runId&&controller.getState().revision===state.revision;
-      if(preparation){cleanup=renderBetween(root,state,{first:true,encounterIndex:preparation.encounterIndex,onNext:()=>{if(!valid())return;const cmd=firstPreparation.take(owner,controller.getState());if(cmd)runCommand(cmd);},onBack:()=>{if(valid()){firstPreparation.clear();render();}},onDictionary:()=>openOverlay('dictionary'),onSettings:()=>openOverlay('settings'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby});return;}
-      cleanup=renderIntro(root,state,{onStart:()=>{if(!valid())return;if(firstPreparationContext(state)){firstPreparation.open(owner,state);render();}else runCommand({type:state.progress.stageId==='stage.01'?'START_BATTLE':'ENTER_STAGE'});},onLobby:leaveToLobby,onDictionary:()=>openOverlay('dictionary'),onSaves:()=>openOverlay('saves'),onChooseConnector:payload=>runCommand({type:'CHOOSE_STAGE4_CONNECTOR',...payload}),onChooseWaterways:payload=>runCommand({type:'CHOOSE_STAGE8_WORD',...payload})});return;
+      if(preparation){cleanup=renderBetween(root,state,{first:true,saveState:savePoint(state),encounterIndex:preparation.encounterIndex,onNext:()=>{if(!valid())return;const cmd=firstPreparation.take(owner,controller.getState());if(cmd)runCommand(cmd);},onBack:()=>{if(valid()){firstPreparation.clear();render();}},onDictionary:()=>openOverlay('dictionary'),onSettings:()=>openOverlay('settings'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby});return;}
+      cleanup=renderIntro(root,state,{saveState:savePoint(state),onStart:()=>{if(!valid())return;if(firstPreparationContext(state)){firstPreparation.open(owner,state);render();}else runCommand({type:state.progress.stageId==='stage.01'?'START_BATTLE':'ENTER_STAGE'});},onLobby:leaveToLobby,onDictionary:()=>openOverlay('dictionary'),onSaves:()=>openOverlay('saves'),onChooseConnector:payload=>runCommand({type:'CHOOSE_STAGE4_CONNECTOR',...payload}),onChooseWaterways:payload=>runCommand({type:'CHOOSE_STAGE8_WORD',...payload})});return;
     }
-    if(state.status==='STAGE_CLEAR'){cleanup=renderStageClear(root,state,{onNext:()=>runCommand({type:'NEXT_STAGE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
     if(state.status==='SHOP'){cleanup=renderShop(root,state,{command:runCommand,onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onRecords:()=>openOverlay('records'),onLobby:leaveToLobby});return;}
     if(state.status==='BATTLE'){showCombat(state);return;}
     if(state.status==='REWARD'){
@@ -434,6 +452,6 @@ window.addEventListener('error',event=>{console.error('Application error',event.
 if(import.meta.env.DEV&&new URLSearchParams(location.search).get('debug')==='1')Object.defineProperty(window,'__SB_DEV__',{value:{getState:()=>controller?.getState(),getProfile:()=>profile},writable:false});
 root.replaceChildren(el('main',{class:'intro-page'},el('h1',{text:'신택스 아틀라스'}),el('p',{text:'원정 기록을 불러오고 있습니다…'})));
 try{await store.init();profiles=await store.listProfiles();profile=profiles[0]||null;
- if(location.hash==='#game'){const saved=await store.getCompletedReturn();if(saved){const p=profiles.find(p=>p.playerId===saved.playerId);if(p){profile=p;newController();const restored=controller.dispatch({type:'RESUME_RUN',state:saved.run});if(!restored.ok)controller=null;else persistedEndingRunId=saved.run.runId;}}}
+ if(location.hash==='#game'){const saved=await store.getCompletedReturn();if(saved){const p=profiles.find(p=>p.playerId===saved.playerId);if(p){profile=p;newController();const restored=continueJourney(controller,{type:'RESUME_RUN',state:saved.run});if(!restored.ok)controller=null;else persistedEndingRunId=saved.run.runId;}}}
 }catch(error){memoryWarning=true;console.warn('Local persistence unavailable',error);}
 render();if(memoryWarning)toast('로컬 저장소를 사용할 수 없습니다. 현재 탭에서 플레이는 계속할 수 있습니다.');

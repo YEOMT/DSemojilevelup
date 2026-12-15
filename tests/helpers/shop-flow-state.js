@@ -1,4 +1,4 @@
-import {assignSentence} from './waterways-state.js';
+import {assignPiles,assignSentence} from './waterways-state.js';
 import {RunController} from './legacy-0121-controller.js';
 import {newProfile} from '../../src/services/localStore.js';
 import {stageForRun} from '../../src/data/stages.js';
@@ -10,8 +10,8 @@ export function chooseEntry(c,city='NONE'){
  if(s.waterwaysEntryChoice?.pending)checked(c,{type:'CHOOSE_STAGE8_WORD',offerId:s.waterwaysEntryChoice.offerId,choice:city,confirmNone:true,expectedRevision:s.revision,commandId:'qa.entry.'+s.revision});
 }
 /** Synthetic transition fixture: assigns boss victory, not an attack or natural play result. */
-export function bossReward(stage){
- const c=new RunController({profile:{...newProfile('Shop flow QA'),guidedTutorialCompletedVersion:'0.2.1'}});
+export function bossReward(stage,Controller=RunController){
+ const c=new Controller({profile:{...newProfile('Shop flow QA'),guidedTutorialCompletedVersion:'0.2.1'}});
  checked(c,{type:'NEW_RUN',config:{seed:'shop.flow.focused'}});
  let s=c.getState();delete s.config.shopFlowPolicy;c._state=s;
  for(let n=1;n<=stage;n++){
@@ -23,13 +23,37 @@ export function bossReward(stage){
   if(boss?.id==='TIME_GOLEM'){boss.activePhase=3;for(const phase of boss.phases){phase.hp=0;phase.broken=true;}}
   if(boss?.id==='FROST_CRYSTAL_LOCK'){boss.crystalsRemaining=0;boss.brokenCount=5;}
   // Assigned shield state is fixture setup, not evidence of a grammar attack.
-  if(boss?.id==='DUAL_RELATIVE_SEAL')Object.assign(boss,{unlocked:true,appliedAttackIds:['qa.assigned'],unlockedByAttackId:'qa.assigned',unlockWitness:{sentenceId:'qa',subjectRelativeId:'s',objectRelativeId:'o',subjectEvidenceDigest:'s',objectEvidenceDigest:'o'}});
-  if(n>=9){
+  if(boss?.id==='DUAL_RELATIVE_SEAL'&&!s.playFeedbackPolicy)Object.assign(boss,{unlocked:true,appliedAttackIds:['qa.assigned'],unlockedByAttackId:'qa.assigned',unlockWitness:{sentenceId:'qa',subjectRelativeId:'s',objectRelativeId:'o',subjectEvidenceDigest:'s',objectEvidenceDigest:'o'}});
+  if(n>=9||(n===8&&s.playFeedbackPolicy)){
    // Receipt-validated bosses use one real attack with an explicitly assigned QA deck.
-   c._state=s;const ids=assignSentence(c,'I have read books and you have read books.');s=c.getState();
+   const witnesses=[];
+   c._state=s;
+   if(n===10&&s.playFeedbackPolicy){
+    for(const text of ['Seeing you I smiled.','If I had time I would help you.']){
+     assignSentence(c,text);witnesses.push(c.getState().combat.sentenceSlots);
+    }
+   }
+   const ids=assignSentence(c,n===8?'A child who runs likes a book I made.':'I have read books and you have read books.');s=c.getState();
    for(const id of ids)s.cardInstances[id].polishLevel=3;
    s.runes.orderedInstanceIds=['qa.long','qa.svo','qa.link','qa.perfect'];s.runes.instances=Object.fromEntries(['rune.longSentence','rune.svo','rune.clauseLink','rune.presentPerfect'].map((runeId,i)=>[s.runes.orderedInstanceIds[i],{instanceId:s.runes.orderedInstanceIds[i],runeId,level:3}]));
-   c._state=s;const attack=checked(c,{type:'SUBMIT'}).resolution;if(!attack.killed)throw Error('Assigned QA attack did not defeat boss');checked(c,{type:'FINISH_PRESENTATION',attackId:attack.attackId});s=c.getState();
+   if(witnesses.length){
+    // Assign the complete deck before the Weaver snapshots it, then submit
+    // two actual unlocks. The final sentence uses a different main frame.
+    const last=s.combat.sentenceSlots;
+    s.combat=null;c._beginBattle(s);c._state=s;
+    for(const [i,sentence] of witnesses.entries()){
+     assignPiles(c,{sentence});
+     checked(c,{type:'SET_COMMA',afterCardInstanceId:sentence[i?3:1].cardInstanceId});
+     const r=checked(c,{type:'SUBMIT'}).resolution;
+     checked(c,{type:'FINISH_PRESENTATION',attackId:r.attackId});
+    }
+    if(c.getState().status==='BATTLE')assignPiles(c,{sentence:last});
+    s=c.getState();
+   }
+   if(s.status==='BATTLE'){
+    c._state=s;const attack=checked(c,{type:'SUBMIT'}).resolution;if(!attack.killed)throw Error('Assigned QA attack did not defeat boss');checked(c,{type:'FINISH_PRESENTATION',attackId:attack.attackId});s=c.getState();
+   }
+   if(s.status!=='REWARD')throw Error('Expected a real boss reward');
   }else{s.combat.enemyState.hp=0;c._settleVictory(s);c._state=s;}
   if(n!==stage)checked(c,{type:'SKIP_REWARD',offerId:s.reward.offerId});
  }

@@ -272,15 +272,16 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     try { const animation=node.animate(frames, { duration, easing: 'ease-out', fill });animations.push(animation);if(root.ownerDocument.hidden&&settings.guided)animation.pause();return animation; } catch { /* final DOM is independent */ }
   };
   // Decoration may disappear. Core feedback always has a visible, bounded non-motion fallback.
-  const animateCore=(node,frames,duration,fill='none')=>{
+  const animateCore=(node,frames,duration,fill='none',easing='ease-out')=>{
     if(!node)return;
     if(settings.reducedMotion||settings.effectsOff)frames=[{filter:'brightness(1)',outline:'2px solid transparent'},{filter:'brightness(1.2)',outline:'2px solid #f2d48c'},{filter:'brightness(1)',outline:'2px solid transparent'}];
     try{
       if(typeof node.animate!=='function')throw Error('WAAPI unavailable');
-      const animation=node.animate(frames,{duration,easing:'ease-out',fill});animations.push(animation);
-      // Start on the same document clock as this phase, without a pending first-frame delay.
+      const animation=node.animate(frames,{duration,easing,fill});animations.push(animation);
+      // Under load the last document frame can predate this phase by hundreds
+      // of ms. Hold the first keyframe until the new phase actually starts.
       const now=root.ownerDocument.timeline?.currentTime;
-      if(animation.startTime===null&&typeof now==='number')animation.startTime=now;
+      if(animation.startTime===null&&typeof now==='number')animation.startTime=fill==='both'?Math.max(now,performance.now()):now;
       if(root.ownerDocument.hidden&&settings.guided)animation.pause();return animation;
     }catch(error){
       root.dataset.coreFallback=String(Number(root.dataset.coreFallback??0)+1);
@@ -415,7 +416,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     if(!boxes.every(validBox))return abandonCopies('Invalid resized card bounds');
     const left=Math.min(...boxes.map(r=>r.left)),top=Math.min(...boxes.map(r=>r.top));
     visualSnapshot.rect={left,top,width:Math.max(...boxes.map(r=>r.right))-left,height:Math.max(...boxes.map(r=>r.bottom))-top};
-    [...visualSnapshot.body.children].forEach((n,i)=>Object.assign(n.style,{left:`${boxes[i].left-left}px`,top:`${boxes[i].top-top}px`,width:`${boxes[i].width}px`,height:`${boxes[i].height}px`}));
+    [...visualSnapshot.body.querySelectorAll(':scope > .word-card')].forEach((n,i)=>Object.assign(n.style,{left:`${boxes[i].left-left}px`,top:`${boxes[i].top-top}px`,width:`${boxes[i].width}px`,height:`${boxes[i].height}px`}));
     if(!attackBody)return;
     if(host!==attackLayer.parentNode)host.append(attackLayer);
     const r=visualSnapshot.rect;Object.assign(attackBody.style,{left:`${r.left}px`,top:`${r.top}px`,width:`${r.width}px`,height:`${r.height}px`});
@@ -435,11 +436,18 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
   const startCharge=duration=>{
     mountAttack();if(!attackBody)return;
     overlay.position();const nr=overlay.number?.getBoundingClientRect();
+    attackBody.querySelector('.attack-core')?.remove();
     const cards=[...attackBody.children],a=visualSnapshot.rect;
     gatherPoint=nr?{x:nr.left+nr.width/2,y:nr.top+nr.height/2}:{x:a.left+a.width/2,y:a.top+a.height/2};
-    attackBody.style.transformOrigin=`${gatherPoint.x-a.left}px ${gatherPoint.y-a.top}px`;
     const board=find(root,'sentence').getBoundingClientRect();
     if(!validBox(board))return abandonCopies('Missing launch surface');
+    const desktop=!root.ownerDocument.defaultView.matchMedia('(pointer: coarse)').matches&&
+      root.ownerDocument.documentElement.dataset.handheld!=='true'&&root.ownerDocument.documentElement.dataset.portrait!=='true';
+    // Condense inside the board rather than on the final number. One body
+    // transform carries both the last card silhouettes and their light.
+    if(desktop)gatherPoint={x:board.left+board.width/2,y:board.top+Math.min(78,board.height*.38)};
+    const originX=gatherPoint.x-a.left,originY=gatherPoint.y-a.top;
+    attackBody.style.transformOrigin=`${originX}px ${originY}px`;
     coreAnimations=cards.map((card,i)=>{
       const h=parseFloat(card.style.height),w=parseFloat(card.style.width);
       // Match the visible part of each row at departure. An offscreen row
@@ -455,8 +463,27 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
         from.clipPath=`inset(${insetTop}px 0 ${insetBottom}px 0)`;
         to.clipPath='inset(0)';
       }
-      return animateCore(card,[from,to],duration,'forwards');
+      if(!desktop)return animateCore(card,[from,to],duration,'forwards');
+      const centerX=gatherPoint.x-a.left-parseFloat(card.style.left)-w/2;
+      return animateCore(card,[
+        {...from,opacity:1,easing:'ease-out'},
+        {...to,offset:.68,opacity:1,easing:'ease-in'},
+        {transform:`translate(${centerX}px,${y}px) scale(.13)`,opacity:0,offset:.91},
+        {transform:`translate(${centerX}px,${y}px) scale(.1)`,opacity:0}
+      ],duration,'both','linear');
     });
+    if(desktop){
+      const orb=root.ownerDocument.createElement('div');
+      orb.className='attack-core';
+      const tier=current.finalPower>=5000?2:current.finalPower>=1000?1:0;
+      orb.style.setProperty('--orb-size',Math.min(35+tier*4,board.height*.45)+'px');
+      Object.assign(orb.style,{left:originX+'px',top:originY+'px',filter:`brightness(${1+tier*.08})`});
+      attackBody.append(orb);
+      coreAnimations.push(animateCore(orb,[
+        {opacity:0,transform:'scale(.4)'},{opacity:0,transform:'scale(.4)',offset:.66},
+        {opacity:1,transform:'scale(1.23)',offset:.84},{opacity:1,transform:'scale(1)'}
+      ],duration,'both','linear'));
+    }
     handOff(cards);
   };
   const drawLunge=duration=>{
@@ -469,7 +496,12 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       (validBox(b)?{x:b.left+b.width/2,y:b.top+b.height/2}:null);
     if(!point||!Number.isFinite(point.x+point.y))return abandonCopies('Missing target');
     const x=point.x-gatherPoint.x,y=point.y-gatherPoint.y;
-    lungeAnimation=animateCore(attackBody,[{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${x}px,${y}px) scale(.65)`,opacity:1}],duration,'forwards');
+    const orb=attackBody.querySelector('.attack-core');
+    if(orb){
+      orb.classList.add('in-flight');
+      orb.style.setProperty('--trail-angle',Math.atan2(x,-y)+'rad');
+    }
+    lungeAnimation=animateCore(attackBody,[{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${x}px,${y}px) scale(.65)`,opacity:1}],duration,'both');
     if(!lungeAnimation)return abandonCopies('Lunge unavailable');
     lungeAnimation.effect?.updateTiming({easing:'cubic-bezier(.5,0,.85,.45)'});
   };
@@ -586,6 +618,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       combatImpact?.charge(duration);
       if(settings.effectsOff||settings.reducedMotion){animateCore(find(root,'score'),[{opacity:1},{opacity:.7},{opacity:1}],duration);return;}
       drawCharge(duration);
+      if(!attackBody)animateCore(overlay.number,[{opacity:1},{opacity:.65},{opacity:1}],duration);
     },
     lunge({ duration }) {
       root.dataset.corePhase='LUNGE';
@@ -598,6 +631,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       root.dataset.corePhase='IMPACT';showBossState(current?.bossStateAfter);if(current?.bossStateAfter?.id==='DUAL_RELATIVE_SEAL'){const enemy=find(root,'enemy');if(enemy)enemy.dataset.gateOpen=String(current.bossStateAfter.unlocked);}
       // Freeze the existing copies at contact. Burst/recoil starts only in RECOIL.
       lungeAnimation?.finish();for(const a of coreAnimations)a?.finish();
+      attackBody?.querySelector('.attack-core')?.classList.remove('in-flight');
       const feedback=bossFeedback(current);
       combatImpact?.impact({dedicated:feedback?.dedicated});if(!silent)sound('playImpact',profile,settings.replaySessionId);
       for(const id of current?.consumedTemporaryCardIds??[]){const card=findCard(root,id);if(card){card.dataset.shattered='true';animateCore(card,[{filter:'brightness(1)'},{filter:'brightness(2)',opacity:.5},{filter:'brightness(1)',opacity:.25}],280);}}

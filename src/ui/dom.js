@@ -17,11 +17,50 @@ export const button = (label, action, className = '', props = {}) => el('button'
 export function heading(eyebrow, title, description = '') {
   return el('div', { class: 'section-heading' }, el('span', { class: 'eyebrow', text: eyebrow }), el('h2', { text: title }), description && el('p', { text: description }));
 }
-let toastTimer;
+let dismissToast;
 export function toast(message) {
-  let node = document.querySelector('#toast');
-  if (!node) { node = el('div', { id: 'toast', class: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.append(node); }
-  node.textContent = message; node.classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 3600);
+  dismissToast?.();
+  const node = document.querySelector('#toast') ?? el('div', {
+    id:'toast', class:'toast', role:'status', 'aria-live':'polite'
+  });
+  const place = () => {
+    const host = document.fullscreenElement ?? document.body;
+    if (node.parentNode !== host) host.append(node);
+    const header = document.querySelector('.game-header, .topbar');
+    node.style.setProperty('--menu-edge', (header?.getBoundingClientRect().bottom ?? 0) + 'px');
+  };
+  const close = () => {
+    if (dismissToast !== close) return;
+    dismissToast = null;
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    changes.disconnect();
+    window.removeEventListener('resize', place);
+    document.removeEventListener('atlas:viewport', place);
+    document.removeEventListener('fullscreenchange', place);
+    node.classList.remove('visible');
+    node.tabIndex = -1;
+  };
+  dismissToast = close;
+  node.onclick = event => { event.stopPropagation(); close(); };
+  node.onkeydown = event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault(); event.stopPropagation(); close();
+    }
+  };
+  place();
+  // Loading a slot may replace the toolbar after the notice was opened.
+  const changes = new MutationObserver(place);
+  const app = document.getElementById('app');
+  if (app) changes.observe(app, { childList:true });
+  const frame = requestAnimationFrame(place);
+  window.addEventListener('resize', place);
+  document.addEventListener('atlas:viewport', place);
+  document.addEventListener('fullscreenchange', place);
+  node.tabIndex = 0;
+  node.textContent = message;
+  node.classList.add('visible');
+  const timer = setTimeout(close, 3600);
 }
 export function downloadJson(filename, data) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
