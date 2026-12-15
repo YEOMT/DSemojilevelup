@@ -10,9 +10,9 @@ const browser=await chromium.launch();
 const errors=[];
 let page;
 try{
- const launch=async()=>{
+ const launch=async(viewport={width:390,height:690})=>{
   await page?.context().close();
-  const context=await browser.newContext({viewport:{width:390,height:690},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  const context=await browser.newContext({viewport,hasTouch:true,isMobile:viewport.width<1000,reducedMotion:viewport.width<1000?'reduce':'no-preference'});
   page=await context.newPage();
   page.setDefaultTimeout(15000);
   page.on('pageerror',e=>errors.push(e.message));
@@ -35,6 +35,7 @@ try{
  async function stop(){
   await page.evaluate(()=>{window.stopAttack=true;});
   await click('#attack-submit');await page.locator('#resume-attack').waitFor();
+  await expect(page.locator('#guided-skip-live')).toHaveCount(0);
   const frozen=await state();
   assert.equal(frozen.combat.phase,'PRESENTING');
   await page.keyboard.press('Escape');
@@ -44,13 +45,27 @@ try{
  const tab=async()=>{
   const other=await page.context().newPage();await other.bringToFront();await other.close();await page.bringToFront();
  };
+ const live=()=>page.locator('#guided-skip-live');
+ async function checkSkip(){
+  await expect(live()).toHaveCount(1);
+  const ok=await live().evaluate(n=>{
+   const a=n.getBoundingClientRect();
+   return a.width>0&&a.height>0&&n.scrollWidth<=n.clientWidth+1&&
+    n.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2))&&
+    [...document.querySelectorAll('.header-actions button,#guided-gate-confirm,.combat-sentence,.hand-section')].every(other=>{
+     const b=other.getBoundingClientRect();
+     return !b.width||a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right;
+    });
+  });
+  assert.ok(ok,'one readable, reachable skip clear of header, gates and cards');
+ }
  await launch();await playToFirst();
  const first=await stop();await expect(page.locator('dialog[open]')).toContainText('I am happy.');
  await tab();await page.setViewportSize({width:844,height:390});await page.setViewportSize({width:390,height:690});
  assert.deepEqual(await state(),first);
  await page.screenshot({path:out+'/recovery.png'});
  await page.getByRole('button',{name:'다시 재생',exact:true}).tap();
- await step(13);assert.equal((await state()).combat.enemyState.hp,17);
+ await checkSkip();await step(13);await expect(live()).toHaveCount(0);assert.equal((await state()).combat.enemyState.hp,17);
  for(const s of ['#guided-confirm',7,8,9,'.prepare-button','#guided-insert',card(10)+'.form-button','[data-form-id="form.run.third"]'])await click(s);
  const second=await stop();await expect(page.locator('dialog[open]')).toContainText('He runs very fast.');
  assert.equal((await page.locator('dialog[open]').textContent()).match(/he runs very fast\./gi).length,1);
@@ -75,6 +90,33 @@ try{
   else{await step(1);assert.equal((await state()).combat.enemyState.hp,77);assert.equal((await state()).economy.gold,0);}
   console.log('PASS',mode);
  }
+ await launch({width:1366,height:768});await playToFirst();
+ await click('#attack-submit');await checkSkip();
+ await live().tap();await page.getByRole('button',{name:'취소',exact:true}).tap();
+ await step(13);await expect(live()).toHaveCount(0);
+ assert.equal((await state()).combat.enemyState.hp,17);
+ for(const s of ['#guided-confirm',7,8,9,'.prepare-button','#guided-insert',card(10)+'.form-button','[data-form-id="form.run.third"]','#attack-submit'])await click(s);
+ await checkSkip();await page.screenshot({path:out+'/guided-second.png'});
+ await step(31);await expect(live()).toHaveCount(0);
+ await click('#guided-confirm');await expect(page.locator('.mixed-rewards .reward-choice')).toHaveCount(3);
+ const reward=await state();
+ await click('dialog[open] .save-action');await page.getByRole('button',{name:'슬롯 1 저장'}).waitFor();
+ await click('dialog[open] .dialog-header button');
+ await expect(page.locator('.mixed-rewards .reward-choice')).toHaveCount(3);assert.deepEqual(await state(),reward);
+ await page.locator('.mixed-rewards .reward-choice').locator('button:enabled').first().tap();
+ await page.locator('#next-battle').waitFor();
+ const preview=await state();
+ assert.equal(preview.status,'BETWEEN_BATTLES');assert.equal(preview.progress.battleNumber,1);
+ await expect(live()).toHaveCount(0);await click('#next-battle');
+ assert.equal((await state()).progress.battleNumber,2);await expect(live()).toHaveCount(0);
+ console.log('PASS two uninterrupted attacks, skip cancel, same reward after save close, next preparation');
+ await launch();await playToFirst();await click('#attack-submit');await checkSkip();await live().tap();
+ await page.locator('dialog[open]').getByRole('button',{name:'건너뛰기',exact:true}).tap();
+ await expect(live()).toHaveCount(0);
+ await expect(page.locator('.attack-overlay,.score-overlay')).toHaveCount(0);
+ assert.equal((await state()).combat.enemyState.hp,77);
+ assert.equal((await state()).economy.gold,0);
+ console.log('PASS live mobile skip restores battle without rewards');
  assert.deepEqual(errors,[]);
 }catch(e){
  console.error(errors,await page?.locator('body').innerText().catch(()=>''));await page?.screenshot({path:out+'/recovery-failure.png'});throw e;

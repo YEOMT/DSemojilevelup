@@ -36,3 +36,11 @@
 }
 @media (prefers-reduced-motion: reduce) {.guided-compact ~ .guided-spotlight {animation: none;}}
 .effects-off .guided-compact ~ .guided-spotlight {animation: none;}
+
+/* Playback owns this button. The other header controls stay in their usual columns. */
+.game-header .stage-path:has(#guided-skip-live) {align-self:stretch;}
+.game-header .stage-path:has(#guided-skip-live) > :not(#guided-skip-live) {display:none;}
+.game-header .stage-path #guided-skip-live {
+  min-height:0; height:100%; max-height:36px; padding:0 8px; font-size:12px;
+  white-space:nowrap; touch-action:manipulation;
+}

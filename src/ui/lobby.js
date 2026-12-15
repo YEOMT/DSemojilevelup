@@ -73,7 +73,7 @@ export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfil
   const regions=el('div',{class:'chapter-preview region-summary',role:'img','aria-label':'11개 지역, 50번의 전투'},
     '11 REGIONS　',el('span',{text:'✦'}),'　50 BATTLES');
   root.replaceChildren(header,
-    el('main',{class:'lobby'},el('section',{class:'hero'},el('div',{class:'eyebrow hero-eyebrow'},el('span',{class:'tiny-diamond'}),'SENTENCE BECOMES POWER'),el('h1',{},'Syntax',el('br'),el('span',{text:'Atlas'})),el('p',{class:'hero-description',text:'단어 카드로 영어 문장을 만들어 몬스터를 쓰러뜨리세요.'}),preview,
+    el('main',{class:'lobby'},el('section',{class:'hero'},el('div',{class:'eyebrow hero-eyebrow'},el('span',{class:'tiny-diamond'}),'SENTENCE BECOMES POWER'),el('h1',{},'Syntax',el('br'),el('span',{text:'Atlas'})),el('p',{class:'hero-description',text:'영문장 덱빌딩 로그라이트 게임'}),preview,
     regions),setup),
     el('footer',{class:'lobby-footer',lang:'en'},
       el('span',{class:'lobby-slogan',text:'Every world begins with a word.'}),

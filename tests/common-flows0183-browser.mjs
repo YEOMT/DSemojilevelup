@@ -11,9 +11,11 @@ page.on('pageerror',e=>report.errors.push(e.message));
 const shot=async name=>{await page.screenshot({path:`${out}/${name}.png`});report.captures.push(name+'.png');};
 async function visibleInViewport(locator){const r=await locator.boundingBox(),v=page.viewportSize();assert.ok(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=v.width+1&&r.y+r.height<=v.height+1,JSON.stringify({r,v}));}
 async function onlyForward(selector,id){
- const next=page.locator(selector+' > button'),save=page.locator('.topbar').getByRole('button',{name:'저장',exact:true});
+ const next=page.locator(selector+' > button.primary');
+ const save=page.getByRole('button',{name:/^(저장하기|불러오기)$/});
  await expect(next).toHaveCount(1);await expect(next).toHaveId(id);
- await expect(page.getByRole('button',{name:'저장',exact:true})).toHaveCount(1);
+ await expect(save).toHaveCount(1);
+ if(id!=='enter-stage')await expect(page.locator(selector+' > .save-action')).toHaveText('저장하기');
  await visibleInViewport(save);
  const before=await page.evaluate(()=>flowQA.saves??0);
  await save.click();assert.equal(await page.evaluate(()=>flowQA.saves),before+1);
@@ -25,7 +27,7 @@ try{
  await page.goto(base+'?debug=1#lobby');await page.locator('#start-run').waitFor();
  await page.evaluate(async()=>{
   const f=await import('/tests/helpers/corridor-state.js'),ui=await import('/src/ui/progression.js'),shop=await import('/src/ui/shop.js');
-  window.flowQA={f,ui,shop,root:document.querySelector('#app'),dispose(){this.cleanup?.();document.querySelectorAll('dialog[open]').forEach(d=>d.close());},reset(){this.c=f.assignedCorridor({version:'0.14.0',entry:true,seed:'common.flows.0183'}).c;const s=this.c.getState();s.economy.gold=100;this.c._state=s;},preview(boss){this.dispose();const s=this.c.getState();s.progress.stageId='stage.02';this.previewState=s;this.cleanup=ui.renderBetween(this.root,s,{encounterIndex:boss?3:0,onNext:()=>this.next=(this.next??0)+1,onSaves:()=>this.saves=(this.saves??0)+1});},showShop(){this.dispose();this.cleanup=shop.renderShop(this.root,this.c.getState(),{onSaves:()=>this.saves=(this.saves??0)+1,command:cmd=>this.c.dispatch(cmd)});}};flowQA.reset();
+  window.flowQA={f,ui,shop,root:document.querySelector('#app'),dispose(){this.cleanup?.();document.querySelectorAll('dialog[open]').forEach(d=>d.close());},reset(){this.c=f.assignedCorridor({version:'0.14.0',entry:true,seed:'common.flows.0183'}).c;const s=this.c.getState();s.economy.gold=100;this.c._state=s;},preview(boss){this.dispose();const s=this.c.getState();s.progress.stageId='stage.02';s.status='BETWEEN_BATTLES';this.previewState=s;this.cleanup=ui.renderBetween(this.root,s,{encounterIndex:boss?3:0,onNext:()=>this.next=(this.next??0)+1,onSaves:()=>this.saves=(this.saves??0)+1});},showShop(){this.dispose();this.cleanup=shop.renderShop(this.root,this.c.getState(),{onSaves:()=>this.saves=(this.saves??0)+1,command:cmd=>this.c.dispatch(cmd)});}};flowQA.reset();
  });
  for(const [width,height]of [[1920,1080],[1024,768],[390,690],[844,390]])for(const boss of [false,true]){
   await page.setViewportSize({width,height});await page.evaluate(boss=>flowQA.preview(boss),boss);
@@ -36,13 +38,13 @@ try{
   assert.ok(measure.body.left>=0&&measure.body.left+measure.body.width<=measure.stage.width+.1);
   assert.ok(measure.body.top>=0&&measure.body.top+measure.body.height<=measure.stage.height+.1);
   assert.deepEqual(await page.evaluate(()=>flowQA.c.getState()),before);
-  if(!baseline){assert.deepEqual(measure.buttons.map(b=>b.text),['다음 전투']);await expect(page.locator('.preparation-topbar').getByRole('button',{name:'저장',exact:true})).toHaveCount(1);assert.ok(Math.abs(measure.target/measure.stage.height-(boss?.875:.75))<.001);}
+  if(!baseline){assert.deepEqual(measure.buttons.map(b=>b.text),['저장하기','다음 전투']);await expect(page.locator('.preparation-topbar').getByRole('button',{name:'저장하기',exact:true})).toHaveCount(0);assert.ok(Math.abs(measure.target/measure.stage.height-(boss?.875:.75))<.001);}
   if((width===390&&!boss)||(width===1920&&boss))await shot(`preparation-${width}-${boss?'boss':'normal'}`);
  }
  report.checks.push({name:'preparation-geometry-eight-designated-states',status:'PASS'});
  if(!baseline){
   await page.setViewportSize({width:390,height:690});await page.evaluate(()=>flowQA.preview(false));
-  await page.locator('.preparation-topbar').getByRole('button',{name:'저장',exact:true}).focus();await page.keyboard.press('Enter');await page.locator('#next-battle').focus();await expect(page.locator('#next-battle')).toBeFocused();await page.keyboard.press('Enter');await expect(page.locator('.preparation-actions>button')).toHaveCount(1);assert.deepEqual(await page.evaluate(()=>[flowQA.saves,flowQA.next]),[1,1]);
+  await page.locator('.preparation-actions').getByRole('button',{name:'저장하기',exact:true}).focus();await page.keyboard.press('Enter');await page.locator('#next-battle').focus();await expect(page.locator('#next-battle')).toBeFocused();await page.keyboard.press('Enter');await expect(page.locator('.preparation-actions>button')).toHaveCount(2);assert.deepEqual(await page.evaluate(()=>[flowQA.saves,flowQA.next]),[1,1]);
   report.checks.push({name:'save-before-next-DOM-and-keyboard-order',status:'PASS'});
   for(const [stage,index]of [['stage.01',2],['stage.final',2]]){
    await page.evaluate(([stage,index])=>{flowQA.dispose();const s=flowQA.c.getState();s.progress.stageId=stage;flowQA.cleanup=flowQA.ui.renderBetween(flowQA.root,s,{encounterIndex:index,onNext(){},onSaves(){}});},[stage,index]);
@@ -51,7 +53,7 @@ try{
   report.checks.push({name:'grass-and-universal-no-fake-mechanic-guide',status:'PASS'});
   await page.evaluate(()=>{flowQA.dispose();flowQA.reset();flowQA.cleanup=flowQA.ui.renderIntro(flowQA.root,flowQA.c.getState(),{onStart(){},onSaves(){flowQA.saves++;}});});
   await onlyForward('.intro-footer','enter-stage');await visibleInViewport(page.locator('#enter-stage'));
-  await page.evaluate(()=>{flowQA.dispose();flowQA.ui.renderStageClear(flowQA.root,flowQA.c.getState(),{onNext(){},onSaves(){flowQA.saves++;}});});await onlyForward('.reward-footer','next-stage');
+  await page.evaluate(()=>{flowQA.dispose();flowQA.ui.renderStageClear(flowQA.root,{...flowQA.c.getState(),status:'STAGE_CLEAR'},{onNext(){},onSaves(){flowQA.saves++;}});});await onlyForward('.reward-footer','next-stage');
   report.checks.push({name:'entry-and-region-complete-forward-last',status:'PASS'});
   for(const stage of [4,8]){
    await page.evaluate(async stage=>{flowQA.dispose();if(stage===8){const {assignedWaterways}=await import('/tests/helpers/waterways-state.js');flowQA.c=assignedWaterways({version:'0.14.0',entry:true});}else{const {bossReward,checked}=await import('/tests/helpers/shop-flow-state.js');flowQA.c=bossReward(3);checked(flowQA.c,{type:'SKIP_REWARD',offerId:flowQA.c.getState().reward.offerId});checked(flowQA.c,{type:'NEXT_STAGE'});checked(flowQA.c,{type:'ENTER_STAGE'});}flowQA.cleanup=flowQA.ui.renderIntro(flowQA.root,flowQA.c.getState(),{onStart(){},onSaves(){},onChooseConnector(){},onChooseWaterways(){}});},stage);

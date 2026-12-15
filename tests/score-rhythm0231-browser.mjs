@@ -40,7 +40,7 @@ try{
     const a=trails[0]?.getAnimations()[0];
     if(trails.length===1&&trails[0].dataset.runeId===e.sourceId&&a&&num()===e.before){
      const {delay,duration}=a.effect.getTiming();
-     if(delay===15&&duration===75)shots.push(e.eventId);
+     if(delay===55&&duration===75)shots.push(e.eventId);
     }
     peak=Math.max(peak,nodes());
    };
@@ -74,7 +74,7 @@ try{
    });
    const target=page.locator('[data-target-id="'+id+'"]');
    await target.tap();await page.locator('#confirm-card-service').tap();
-   assert.match(await page.locator('.entry-warning').last().innerText(),/마지막 will.*미래/);
+   assert.match(await page.locator('.entry-warning').last().innerText(),/마지막 will.*미래 코어/);
    await page.locator('#cancel-reward-target').tap();
    assert.deepEqual(await page.evaluate(()=>q.confirmed),[]);
    await page.locator('#confirm-card-service').tap();

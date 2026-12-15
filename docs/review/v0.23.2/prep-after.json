@@ -1,0 +1,435 @@
+{
+  "browser": "134.0.6998.35",
+  "mode": "after",
+  "source": "Assigned Chromium previews (CSS pixels). Small window simulates 200% layout reflow.",
+  "cases": [
+    {
+      "id": "audit",
+      "width": 1363,
+      "height": 936,
+      "introOffset": -0.008,
+      "monster": "꽃 달팽이",
+      "alpha32": {
+        "width": 423.994,
+        "height": 367.495,
+        "foot": 7.994,
+        "centerOffset": -2.048,
+        "top": 114.511
+      },
+      "panorama": 490,
+      "client": 281,
+      "scroll": 281,
+      "controls": [
+        {
+          "name": "저장하기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "다음 전투",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": true,
+      "actionOffset": -0.008,
+      "documentHeight": 936,
+      "documentWidth": 1363,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "점수 보너스(1.25배) 아래 중 한 가지 1형식 2형식 3형식  주격 보어로 주어의 상태를 설명하세요.  She 주어 is 동사 kind. 주격 보어",
+      "bodyRatio": 0.918
+    },
+    {
+      "id": "normal",
+      "width": 1366,
+      "height": 768,
+      "introOffset": -0.008,
+      "monster": "꽃 달팽이",
+      "alpha32": {
+        "width": 290.039,
+        "height": 251.39,
+        "foot": 7.998,
+        "centerOffset": -1.394,
+        "top": 75.8
+      },
+      "panorama": 335.188,
+      "client": 281,
+      "scroll": 281,
+      "controls": [
+        {
+          "name": "저장하기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "다음 전투",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": true,
+      "actionOffset": -0.008,
+      "documentHeight": 768,
+      "documentWidth": 1366,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "점수 보너스(1.25배) 아래 중 한 가지 1형식 2형식 3형식  주격 보어로 주어의 상태를 설명하세요.  She 주어 is 동사 kind. 주격 보어",
+      "bodyRatio": 0.916,
+      "saveTargets": {
+        "clear": [
+          89.203,
+          44
+        ],
+        "shop": [
+          89.203,
+          44
+        ],
+        "reward": [
+          89.203,
+          44
+        ]
+      }
+    },
+    {
+      "id": "boss",
+      "width": 1280,
+      "height": 720,
+      "introOffset": -0.008,
+      "monster": "운명의 직조자",
+      "alpha32": {
+        "width": 264.039,
+        "height": 263.829,
+        "foot": 8.421,
+        "centerOffset": -0.105,
+        "top": 29.75
+      },
+      "panorama": 302,
+      "client": 279,
+      "scroll": 279,
+      "controls": [
+        {
+          "name": "저장하기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "다음 전투",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": true,
+      "actionOffset": -0.008,
+      "documentHeight": 720,
+      "documentWidth": 1280,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "점수 보너스(1.25배) 아래 중 한 가지 현재분사 분사구문 과거분사 분사구문 현실 조건절 가정법 과거 가정법 과거완료 과거완료  현재분사로 시작하는 분사구문을 만드세요.  Seeing you, 분사구문 I smiled. 주절",
+      "bodyRatio": 0.915
+    },
+    {
+      "id": "final",
+      "width": 1440,
+      "height": 900,
+      "introOffset": -0.008,
+      "monster": "서피스 스트럭처",
+      "alpha32": {
+        "width": 393.132,
+        "height": 394.082,
+        "foot": 9.901,
+        "centerOffset": 0.475,
+        "top": 50.017
+      },
+      "panorama": 454,
+      "client": 150,
+      "scroll": 150,
+      "controls": [
+        {
+          "name": "지역 입장으로",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "저장하기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "전투 시작",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": true,
+      "actionOffset": -0.008,
+      "documentHeight": 900,
+      "documentWidth": 1440,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "표시된 과제에 맞춰 방어막을 한 겹씩 벗기세요.",
+      "bodyRatio": 0.912
+    },
+    {
+      "id": "tablet",
+      "width": 1024,
+      "height": 768,
+      "introOffset": -0.008,
+      "monster": "고대 수호대장",
+      "alpha32": {
+        "width": 268.724,
+        "height": 282.523,
+        "foot": 16.435,
+        "centerOffset": 6.186,
+        "top": 36.229
+      },
+      "panorama": 335.188,
+      "client": 276,
+      "scroll": 276,
+      "controls": [
+        {
+          "name": "저장하기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "다음 전투",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": true,
+      "actionOffset": -0.008,
+      "documentHeight": 768,
+      "documentWidth": 1024,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "점수 보너스(1.25배) 아래 중 한 가지 주격 관계대명사 목적격 관계대명사 관계부사 관계절과 수동태 두 관계절  주격 관계절과 목적격 관계절을 한 문장에 함께 사용하세요.  A child 주어 who runs 주격 관계절 likes 동사 a book 목적어 I made. 목적격 관계절",
+      "bodyRatio": 0.916
+    },
+    {
+      "id": "wide-touch",
+      "width": 820,
+      "height": 1180,
+      "introOffset": 0,
+      "monster": "운명의 직조자",
+      "alpha32": {
+        "width": 236.062,
+        "height": 235.873,
+        "foot": 8.377,
+        "centerOffset": -0.094,
+        "top": 25.75
+      },
+      "panorama": 270,
+      "client": 770,
+      "scroll": 770,
+      "controls": [
+        {
+          "name": "저장하기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "다음 전투",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": true,
+      "actionOffset": 0,
+      "documentHeight": 1180,
+      "documentWidth": 820,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "점수 보너스(1.25배) 아래 중 한 가지 현재분사 분사구문 과거분사 분사구문 현실 조건절 가정법 과거 가정법 과거완료 과거완료  현재분사로 시작하는 분사구문을 만드세요.  Seeing you, 분사구문 I smiled. 주절",
+      "bodyRatio": 1
+    },
+    {
+      "id": "phone",
+      "width": 390,
+      "height": 690,
+      "introOffset": 0,
+      "monster": "풀잎 슬라임",
+      "alpha32": {
+        "width": 147.261,
+        "height": 155.052,
+        "foot": 8.002,
+        "centerOffset": -2.149,
+        "top": 43.946
+      },
+      "panorama": 207,
+      "client": 343,
+      "scroll": 343,
+      "controls": [
+        {
+          "name": "지역 입장으로",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "불러오기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "전투 시작",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": true,
+      "actionOffset": -0.008,
+      "documentHeight": 690,
+      "documentWidth": 390,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "점수 보너스(1.25배) 아래 중 한 가지 1형식 2형식 3형식  주어와 동사로 1형식 문장을 만드세요.  I 주어 run. 동사",
+      "bodyRatio": 1
+    },
+    {
+      "id": "small",
+      "width": 320,
+      "height": 480,
+      "introOffset": 0,
+      "monster": "풀잎 슬라임",
+      "alpha32": {
+        "width": 102.441,
+        "height": 107.861,
+        "foot": 7.992,
+        "centerOffset": -1.502,
+        "top": 28.147
+      },
+      "panorama": 144,
+      "client": 196,
+      "scroll": 304,
+      "controls": [
+        {
+          "name": "지역 입장으로",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "불러오기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "전투 시작",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": false,
+      "actionOffset": -0.008,
+      "documentHeight": 480,
+      "documentWidth": 320,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "점수 보너스(1.25배) 아래 중 한 가지 1형식 2형식 3형식  주어와 동사로 1형식 문장을 만드세요.  I 주어 run. 동사",
+      "bodyRatio": 1,
+      "saveTargets": {
+        "clear": [
+          62.172,
+          44
+        ],
+        "shop": [
+          89.203,
+          44
+        ],
+        "reward": [
+          66.172,
+          44
+        ]
+      }
+    },
+    {
+      "id": "landscape",
+      "width": 844,
+      "height": 310,
+      "introOffset": -0.008,
+      "monster": "고대 수호대장",
+      "alpha32": {
+        "width": 87.504,
+        "height": 91.997,
+        "foot": 10.742,
+        "centerOffset": 2.003,
+        "top": 8.762
+      },
+      "panorama": 111.5,
+      "client": 103,
+      "scroll": 263,
+      "controls": [
+        {
+          "name": "저장하기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "다음 전투",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": false,
+      "actionOffset": 0,
+      "documentHeight": 310,
+      "documentWidth": 844,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "점수 보너스(1.25배) 아래 중 한 가지 주격 관계대명사 목적격 관계대명사 관계부사 관계절과 수동태 두 관계절  주격 관계절과 목적격 관계절을 한 문장에 함께 사용하세요.  A child 주어 who runs 주격 관계절 likes 동사 a book 목적어 I made. 목적격 관계절",
+      "bodyRatio": 1,
+      "saveTargets": {
+        "clear": [
+          62.172,
+          44
+        ],
+        "shop": [
+          89.203,
+          44
+        ],
+        "reward": [
+          89.203,
+          44
+        ]
+      }
+    },
+    {
+      "id": "reflow",
+      "width": 640,
+      "height": 360,
+      "introOffset": -0.008,
+      "monster": "운명의 직조자",
+      "alpha32": {
+        "width": 105.915,
+        "height": 105.831,
+        "foot": 8.169,
+        "centerOffset": -0.042,
+        "top": 8
+      },
+      "panorama": 122,
+      "client": 114,
+      "scroll": 311,
+      "controls": [
+        {
+          "name": "저장하기",
+          "h": 44,
+          "reachable": true
+        },
+        {
+          "name": "다음 전투",
+          "h": 44,
+          "reachable": true
+        }
+      ],
+      "resourcesVisible": false,
+      "actionOffset": -0.008,
+      "documentHeight": 360,
+      "documentWidth": 640,
+      "guideOverflow": 0,
+      "canScroll": true,
+      "example": "점수 보너스(1.25배) 아래 중 한 가지 현재분사 분사구문 과거분사 분사구문 현실 조건절 가정법 과거 가정법 과거완료 과거완료  현재분사로 시작하는 분사구문을 만드세요.  Seeing you, 분사구문 I smiled. 주절",
+      "bodyRatio": 0.918
+    }
+  ],
+  "errors": []
+}

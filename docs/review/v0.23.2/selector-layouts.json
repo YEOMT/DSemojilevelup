@@ -1,0 +1,138 @@
+[
+  {
+    "width": 1366,
+    "height": 768,
+    "grid": true,
+    "body": [
+      958,
+      582
+    ],
+    "list": [
+      537,
+      1095
+    ],
+    "overflow": 0,
+    "accessible": true,
+    "clipped": [],
+    "contained": true
+  },
+  {
+    "width": 780,
+    "height": 600,
+    "grid": true,
+    "body": [
+      747,
+      426
+    ],
+    "list": [
+      381,
+      1251
+    ],
+    "overflow": 0,
+    "accessible": true,
+    "clipped": [],
+    "contained": true
+  },
+  {
+    "width": 1280,
+    "height": 480,
+    "grid": false,
+    "body": [
+      538,
+      313
+    ],
+    "list": [
+      268,
+      1800
+    ],
+    "overflow": 0,
+    "accessible": true,
+    "clipped": [],
+    "contained": true
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "grid": true,
+    "body": [
+      958,
+      582
+    ],
+    "list": [
+      537,
+      1095
+    ],
+    "overflow": 0,
+    "accessible": true,
+    "clipped": [],
+    "contained": true
+  },
+  {
+    "width": 820,
+    "height": 1180,
+    "grid": true,
+    "body": [
+      802,
+      567
+    ],
+    "list": [
+      508,
+      1251
+    ],
+    "overflow": 0,
+    "accessible": true,
+    "clipped": [],
+    "contained": true
+  },
+  {
+    "width": 390,
+    "height": 690,
+    "grid": false,
+    "body": [
+      372,
+      496
+    ],
+    "list": [
+      437,
+      1880
+    ],
+    "overflow": 0,
+    "accessible": true,
+    "clipped": [],
+    "contained": true
+  },
+  {
+    "width": 320,
+    "height": 480,
+    "grid": false,
+    "body": [
+      302,
+      298
+    ],
+    "list": [
+      239,
+      1880
+    ],
+    "overflow": 0,
+    "accessible": true,
+    "clipped": [],
+    "contained": true
+  },
+  {
+    "width": 844,
+    "height": 310,
+    "grid": false,
+    "body": [
+      538,
+      165
+    ],
+    "list": [
+      120,
+      1800
+    ],
+    "overflow": 0,
+    "accessible": true,
+    "clipped": [],
+    "contained": true
+  }
+]

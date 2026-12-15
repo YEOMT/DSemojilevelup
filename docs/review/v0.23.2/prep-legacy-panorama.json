@@ -1,0 +1,106 @@
+{
+  "command": "node tests/panorama-mobile-browser.mjs --no-captures",
+  "scope": "Both copies ran on the same local server configuration with their respective tests. Only the guide selectors and relocated save buttons were updated. No physical device. The after column records the initial patch run. The final column records the full rerun after locating the current load button.",
+  "before": "fef51464",
+  "beforeExit": 1,
+  "afterExit": 1,
+  "browser": "134.0.6998.35",
+  "checks": {
+    "link-entry": {
+      "before": "FAIL AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    1,\n+   [],\n-   [\n-     [\n-       'landscape',\n-       true\n-     ]\n-   ],\n    true\n  ]",
+      "after": "FAIL AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    1,\n+   [],\n-   [\n-     [\n-       'landscape',\n-       true\n-     ]\n-   ],\n    true\n  ]",
+      "final": "FAIL"
+    },
+    "preparation-readability": {
+      "before": "FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')",
+      "after": "PASS",
+      "swipes": [
+        [
+          844,
+          390,
+          93,
+          93,
+          93
+        ],
+        [
+          844,
+          310,
+          93,
+          93,
+          93
+        ],
+        [
+          667,
+          375,
+          93,
+          93,
+          93
+        ],
+        [
+          932,
+          430,
+          93,
+          93,
+          93
+        ]
+      ],
+      "final": "PASS"
+    },
+    "actual-flow": {
+      "before": "FAIL locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('#attack-submit') to be visible",
+      "after": "FAIL locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('#attack-submit') to be visible",
+      "final": "FAIL"
+    },
+    "visible-battle": {
+      "before": "FAIL locator.tap: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('.combat-sentence').locator('.form-button').last()",
+      "after": "FAIL locator.tap: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('.combat-sentence').locator('.form-button').last()",
+      "final": "FAIL"
+    },
+    "visible-panels": {
+      "before": "FAIL AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(panorama.width/panorama.height-3)<.01)",
+      "after": "FAIL AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(panorama.width/panorama.height-3)<.01)",
+      "final": "FAIL"
+    },
+    "panorama": {
+      "before": "FAIL AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(row.image.width/row.image.height-row.natural[0]/row.natural[1])<.01)",
+      "after": "FAIL AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(row.image.width/row.image.height-row.natural[0]/row.natural[1])<.01)",
+      "final": "FAIL"
+    },
+    "missing-panorama": {
+      "before": "FAIL locator.tap: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('.preparation-actions').getByRole('button', { name: '저장', exact: true })",
+      "after": "PASS",
+      "final": "PASS"
+    },
+    "board-layout": {
+      "before": "FAIL AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(row.right - row.left >= view.board.width * .96)",
+      "after": "FAIL AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(row.right - row.left >= view.board.width * .96)",
+      "final": "FAIL"
+    },
+    "card-rune-input": {
+      "before": "FAIL AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'starter.03',\n    'starter.02',\n-   'starter.03'\n  ]",
+      "after": "FAIL AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'starter.03',\n    'starter.02',\n-   'starter.03'\n  ]",
+      "final": "FAIL"
+    },
+    "other-views": {
+      "before": "PASS",
+      "after": "PASS",
+      "final": "PASS"
+    },
+    "focused-modal-captures": {
+      "before": "FAIL Error: Timed out 5000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('.reward-target-grid')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - locator._expect with timeout 5000ms\n  - waiting for locator('.reward-target-grid')",
+      "after": "FAIL Error: Timed out 5000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('.reward-target-grid')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - locator._expect with timeout 5000ms\n  - waiting for locator('.reward-target-grid')",
+      "final": "FAIL"
+    },
+    "mobile-attack": {
+      "before": "PASS",
+      "after": "PASS",
+      "final": "PASS"
+    },
+    "saved-preparation": {
+      "before": "FAIL page.waitForFunction: Timeout 8000ms exceeded.",
+      "after": "FAIL locator.tap: Timeout 8000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: '수동 저장 불러오기', exact: true })",
+      "final": "PASS"
+    }
+  },
+  "finalExit": 1
+}

@@ -1,6 +1,6 @@
 import { meaningfulComboEvent } from './comboFeel.js';
 
-export const SCORE_BEAT_MS = 180;
+export const SCORE_BEAT_MS = 260;
 export const RUNE_TRAVEL_MS = 150;
 const scale = [0, 2, 4, 5, 7, 9, 11, 12];
 

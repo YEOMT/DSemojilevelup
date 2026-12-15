@@ -49,6 +49,19 @@ export async function setup(input){
     Object.assign(s.combat.enemyState.bossMechanic,{crystalsRemaining:input.crystals,brokenCount:5-input.crystals});
     c._state=s;
     placeAssigned(c,'I am as good as you and you are happy.',{polish:3});
+  }else if(input.long){
+    checked(c,{type:'START_BATTLE'});
+    const ids=assignSentence(c,'I give you a book and you give me a book and they give her a book and we give him a good book.');
+    const s=c.getState();
+    s.eligibility.runOwnUnlocks.push('pack.svoo','pack.clauseLink');
+    s.runes.slotLimit=4;
+    for(const runeId of ['rune.svoo','rune.polished','rune.longSentence']){
+      const instanceId='qa.'+runeId;
+      s.runes.orderedInstanceIds.push(instanceId);
+      s.runes.instances[instanceId]={instanceId,runeId,level:3};
+    }
+    for(const id of ids)s.cardInstances[id].polishLevel=3;
+    c._state=s;
   }else if(!chain){
     checked(c,{type:'START_BATTLE'});
     const s=c.getState();

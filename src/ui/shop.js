@@ -1,3 +1,4 @@
+import {canSaveRun} from '../services/localStore.js';
 import {nextVisualSceneForRun} from '../services/scenePreloadPlan.js';
 import {chooseServiceCard} from './servicePicker.js';
 import {runeArt} from './runeArt.js';
@@ -90,7 +91,7 @@ export function renderShop(root,state,{command,onDictionary,onRecords,onSaves,on
   const animateGrant=grant&&!displayedGrants.has(grant.entryGrantId);
   if(grant)displayedGrants.add(grant.entryGrantId);
   root.replaceChildren(el('header',{class:'topbar shop-topbar'},el('span',{class:'brand-small',text:'SYNTAX ATLAS'}),
-    el('nav',{},soundButton(),button('사전',onDictionary,'quiet'),button('도감',onRecords,'quiet'),onSaves&&button('저장',onSaves,'quiet',{id:'save-shop'}),button('로비',onLobby,'quiet'))),
+    el('nav',{},soundButton(),button('사전',onDictionary,'quiet'),button('도감',onRecords,'quiet'),button('로비',onLobby,'quiet'))),
     el('main',{class:'shop-page harbor-page last-sentence-shop'},
       el('header',{class:'shop-heading'},el('div',{},el('h1',{text:stageDisplayName(place)+(finale?' · 마지막 준비 상점':' · 상점')})),
         el('div',{class:'shop-resources'},el('strong',{text:`${gold} 골드`,dataset:{shopGold:String(gold)}}),el('span',{text:`현재 덱 ${state.activeCardIds.length}장 · 룬 ${state.runes.orderedInstanceIds.length} / ${state.runes.slotLimit}`}))),
@@ -104,6 +105,7 @@ export function renderShop(root,state,{command,onDictionary,onRecords,onSaves,on
       el('section',{class:'shop-inventory','aria-label':'상점 상품'},inventory),
       el('section',{class:'shop-services','aria-label':'상점 서비스'},services),
       el('footer',{class:'shop-footer flow-actions'},
+        onSaves&&button(canSaveRun(state)?'저장하기':'불러오기',onSaves,'secondary save-action',{id:'save-shop'}),
         button('상점 나가기',()=>confirmDialog('상점을 나가시겠습니까?',postBoss?'상점을 나가면 다시 돌아올 수 없습니다. 다음 지역 입장 화면으로 이동합니다.':'상점을 나가면 다시 돌아올 수 없습니다. 현재 덱을 섞고 '+(finale?'최종전':corridor?'별의 회랑':waterways?'수로도시':snow?'설원':sky?'하늘섬':'항구')+' 첫 전투를 시작합니다.',postBoss?'다음 지역으로':'전투 시작',()=>transaction('LEAVE_SHOP',{})),'primary',{id:'leave-shop'}))));
   const background=sceneBackdrop(root,'shop','background',{full:true,next:nextVisualSceneForRun(state)});
   const viewportCleanup=shopViewport(root.querySelector('.shop-page')),dragCleanup=bindRuneDrag(root.querySelector('.shop-equipped-grid')??root,orderRunes,{enabled:()=>!pending});
