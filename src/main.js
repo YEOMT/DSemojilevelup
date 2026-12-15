@@ -54,6 +54,7 @@ import './ui/bossSeals.css';
 import './ui/bossArena.css';
 import './ui/releasePolish.css';
 import './ui/studentGuides.css';
+import './ui/servicePicker.css';
 import {resourceRuneCues} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
 import {createFirstPreparationGate,firstPreparationContext} from './ui/firstPreparation.js';
@@ -255,12 +256,32 @@ async function interruptTutorial(mode){
 }
 async function presentResolution(before,resolution){
  selected.clear();presenting=true;showCombat(before,{locked:true});combatView.beginPresentation();
- const epoch=++presentationEpoch,owner=controller;const guided=isGuided(before);if(guided){const skip=skipTutorialButton(interruptTutorial);skip.id='guided-skip-live';skip.classList.add('tutorial-skip-live');combatView.element.append(skip);}presentationAbort=new AbortController();const signal=presentationAbort.signal;
+ const epoch=++presentationEpoch,owner=controller,guided=isGuided(before);
+ presentationAbort?.abort();
+ presentationAbort=new AbortController();
+ const {signal}=presentationAbort;
+ // The stage label has its own slot, even when the portrait score covers the grammar guide.
+ const path=guided&&combatView.element.querySelector('.stage-path');
+ const skip=path&&skipTutorialButton(mode=>{
+  if(epoch===presentationEpoch&&owner===controller&&!signal.aborted)return interruptTutorial(mode);
+ });
+ const releaseSkip=()=>{if(skip)skip.remove();};
+ if(skip){
+  skip.id='guided-skip-live';
+  path.append(skip);
+  signal.addEventListener('abort',releaseSkip,{once:true});
+ }
  const waitForGate=guided&&!isCombatFirst(before)&&controller.getState().tutorialSession.attackCount===2?async gate=>{
   const current=controller.getState();if(!isGuided(current)||current.tutorialSession.completedSteps.includes(Number(gate.cueId.slice(1))))return;
   return showScoreGate(root,gate,{signal,onInterrupt:interruptTutorial,confirm:()=>controller.dispatch({...tutorialCommand(current,{type:'TUTORIAL_GATE_ACK',attackId:gate.attackId}),cueId:gate.cueId}).ok});
  }:undefined;
- const outcome=await playAttack(resolution,createDOMPresentation(combatView.element,{audio,hpMax:before.combat.enemyState.maxHp}),{guided,waitForGate,signal,speed:guided?1:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+ let outcome;
+ try{
+  outcome=await playAttack(resolution,createDOMPresentation(combatView.element,{audio,hpMax:before.combat.enemyState.maxHp}),{guided,waitForGate,signal,speed:guided?1:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+ }finally{
+  signal.removeEventListener('abort',releaseSkip);
+  releaseSkip();
+ }
  if(epoch!==presentationEpoch||owner!==controller)return;
  if(guided){
   const done=await finishGuidedAttack(owner,before,resolution,outcome,{
@@ -280,7 +301,7 @@ function leaveToLobby(){
  const state=controller?.getState();
  if(isGuided(state)){confirmDialog('튜토리얼 나가기','완료나 보상 없이 로비로 돌아갑니다.','튜토리얼 나가기',()=>interruptTutorial('exit'));return;}
  if(!unsaved(state,savedCheckpoint)){changeRoute('lobby');return;}
- const view=modal('로비로 돌아가기',el('p',{text:'저장하지 않은 진행은 사라져요.'}),{actions:[
+ const view=modal('로비로 돌아가기',el('p',{text:'저장하지 않은 진행은 사라집니다.'}),{actions:[
    button('계속하기',()=>view.close(),'secondary',{autofocus:true}),
    canSaveRun(state)&&store.available&&profile?button('저장하기',()=>{view.close();showSaves(true);},'primary'):null,
    button('로비로',()=>{view.close();changeRoute('lobby');},'secondary')
@@ -373,7 +394,23 @@ function render(){
     if(state.status==='STAGE_CLEAR'){cleanup=renderStageClear(root,state,{onNext:()=>runCommand({type:'NEXT_STAGE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
     if(state.status==='SHOP'){cleanup=renderShop(root,state,{command:runCommand,onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onRecords:()=>openOverlay('records'),onLobby:leaveToLobby});return;}
     if(state.status==='BATTLE'){showCombat(state);return;}
-    if(state.status==='REWARD'){cleanup=renderReward(root,state,{command:runCommand,onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
+    if(state.status==='REWARD'){
+      const owner=controller,playerId=profile?.playerId;
+      const auxiliary=(kind,restore)=>{
+        const view=openOverlay(kind);
+        if(!view||typeof restore!=='function')return;
+        view.dialog.addEventListener('close',()=>{
+          if(!view.wasDismissed()||document.querySelector('dialog[open]')||location.hash!=='#game'||
+             presenting||starting||owner!==controller||playerId!==profile?.playerId)return;
+          const current=owner.getState();
+          if(current.status==='REWARD'&&current.runId===state.runId&&current.revision===state.revision&&
+             current.reward?.offerId===state.reward.offerId)restore();
+        },{once:true});
+      };
+      cleanup=renderReward(root,state,{command:runCommand,onSaves:restore=>auxiliary('saves',restore),
+        onDictionary:restore=>auxiliary('dictionary',restore),onLobby:leaveToLobby});
+      return;
+    }
     if(state.status==='BETWEEN_BATTLES'){cleanup=renderBetween(root,state,{onNext:()=>runCommand({type:'NEXT_BATTLE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
     if(state.clearKind==='FINAL_CLEAR'&&state.status==='CONTENT_COMPLETE'){musicDirector.endingResult(state,controller);cleanup=renderFinalClear(root,state,{playerName:state.finale?.clearRecord?.displayName||profile?.displayName,sessionOnly:!store.available||rankingSessionFallback,localSaved:store.available&&persistedEndingRunId===state.runId,onRetryLocal:()=>retryEndingSave(state),onLobby:leaveToLobby,onSaves:()=>openOverlay('saves'),onLeaderboard:showClearLeaderboard,onHallOfFame:showHallOfFame,onReplayEnding:()=>replayEnding(state),registrationStatus:'등록 상태 확인 중…'});refreshHallStatus();return;}
     if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});return;}

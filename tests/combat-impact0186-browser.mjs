@@ -38,6 +38,8 @@ async function mount(page,url=base){
     fixed:q.fixed(),overlayHud:[...document.querySelectorAll('.score-overlay-number,.score-overlay-label')].map(rect),particles:stage?.querySelectorAll('.combat-impact-particle').length??0,nodes:stage?.querySelectorAll('*').length??0,
     animations:stage?.getAnimations({subtree:true}).map(a=>({playState:a.playState,time:a.currentTime,duration:a.effect?.getTiming().duration}))??[],
     coreAnimations:stage?.querySelector('.combat-impact-core')?.getAnimations().length??0,
+    fallback:q.view.element.dataset.coreFallbackReason,anchor:rect(q.root.querySelector('.enemy-avatar')),
+    hiddenSources:[...q.root.querySelectorAll('.combat-sentence .word-card')].filter(n=>getComputedStyle(n).opacity==='0').length,
     copies:document.querySelectorAll('.core-attack-body>.word-card').length,pose:q.root.querySelector('.enemy-avatar')?.dataset.monsterPose,
     defeated:q.root.querySelector('.enemy-avatar')?.dataset.defeated,monsterScale:q.root.querySelector('.monster-art-motion')?.style.getPropertyValue('--monster-scale'),monsterHold:q.root.querySelector('.enemy-avatar')?.dataset.impactHold,monsterPlayState:q.root.querySelector('.monster-art-motion')?.style.animationPlayState,reactionAnimations:q.root.querySelector('.monster-impact-motion')?.getAnimations().length??0,bodyFlash:q.root.querySelector('.monster-impact-motion')?.style.filter,
     scenery:rect(document.querySelector('.combat-impact-scenery-layer')),sceneryClip:document.querySelector('.combat-impact-scenery-layer')?.style.clipPath,
@@ -102,6 +104,8 @@ async function runActual(page,{speed=1.5,long=false,grammarZero=false,effectsOff
  const result=await page.evaluate(()=>({speed:q.options.speed,long:q.beforeState.combat.sentenceSlots.length,effectsOff:q.options.effectsOff,reducedMotion:q.options.reducedMotion,interrupt:q.interrupt,resizeAt:q.resizeAt,viewportChanged:q.viewportChanged,result:q.result,failure:q.failure,errors:q.viewErrors,finalPower:q.resolution.finalPower,actualHpLoss:q.resolution.actualHpLoss,killed:q.resolution.killed,analysis:q.resolution.analysis.status,expected:q.resolution.scoreTimeline.map(e=>({id:e.eventId,after:e.after,sourceType:e.sourceType,sourceId:e.sourceId})),events:q.events,frames:q.frames,impacts:q.impacts,beforeFixed:q.beforeFixed,after:q.after,stateStable:q.stateStable,idempotent:q.idempotent,attacks:q.finalState?.stats.attacks,turnBefore:q.beforeState.combat.turnsRemaining,turnAfter:q.finalState?.combat.turnsRemaining}));
  report.attacks.push(result);
  assert.equal(result.failure,undefined);assert.deepEqual(result.errors,[]);assert.equal(result.impacts,1);assert.equal(result.attacks,1);assert.equal(result.turnAfter,result.turnBefore-1);assert.equal(result.stateStable,true);assert.equal(result.idempotent,true);assert.equal(result.after.leaks,0);assert.equal(result.after.presenting,'false');
+ assert.equal(result.after.hiddenSources,0,'originals restored after finish or interruption');
+ for(const f of result.frames)if(f.copies&&['CHARGE','LUNGE'].includes(f.phase))assert.equal(f.hiddenSources,f.copies,'one visible copy per submitted card');
  if(!interrupt){assert.equal(result.result.status,'FINISHED');for(const e of result.events)assert.equal(e.value,result.expected.find(x=>x.id===e.id).after);for(const frame of result.frames)sameRects(result.beforeFixed,frame.fixed,`actual ${speed} HUD`);}
  else if(interrupt==='viewport'){assert.equal(result.result.status,'FINISHED');assert.equal(result.resizeAt,'CHARGE');assert.equal(result.viewportChanged,true);}else{assert.equal(result.result.status,'FAST_FORWARDED');assert.equal(result.result.reason,interrupt==='abort'?'aborted':'hidden');}
  if(result.finalPower>0&&!effectsOff&&!reducedMotion&&!['abort','hidden'].includes(interrupt)){assert.ok(result.frames.some(f=>f.phase==='CHARGE'&&f.copies),'actual card gathering');assert.ok(result.frames.some(f=>f.phase==='LUNGE'&&f.copies),'actual card lunge');assert.ok(result.frames.some(f=>f.stagePhase==='recoil'&&f.particles),'actual impact release');}
@@ -111,9 +115,45 @@ async function runActual(page,{speed=1.5,long=false,grammarZero=false,effectsOff
  return result;
 }
 
+// Use the real adapter on a controlled clock to inspect the first paint and failure paths.
+async function verifyHandoff(page){
+ await fixture(page);
+ const checks=await page.evaluate(async()=>{
+  const shell=q.view.element,card=shell.querySelector('.combat-sentence .word-card');
+  const layer=()=>document.querySelector('.attack-overlay');
+  const begin=()=>q.display.begin(q.displayResolution,{speed:1,intensity:1});
+  const charge=()=>q.display.charge({duration:600,intensity:1});
+  const original=()=>[card.style.opacity,card.style.getPropertyPriority('opacity'),!!layer()];
+  card.style.setProperty('opacity','.83','important');
+  charge();
+  const hidden=original();
+  await q.root.requestFullscreen();
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const hosted=layer()?.parentNode===q.root&&document.fullscreenElement===q.root;
+  q.display.lunge({duration:400});
+  await document.exitFullscreen();
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const returned=layer()?.parentNode===document.body;
+  q.display.cancel();q.display.cancel();
+  const restored=original();
+  card.style.display='none';
+  begin();charge();const zero=original();q.display.cancel();
+  card.style.removeProperty('display');
+  const css=document.createElement('style');css.textContent='.attack-overlay{visibility:hidden!important}';
+  document.head.append(css);
+  begin();charge();const unavailable=original();q.display.cancel();css.remove();
+  return {hidden,hosted,returned,restored,zero,unavailable};
+ });
+ assert.deepEqual(checks.hidden,['0','important',true]);
+ assert.ok(checks.hosted&&checks.returned,'fullscreen rehosts the mounted layer');
+ for(const result of [checks.restored,checks.zero,checks.unavailable])assert.deepEqual(result,['0.83','important',false]);
+ report.handoff=checks;
+}
+
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}});await mount(page);
  if(!viewportOnly){
+ await verifyHandoff(page);
  for(const [i,power]of powers.entries()){
   const profile=await fixture(page,{power});assert.equal(profile.tier,expectedTiers[i],`tier ${power}`);assert.ok(profile.particles<=48);assert.ok(profile.shake<=8);assert.ok(profile.hitStop<=110);report.profiles.push({power,profile});await page.evaluate(()=>q.display.finish(q.displayResolution));
  }

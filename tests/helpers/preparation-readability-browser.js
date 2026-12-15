@@ -39,7 +39,7 @@ function geometry() {
     fit: getComputedStyle(image).objectFit, natural: [image.naturalWidth, image.naturalHeight],
     monster: {...document.querySelector('.preparation-monster').dataset},
     info: rect('.preparation-scroll'), identity: rect('.preparation-identity'),
-    target: rect('.preparation-guide > strong'), pattern: rect('.preparation-guide > p'),
+    target: rect('.preparation-guide .target-multiplier'), pattern: rect('.preparation-guide .lesson-directive'),
     resources: rect('.preparation-resources'), actions: rect('.preparation-actions'),
     next: rect('#next-battle'), save: rect('.preparation-actions .secondary'),
     docWidth: document.documentElement.scrollWidth, docHeight: document.documentElement.scrollHeight
@@ -100,7 +100,7 @@ export async function checkPreparationReadability(browser, out, captures, {base=
           ['above-next', layout.next.x + layout.next.width / 2, layout.info.bottom - 3]
         ]) row.swipes.push({label, x, y, ...await swipe(page, cdp, x, y)});
         assert.equal(await page.evaluate(()=>JSON.stringify(q.c.getState())===q.previewState),true,'scrolling never mutates state or RNG');
-        await page.locator('.preparation-actions').getByRole('button', {name:'저장', exact:true}).tap();
+        await page.locator('.preparation-actions').getByRole('button', {name:'저장하기', exact:true}).tap();
         await page.locator('#next-battle').tap();
         row.actions = await page.evaluate(() => ({...q.actions, enemy: q.c.getState().combat.enemyState.enemyId}));
       }

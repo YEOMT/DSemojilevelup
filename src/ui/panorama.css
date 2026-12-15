@@ -3,7 +3,9 @@
 body:has(.panorama-preparation){--preparation-nav-height:66px}
 body:has(.panorama-preparation) .preparation-topbar{height:var(--preparation-nav-height);min-height:0;flex:none}
 body .intro-page.battle-preparation.panorama-preparation{
-  --preparation-details-space:min(336px,calc(var(--viewport-height) * .45));
+  /* Reserve the lesson and footer together. Keep the same alpha-bound
+     geometry inside the remaining panorama rather than scaling twice. */
+  --preparation-details-space:min(380px,calc(var(--viewport-height) * .50 - 8px),calc(290px + var(--viewport-height) * .1));
   --preparation-art-limit:calc(var(--viewport-height) - var(--preparation-nav-height) - var(--preparation-details-space) - var(--inset-bottom));
   height:calc(var(--viewport-height) - var(--preparation-nav-height));
   max-width:none;width:100%;padding:0 0 max(8px,var(--inset-bottom));margin:0;
@@ -35,7 +37,13 @@ body .intro-page.battle-preparation.panorama-preparation{
 .panorama-preparation .preparation-boss .boss-rule{font-size:13px;line-height:1.45;margin:5px 0}
 .panorama-preparation .preparation-resources{font-size:13px;line-height:1.4;margin:8px 0 0;text-align:center}
 .panorama-preparation .preparation-actions.reward-footer{margin:0 0 auto;padding:6px max(12px,var(--inset-right)) 0 max(12px,var(--inset-left));min-height:0;gap:10px;align-items:center;flex:none}
-.panorama-preparation .preparation-actions button{min-height:42px;padding:8px 22px}
+.panorama-preparation .preparation-actions button{min-height:44px;padding:8px 22px}
+html:not([data-handheld=true]) .panorama-preparation .preparation-scroll{padding-block:7px}
+html:not([data-handheld=true]) .panorama-preparation .preparation-identity{margin-bottom:5px}
+html:not([data-handheld=true]) .panorama-preparation .preparation-guide{padding-block:8px;row-gap:6px}
+html:not([data-handheld=true]) .panorama-preparation .student-lesson{gap:5px}
+html:not([data-handheld=true]) .panorama-preparation .student-lesson .target-topic{gap:4px}
+html:not([data-handheld=true]) .panorama-preparation .preparation-resources{margin-top:5px}
 html[data-handheld=true] body:has(.panorama-preparation){--preparation-nav-height:28px}
 html[data-handheld=true] body:has(.panorama-preparation) .preparation-topbar{height:28px;padding:0 max(8px,var(--inset-right)) 0 max(8px,var(--inset-left));gap:5px}
 html[data-handheld=true] .preparation-topbar .brand-small{font-size:10px;letter-spacing:.2px;line-height:1.1;max-width:50%;white-space:normal}

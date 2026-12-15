@@ -27,18 +27,25 @@ export function downloadJson(filename, data) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   const link = el('a', { href: url, download: filename }); link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+let modalSerial = 0;
 export function modal(title, content, { wide = false, size, onClose, closeable = true, actions } = {}) {
+  const serial = ++modalSerial;
+  let dismissal;
   document.dispatchEvent(new Event('atlas:cancel-drag'));
   document.querySelectorAll('dialog.app-dialog').forEach(d => d.close());
   const dialog = el('dialog', { class: `app-dialog ${wide ? 'wide' : ''}` });
   if(['settings','grammar','dictionary'].includes(size))dialog.dataset.size=size;
   const close = () => dialog.close();
-  const header = el('header', { class: 'dialog-header' }, el('h2', { text: title }), closeable && button('닫기 ×', close, 'quiet', { 'aria-label': `${title} 닫기` }));
+  const dismiss = event => { dismissal = event; close(); };
+  const header = el('header', { class: 'dialog-header' }, el('h2', { text: title }), closeable && button('닫기 ×', dismiss, 'quiet', { 'aria-label': `${title} 닫기` }));
   dialog.append(header, el('div', { class: 'dialog-body' }, content));
   // Explicit actions stay outside the scrolling choice area. DOM order is also
   // keyboard order: cancel/save first, the forward action last.
   if(actions){dialog.classList.add('with-actions');dialog.append(el('footer',{class:'dialog-footer flow-actions'},actions));}
-  if (!closeable) dialog.addEventListener('cancel', e => e.preventDefault());
+  dialog.addEventListener('cancel', event => {
+    if (!closeable) event.preventDefault();
+    else dismissal = event;
+  });
   const previousFocus = document.activeElement;
   dialog.addEventListener('close', () => {
     dialog.remove(); onClose?.();
@@ -46,7 +53,9 @@ export function modal(title, content, { wide = false, size, onClose, closeable =
     if (previousFocus?.isConnected && document.activeElement===document.body && !document.querySelector('dialog[open]')) previousFocus.focus({preventScroll:true});
   });
   document.body.append(dialog); dialog.showModal();
-  return { dialog, close, content: dialog.querySelector('.dialog-body') };
+  // A native close is queued. Ignore replacements and Escape consumed by an inline confirmation.
+  const wasDismissed = () => serial === modalSerial && dismissal?.defaultPrevented === false;
+  return { dialog, close, wasDismissed, content: dialog.querySelector('.dialog-body') };
 }
 export function confirmDialog(title, message, confirmLabel, action) {
   let view;

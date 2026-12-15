@@ -12,7 +12,7 @@
 .flow-actions button{flex:none}
 .intro-footer.flow-actions,.reward-footer.flow-actions{max-width:1000px;width:100%;margin-inline:auto}
 .responsive-intro .intro-footer.flow-actions{padding-inline:16px}
-.responsive-intro .intro-footer.flow-actions .start-button{width:auto;max-width:calc(100% - 90px)}
+.responsive-intro .intro-footer.flow-actions .start-button{width:auto;max-width:100%}
 .shop-footer.flow-actions .helper{flex:1;margin:0;text-align:center}
 .panorama-preparation .preparation-guide .preparation-boss{width:auto;justify-self:start;padding-inline:18px}
 .panorama-preparation .preparation-actions.flow-actions{width:100%;max-width:1000px;margin-inline:auto;align-self:center}
@@ -41,14 +41,20 @@ html[data-portrait=true][data-handheld=true] .app-dialog.with-actions .reward-ch
 html[data-portrait=true][data-handheld=true] .app-dialog.with-actions .reward-choice>button{min-width:0;padding:6px;font-size:12px;margin:0}
 html[data-portrait=true][data-handheld=true] .app-dialog.with-actions .reward-target-grid{margin:8px 0;gap:8px}
 html[data-portrait=true][data-handheld=true] .app-dialog.with-actions .reward-target{gap:6px}
-html[data-portrait=true][data-handheld=true] .panorama-preparation .preparation-actions.flow-actions{flex-wrap:wrap;justify-content:flex-start}
+html[data-portrait=true][data-handheld=true] .panorama-preparation .preparation-actions.flow-actions{flex-wrap:wrap}
 html[data-portrait=true][data-handheld=true] .panorama-preparation .preparation-actions.flow-actions button{flex:0 1 auto}
 html[data-portrait=true][data-handheld=true] .responsive-shop .shop-footer.flow-actions{flex-direction:row;align-items:center;flex-wrap:wrap}
 html[data-portrait=true][data-handheld=true] .responsive-shop .shop-footer.flow-actions .helper{display:none}
 html[data-portrait=true][data-handheld=true] .responsive-shop .shop-footer.flow-actions #leave-shop{width:auto;min-width:130px}
 html[data-portrait=true][data-handheld=true] .result-page .reward-footer.flow-actions{display:flex;flex-wrap:wrap}
 html[data-portrait=true][data-handheld=true] .result-page .reward-footer.flow-actions button{flex:1 1 auto}
-html[data-portrait=true][data-handheld=true] .shop-entry-preparation .shop-footer.flow-actions{justify-content:flex-start}
+/* Only the entry, preview and chapter transition share the centered group. */
+#app :is(.intro-footer,.shop-entry-preparation .shop-footer,.preparation-actions,.stage-clear-actions).flow-actions{justify-content:center}
+#app :is(.intro-footer,.shop-entry-preparation .shop-footer,.preparation-actions,.stage-clear-actions).flow-actions>.primary:last-child{margin-inline:0}
+#app .flow-actions button.save-action,.app-dialog.with-actions .dialog-footer button.save-action,
+#app .stage-clear-actions button,#app .responsive-shop .shop-footer button{min-height:44px}
+.responsive-shop .shop-footer #save-shop{margin-inline-start:auto}
+.responsive-shop .shop-footer #save-shop+#leave-shop{margin-inline-start:0}
 @media(max-width:350px){
  html[data-portrait=true][data-handheld=true] .app-dialog.with-actions .reward-choice{grid-template-columns:120px minmax(0,1fr);gap:4px 7px;padding:6px}
  html[data-portrait=true][data-handheld=true] .flow-actions button{max-width:100%;white-space:normal}

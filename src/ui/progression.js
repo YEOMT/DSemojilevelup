@@ -1,3 +1,4 @@
+import {canSaveRun} from '../services/localStore.js';
 import {nextVisualSceneForRun} from '../services/scenePreloadPlan.js';
 import {chooseServiceCard} from './servicePicker.js';
 import {runeArt} from './runeArt.js';
@@ -28,9 +29,10 @@ import { runeForVersion } from '../data/runes.js';
 import { stageForRun, roundsForRun } from '../data/stages.js';
 import { STAGE2_VEIL_HINT } from '../data/stage2.js';
 
-const nav = ({ onLobby, onSaves, onDictionary, onSettings } = {}) => el('header', { class: 'topbar' },
+const saveAction = (state, onSaves) => onSaves && button(canSaveRun(state) ? '저장하기' : '불러오기', onSaves, 'secondary save-action');
+const nav = ({ onLobby, onSaves, onDictionary, onSettings, saveLabel='저장' } = {}) => el('header', { class: 'topbar' },
   el('span', { class: 'brand-small', text: 'SYNTAX ATLAS' }),
-  el('nav', {}, soundButton(), onDictionary && button('사전', onDictionary, 'quiet'), onSaves && button('저장', onSaves, 'quiet'), onSettings && button('설정', onSettings, 'quiet'), onLobby && button('로비', onLobby, 'quiet')));
+  el('nav', {}, soundButton(), onDictionary && button('사전', onDictionary, 'quiet'), onSaves && button(saveLabel, onSaves, 'quiet'), onSettings && button('설정', onSettings, 'quiet'), onLobby && button('로비', onLobby, 'quiet')));
 const metric = (value, label) => el('div', {}, el('strong', { text: value }), el('span', { text: label }));
 
 export const HARBOR_BOSS_HINT = STAGE2_VEIL_HINT;
@@ -63,21 +65,22 @@ export function renderIntro(root, state, { onStart, onLobby, onDictionary, onSav
   };
   const preparing=usesPostBossShop(state)&&!!(choice||cityChoice);
   const placeId=resolvePresentationRegion(state),place=stageForRun({...state,progress:{...state.progress,stageId:placeId}});
-  root.replaceChildren(nav({onLobby,onDictionary,onSaves}),el('main',{class:preparing?'shop-page harbor-page shop-entry-preparation':'intro-page'},
+  const canSave=canSaveRun(state);
+  root.replaceChildren(nav({onLobby,onDictionary,onSaves:!canSave&&onSaves,saveLabel:'불러오기'}),el('main',{class:preparing?'shop-page harbor-page shop-entry-preparation':'intro-page'},
     preparing&&el('span',{class:'eyebrow',text:'다음 지역 준비 상점'}),
     el('h1',{text:preparing?stageDisplayName(place)+' · 상점 입장 준비':stageDisplayName(stage)}),el('p',{text:preparing?stageDisplayName(stage)+' 준비 · 입장 카드를 선택하면 상점의 상품을 확인할 수 있습니다.':introductions[stageId]}),
-    el('div',{class:(preparing?'shop-footer':'intro-footer')+' flow-actions'},button(choice||cityChoice?'입장 카드 선택':stageDisplayName(stage)+'에 들어가기',choice||cityChoice?openChoice:onStart,'primary start-button',{id:stageId==='stage.01'?'start-battle':'enter-stage'}))));
+    el('div',{class:(preparing?'shop-footer':'intro-footer')+' flow-actions'},canSave&&saveAction(state,onSaves),button(choice||cityChoice?'입장 카드 선택':stageDisplayName(stage)+'에 들어가기',choice||cityChoice?openChoice:onStart,'primary start-button',{id:stageId==='stage.01'?'start-battle':'enter-stage'}))));
   if(!preparing)introViewport(root.querySelector('.intro-page'));
   const background=sceneBackdrop(root,placeId,'entry',{full:true,next:nextVisualSceneForRun(state)});return()=>background?.cleanup();
 }
 
 export function renderStageClear(root,state,{onNext,onSaves,onDictionary,onLobby}={}){
   applyStageTheme(state);
-  root.replaceChildren(nav({onLobby,onSaves,onDictionary}),el('main',{class:'intro-page'},
+  root.replaceChildren(nav({onLobby,onDictionary}),el('main',{class:'intro-page'},
     el('span',{class:'eyebrow',text:`CHAPTER ${state.progress.stageId.slice(-2)} COMPLETE`}),el('div',{class:'intro-art',text:'🌄'}),el('h1',{text:stageDisplayName(stageForRun(state))+' 클리어'}),
     el('p',{text:state.progress.stageId==='stage.10'?'마지막 준비 상점과 최종 세 전투가 기다립니다.':state.progress.stageId==='stage.09'?'별의 회랑으로 향합니다. 상점과 일반전 보상으로 보스 공략을 준비하세요.':state.progress.stageId==='stage.08'?'몽환의 대서고로 향합니다. 일반전 보상으로 영구 덱을 준비하세요. 꿈의 도서관장 전투에는 빙정과 무료 지원이 없습니다.':state.progress.stageId==='stage.07'?'관계절 콤보와 수로도시 단어 보상 풀이 열렸습니다. 고대의 수로도시로 향합니다.':state.progress.stageId==='stage.06'?'분사 수식·수동태·사역과 지각 콤보가 열렸습니다. 잿불 동굴로 향합니다.':state.progress.stageId==='stage.05'?'비교·정도 콤보가 열렸습니다. 거울의 설원으로 향합니다.':state.progress.stageId==='stage.04'?'to부정사·동명사·기본5형식 콤보가 열렸습니다. 소원의 사막으로 향합니다.':state.progress.stageId==='stage.03'?'절 연결 콤보와 네 번째 룬 슬롯이 열렸습니다. 이음의 하늘섬으로 향합니다.':state.progress.stageId==='stage.02'?'과거·진행·완료·will 미래 콤보가 해금되었습니다. 시간의 협곡으로 향합니다.':'4형식 콤보가 활성화되고 토파즈 룬 후보가 열렸습니다.\n지금의 덱·룬·골드를 가지고 전달의 항구로 향합니다.'}),
     el('div',{class:'record-grid'},metric(state.activeCardIds.length,'현재 덱'),metric(state.runes.orderedInstanceIds.length,'나의 룬'),metric(state.economy.gold,'골드')),
-    el('div',{class:'reward-footer flow-actions'},button(state.progress.stageId==='stage.10'?'최종전으로':state.progress.stageId==='stage.09'?'별의 회랑으로':state.progress.stageId==='stage.08'?'몽환의 대서고로':state.progress.stageId==='stage.07'?'고대의 수로도시로':state.progress.stageId==='stage.06'?'잿불 동굴로':state.progress.stageId==='stage.05'?'거울의 설원으로':state.progress.stageId==='stage.04'?'소원의 사막으로':state.progress.stageId==='stage.03'?'이음의 하늘섬으로':state.progress.stageId==='stage.02'?'시간의 협곡으로':'전달의 항구로',onNext,'primary',{id:'next-stage'}))));
+    el('div',{class:'reward-footer flow-actions stage-clear-actions'},saveAction(state,onSaves),button(state.progress.stageId==='stage.10'?'최종전으로':state.progress.stageId==='stage.09'?'별의 회랑으로':state.progress.stageId==='stage.08'?'몽환의 대서고로':state.progress.stageId==='stage.07'?'고대의 수로도시로':state.progress.stageId==='stage.06'?'잿불 동굴로':state.progress.stageId==='stage.05'?'거울의 설원으로':state.progress.stageId==='stage.04'?'소원의 사막으로':state.progress.stageId==='stage.03'?'이음의 하늘섬으로':state.progress.stageId==='stage.02'?'시간의 협곡으로':'전달의 항구로',onNext,'primary',{id:'next-stage'}))));
   return warmSceneImages(root.querySelector('.intro-page'),nextVisualSceneForRun(state))??(()=>{});
 }
 
@@ -155,7 +158,7 @@ export function renderBetween(root, state, { onNext, onSaves, onDictionary, onSe
   const next=roundsForRun(state)[encounterIndex];
   const preview={...state,progress:{...state.progress,roundIndex:encounterIndex,battleNumber:next.battleNumber},combat:{enemyState:next}};
   const target=targetGrammarModel(preview,{preview:true}),panorama=panoramaPreview(state.progress.stageId,next,enemyDisplayName(next));
-  const top=nav({onLobby,onSaves,onDictionary,onSettings});top.classList.add('preparation-topbar');
+  const top=nav({onLobby,onDictionary,onSettings});top.classList.add('preparation-topbar');
   top.querySelector('.brand-small').classList.add('eyebrow');
   top.querySelector('.brand-small').textContent=state.progress.stageId==='stage.final'?`FINAL BOSS - ${encounterIndex+1} / ${stageDisplayName(stageForRun(state))}`:`${stageDisplayName(stageForRun(state))} · ${first?'전투 준비':'다음 전투'}`;
   root.replaceChildren(top,el('main',{class:'intro-page battle-preparation panorama-preparation'},panorama.element,
@@ -165,7 +168,8 @@ export function renderBetween(root, state, { onNext, onSaves, onDictionary, onSe
         button('목표 문법',()=>openTargetGrammar(preview,{preview:true}),'secondary preparation-target'),
         describeBoss(next,{run:preview,preview:true})&&button('보스 공략',()=>openBossGuide(next,{run:preview,preview:true}),'secondary preparation-boss'))),
       el('p',{class:'preparation-resources',text:`덱 ${state.activeCardIds.length}장 · 룬 ${state.runes.orderedInstanceIds.length}개 · ${state.economy.gold} 골드`})),
-    el('div',{class:'reward-footer preparation-actions flow-actions'},onBack&&button('지역 입장으로',onBack,'secondary',{id:'preparation-back'}),button(first?'전투 시작':'다음 전투',onNext,'primary',{id:first?'first-battle-start':'next-battle'}))));
+    el('div',{class:'reward-footer preparation-actions flow-actions'},onBack&&button('지역 입장으로',onBack,'secondary',{id:'preparation-back'}),
+      saveAction(state,onSaves),button(first?'전투 시작':'다음 전투',onNext,'primary',{id:first?'first-battle-start':'next-battle'}))));
   const cleanup=()=>{panorama.cleanup();if(preparationViews.get(root)===cleanup)preparationViews.delete(root);};
   preparationViews.set(root,cleanup);return cleanup;
 }
@@ -208,7 +212,13 @@ export function renderReward(root,state,handlers={}){
   const backdrop=renderCombat(root,state,{locked:true,openOverlay:()=>{}});
   backdrop.element.classList.remove('presentation-locked');
   backdrop.element.classList.add('reward-backdrop');
-  const access=el('div',{class:'reward-access flow-actions'},button('저장',onSaves,'secondary'),button('사전',onDictionary,'secondary'),button('로비',onLobby,'quiet'),button('보상 다시 열기',showChoices,'primary'));
+  const auxiliary = open => () => {
+    if (pending || !access.isConnected) return;
+    open?.(() => {
+      if (!pending && access.isConnected) showChoices();
+    });
+  };
+  const access=el('div',{class:'reward-access flow-actions'},saveAction(state,auxiliary(onSaves)),button('사전',auxiliary(onDictionary),'secondary'),button('로비',onLobby,'quiet'),button('보상 다시 열기',showChoices,'primary'));
   root.append(access);
   let pending=false;
   async function choose(choice,options={}){
@@ -235,7 +245,7 @@ export function renderReward(root,state,handlers={}){
         if(choice.kind==='RUNE')return runeCard(choice,()=>choose(choice));
         if(choice.kind==='SERVICE')return el('section',{class:'reward-choice service-choice',dataset:{choiceId:choice.choiceId,serviceKind:choice.serviceKind}},el('div',{class:'service-symbol',text:choice.serviceKind==='POLISH'?'✦':'−'}),el('h3',{text:choice.serviceKind==='POLISH'?'카드 연마':'카드 제거'}),el('p',{text:choice.serviceKind==='POLISH'?'카드 한 장을 더 강하게 만듭니다.':'카드 한 장을 덱에서 뺍니다.'}),button(choice.serviceKind==='POLISH'?'연마할 카드 고르기':'제거할 카드 고르기',()=>showTargets(choice),'primary'));
         const model=cardModel({instanceId:choice.choiceId,cardDefId:choice.cardDefId,polishLevel:0},null,state,state.wordPolishPolicy);return el('section',{class:'reward-choice',dataset:{choiceId:choice.choiceId}},wordCard(model,{readonly:true}),el('p',{text:model.cardKind==='OPERATION'?operationText(model).effect:model.glossKo}),button('덱에 추가',()=>choose(choice),'primary'));
-      }))],{wide:true,actions:[button('저장',onSaves,'quiet'),button('사전',onDictionary,'quiet'),button(`건너뛰기 · +${offer.skipGold} 골드`,()=>choose('SKIP'),'secondary flow-forward',{id:'skip-reward'})]});
+      }))],{wide:true,actions:[saveAction(state,auxiliary(onSaves)),button('사전',auxiliary(onDictionary),'quiet'),button(`건너뛰기 · +${offer.skipGold} 골드`,()=>choose('SKIP'),'secondary flow-forward',{id:'skip-reward'})]});
   }
   showChoices();
   const stop=warmSceneImages(backdrop.element,nextVisualSceneForRun(state),backdrop.imagesReady);

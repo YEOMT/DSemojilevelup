@@ -26,7 +26,7 @@ test('SCORE beat: frozen receipts keep every event, pitch and flight at all spee
   for(const pattern of ['ccccccaammrrr','caarrrrrrrrr','c'.repeat(24)+'aammmmm'+'r'.repeat(9),'rr','clrnrgdb','n']){
     const receipt=sequence(pattern),saved=structuredClone(receipt);
     for(const speed of [1,1.5,2]){
-      const beat=180/speed,travel=150/speed;
+      const beat=Math.round(260/speed),travel=150/speed;
       let time=0,confirmed=0;
       const scores=[],flights=[],tones=[];
       const steps=buildPresentationTimeline(receipt,{speed});
@@ -82,6 +82,6 @@ test('SCORE rhythm preserves POWER through recoil for protected and high scores'
     const tail=timeline.slice(timeline.findIndex(s=>s.kind==='POWER'));
     assert.deepEqual(tail.map(s=>s.kind),['POWER','CHARGE','LUNGE','IMPACT','RECOIL']);
     assert.deepEqual(tail.slice(0,4).map(s=>s.duration),[Math.round((p>=5000?700:p>=1000?620:420)/speed),
-      Math.max(180,Math.round((p>=5000?460:p>=1000?380:300)/speed)),Math.max(140,Math.round(220/speed)),0]);
+      Math.max(250,Math.round((p>=5000?750:p>=1000?680:600)/speed)),Math.max(200,Math.round(400/speed)),0]);
   }
 });

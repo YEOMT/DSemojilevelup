@@ -27,7 +27,10 @@
 .example-crystal img{width:20px;height:20px;object-fit:contain}
 .preparation-links{grid-column:1/-1;display:flex;gap:8px;justify-content:center}
 .panorama-preparation .preparation-links button{min-width:106px;min-height:34px;padding:5px 8px;width:auto}
-html[data-handheld=true] #app .preparation-actions .primary{flex:1}
+html[data-handheld=true] #app .preparation-actions .primary{min-width:100px}
+@media(max-width:350px){
+ html[data-handheld=true] #app .preparation-actions button{min-width:0;padding-inline:8px}
+}
 .app-dialog.service-picker{width:min(540px,96vw);height:min(720px,94dvh);max-height:calc(var(--viewport-height,100dvh) - 12px);padding:0;overflow:hidden}
 dialog.service-picker[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 dialog.service-picker .dialog-body{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:3px 10px;gap:5px}
@@ -51,7 +54,7 @@ dialog.service-picker .dialog-header h2{font-size:17px}
  #app .responsive-shop .shop-shelves{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;gap:7px;padding-bottom:14px}
  #app .shop-shelves>*{flex:none}
  #app .responsive-shop .shop-footer{position:static;flex:none;padding:4px 8px max(5px,env(safe-area-inset-bottom));margin:0}
- #app .responsive-shop .shop-footer #leave-shop{width:100%;max-width:none;min-height:44px}
+ #app .responsive-shop .shop-footer #leave-shop{width:auto;flex:1;max-width:none;min-height:44px}
  #app .responsive-shop .shop-inventory{grid-template-columns:repeat(var(--shop-columns),minmax(0,1fr));overflow:visible;gap:6px}
  #app .responsive-shop .shop-item{min-width:0;padding:7px;overflow-wrap:anywhere}
  #app .responsive-shop .shop-item :is(h2,p,small){margin:0;line-height:1.35}

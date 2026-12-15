@@ -301,12 +301,12 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
   const choose=travelers.length>1 && el('select',{'aria-label':'저장한 여행자',onchange:e=>{
     owner=travelers.find(p=>p.playerId===e.target.value);void refresh();
   }},travelers.map(p=>el('option',{value:p.playerId,selected:p===owner,text:p.displayName})));
-  const reload=button('슬롯 다시 읽기',refresh,'quiet');
+  const reload=button('저장 목록 새로고침',refresh,'quiet');
   const view=modal('저장 · 불러오기',[
-    small('이 브라우저에 저장돼요. 저장한 시점부터 이어 할 수 있어요.'),choose,message,list,reload]);
+    small('이 브라우저에 저장합니다. 저장한 시점부터 이어 할 수 있습니다.'),choose,message,list,reload]);
   const current=()=>view.dialog.open && view.dialog.isConnected;
-  const reason=present?'연출이 끝나면 저장·불러오기를 할 수 있어요.':
-    state&&!canSave?'지금은 저장할 수 없어요. 전투 편집이나 보상 선택 등 안전한 시점에 저장하세요.':'';
+  const reason=present?'연출이 끝난 뒤 저장하거나 불러올 수 있습니다.':
+    state&&!canSave?'지금은 저장할 수 없습니다. 전투 편집이나 보상 선택 등 안전한 시점에 저장하세요.':'';
   function render(){
     confirming=false;
     if(choose)choose.disabled=busy;
@@ -338,7 +338,7 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
           if(result?.ok===false)throw Error(result.message);
           view.close();toast('슬롯 '+slot+'을 불러왔습니다.');
         });
-        if(dirty)ask('저장하지 않은 진행은 사라져요.',info,'불러오기',read,false);
+        if(dirty)ask('저장하지 않은 진행은 사라집니다.',info,'불러오기',read,false);
         else void read();
       },'secondary',{disabled:busy||!loaded||!saved||present,'aria-label':'슬롯 '+slot+' 불러오기'});
       return el('article',{class:'save-slot'},info,el('div',{class:'save-slot-actions'},save,load));
@@ -369,7 +369,7 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
   }
   async function refresh(){
     const ticket=++request;
-    loaded=false;busy=true;slots=[];message.textContent='저장 슬롯을 확인하고 있어요.';render();
+    loaded=false;busy=true;slots=[];message.textContent='저장 목록을 확인하고 있습니다.';render();
     try{
       if(!store?.available||!owner?.playerId)throw Error('저장소 또는 여행자 정보를 확인할 수 없어요.');
       const result=await store.listSlots(owner.playerId);

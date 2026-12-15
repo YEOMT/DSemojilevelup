@@ -36,7 +36,7 @@ test('negative display uses real delta, separates defense and grammar, HP protec
  assert.equal(scoreFeedback({before:100,after:100,phase:'BOSS',sourceType:'BOSS'}).kind,'neutral');
  assert.equal(scoreFeedback({before:20,after:37,phase:'RUNE',sourceType:'RUNE'}).amount,'');
  const resolution={finalPower:80,enemyHpBefore:90,enemyHpAfter:10,actualHpLoss:80,scoreTimeline:[{before:90,after:80,phase:'ACCURACY',sourceType:'GRAMMAR'}]};
- const timeline=buildPresentationTimeline(resolution,{speed:2});assert.equal(timeline.find(s=>s.kind==='SCORE').duration,90);assert.ok(timeline.find(s=>s.kind==='CHARGE').duration>=180);assert.ok(timeline.find(s=>s.kind==='LUNGE').duration>=140);
+ const timeline=buildPresentationTimeline(resolution,{speed:2});assert.equal(timeline.find(s=>s.kind==='SCORE').duration,130);assert.ok(timeline.find(s=>s.kind==='CHARGE').duration>=300);assert.ok(timeline.find(s=>s.kind==='LUNGE').duration>=200);
 });
 test('fullscreen share address keeps deployment base, no QA query/profile',()=>{
  assert.equal(lobbyAddress('https://yeomt.github.io','/grammardealer/'),'https://yeomt.github.io/grammardealer/#lobby');
