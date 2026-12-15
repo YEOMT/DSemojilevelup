@@ -133,8 +133,10 @@ export function observeBoard(zone){
   for(const name of ['card-width','card-height','form-height','columns','max-rows'])zone.style.removeProperty('--mobile-'+name);
   zone.dataset.columns='12';zone.dataset.rows=String(Math.ceil(cards.length/12));
   const portable=document.documentElement.dataset.portable==='true';
-  if(portable&&!cards.length){zone.style.setProperty('--board-scale','1');fitWords();return;}
-  const css=getComputedStyle(zone),base=parseFloat(getComputedStyle(cards[0]??zone.querySelector('.empty-board-grid span')).width),height=parseFloat(getComputedStyle(zone.querySelector('.empty-board-grid')??zone).getPropertyValue('--board-body'))+parseFloat(css.getPropertyValue('--form-height'))+6;
+  if(!cards.length){zone.style.setProperty('--board-scale','1');fitWords();return;}
+  const css=getComputedStyle(zone),base=parseFloat(getComputedStyle(cards[0]).width);
+  // The desktop rows now also use responsive clamp() lengths. Read their resolved height.
+  const height=zone.querySelector('.sentence-row').getBoundingClientRect().height;
   const count=cards.length,rows=Math.max(1,Math.ceil(count/12)),columns=Math.min(12,Math.max(1,count));
   const target=count<=5?1.25:count<=9?1.15:count<=11?1.06:1;
   const padding=parseFloat(css.paddingLeft)+parseFloat(css.paddingRight),gap=parseFloat(css.rowGap)||0;

@@ -405,7 +405,15 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     try{refreshAttackGeometry();}catch(error){abandonCopies(error.message);}
   };
   const refreshAttackGeometry=()=>{
-    if(!visualSnapshot)return;
+    if(!visualSnapshot){
+      if(attackLayer&&root.dataset.corePhase==='LUNGE'){
+        const elapsed=lungeAnimation?.currentTime??0;
+        const duration=lungeAnimation?.effect?.getTiming().duration??0;
+        lungeAnimation?.cancel();clearCore();
+        if(duration>elapsed){drawLunge(duration);if(lungeAnimation)lungeAnimation.currentTime=elapsed;}
+      }
+      return;
+    }
     const key=viewportSignature(),host=root.ownerDocument.fullscreenElement??root.ownerDocument.body;
     if(key===viewportKey&&host===viewportHost)return;
     viewportKey=key;viewportHost=host;
@@ -435,17 +443,15 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
   };
   const startCharge=duration=>{
     mountAttack();if(!attackBody)return;
-    overlay.position();const nr=overlay.number?.getBoundingClientRect();
+    overlay.position();
     attackBody.querySelector('.attack-core')?.remove();
     const cards=[...attackBody.children],a=visualSnapshot.rect;
-    gatherPoint=nr?{x:nr.left+nr.width/2,y:nr.top+nr.height/2}:{x:a.left+a.width/2,y:a.top+a.height/2};
     const board=find(root,'sentence').getBoundingClientRect();
     if(!validBox(board))return abandonCopies('Missing launch surface');
-    const desktop=!root.ownerDocument.defaultView.matchMedia('(pointer: coarse)').matches&&
-      root.ownerDocument.documentElement.dataset.handheld!=='true'&&root.ownerDocument.documentElement.dataset.portrait!=='true';
+    const compact=root.ownerDocument.documentElement.dataset.handheld==='true';
     // Condense inside the board rather than on the final number. One body
     // transform carries both the last card silhouettes and their light.
-    if(desktop)gatherPoint={x:board.left+board.width/2,y:board.top+Math.min(78,board.height*.38)};
+    gatherPoint={x:board.left+board.width/2,y:board.top+Math.min(78,board.height*.38)};
     const originX=gatherPoint.x-a.left,originY=gatherPoint.y-a.top;
     attackBody.style.transformOrigin=`${originX}px ${originY}px`;
     coreAnimations=cards.map((card,i)=>{
@@ -463,7 +469,6 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
         from.clipPath=`inset(${insetTop}px 0 ${insetBottom}px 0)`;
         to.clipPath='inset(0)';
       }
-      if(!desktop)return animateCore(card,[from,to],duration,'forwards');
       const centerX=gatherPoint.x-a.left-parseFloat(card.style.left)-w/2;
       return animateCore(card,[
         {...from,opacity:1,easing:'ease-out'},
@@ -472,22 +477,19 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
         {transform:`translate(${centerX}px,${y}px) scale(.1)`,opacity:0}
       ],duration,'both','linear');
     });
-    if(desktop){
-      const orb=root.ownerDocument.createElement('div');
-      orb.className='attack-core';
-      const tier=current.finalPower>=5000?2:current.finalPower>=1000?1:0;
-      orb.style.setProperty('--orb-size',Math.min(35+tier*4,board.height*.45)+'px');
-      Object.assign(orb.style,{left:originX+'px',top:originY+'px',filter:`brightness(${1+tier*.08})`});
-      attackBody.append(orb);
-      coreAnimations.push(animateCore(orb,[
-        {opacity:0,transform:'scale(.4)'},{opacity:0,transform:'scale(.4)',offset:.66},
-        {opacity:1,transform:'scale(1.23)',offset:.84},{opacity:1,transform:'scale(1)'}
-      ],duration,'both','linear'));
-    }
+    const orb=root.ownerDocument.createElement('div');
+    orb.className='attack-core';
+    const tier=current.finalPower>=5000?2:current.finalPower>=1000?1:0;
+    orb.style.setProperty('--orb-size',Math.min((compact?24:35)+tier*4,board.height*.45)+'px');
+    Object.assign(orb.style,{left:originX+'px',top:originY+'px',filter:`brightness(${1+tier*.08})`});
+    attackBody.append(orb);
+    coreAnimations.push(animateCore(orb,[
+      {opacity:0,transform:'scale(.4)'},{opacity:0,transform:'scale(.4)',offset:.66},
+      {opacity:1,transform:'scale(1.23)',offset:.84},{opacity:1,transform:'scale(1)'}
+    ],duration,'both','linear'));
     handOff(cards);
   };
   const drawLunge=duration=>{
-    if(!attackBody||!visualSnapshot)return;
     const enemy=find(root,'enemy');
     const b=enemy?.getBoundingClientRect();
     // The anchor's layout box may collapse during a rotation. Its painted
@@ -495,6 +497,19 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     const point=(enemy&&monsterViewFor(enemy)?.impactPoint())??
       (validBox(b)?{x:b.left+b.width/2,y:b.top+b.height/2}:null);
     if(!point||!Number.isFinite(point.x+point.y))return abandonCopies('Missing target');
+    if(!attackBody||!visualSnapshot){
+      // An unavailable card clone must not suppress contact or delay settlement.
+      const board=find(root,'sentence')?.getBoundingClientRect();
+      if(!validBox(board))return;
+      const from={x:board.left+board.width/2,y:board.top+board.height*.38};
+      const doc=root.ownerDocument,orb=doc.createElement('div');
+      orb.className='attack-core attack-projectile';
+      orb.style.cssText=`position:fixed;left:${from.x}px;top:${from.y}px;--orb-size:24px;pointer-events:none;z-index:10010`;
+      attackLayer=orb;
+      (doc.fullscreenElement??doc.body).append(orb);
+      lungeAnimation=animateCore(orb,[{transform:'translate(0,0)'},{transform:`translate(${point.x-from.x}px,${point.y-from.y}px)`}],duration,'forwards');
+      return;
+    }
     const x=point.x-gatherPoint.x,y=point.y-gatherPoint.y;
     const orb=attackBody.querySelector('.attack-core');
     if(orb){
@@ -502,7 +517,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       orb.style.setProperty('--trail-angle',Math.atan2(x,-y)+'rad');
     }
     lungeAnimation=animateCore(attackBody,[{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${x}px,${y}px) scale(.65)`,opacity:1}],duration,'both');
-    if(!lungeAnimation)return abandonCopies('Lunge unavailable');
+    if(!lungeAnimation){abandonCopies('Lunge unavailable');return drawLunge(duration);}
     lungeAnimation.effect?.updateTiming({easing:'cubic-bezier(.5,0,.85,.45)'});
   };
   const adapter = {
@@ -616,7 +631,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       root.dataset.corePhase='CHARGE';
       text('label', '힘을 모읍니다'); sound('play','charge',{intensity,replaySessionId:settings.replaySessionId});
       combatImpact?.charge(duration);
-      if(settings.effectsOff||settings.reducedMotion){animateCore(find(root,'score'),[{opacity:1},{opacity:.7},{opacity:1}],duration);return;}
+      if(settings.effectsOff||settings.reducedMotion){animateCore(overlay.number??find(root,'score'),[{opacity:1},{opacity:.7},{opacity:1}],duration);return;}
       drawCharge(duration);
       if(!attackBody)animateCore(overlay.number,[{opacity:1},{opacity:.65},{opacity:1}],duration);
     },
@@ -632,6 +647,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       // Freeze the existing copies at contact. Burst/recoil starts only in RECOIL.
       lungeAnimation?.finish();for(const a of coreAnimations)a?.finish();
       attackBody?.querySelector('.attack-core')?.classList.remove('in-flight');
+      if(settings.effectsOff||settings.reducedMotion||!lungeAnimation)animateCore(find(root,'enemy'),[{filter:'brightness(1.25)'},{filter:'brightness(1)'}],200);
       const feedback=bossFeedback(current);
       combatImpact?.impact({dedicated:feedback?.dedicated});if(!silent)sound('playImpact',profile,settings.replaySessionId);
       for(const id of current?.consumedTemporaryCardIds??[]){const card=findCard(root,id);if(card){card.dataset.shattered='true';animateCore(card,[{filter:'brightness(1)'},{filter:'brightness(2)',opacity:.5},{filter:'brightness(1)',opacity:.25}],280);}}
@@ -643,7 +659,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
         if(current.phaseBreak){const layer=root.querySelector(`[data-phase-id="${current.phaseId}"]`);animate(layer,[{filter:'brightness(2)',transform:'scale(1.03)'},{filter:'brightness(.6)',transform:'scale(1)'}],800);}
       }
       if(current?.foresightResult?.blocked)text('label',effectLabel(current.foresightResult.labelKo));
-      if(killed&&overkill>0&&actualHpLoss>0){text('label',`격파! · 초과 피해 +${overkill}`);find(root,'label')?.setAttribute('data-overkill-tier',feel.tier);}
+      if(killed&&overkill>0&&actualHpLoss>0){text('label',`격파! · ${actualHpLoss} 피해 · 초과 피해 +${overkill}`);find(root,'label')?.setAttribute('data-overkill-tier',feel.tier);}
       root.dataset.impactTier=feel.tier;
       if(zeroReason==='INCOMPLETE_SENTENCE'){animate(attackBody,[{opacity:1},{opacity:.4},{opacity:1}],500);return;}
       const enemy=find(root,'enemy');monsterViewFor(enemy)?.impact({attackId:current.attackId,actualHpLoss,killed,bossStateAfter:current.bossStateAfter,phaseBreak:current.phaseBreak,staticMotion:settings.effectsOff||settings.reducedMotion,coordinated:true,profile});if(enemy)enemy.dataset.defeated=String(killed);
