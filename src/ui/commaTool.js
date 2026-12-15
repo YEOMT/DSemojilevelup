@@ -2,6 +2,21 @@ import {button, el, modal, toast} from './dom.js';
 import {installInputGuard, inputRevision} from './inputGuard.js';
 import './commaTool.css';
 
+// Only called for the controller's first unlock event, never on restore/render.
+export function announceComma(root){
+  const dock=root.querySelector('.comma-dock');
+  if(!dock||root.ownerDocument.documentElement.dataset.portrait!=='true'){
+    toast('쉼표로 앞 절과 뒤 문장을 구분해 보세요. 반복해서 사용할 수 있어요.');
+    return;
+  }
+  const notice=el('div',{class:'comma-introduction',role:'status'},
+    el('strong',{text:'새로운 기능 · 쉼표'}),
+    el('p',{text:'이제 문장에 쉼표를 넣을 수 있어요! 오른쪽 쉼표 버튼을 눌러 원하는 단어 사이에 배치해 보세요.'}),
+    button('알겠어요',()=>notice.remove(),'secondary'));
+  dock.append(notice);
+  dock.querySelector('.comma-tool').addEventListener('click',()=>notice.remove(),{once:true});
+}
+
 /** Presentation/input for a reusable tool. Only controller commands change punctuation. */
 export function attachCommaTool(shell, combat, {command, locked=false}={}) {
   if (!combat.commaUnlocked) return {cleanup(){}, get placing(){return false;}};

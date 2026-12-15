@@ -107,6 +107,22 @@ export function bindCardDrag(container, onDrop, { enabled = () => true, canDrop 
       const cards = [...zone.querySelectorAll('.word-card')].filter(n=>!n.hidden);
       return { zone, card, targetZone: zone.dataset.cardZone, targetCardId: card.dataset.cardId, index: Number(card.dataset.absoluteIndex??cards.indexOf(card)) + (offset > .5 ? 1 : 0), mode, after: offset > .5 };
     }
+    // Treat only the gap between neighbours on the same visual row as an
+    // insertion. The empty margins belong to the end of the whole sentence.
+    if(zone.dataset.cardZone==='sentence'){
+      const all=[...zone.querySelectorAll('.word-card')];
+      if(!all.length)return {zone,targetZone:'sentence',index:0,mode:'INSERT'};
+      let prev;
+      for(const [index,node] of all.entries()){
+        const r=node.getBoundingClientRect();
+        if(prev&&prev.right<=x&&x<=r.left&&y>=Math.max(prev.top,r.top)&&y<=Math.min(prev.bottom,r.bottom)){
+          return {zone,card:node,targetZone:'sentence',targetCardId:node.dataset.cardId,index,mode:'INSERT',after:false};
+        }
+        prev=r;
+      }
+      const last=all.at(-1);
+      return {zone,card:last,targetZone:'sentence',targetCardId:last.dataset.cardId,index:all.length,mode:'INSERT',after:true};
+    }
     const area=zone.getBoundingClientRect();
     const cards = [...zone.querySelectorAll('.word-card')].filter(n=>{const r=n.getBoundingClientRect();return !n.hidden&&r.bottom>area.top&&r.top<area.bottom&&r.right>area.left&&r.left<area.right;});
     if (!cards.length) return { zone, targetZone: zone.dataset.cardZone, index: 0, mode: 'INSERT' };

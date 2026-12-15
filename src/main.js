@@ -62,6 +62,7 @@ import {installInputGuard} from './ui/inputGuard.js';
 import { renderLobby } from './ui/lobby.js';
 import { renderSandbox } from './ui/sandbox.js';
 import { renderCombat } from './ui/combat.js';
+import { announceComma } from './ui/commaTool.js';
 import { renderIntro, renderReward, renderBetween, renderResult } from './ui/progression.js';
 import { renderShop } from './ui/shop.js';
 import { openDeck, openDictionary, openRecords, openSettings, openSaves, openRecentAttack } from './ui/overlays.js';
@@ -224,7 +225,6 @@ async function runCommand(command){
   if(result.noRender)return result;
   const after=controller.getState();
   void persistRunResult(before,after);
-  if(result.commaUnlockedNow)toast('쉼표로 앞 절과 뒤 문장을 구분해 보세요. 반복해서 사용할 수 있어요.');
   for(const stageId of ['stage.03','stage.05'])if(!before.entryGrants?.[stageId]&&after.entryGrants?.[stageId]){
     const words=after.entryGrants[stageId].cardDefIds.map(id=>registry.lexemeById[registry.cardById[id]?.lexemeId]?.lemma??id);
     toast(words.length?'입장 준비 · '+words.join(' · ')+' 획득':'입장 준비 · 필요한 재료를 이미 보유하고 있습니다.');
@@ -246,6 +246,7 @@ async function runCommand(command){
   if(result.resolution){
     await presentResolution(before,result.resolution);
   }else{if(['EXCHANGE','PREPARE','NEXT_BATTLE','START_BATTLE'].includes(command.type))selected.clear();else for(const id of selected)if(!controller.getState().combat?.handIds.includes(id))selected.delete(id);render();if(result.turnEndReceipt){const r=result.turnEndReceipt;toast(r.actualHeal?`${r.bossId==='FINALE_SURFACE'?'서피스 스트럭처':'꿈의 도서관장'} 회복 +${r.actualHeal}`:`${r.bossId==='FINALE_SURFACE'?'서피스 스트럭처':'꿈의 도서관장'} 회복 0 · 최대 체력`);}}
+  if(result.commaUnlockedNow)announceComma(root);
   const cues=resourceRuneCues(before,after,command.type);
   if(cues.length&&combatView){
     const element=combatView.element,visible=selectors=>[...element.querySelectorAll(selectors)].find(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0;});

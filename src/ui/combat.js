@@ -87,7 +87,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     // rather than consuming an extra click to enter mobile selection mode.
     if(!cardIds.length){
       // A second tap can land on the freshly rendered empty button.
-      if(!guided&&performance.now()-lastExchangeAt>250){discardMode=true;renderHand();}
+      if(!guided&&performance.now()-lastExchangeAt>250){discardMode=!discardMode;renderHand();}
       return;
     }
     lastExchangeAt=performance.now();
@@ -108,14 +108,14 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     hand.replaceChildren(...combat.handIds.map(id=>wordCard(cardModel(state.cardInstances[id],handSelection(id),state,state.wordPolishPolicy),{zone:'hand',sealed:isTurnSealed(state,id),selected:selected.has(id),readonly:locked||exchangePending,onSelect:()=>toggleSelection(id),onActivate:()=>selecting?toggleSelection(id):doCommand({type:'ADD_CARD',cardId:id}),onUse:()=>selecting?toggleSelection(id):useCard(id),useDisabled:!selecting&&!operationAvailability(state,id).ok,useCount:operationAvailability(state,id).actualDrawCount})));
     if(combat.exchangesRemaining===0)hand.querySelectorAll('.card-select').forEach(n=>{n.disabled=true;});
     tip.hidden=!selecting||selected.size>0;
-    confirmExchange.textContent=selected.size?`${selected.size}장 버리기`:'카드 버리기';
+    confirmExchange.textContent=selected.size?`${selected.size}장 버리기`:selecting?'버리기 취소':'카드 버리기';
     if(attack){
      clear.disabled=locked||selecting||exchangePending||!recoverable;
      sentence.inert=selecting||exchangePending;
     }
     confirmExchange.classList.toggle('discard-ready',selected.size>0);
     confirmExchange.classList.toggle('discard-prompt',selecting&&selected.size===0);
-    confirmExchange.disabled=locked||exchangePending||((discardMode||guided)&&selected.size===0)||combat.exchangesRemaining===0;
+    confirmExchange.disabled=locked||exchangePending||(guided&&selected.size===0)||combat.exchangesRemaining===0;
     cancelExchange.hidden=guided||(!selecting&&!selected.size);cancelExchange.disabled=locked||exchangePending;
     hand.classList.toggle('discard-selecting',selecting);
     if(attack)attack.disabled=locked||exchangePending||!combat.sentenceSlots.length||selecting;
@@ -203,6 +203,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   heading.querySelector('strong').after(clear);
   const tools=shell.querySelector('.exchange-row');
   const handSection=shell.querySelector('.hand-section'),drawPile=handSection.querySelector('.pile-button'),discardPile=handSection.querySelector('.pile-discard');
+  const dictionary=button('사전',()=>openOverlay('dictionary'),'secondary hand-dictionary',{disabled:locked});
   const infoBand=el('section',{class:'portrait-info-band','aria-label':'지역 보너스와 장착 룬'});shell.append(infoBand);
   const bottomActions=el('nav',{class:'portrait-bottom-actions','aria-label':'전투 행동'});shell.append(bottomActions);
   const attackRail=el('aside',{class:'mobile-attack-rail','aria-label':'공격 조작'});
@@ -223,11 +224,13 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     const widePhone=!portrait()&&document.documentElement.dataset.handheld==='true';
     const host=portrait()?bottomActions:widePhone?tools:actions;
     for(const panel of [actions,bottomActions,tools])panel.classList.toggle('core-actions',panel===host);
+    if(!portrait())dictionary.remove();
     if(widePhone){
       handSection.insertBefore(drawPile,handSection.querySelector('.hand-center'));handSection.append(discardPile);
       shell.querySelector('.sentence-area').append(clear);
     }else{
       heading.querySelector('strong').after(clear);
+      if(portrait())tools.append(dictionary);
       tools.append(drawPile,discardPile);
     }
     if(attack.parentNode!==host||confirmExchange.parentNode!==host)host.append(prepare,attack,confirmExchange);

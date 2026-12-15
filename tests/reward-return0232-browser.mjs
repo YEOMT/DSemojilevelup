@@ -104,7 +104,7 @@ try {
   const prior = await read(3);
   await page.evaluate(() => { window.failWrite = true; });
   await button('슬롯 3 저장').click();
-  await button('덮어 저장').click();
+  await button('덮어쓰기').click();
   await expect(status).toContainText('QuotaExceededError');
   assert.deepEqual(await read(3), prior);
   await page.evaluate(() => { window.failWrite = false; });
@@ -132,7 +132,7 @@ try {
     const before = await state(), count = await writes();
     await openSave(selector);
     await button('슬롯 2 저장').click();
-    await button('덮어 저장').click();
+    await button('덮어쓰기').click();
     await expect(status).toContainText('슬롯 2에 저장했습니다');
     await close();
     assert.equal(await writes(), count + 1);
@@ -163,6 +163,12 @@ try {
     if (service === '제거') await loc('#confirm-card-service').click();
     await loc('#confirm-card-service').click();
     await expect(dialog).toHaveCount(0);
+    if(service==='연마'){
+      const saved=await state();
+      await loc('.polish-feedback.polish-success').click();
+      await expect(loc('.polish-feedback.polish-success')).toHaveCount(0);
+      assert.deepEqual(await state(),saved);
+    }
     await saveCurrent('.shop-footer');
   }
   const purchased = await state();
@@ -176,7 +182,7 @@ try {
   await fromReward();
   await page.evaluate(() => { window.holdWrite = true; });
   await button('슬롯 2 저장').click();
-  await button('덮어 저장').click();
+  await button('덮어쓰기').click();
   await expect(status).toHaveText('처리 중입니다…');
   await page.evaluate(() => { location.hash = 'lobby'; });
   await loc('#start-run').waitFor();

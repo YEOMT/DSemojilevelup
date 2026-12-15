@@ -16,7 +16,7 @@ html[data-handheld=true] body[data-stage-theme] .responsive-battle .combat-sente
 html[data-handheld=true] body[data-stage-theme] :is(.responsive-battle .combat-sentence,.drag-ghost[data-zone=sentence]) .card-motion{height:100%}
 html[data-handheld=true] body[data-stage-theme] :is(.responsive-battle .combat-sentence,.drag-ghost[data-zone=sentence]) .card-body{
  display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;
- flex:1 1 0;min-height:0;height:auto;padding:0 1px;gap:0;
+ flex:1 1 0;min-height:0;height:auto;padding:0 .5px;gap:0;
 }
 html[data-handheld=true] :is(.responsive-battle .combat-sentence,.drag-ghost[data-zone=sentence]) :is(.card-topline,.card-footline){display:none}
 html[data-handheld=true] body[data-stage-theme] :is(.responsive-battle .combat-sentence,.drag-ghost[data-zone=sentence]) .card-word{

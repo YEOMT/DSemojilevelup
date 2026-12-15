@@ -17,3 +17,11 @@
 .service-grid .word-card{
   width:100%;max-width:146px;height:112px;pointer-events:none
 }
+
+dialog.app-dialog.service-picker.confirm-removal {
+  width:min(390px,94vw);height:fit-content;min-height:0;grid-template-rows:auto minmax(0,auto) auto;max-height:calc(var(--viewport-height,100dvh) - 16px);
+}
+.service-picker.confirm-removal .service-list {text-align:center;padding:6px;word-break:keep-all}
+.confirm-removal .removal-name {display:block;font:700 26px/1.25 Georgia,serif;color:var(--stage-highlight);overflow-wrap:anywhere}
+.confirm-removal .entry-warning {font-size:13px;margin-top:6px}
+dialog.service-picker.confirm-removal .dialog-footer button {min-height:44px}

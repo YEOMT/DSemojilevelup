@@ -70,7 +70,7 @@ html[data-handheld=false][data-portable] body[data-stage-theme] :is(.responsive-
   margin: 0!important;
 }
 html[data-handheld=false][data-portable] body[data-stage-theme] .responsive-battle .status-panel {
-  padding: 7px;
+  padding: 5px 7px;
   gap: 4px;
 }
 html[data-handheld=false][data-portable] .responsive-battle .turn-count { font-size: 34px; line-height: 1; margin: 2px 0; }
@@ -130,3 +130,18 @@ html[data-handheld=false][data-portable] .responsive-battle .enemy-info h2 { mar
 .lobby-install { display: none; }
 html[data-portable=true] .lobby-install { display: inline-flex; }
 html[data-portable=true] .lobby-install .app-install { min-height: 28px; font-size: 12px; padding: 3px 7px; }
+
+/* Budget the available desktop content, keeping two readable rows on short windows. */
+html[data-portable=false][data-handheld=false] body[data-stage-theme] .game-shell.responsive-battle {
+  --battle-content: calc(var(--viewport-height) - 78px - var(--inset-bottom) - var(--inset-top));
+  --middle-height: max(calc(var(--board-zone-height) + var(--action-height) + 34px), var(--battle-content) * .35);
+  --hand-height: max(calc(var(--hand-card-height) + 33px), var(--battle-content) * .25);
+  --board-body: clamp(55px, calc(var(--battle-content) * .175 - 84px), 144px);
+  --hand-body: clamp(60px, calc(var(--battle-content) * .25 - 46px - var(--hand-foot)), 138px);
+  --form-height: clamp(28px, 3vh, 36px);
+  --hand-foot: clamp(36px, 4vh, 46px);
+  --play-card-width: clamp(62px, calc(4.55vw + 9px), 98px);
+}
+html[data-portable=false][data-handheld=false] body[data-stage-theme] .responsive-battle .hand-section {
+  align-content: center;
+}

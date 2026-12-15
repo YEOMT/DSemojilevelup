@@ -135,7 +135,7 @@ export function createScoreOverlay(root){
   text(name,next){
    if(!host)return;
    if(name==='score'&&Number(next)!==value){tier(Number(next));fit();}
-   if(name==='label'){label.textContent=String(next);position();}
+   if(name==='label'){label.textContent=String(next);label.toggleAttribute('data-hit',/피해|격파/.test(next)&&label.textContent.length<=16);position();}
   },
   score(event,cue=buildScoreCrescendoPlan({scoreTimeline:[event]})[0],detail){
    if(!host||confirmed||stale(cue))return;

@@ -56,12 +56,13 @@ export function chooseServiceCard(state,{kind,ids,price,commit,onBack}){
  function refresh(){
   const active=selected&&matches(selected);
   approve.disabled=pending||!active||!selected.eligible||(paid&&(state.economy.gold<price||state.shop.services[kind].used));
-  approve.textContent=confirming?'확인하고 제거':(paid?price+'골드로 ':'')+action;
+  approve.textContent=confirming?'제거하기':(paid?price+'골드로 ':'')+action;
   summary.textContent=active?selected.name+' #'+selected.order+' · '+selected.change:action+'할 카드 한 장을 고르세요.';
   for(const row of list.querySelectorAll('[data-target-id]'))row.setAttribute('aria-pressed',String(selected?.id===row.dataset.targetId));
  }
  function render(){
-  controls.hidden=false;
+  controls.hidden=summary.hidden=false;
+  view.dialog.classList.remove('confirm-removal');
   list.classList.toggle('service-grid',grid);
   const focused=document.activeElement?.dataset.targetId;
   const visible=targets.filter(matches);
@@ -87,9 +88,11 @@ export function chooseServiceCard(state,{kind,ids,price,commit,onBack}){
   if(!polish&&!confirming){
    confirming=true;
    const warning=getRemovalWarning(state,selected.id);
-   controls.hidden=true;
+   controls.hidden=summary.hidden=true;
+   view.dialog.classList.add('confirm-removal');
    list.classList.remove('service-grid');
-   list.replaceChildren(el('p',{text:selected.name+'을 덱에서 제거하시겠습니까?'}),
+   list.replaceChildren(el('strong',{class:'removal-name',text:selected.name}),
+    el('p',{text:'이 카드를 덱에서 제거하시겠습니까?'}),
     el('p',{text:paid?'제거 비용 '+price+'골드':'무료 보상'}));
    if(warning){
     const lost=warning.match(/확인된 ([1-5]형식(?:·[1-5]형식)*) 문장 경로/);
