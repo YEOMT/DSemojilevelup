@@ -82,6 +82,9 @@ try{
    await open(kind);await press(item);
    if(kind==='제거'){
     await press(yes);await expect(loc('.service-list')).toContainText('덱에서 제거하시겠습니까?');
+    await expect(yes).toHaveText('제거하기');
+    assert.ok((await loc('dialog[open]').boundingBox()).height<320);
+    await page.screenshot({path:out+'/remove-'+(touch?'mobile':'pc')+'.jpg'});
     await page.keyboard.press('Escape');await expect(item).toHaveAttribute('aria-pressed','true');
     await press(yes);
    }

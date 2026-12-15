@@ -38,6 +38,7 @@ export function showTransactionFeedback(root,before,after,result,command,options
   const copy=wordCard(next,{readonly:true,compact:true}),copyValue=copy.querySelector('.card-value');copy.removeAttribute('data-card-id');copy.dataset.feedbackCopy=e.cardInstanceId;copy.setAttribute('aria-hidden','true');
   const score=next.cardKind==='WORD'?`${e.afterScore}점`:operationText(next).effect+' · '+operationText(next).limit;
   note.append(copy,el('div',{class:'polish-success-text'},el('strong',{text:`${model.surface} · 연마 +${e.afterLevel}`}),el('span',{class:'polish-success-score',text:score}),el('small',{text:next.cardKind==='WORD'?'카드 점수':'운영 효과'})));
+  note.addEventListener('click',event=>{event.stopPropagation();cleanup();},{once:true});
   note.dataset.static=String(!!quiet);(doc.fullscreenElement??doc.body).append(note);nodes.add(note);
   const r=root.getBoundingClientRect(),v=win.visualViewport,left=Math.max(r.left,v?.offsetLeft??0),right=Math.min(r.right,(v?.offsetLeft??0)+(v?.width??win.innerWidth)),bottom=Math.min(r.bottom,(v?.offsetTop??0)+(v?.height??win.innerHeight));
   note.style.maxWidth=Math.max(150,right-left-16)+'px';note.style.left=((left+right)/2)+'px';note.style.top=Math.max(v?.offsetTop??0,bottom-note.getBoundingClientRect().height-12)+'px';

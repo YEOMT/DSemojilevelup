@@ -1,11 +1,11 @@
 /* Action roles apply only to the actual command buttons. Never recolor the card surface. */
 html body #app :is(#start-run,#attack-submit,#start-battle,#first-battle-start,#enter-stage,#next-battle,#next-stage,#leave-shop,#new-run-result,#finale-hall-of-fame):enabled,
 body dialog.app-dialog .dialog-footer button.primary:enabled {
- background:linear-gradient(#ffe7ac,#d4ae5b);color:#25281d;border-color:#ffe7ac;text-shadow:none;
+ background:var(--stage-primary,linear-gradient(#ffe7ac,#d4ae5b));color:var(--stage-on-primary,#25281d);border-color:var(--stage-highlight,#ffe7ac);text-shadow:none;
 }
 html body #app :is(.shop-item,.shop-service,.reward-choice,.reward-target)>button:enabled,
 body dialog.app-dialog :is(.reward-choice,.reward-target)>button:not(.destructive):enabled {
- background:#194547;border-color:#70b8a6;color:#e0fff2;text-shadow:none;box-shadow:inset 0 1px #ffffff1f;
+ background:var(--stage-button-surface,#194547);border-color:var(--stage-accent,#70b8a6);color:var(--cream,#e0fff2);text-shadow:none;box-shadow:inset 0 1px #ffffff1f;
 }
 body dialog.app-dialog button.destructive:enabled {
  background:#4e2529;border:1px solid #d98172;color:#ffded2;text-shadow:none;
@@ -37,7 +37,7 @@ body .save-slot small {color:#cbdcd8}
 body .save-slot p {margin:4px 0}
 body #app .intro-page:has(#start-battle,#enter-stage)>:is(h1,p) {
  text-shadow:0 1px 4px #041632,0 2px 8px #061e38;
- background:linear-gradient(90deg,transparent,#081d3aaa 18% 82%,transparent);
+ background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--stage-base,#081d3a) 76%,transparent) 18% 82%,transparent);
  padding-inline:clamp(20px,5vw,70px);max-width:100%;box-sizing:border-box;
 }
 .boss-compact-icons.core-strip {display:inline-flex;align-items:center;gap:1px;width:auto}

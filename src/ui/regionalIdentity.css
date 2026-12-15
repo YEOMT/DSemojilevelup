@@ -21,6 +21,8 @@ html body[data-stage-theme] {
   --stage-panel-raised:linear-gradient(145deg,color-mix(in srgb,var(--stage-panel) 92%,var(--stage-highlight)),var(--stage-panel));
   --stage-panel-inner:color-mix(in srgb,var(--stage-base) 84%,#080c13);
   --stage-modal-surface:linear-gradient(155deg,var(--stage-panel),color-mix(in srgb,var(--stage-base) 93%,#080c13));
+  --stage-primary:linear-gradient(165deg,color-mix(in srgb,var(--stage-highlight) 82%,white),color-mix(in srgb,var(--stage-accent) 68%,var(--stage-highlight)));
+  --stage-on-primary:#142026;
   --stage-button-surface:linear-gradient(155deg,color-mix(in srgb,var(--stage-panel) 82%,var(--stage-accent)),var(--stage-base));
   --stage-muted:color-mix(in srgb,var(--stage-accent) 30%,#c9d0d2);
   --stage-gradient:radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--stage-accent) 12%,transparent),transparent 62%),linear-gradient(155deg,var(--stage-base),color-mix(in srgb,var(--stage-base) 72%,#090d16));
@@ -79,12 +81,12 @@ html[data-portable] body[data-stage-theme] .responsive-battle :is(.pile-button,.
   background:linear-gradient(160deg,color-mix(in srgb,var(--stage-panel) 70%,var(--stage-accent)),var(--stage-base));
 }
 html[data-portable] body[data-stage-theme] .responsive-battle #attack-submit {
-  background:linear-gradient(165deg,#f5dda0,#d7b565);
-  border-color:#f4df9f;
-  color:#292b22;
+  background:var(--stage-primary);
+  border-color:var(--stage-highlight);
+  color:var(--stage-on-primary);
   box-shadow:inset 0 1px #fff5d47a,0 2px 6px #0004;
 }
-html[data-portable] body[data-stage-theme] .responsive-battle #attack-submit:hover:not(:disabled) { background:linear-gradient(165deg,#ffe9b2,#e4c479); }
+html[data-portable] body[data-stage-theme] .responsive-battle #attack-submit:hover:not(:disabled) { background:var(--stage-highlight); }
 
 /* Non-battle scenes and their dialogs share the region; backgrounds/monster
    assets remain unchanged and visible behind translucent foreground panels. */
@@ -117,11 +119,11 @@ html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-pa
 }
 html[data-portable] body[data-stage-theme] :is(.topbar,.game-header,.app-dialog) .quiet:hover:not(:disabled) { background:var(--stage-accent-soft); }
 html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-page,.result-page,.app-dialog) .primary {
-  background:linear-gradient(165deg,#f5dda0,#d7b565);
-  border-color:#f4df9f;
-  color:#292b22;
+  background:var(--stage-primary);
+  border-color:var(--stage-highlight);
+  color:var(--stage-on-primary);
 }
-html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-page,.result-page,.app-dialog) .primary:hover:not(:disabled) { background:linear-gradient(165deg,#ffe9b2,#e4c479); }
+html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-page,.result-page,.app-dialog) .primary:hover:not(:disabled) { background:var(--stage-highlight); }
 html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-page,.result-page,.app-dialog,.responsive-battle) :is(button,summary,input,select):focus-visible {
   outline-color:var(--stage-highlight);
 }
@@ -129,4 +131,19 @@ html[data-portable] body[data-stage-theme] .settings-toggle input:checked { back
 html[data-portable] body[data-stage-theme] .shop-item[data-purchased=true] { border-color:#719e80; }
 html body[data-stage-theme="stage.final"][data-stage-phase=universal] .responsive-battle :is(.status-panel,.sentence-area,.rune-panel) {
   box-shadow:inset 0 1px color-mix(in srgb,var(--stage-highlight) 16%,transparent);
+}
+
+/* The active presentation region owns these tones, including the departing shop. */
+body[data-stage-theme] #app .intro-page:not(.battle-preparation)>h1 {color:var(--stage-highlight)}
+body[data-stage-theme] #app .intro-page:not(.battle-preparation)>p {color:var(--cream)}
+body[data-stage-theme] #app .game-shell .core-actions #attack-submit:enabled {
+  background:var(--stage-primary);color:var(--stage-on-primary);border-color:var(--stage-highlight);
+  box-shadow:inset 0 1px #fff8,0 2px 6px #0004;
+}
+body[data-stage-theme] #app :is(.intro-footer .start-button,#attack-submit):hover:enabled {filter:brightness(1.09)}
+body[data-stage-theme] #app .responsive-battle :is(.battle-target-guide button,.exchange-row .pile-button,.hand-dictionary,.status-nav button) {
+  background:var(--stage-button-surface);border-color:var(--battle-edge);color:var(--cream);
+}
+body[data-stage-theme] .service-picker .service-list [data-target-id][aria-pressed=true] {
+  background:var(--stage-button-surface);border-color:var(--stage-highlight);color:var(--stage-highlight);
 }

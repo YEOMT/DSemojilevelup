@@ -70,7 +70,7 @@ html[data-handheld=false][data-portable] body[data-stage-theme] :is(.responsive-
   margin: 0!important;
 }
 html[data-handheld=false][data-portable] body[data-stage-theme] .responsive-battle .status-panel {
-  padding: 7px;
+  padding: 5px 7px;
   gap: 4px;
 }
 html[data-handheld=false][data-portable] .responsive-battle .turn-count { font-size: 34px; line-height: 1; margin: 2px 0; }

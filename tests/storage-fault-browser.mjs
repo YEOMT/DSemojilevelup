@@ -118,7 +118,7 @@ try {
   const saveButton = page.getByRole('button', { name: '슬롯 1 저장', exact: true });
   await page.waitForFunction(() => !document.querySelector('[aria-label="슬롯 1 저장"]').disabled);
   await saveButton.click();
-  await page.getByRole('button',{name:'덮어 저장',exact:true}).click();
+  await page.getByRole('button',{name:'덮어쓰기',exact:true}).click();
   await page.waitForFunction(() => document.querySelector('.dialog-body [role="status"]').textContent.includes('완료하지 못했습니다'));
   const abort = await page.evaluate(async () => ({
     faultTrace, saveAttempts, rowUnchanged: JSON.stringify(await readRawSlot()) === JSON.stringify(originalRow),
@@ -138,7 +138,7 @@ try {
 
   // Disarmed fault: the same visible button now performs a real committed overwrite.
   await saveButton.click();
-  await page.getByRole('button',{name:'덮어 저장',exact:true}).click();
+  await page.getByRole('button',{name:'덮어쓰기',exact:true}).click();
   await page.waitForFunction(() => document.querySelector('.dialog-body [role="status"]').textContent.includes('저장했습니다'));
   const retry = await page.evaluate(async () => {
     const row = await readRawSlot(); window.validRow = structuredClone(row);

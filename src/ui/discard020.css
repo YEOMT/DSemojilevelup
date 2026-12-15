@@ -45,8 +45,8 @@ html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-
 /* Landscape pays for a real command row with the old bottom padding and
    spare space between rows. Use the visual height for address-bar layouts. */
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .game-shell.responsive-battle.discard-compact {
-  --hand-height:calc(var(--hand-card-height) + 38px);
-  --mobile-middle:clamp(90px,calc(var(--viewport-height) - 252px),138px);
+  --hand-height:calc(var(--hand-card-height) + 44px);
+  --mobile-middle:clamp(90px,calc(var(--viewport-height) - 258px),138px);
   grid-template-rows:24px minmax(54px,1fr) var(--mobile-middle) var(--hand-height);
   padding-bottom:0; min-height:calc(78px + var(--mobile-middle) + var(--hand-height));
 }
@@ -67,9 +67,9 @@ html body[data-stage-theme] #app .responsive-battle .core-actions > button:is(.p
  height:100%; max-height:48px; min-height:0; padding:1px 2px; margin:0; transform:none; white-space:nowrap;
  line-height:1.18; font-size:14px; pointer-events:auto;
 }
-html body[data-stage-theme] #app .game-shell .core-actions .prepare-button{color:#dfedf7;background:linear-gradient(#344c5d,#1b2c36);border-color:#78949d}
-html body[data-stage-theme] #app .game-shell .core-actions #discard-selected{color:#ddfff4;background:linear-gradient(#235f5a,#183c3d);border-color:#62aea0}
-html body[data-stage-theme] #app .game-shell .core-actions #discard-selected.discard-ready{background:linear-gradient(#277e72,#15514e);border-color:#98ead6}
+html body[data-stage-theme] #app .game-shell .core-actions .prepare-button{color:var(--cream);background:var(--stage-button-surface);border-color:var(--battle-edge)}
+html body[data-stage-theme] #app .game-shell .core-actions #discard-selected{color:var(--cream);background:var(--stage-panel-raised);border-color:var(--stage-accent)}
+html body[data-stage-theme] #app .game-shell .core-actions #discard-selected.discard-ready{background:var(--stage-button-surface);border:2px solid var(--stage-highlight);color:var(--stage-highlight)}
 html body[data-stage-theme] #app .game-shell .core-actions #attack-submit{font-size:17px}
 html:not([data-handheld=true][data-portrait=false]) #app .responsive-battle .board-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}
 #app .responsive-battle #clear-sentence{display:block;position:static;padding:0 7px;min-height:0;height:100%;min-width:0;width:auto;line-height:1.1;font-size:12px;border:0;box-shadow:none;background:#10292788;color:#ede6c7;white-space:nowrap}

@@ -127,10 +127,10 @@ try{
  await slot.click();await expect(btn('취소')).toBeFocused();await page.keyboard.press('Escape');await expect(slot).toBeEnabled();
  assert.deepEqual(await page.evaluate(()=>row()),old);
  await close();await leave();await btn('저장하기').click();await slot.click();
- await page.evaluate(()=>window.failSave=true);await btn('덮어 저장').click();
+ await page.evaluate(()=>window.failSave=true);await btn('덮어쓰기').click();
  await expect(loc('dialog [role=status]')).toContainText('QuotaExceededError');assert.deepEqual(await get(),dirty);
  assert.deepEqual(await page.evaluate(()=>row()),old);
- await page.evaluate(()=>window.failSave=false);await slot.click();await btn('덮어 저장').click();await lobby();
+ await page.evaluate(()=>window.failSave=false);await slot.click();await btn('덮어쓰기').click();await lobby();
  assert.deepEqual((await page.evaluate(()=>row())).run,dirty);
  // A delayed confirmation from a second reader cannot overwrite this newer slot.
  const conflict=await page.evaluate(async stale=>{

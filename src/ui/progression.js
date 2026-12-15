@@ -69,7 +69,7 @@ export function renderIntro(root, state, { saveState=state, onStart, onLobby, on
   root.replaceChildren(nav({onLobby,onDictionary,onSaves:!canSave&&onSaves,saveLabel:'불러오기'}),el('main',{class:preparing?'shop-page harbor-page shop-entry-preparation':'intro-page'},
     preparing&&el('span',{class:'eyebrow',text:'행상인 · 다음 여정 준비'}),
     el('h1',{text:preparing?stageDisplayName(place)+' · 상점 입장 준비':stageDisplayName(stage)}),el('p',{text:preparing?stageDisplayName(stage)+' 준비 · 입장 카드를 선택하면 상점의 상품을 확인할 수 있습니다.':introductions[stageId]}),
-    el('div',{class:(preparing?'shop-footer':'intro-footer')+' flow-actions'},canSave&&saveAction(saveState,onSaves),button(choice||cityChoice?'입장 카드 선택':stageDisplayName(stage)+'에 들어가기',choice||cityChoice?openChoice:onStart,'primary start-button',{id:stageId==='stage.01'?'start-battle':'enter-stage'}))));
+    el('div',{class:(preparing?'shop-footer':'intro-footer')+' flow-actions'},canSave&&saveAction(saveState,onSaves),button(choice||cityChoice?'입장 카드 선택':'입장하기',choice||cityChoice?openChoice:onStart,'primary start-button',{id:stageId==='stage.01'?'start-battle':'enter-stage'}))));
   if(!preparing)introViewport(root.querySelector('.intro-page'));
   const background=sceneBackdrop(root,placeId,'entry',{full:true,next:nextVisualSceneForRun(state)});return()=>background?.cleanup();
 }

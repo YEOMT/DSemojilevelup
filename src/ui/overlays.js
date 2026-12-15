@@ -318,7 +318,7 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
       const info=el('div',{},el('strong',{text:'슬롯 '+slot+(saved?'':loaded?' · 비어 있음':' · 확인 중')}),
         saved && el('p',{text:saveSummary(run)}),
         saved && el('small',{text:date+' · 덱 '+(run?.activeCardIds?.length??'—')+'장 · '+(run?.economy?.gold??'—')+'골드'}));
-      const save=state && button(saved?'덮어 저장':'저장',()=>{
+      const save=state && button('저장하기',()=>{
         const write=()=>perform(async()=>{
           const record=await store.saveRun(owner.playerId,slot,state,saved??null);
           if(!current())return;
@@ -327,7 +327,7 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
           toast('슬롯 '+slot+' 저장 완료');
           onSaved?.(state,view);
         });
-        if(saved)ask('슬롯 '+slot+'의 기록을 덮어쓸까요?',info,'덮어 저장',write,true);
+        if(saved)ask('슬롯 '+slot+'의 기록을 덮어쓸까요?',info,'덮어쓰기',write,true);
         else void write();
       },'secondary',{disabled:busy||!loaded||!canSave,'aria-label':'슬롯 '+slot+' 저장'});
       const load=button('불러오기',()=>{
