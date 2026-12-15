@@ -75,7 +75,7 @@ export async function checkVisibleBattle(page, capture) {
           await down.tap();
           assert.ok(await board.evaluate(n=>n.scrollTop) > y);
         }
-        await board.locator('.form-button').last().tap();
+        await board.locator('.word-card').last().locator(':is(.form-button,.card-edit-button):visible').first().tap();
         await inside(page.locator('.form-dialog[open] .dialog-header'),bounds);
         await page.locator('.form-dialog[open] .dialog-header button').tap();
       }
@@ -137,9 +137,10 @@ export async function checkVisibleBattle(page, capture) {
         const savedBoss=await page.evaluate(()=>q.c.getState());
         const phases=page.locator('.golem-phases');
         await visibleArea(page,height-100);
-        await expect(page.locator('.enemy-info .golem-phase')).toHaveCount(3);
-        const info=await page.locator('.enemy-info').boundingBox();
         const arena=await stage();
+        const host=arena.height<200?'.enemy-info':'.enemy-area';
+        await expect(page.locator(host+' .golem-phase')).toHaveCount(3);
+        const info=await page.locator(host).boundingBox();
         assert.ok(info.y>=arena.y-1 && info.y+info.height<=arena.y+arena.height+1);
         const last=phases.locator('.golem-phase-hp').last();
         await last.scrollIntoViewIfNeeded();
@@ -198,11 +199,11 @@ export async function checkVisiblePanels(page, capture) {
   await scene.waitFor();
   await page.locator('.monster-preview-image[data-ready=true]').waitFor();
   const panorama = await scene.boundingBox();
-  assert.ok(Math.abs(panorama.width/panorama.height-3)<.01);
+  assert.ok(panorama.height>0 && await scene.evaluate(n=>Math.abs(n.naturalWidth/n.naturalHeight-3)<.01 && getComputedStyle(n).objectFit==='cover'));
   await inside(page.locator('#next-battle'),bounds);
-  await inside(page.getByRole('button',{name:'여기서 저장',exact:true}),bounds);
+  await inside(page.getByRole('button',{name:'저장하기',exact:true}),bounds);
   await capture('visible-preparation-300',{x:0,y:18,width:844,height:300});
-  await page.getByRole('button',{name:'여기서 저장',exact:true}).tap();
+  await page.getByRole('button',{name:'저장하기',exact:true}).tap();
   await page.locator('#next-battle').tap();
   assert.deepEqual(await page.evaluate(()=>[q.saveCount,q.nextCount]),[1,1]);
 
@@ -261,6 +262,7 @@ export async function checkLinkEntry(browser) {
         fullAttempts++;
         return native();
       };
+      Object.defineProperty(screen.orientation,'unlock',{configurable:true,value:()=>lockCalls.push(['unlock',!!document.fullscreenElement])});
       Object.defineProperty(screen.orientation,'lock',{configurable:true,value:mode => {
         lockCalls.push([mode,!!document.fullscreenElement]);
         return Promise.reject(new DOMException('Test orientation refusal','NotSupportedError'));
@@ -268,7 +270,7 @@ export async function checkLinkEntry(browser) {
     });
     await toggle.tap();
     await expect(toggle).toHaveAttribute('aria-pressed','true');
-    assert.deepEqual(await page.evaluate(()=>[fullAttempts,lockCalls,!!document.fullscreenElement]),[1,[['landscape',true]],true]);
+    assert.deepEqual(await page.evaluate(()=>[fullAttempts,lockCalls,!!document.fullscreenElement]),[1,[['unlock',true]],true]);
     await toggle.tap();
     await expect(toggle).toHaveAttribute('aria-pressed','false');
     await page.evaluate(() => {
@@ -278,8 +280,8 @@ export async function checkLinkEntry(browser) {
     await toggle.tap();
     await expect(page.getByRole('region',{name:'전체화면 안내'})).toBeVisible();
     await expect(page.locator('dialog:modal')).toHaveCount(0);
-    await page.getByRole('button',{name:'주소 복사',exact:true}).tap();
-    assert.equal(await page.evaluate(()=>copied),'https://yeomt.github.io/grammardealer/#lobby');
+    await page.getByRole('button',{name:'게임 주소 복사',exact:true}).tap();
+    assert.equal(await page.evaluate(()=>copied),'https://yeomt.github.io/SyntaxAtlas/');
     await page.getByRole('button',{name:'현재 화면에서 계속'}).tap();
     await page.locator('#player-name').fill('링크 접속 검사');
     await visibleArea(page,212,{top:24});
@@ -307,6 +309,10 @@ export async function checkLinkEntry(browser) {
         return Promise.reject(new DOMException('Test refusal','NotAllowedError'));
       };
     });
+    // Only request fullscreen on the explicit gesture. Starting the run must not retry.
+    await page.locator('.fullscreen-toggle').tap();
+    assert.deepEqual(await page.evaluate(()=>requestActivations),[true]);
+    await page.getByRole('button',{name:'현재 화면에서 계속'}).tap();
     await page.locator('#start-run').tap();
     await page.locator('#start-battle').waitFor();
     assert.deepEqual(await page.evaluate(()=>requestActivations),[true]);
@@ -329,11 +335,11 @@ export async function checkLinkEntry(browser) {
     await installed.locator('.link-settings summary').tap();
     await expect(installed.locator('.link-settings')).toContainText('홈 화면 앱으로 실행 중');
     await installed.getByRole('button',{name:'설정 닫기'}).tap();
-    await installed.locator('#start-run').tap();
+    await installed.fill('#player-name','홈 화면');await installed.locator('#start-run').tap();
     await installed.locator('#start-battle').waitFor();
     assert.equal(await installed.evaluate(()=>fullAttempts),0);
   } finally {await standalone.close();}
-  return {fullscreen:'trusted native entry and exit',lock:'simulated refusal after actual entry',
+  return {fullscreen:'trusted native entry and exit',lock:'portrait and landscape allowed on entry',
     clipboard:'official URL (test clipboard)',keyboard:'simulated visual shrink and Enter submission',
     standalone:'display mode simulated; actual installation NOT RUN'};
 }

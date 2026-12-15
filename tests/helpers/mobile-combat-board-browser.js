@@ -55,7 +55,7 @@ function boardView() {
     handheld: document.documentElement.dataset.handheld === 'true',
     widths: cardRects.map(box => box.width),
     visualRows, board: rect(zone), hand: rect(find('.hand-cards')),
-    buttons: [...document.querySelectorAll('.combat-actions button')].map(rect),
+    buttons: [...document.querySelectorAll('#attack-submit,#discard-selected,.prepare-button')].map(rect),
     stage: rect(find('.enemy-area')), backdrop: rect(find('.combat-backdrop')),
     words: cards.map(wordGeometry), handWords: hand.map(wordGeometry)
   };
@@ -69,7 +69,7 @@ async function openLastForm(page, close) {
     const after = await page.locator('.combat-sentence').evaluate(n => n.scrollTop);
     assert.ok(after > before, 'sentence scroll button advances the visible row');
   }
-  const form = page.locator('.combat-sentence .form-button').last();
+  const form = page.locator('.combat-sentence .word-card').last().locator(':is(.form-button,.card-edit-button):visible').first();
   const board = await page.locator('.combat-sentence').boundingBox();
   const last = await form.boundingBox();
   assert.ok(last.y >= board.y - 1 && last.y + last.height <= board.y + board.height + 1);
@@ -112,13 +112,15 @@ export async function checkCombatBoard(page, {settle, onScreen, noPan, close}) {
         await onScreen(page.locator(selector));
       }
       if (phone) {
-        const expectedRows = Array.from({length: Math.ceil(count / 8)}, (_, i) => Math.min(8, count - i * 8));
+        const columns = width === 667 ? 8 : 10;
+        const expectedRows = Array.from({length: Math.ceil(count / columns)}, (_, i) => Math.min(columns, count - i * columns));
         assert.deepEqual(view.visualRows.map(row => row.count), expectedRows, width + 'px at ' + count + ' cards');
         for (const row of view.visualRows) {
           assert.ok(Math.abs((row.left + row.right) / 2 - (view.board.left + view.board.right) / 2) < 2);
-          if (row.count === 8) assert.ok(row.right - row.left >= view.board.width * .96);
+          if (row.count === columns) assert.ok(row.right - row.left >= view.board.width * .96);
         }
-        assert.ok(view.buttons.every(button => button.right <= view.board.left + 1));
+        assert.equal(view.buttons.length,3);
+        assert.ok(view.buttons.every(button => button.top >= view.board.bottom - 1 && button.height>=32));
         assert.ok(view.hand.top - view.board.bottom < 61, 'tighten previous 61px board-to-hand gap');
         // Measured at these same heights before relocating the bottom action row.
         const previousStage = {667: 53, 844: 68, 932: 108}[width];
