@@ -46,7 +46,7 @@ try{
  await check('T4-runes-layout',async()=>{
   const rows=[];for(const [w,h,mobile]of [[1280,720,false],[1024,768,false],[844,390,true],[844,310,true]]){
    await boot(w,h,mobile);await mount();await expect(page.locator('.enemy-label')).toHaveText('Leaf Slime');await expect(page.locator('.battle-target-guide')).toContainText('지역 보너스');await expect(page.locator('.mobile-resources')).toBeVisible({visible:mobile});
-   const before=await page.evaluate(()=>q.c.getState());const help=page.getByRole('button',{name:'룬 도움말',exact:true});await help.focus();await page.keyboard.press('Enter');await expect(page.locator('dialog[open]')).toContainText('발동 조건');await expect(page.locator('dialog[open]')).toContainText('위에서 아래');await close();assert.deepEqual(await page.evaluate(()=>q.c.getState()),before);
+   const before=await page.evaluate(()=>q.c.getState());const help=page.getByRole('button',{name:'룬 도움말 열기',exact:true});await help.focus();await page.keyboard.press('Enter');await expect(page.locator('dialog[open]')).toContainText('발동 조건');await expect(page.locator('dialog[open]')).toContainText('위에서 아래');await close();assert.deepEqual(await page.evaluate(()=>q.c.getState()),before);
    for(const s of ['#attack-submit','.prepare-button','#discard-selected']){const r=await page.locator(s).boundingBox();assert.ok(r.width>0&&r.height>0&&r.x>=0&&r.x+r.width<=w+1&&r.y>=0&&r.y+r.height<=h+1,s);}
    const title=page.locator(mobile?'.pager-hand-title':'.hand-title');await expect(title).toHaveText(`나의 손패 ${before.combat.handIds.length}/${before.combat.rulesSnapshot.handLimit}`);if(w===844&&h===390)await shot('mobile');rows.push({w,h,mobile});
   }return rows;

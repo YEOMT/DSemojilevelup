@@ -191,6 +191,7 @@ export function renderResult(root, state, { onNew, onRetrySeed, onLoad, onSaves,
       el('div',{class:'reward-footer flow-actions'},
        onRetrySeed&&button('같은 시드로 재도전',onRetrySeed,'primary'),button('새 원정',onNew,'secondary',{id:'new-run-result'}),
        onLoad&&button('불러오기',onLoad,'quiet'),onRecords&&button('기록 보기',onRecords,'quiet'))));
+    sceneBackdrop(root,'defeat','background',{full:true});
     return;
   }
   const actions = [button('완료 상태 저장', onSaves, 'secondary'), button('기록 보기', onRecords, 'secondary'),button('새 원정', onNew, 'primary', { id: 'new-run-result' })];

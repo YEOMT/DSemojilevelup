@@ -66,6 +66,17 @@ dialog.service-picker .dialog-header h2{font-size:17px}
 .hall-own-position>span,.hall-entry .hall-row>[role=cell]:not(.hall-traveler){white-space:nowrap}
 .hall-entry.hall-own .hall-row{padding-inline:6px}
 .hall-entry .hall-name[aria-pressed=true]{white-space:normal;overflow-wrap:anywhere;max-height:none}
+#app:has(>.defeat-summary)>.scene-backdrop-full::after{
+  background:radial-gradient(ellipse at 50% 26%,#0b1025ad,transparent 66%);
+}
+@media (orientation:portrait){
+  #app:has(>.defeat-summary)>.scene-backdrop-full{--defeat-focus:26% 50%}
+  #app:has(>.defeat-summary)>.scene-backdrop-full::after{
+    background:linear-gradient(#090e2185, #0b10258c 42%, transparent 78%);
+  }
+}
+.defeat-summary .reward-footer{justify-content:center}
+.defeat-summary :is(p,.quiet){text-shadow:0 1px 4px #080918}
 .defeat-summary .record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .defeat-summary h2{font-size:15px;color:#f7d893}
 .defeat-summary p{margin:6px auto;max-width:52em;overflow-wrap:anywhere}

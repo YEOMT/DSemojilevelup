@@ -55,7 +55,6 @@ html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive
 }
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle .rune-title { grid-column:1/-1; height:12px; font-size:9px; line-height:12px; gap:3px; }
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle .rune-title > span { margin-left:auto; font-size:9px; }
-html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle .rune-help { height:12px; min-height:12px; width:12px; min-width:12px; padding:0; font-size:9px; }
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle .rune-slot { grid-row:2; min-height:0; padding:0; border-radius:5px; }
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle .rune-slot-head { display:flex; flex-direction:column; justify-content:center; gap:0; height:100%; }
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle .rune-slot .rune-order-toggle { position:relative; width:100%; min-width:0; height:28px; min-height:28px; flex:0 0 28px; padding:0; }

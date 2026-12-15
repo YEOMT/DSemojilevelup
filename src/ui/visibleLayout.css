@@ -78,9 +78,7 @@ html[data-portable=true][data-handheld=false] .responsive-battle .enemy-area but
 html[data-portable=true][data-handheld=false] .responsive-battle .enemy-tactics { padding:6px 8px!important; }
 html[data-portable=true][data-handheld=false] .responsive-battle .enemy-info { padding:6px 10px!important; }
 html[data-portable=true] .responsive-battle .rune-title { flex-wrap:nowrap; gap:2px; font-size:10px; }
-html[data-portable=true] .responsive-battle .rune-title>strong { white-space:nowrap; }
 html[data-portable=true] .responsive-battle .rune-title>span:last-child { white-space:nowrap; font-size:9px; }
-html[data-portable=true] .responsive-battle .rune-title .rune-help { width:30px; min-width:30px; height:30px; }
 html[data-portable=true][data-handheld=false] .responsive-battle .rune-slot {
   grid-template-columns:minmax(0,1fr); gap:4px; flex:none;
 }

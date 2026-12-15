@@ -54,7 +54,10 @@ export function attachMonster(element,enemy,name,prepared,settings){
     // alpha body by using the existing stage's safe margins, not a smaller sprite.
     const landscape=doc.documentElement.dataset.handheld==='true'&&!portrait;
     const verticalInset=landscape?3:8;
-    const stageRect=portrait?r:stage.getBoundingClientRect(),ground=stageRect.bottom-(portrait?2:verticalInset);
+    const stageRect=portrait?r:stage.getBoundingClientRect();
+    // Use the same alpha baseline for both poses and the measured impact anchor.
+    const groundInset=portrait?Math.max(6,Math.min(20,r.height*.055)):verticalInset;
+    const ground=stageRect.bottom-groundInset;
     const shift=ground-r.top-foot,center=r.left+r.width/2;
     const l=stage.querySelector('.enemy-tactics').getBoundingClientRect(),rr=stage.querySelector('.enemy-info').getBoundingClientRect();
     const boss=enemy.kind==='REGIONAL_BOSS'||enemy.kind==='FINAL_BOSS';
@@ -71,7 +74,7 @@ export function attachMonster(element,enemy,name,prepared,settings){
     const scale=Math.max(0,Math.min(desired,
       bodyLimit/body,
       (portrait?r.width/2-8:center-l.right-8)/(r.width/2-x-left*unit),
-      (portrait?r.width/2-8:rr.left-center-8)/(x+right*unit-r.width/2),
+      (portrait?Math.min(r.right,rr.left)-center-8:rr.left-center-8)/(x+right*unit-r.width/2),
       (ground-stageRect.top-verticalInset)/body));
     motion.style.transformOrigin=`50% ${foot}px`;
     reaction.style.transformOrigin=`50% ${foot}px`;

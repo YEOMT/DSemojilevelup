@@ -39,7 +39,6 @@
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .enemy-info:has(.golem-phases) {
   display:flex;
   flex-direction:column;
-  margin-top:3px;
 }
 html[data-portrait=true][data-handheld=true] .responsive-battle .enemy-info:has(.golem-phases) .boss-status-line {word-break:keep-all}
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .enemy-info:has(.golem-phases) h2 {font-size:10px}
