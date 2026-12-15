@@ -82,7 +82,7 @@ html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .combat-sentence .card-word { position:static; max-width:none; margin:0; line-height:1.1; transform:scaleX(var(--measured-word-scale,1)); }
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .board-placeholder { position:static; display:grid; place-items:center; margin:auto; font-size:11px; }
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .hand-section {
- order:4; flex:none; display:block; width:100%; height:var(--hand-height); min-height:var(--hand-height); max-height:var(--hand-height);
+ order:5; flex:none; display:block; width:100%; height:var(--hand-height); min-height:var(--hand-height); max-height:var(--hand-height);
  margin:0; padding:0 1px 3px; position:relative; overflow:visible;
 }
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .hand-center { display:flex; flex-direction:column; width:100%; height:100%; gap:1px; margin:0; padding:0; }
@@ -104,7 +104,7 @@ html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle #discard-selected { width:auto; min-width:88px; min-height:30px; height:30px; padding:2px 5px; font-size:10px; transform:none; }
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .portrait-discard-cancel:not([hidden]) { display:block; min-height:30px; padding:2px 4px; font-size:10px; }
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .portrait-bottom-actions {
- order:5; flex:none; display:grid; grid-template-columns:1.1fr 1fr 1fr 1.15fr; gap:5px; height:46px; min-height:46px; width:100%; padding:0;
+ order:4; flex:none; display:grid; grid-template-columns:1.1fr 1fr 1fr 1.15fr; gap:5px; height:46px; min-height:46px; width:100%; padding:0;
 }
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .portrait-bottom-actions > button { position:static; grid-row:1; grid-column:auto; width:100%; min-width:0; height:46px; min-height:44px; margin:0; padding:3px; font-size:12px; transform:none; }
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .portrait-bottom-actions .pile-button { display:flex; flex-direction:column; justify-content:center; gap:0; line-height:15px; }
@@ -112,12 +112,20 @@ html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .pile-button strong { font-size:15px; line-height:18px; }
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .pile-button::before,
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .pile-button::after { display:none; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .comma-dock { position:absolute; inset:0 auto auto 1px; width:28px; height:30px; margin:0; z-index:5; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle.comma-enabled .card-pager { padding-left:32px; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .comma-tool { width:28px; min-width:28px; height:30px; min-height:30px; padding:0; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .comma-tool .comma-symbol { font-size:25px; line-height:23px; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .comma-tool > span { display:none; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .comma-controls { left:0; right:auto; bottom:100%; width:min(340px,calc(100vw - 16px)); }
+html[data-portrait=true] #app .responsive-battle {
+ --tool-size:clamp(48px,12vw,52px);
+ &.comma-enabled .hand-page-row{width:calc(100% - var(--tool-size) - 5px)}
+ & .comma-dock{position:absolute;inset:auto 1px 5px auto;width:var(--tool-size);height:clamp(58px,calc(var(--hand-card-height) - 6px),64px);margin:0;z-index:6}
+ & .comma-tool{width:100%;min-width:0;height:100%;min-height:0;padding:1px;gap:2px;font-size:11px}
+ & .comma-tool .comma-symbol{font-size:40px;height:31px;line-height:22px}
+ & .comma-controls,.comma-introduction{left:auto;right:0;bottom:calc(100% + 8px);width:min(310px,calc(100vw - 16px))}
+ & .comma-dock:has(.comma-introduction) .comma-tool{outline:2px solid #ffdf91}
+ & .comma-introduction{position:absolute;padding:10px 12px;color:#fff0cf;background:#30251bfa;border:1px solid #d6ae70;border-radius:9px;font-size:13px;line-height:1.45;word-break:keep-all}
+ & .comma-introduction::after{content:'';position:absolute;bottom:-7px;right:18px;border:7px solid transparent;border-top-color:#d6ae70;border-bottom:0}
+ & .comma-introduction p{margin:4px 0;color:inherit}
+ & .comma-introduction button{display:block;margin-left:auto;min-height:40px}
+}
+html:not([data-portrait=true]) .comma-introduction{display:none}
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .combat-sentence .comma-anchor-after { margin-right:var(--comma-space); }
 html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .combat-sentence .comma-anchor-before { margin-left:var(--comma-space); }
 html[data-portrait=true] .card-editor-dialog .dialog-actions { gap:6px; }
@@ -149,3 +157,17 @@ html[data-portrait][data-handheld] dialog.app-dialog.compact-form-dialog .form-c
 html[data-portrait][data-handheld] dialog.app-dialog.compact-form-dialog .form-choice small { font-size:11px; line-height:13px; margin:0; }
 html[data-portrait][data-handheld] dialog.app-dialog.compact-form-dialog .dialog-actions:empty { display:none; }
 @media(min-width:400px){html[data-portrait][data-handheld] dialog.app-dialog.compact-form-dialog .form-choices { grid-template-columns:repeat(3,minmax(0,1fr)); }}
+
+/* Use the stage's measured height, even with a reduced visual viewport. */
+html[data-portrait=true] #app .responsive-battle .enemy-info{
+ max-height:calc(100% - 5px);display:flex;flex-direction:column;margin-top:4px;padding:3px!important;
+ & .enemy-mechanics{min-height:0;max-height:none;overflow:auto}
+ & .enemy-vitals{flex:none;gap:1px}
+ &:has(.golem-phases){min-width:92px;justify-self:end}
+ & .golem-phases{display:grid;grid-template-columns:1fr;gap:2px;margin:2px 0 0}
+ & .golem-phase{display:flex;flex-direction:column;gap:1px;margin:0;padding:1px 0;min-height:0}
+ & .golem-phase-label{font-size:9px;line-height:11px;min-height:0;word-break:keep-all}
+ & .golem-phase-hp{font-size:10px;line-height:11px}
+ & .golem-phase.active .hp-track{height:5px}
+ & .golem-phase:not(.active) :is(.hp-track,.golem-phase-hp){display:none}
+}

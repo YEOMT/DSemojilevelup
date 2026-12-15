@@ -27,7 +27,7 @@ html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-
   position:absolute; top:-40px; width:40px; height:40px; min-height:40px;
 }
 html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact .card-pager>button:first-child { left:0; }
-html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact.comma-enabled .card-pager>button:first-child { left:34px; }
+html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact.comma-enabled .card-pager>button:first-child { left:0; }
 html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact .card-pager>button:last-child { right:0; }
 html[data-handheld=true][data-portrait=true] body[data-stage-theme] .responsive-battle.discard-compact .card-pager>span { font-size:12px; }
 
@@ -95,7 +95,26 @@ html[data-portrait=true] body[data-stage-theme] #app .responsive-battle .core-ac
  grid-template-columns:minmax(0,1fr) minmax(0,1.26fr) minmax(0,1fr);gap:4px;max-width:454px;
 }
 html[data-portrait=true] #app .responsive-battle .exchange-row .pile-button {font-size:11px;padding:0 7px}
-html[data-portrait=true] #app .responsive-battle.comma-enabled .exchange-row:not(.core-actions){padding-left:32px}
+html[data-portrait=true] #app .responsive-battle.discard-compact .exchange-row:not(.core-actions){gap:4px;padding-inline:41px}
+html[data-portrait=true] #app .responsive-battle .exchange-row :is(.pile-button,.hand-dictionary){
+ width:auto;height:100%;min-width:0;min-height:0;flex:0 1 auto;white-space:nowrap;font-size:clamp(10px,3vw,13px);padding:0 clamp(4px,1.5vw,10px);gap:3px;pointer-events:auto
+}
+html[data-portrait=true] #app .responsive-battle .portrait-bottom-actions{min-height:44px;margin-bottom:3px}
+html[data-portrait=true] #app .responsive-battle .portrait-bottom-actions #discard-selected.discard-prompt{border-style:dashed;color:#ffe8ab}
+html[data-portrait=true] #app .responsive-battle .portrait-discard-cancel:not([hidden]){border-color:#eace97;color:#ffe6aa;padding:0 8px}
+html[data-portrait=true] #app .responsive-battle .hand-cards .operation-card{
+ display:grid;grid-template-rows:minmax(0,1fr) 22px;align-content:stretch;
+ & .card-body{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:1px 2px;gap:0}
+ & .operation-name{display:block;margin:0;line-height:1.05;font-size:10px;word-break:keep-all;white-space:normal;overflow-wrap:anywhere}
+ & .operation-bottom{display:none}
+ & .operation-footer{position:static;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:0;padding:0;width:100%;min-height:22px;height:22px}
+ & .operation-use{position:static;display:grid;place-content:center;min-height:0;height:22px;width:100%;min-width:0;white-space:nowrap;font-size:10px;line-height:1;padding:0;box-shadow:none}
+}
+@media(max-height:610px){
+ html[data-portrait=true] #app .responsive-battle.discard-compact{--portrait-visible-rows:2}
+}
+html[data-portrait=true] #app .responsive-battle .sentence-area{flex-shrink:1}
+
 html[data-portrait=true] #app .responsive-battle .portrait-discard-cancel:not([hidden]){
  right:6px;top:40px;min-height:20px;height:20px;font-size:11px
 }
