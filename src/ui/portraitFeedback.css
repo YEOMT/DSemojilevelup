@@ -4,8 +4,10 @@ html[data-portrait=true] .guided-coach.guided-compact p{font-size:13px;line-heig
 html[data-portrait=true] .guided-compact .guided-actions{justify-content:flex-end;flex-wrap:wrap}
 html[data-portrait=true] .guided-compact .guided-actions button{min-height:38px}
 html[data-portrait=true] .responsive-battle.has-score-overlay .battle-target-guide{visibility:hidden;pointer-events:none}
-html[data-portrait=true] .score-overlay{--heat-base:22px}
-html[data-portrait=true] .score-overlay-label{font-size:10px;line-height:1.15;padding:1px 5px;top:1px}
+/* Avoid interpolated measurements during fit, including reduced motion. */
+html[data-portrait=true] :is(.score-overlay,.score-overlay-number,.score-overlay-label){transition-property:none!important}
+html[data-portrait=true] .score-overlay{--heat-base:28px}
+html[data-portrait=true] .score-overlay-label{font-size:11.5px;line-height:1.15;padding:1px 5px;top:1px}
 
 /* Bright final-stage art must not wash out the actual HP and boss task text. */
 html[data-portrait=true] .responsive-battle .enemy-vitals,

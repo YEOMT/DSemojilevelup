@@ -36,7 +36,7 @@ const nav = ({ onLobby, onSaves, onDictionary, onSettings, saveLabel='저장' } 
 const metric = (value, label) => el('div', {}, el('strong', { text: value }), el('span', { text: label }));
 
 export const HARBOR_BOSS_HINT = STAGE2_VEIL_HINT;
-export function renderIntro(root, state, { onStart, onLobby, onDictionary, onSaves, onChooseConnector, onChooseWaterways } = {}) {
+export function renderIntro(root, state, { saveState=state, onStart, onLobby, onDictionary, onSaves, onChooseConnector, onChooseWaterways } = {}) {
   applyStageTheme(state);
   const stage=stageForRun(state),stageId=state.progress.stageId;
   const choice=hasPolishCampaign(state)&&stageId==='stage.04'&&state.entryChoice?.pending?state.entryChoice:null;
@@ -65,11 +65,11 @@ export function renderIntro(root, state, { onStart, onLobby, onDictionary, onSav
   };
   const preparing=usesPostBossShop(state)&&!!(choice||cityChoice);
   const placeId=resolvePresentationRegion(state),place=stageForRun({...state,progress:{...state.progress,stageId:placeId}});
-  const canSave=canSaveRun(state);
+  const canSave=canSaveRun(saveState);
   root.replaceChildren(nav({onLobby,onDictionary,onSaves:!canSave&&onSaves,saveLabel:'불러오기'}),el('main',{class:preparing?'shop-page harbor-page shop-entry-preparation':'intro-page'},
-    preparing&&el('span',{class:'eyebrow',text:'다음 지역 준비 상점'}),
+    preparing&&el('span',{class:'eyebrow',text:'행상인 · 다음 여정 준비'}),
     el('h1',{text:preparing?stageDisplayName(place)+' · 상점 입장 준비':stageDisplayName(stage)}),el('p',{text:preparing?stageDisplayName(stage)+' 준비 · 입장 카드를 선택하면 상점의 상품을 확인할 수 있습니다.':introductions[stageId]}),
-    el('div',{class:(preparing?'shop-footer':'intro-footer')+' flow-actions'},canSave&&saveAction(state,onSaves),button(choice||cityChoice?'입장 카드 선택':stageDisplayName(stage)+'에 들어가기',choice||cityChoice?openChoice:onStart,'primary start-button',{id:stageId==='stage.01'?'start-battle':'enter-stage'}))));
+    el('div',{class:(preparing?'shop-footer':'intro-footer')+' flow-actions'},canSave&&saveAction(saveState,onSaves),button(choice||cityChoice?'입장 카드 선택':stageDisplayName(stage)+'에 들어가기',choice||cityChoice?openChoice:onStart,'primary start-button',{id:stageId==='stage.01'?'start-battle':'enter-stage'}))));
   if(!preparing)introViewport(root.querySelector('.intro-page'));
   const background=sceneBackdrop(root,placeId,'entry',{full:true,next:nextVisualSceneForRun(state)});return()=>background?.cleanup();
 }
@@ -152,7 +152,7 @@ function renderLegacyReward(root, state, { command, onSaves, onDictionary, onLob
 }
 
 const preparationViews=new WeakMap();
-export function renderBetween(root, state, { onNext, onSaves, onDictionary, onSettings, onLobby, onBack, first=false, encounterIndex=state.progress.roundIndex+1 } = {}) {
+export function renderBetween(root, state, { onNext, onSaves, onDictionary, onSettings, onLobby, onBack, first=false, saveState=state, encounterIndex=state.progress.roundIndex+1 } = {}) {
   preparationViews.get(root)?.();
   applyStageTheme(state);
   const next=roundsForRun(state)[encounterIndex];
@@ -169,7 +169,7 @@ export function renderBetween(root, state, { onNext, onSaves, onDictionary, onSe
         describeBoss(next,{run:preview,preview:true})&&button('보스 공략',()=>openBossGuide(next,{run:preview,preview:true}),'secondary preparation-boss'))),
       el('p',{class:'preparation-resources',text:`덱 ${state.activeCardIds.length}장 · 룬 ${state.runes.orderedInstanceIds.length}개 · ${state.economy.gold} 골드`})),
     el('div',{class:'reward-footer preparation-actions flow-actions'},onBack&&button('지역 입장으로',onBack,'secondary',{id:'preparation-back'}),
-      saveAction(state,onSaves),button(first?'전투 시작':'다음 전투',onNext,'primary',{id:first?'first-battle-start':'next-battle'}))));
+      saveAction(saveState,onSaves),button(first?'전투 시작':'다음 전투',onNext,'primary',{id:first?'first-battle-start':'next-battle'}))));
   const cleanup=()=>{panorama.cleanup();if(preparationViews.get(root)===cleanup)preparationViews.delete(root);};
   preparationViews.set(root,cleanup);return cleanup;
 }

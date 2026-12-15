@@ -1,0 +1,452 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "tag": "before",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 22,
+        "height": 23.75,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 49.5,
+        "fits": true
+      },
+      {
+        "value": 1234,
+        "px": 29.04,
+        "height": 31.359375,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 49.5,
+        "fits": true
+      },
+      {
+        "value": 123456,
+        "px": 39.6637,
+        "height": 42.828125,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 49.5,
+        "fits": true
+      },
+      {
+        "value": 1234567,
+        "px": 31.6669,
+        "height": 34.203125,
+        "labelPx": 10,
+        "labelHeight": 27,
+        "available": 38,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "tag": "after",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 28,
+        "height": 30.234375,
+        "labelPx": 11.5,
+        "labelHeight": 17.21875,
+        "available": 47.78125,
+        "fits": true
+      },
+      {
+        "value": 1234,
+        "px": 36.96,
+        "height": 39.90625,
+        "labelPx": 11.5,
+        "labelHeight": 17.21875,
+        "available": 47.78125,
+        "fits": true
+      },
+      {
+        "value": 123456,
+        "px": 39.5334,
+        "height": 42.6875,
+        "labelPx": 11.5,
+        "labelHeight": 17.21875,
+        "available": 47.78125,
+        "fits": true
+      },
+      {
+        "value": 1234567,
+        "px": 31.784,
+        "height": 34.3125,
+        "labelPx": 10,
+        "labelHeight": 27,
+        "available": 38,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "tag": "before",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 22,
+        "height": 23.75,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 49.5,
+        "fits": true
+      },
+      {
+        "value": 1234,
+        "px": 29.04,
+        "height": 31.359375,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 49.5,
+        "fits": true
+      },
+      {
+        "value": 123456,
+        "px": 37.9285,
+        "height": 40.953125,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 49.5,
+        "fits": true
+      },
+      {
+        "value": 1234567,
+        "px": 31.6669,
+        "height": 34.203125,
+        "labelPx": 10,
+        "labelHeight": 27,
+        "available": 38,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "tag": "after",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 28,
+        "height": 30.234375,
+        "labelPx": 11.5,
+        "labelHeight": 17.21875,
+        "available": 47.78125,
+        "fits": true
+      },
+      {
+        "value": 1234,
+        "px": 36.96,
+        "height": 39.90625,
+        "labelPx": 11.5,
+        "labelHeight": 17.21875,
+        "available": 47.78125,
+        "fits": true
+      },
+      {
+        "value": 123456,
+        "px": 37.8039,
+        "height": 40.8125,
+        "labelPx": 11.5,
+        "labelHeight": 17.21875,
+        "available": 47.78125,
+        "fits": true
+      },
+      {
+        "value": 1234567,
+        "px": 31.784,
+        "height": 34.3125,
+        "labelPx": 10,
+        "labelHeight": 27,
+        "available": 38,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "tag": "before",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 22,
+        "height": 23.75,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 37.5,
+        "fits": true
+      },
+      {
+        "value": 1234,
+        "px": 29.04,
+        "height": 31.359375,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 37.5,
+        "fits": true
+      },
+      {
+        "value": 123456,
+        "px": 44.44,
+        "height": 47.984375,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 37.5,
+        "fits": false
+      },
+      {
+        "value": 1234567,
+        "px": 10.9955,
+        "height": 11.875,
+        "labelPx": 9.31552,
+        "labelHeight": 36.109375,
+        "available": 16.890625,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "tag": "after",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 28,
+        "height": 30.234375,
+        "labelPx": 11.5,
+        "labelHeight": 17.21875,
+        "available": 35.78125,
+        "fits": true
+      },
+      {
+        "value": 1234,
+        "px": 29.5954,
+        "height": 31.953125,
+        "labelPx": 11.5,
+        "labelHeight": 17.21875,
+        "available": 35.78125,
+        "fits": true
+      },
+      {
+        "value": 123456,
+        "px": 31.3425,
+        "height": 33.84375,
+        "labelPx": 10,
+        "labelHeight": 15.5,
+        "available": 37.5,
+        "fits": true
+      },
+      {
+        "value": 1234567,
+        "px": 13.1468,
+        "height": 14.1875,
+        "labelPx": 9.31552,
+        "labelHeight": 36.109375,
+        "available": 16.890625,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "tag": "before",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 32,
+        "height": 34.546875,
+        "labelPx": 11,
+        "labelHeight": 20.296875,
+        "available": 60,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "tag": "after",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 32,
+        "height": 34.546875,
+        "labelPx": 11,
+        "labelHeight": 20.296875,
+        "available": 60,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 667,
+    "height": 375,
+    "tag": "before",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 32,
+        "height": 34.546875,
+        "labelPx": 11,
+        "labelHeight": 20.296875,
+        "available": 60,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 667,
+    "height": 375,
+    "tag": "after",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 32,
+        "height": 34.546875,
+        "labelPx": 11,
+        "labelHeight": 20.296875,
+        "available": 60,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "tag": "before",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 38,
+        "height": 41.03125,
+        "labelPx": 13,
+        "labelHeight": 24.890625,
+        "available": 164.859375,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "tag": "after",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 38,
+        "height": 41.03125,
+        "labelPx": 13,
+        "labelHeight": 24.890625,
+        "available": 164.859375,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "tag": "before",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 46,
+        "height": 49.671875,
+        "labelPx": 13,
+        "labelHeight": 24.890625,
+        "available": 124.671875,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "tag": "after",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 46,
+        "height": 49.671875,
+        "labelPx": 13,
+        "labelHeight": 24.890625,
+        "available": 124.671875,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "tag": "before",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 46,
+        "height": 49.671875,
+        "labelPx": 13,
+        "labelHeight": 24.890625,
+        "available": 102.859375,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "tag": "after",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 46,
+        "height": 49.671875,
+        "labelPx": 13,
+        "labelHeight": 24.890625,
+        "available": 102.859375,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "tag": "before",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 46,
+        "height": 49.671875,
+        "labelPx": 13,
+        "labelHeight": 24.890625,
+        "available": 102.859375,
+        "fits": true
+      }
+    ]
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "tag": "after",
+    "sizes": [
+      {
+        "value": 88,
+        "px": 46,
+        "height": 49.671875,
+        "labelPx": 13,
+        "labelHeight": 24.890625,
+        "available": 102.859375,
+        "fits": true
+      }
+    ]
+  }
+]

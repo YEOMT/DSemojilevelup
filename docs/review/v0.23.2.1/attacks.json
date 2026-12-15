@@ -1,0 +1,1330 @@
+{
+  "seed": "crescendo.1",
+  "frameFields": "[WAAPI progress, card, orb, original opacity]. Rect = [centerX, centerY, width, height, opacity]",
+  "samples": [
+    {
+      "width": 1366,
+      "tag": "before",
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 4.62,
+        "peak": 0.3822
+      },
+      "hpBefore": "77 / 77",
+      "hpAfter": "0 / 77",
+      "hit": "격파! · 초과 피해 +11",
+      "layer": [
+        "fixed",
+        "1000",
+        "visible",
+        "none"
+      ],
+      "fallback": null,
+      "leaks": 0,
+      "chargeFrames": 36,
+      "lungeFrames": 22,
+      "charge": [
+        [
+          0.04612030698334727,
+          [
+            639.28,
+            456.66,
+            86.93,
+            119.85,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.7692252787420807,
+          [
+            671.27,
+            369,
+            76.06,
+            100.15,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          1,
+          [
+            681.48,
+            341.02,
+            71.75,
+            93.23,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "flight": [
+        [
+          0.0010307285438176641,
+          [
+            681.49,
+            340.87,
+            71.72,
+            93.19,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.2452012953198901,
+          [
+            682.64,
+            303.64,
+            65.59,
+            85.23,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          1,
+          [
+            686.2,
+            188.57,
+            46.64,
+            60.6,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ]
+    },
+    {
+      "width": 1366,
+      "tag": "after",
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 5.1,
+        "peak": 0.4074
+      },
+      "hpBefore": "77 / 77",
+      "hpAfter": "0 / 77",
+      "hit": "격파! · 초과 피해 +11",
+      "layer": [
+        "fixed",
+        "1000",
+        "visible",
+        "none"
+      ],
+      "fallback": null,
+      "leaks": 0,
+      "chargeFrames": 19,
+      "lungeFrames": 13,
+      "charge": [
+        [
+          0,
+          [
+            637.24,
+            462.25,
+            87.48,
+            121,
+            1
+          ],
+          [
+            682.98,
+            437,
+            14,
+            14,
+            0
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.4763333332737293,
+          [
+            675.78,
+            440.26,
+            74.21,
+            97.14,
+            1
+          ],
+          [
+            682.98,
+            437,
+            14,
+            14,
+            0
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          1,
+          [
+            682.99,
+            437,
+            8.75,
+            12.1,
+            0
+          ],
+          [
+            682.98,
+            437,
+            35,
+            35,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "flight": [
+        [
+          0,
+          [
+            682.99,
+            437,
+            8.75,
+            12.1,
+            0
+          ],
+          [
+            682.98,
+            437,
+            35,
+            35,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.1406071122128013,
+          [
+            683.58,
+            401.81,
+            8.32,
+            11.5,
+            0
+          ],
+          [
+            683.57,
+            401.81,
+            33.28,
+            33.28,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.8508400653266293,
+          [
+            686.55,
+            224.05,
+            6.14,
+            8.5,
+            0
+          ],
+          [
+            686.55,
+            224.05,
+            24.58,
+            24.58,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ]
+    },
+    {
+      "width": 1440,
+      "tag": "before",
+      "media": {
+        "width": 1440,
+        "height": 900,
+        "seconds": 4.62,
+        "peak": 0.3862
+      },
+      "hpBefore": "77 / 77",
+      "hpAfter": "0 / 77",
+      "hit": "격파! · 초과 피해 +11",
+      "layer": [
+        "fixed",
+        "1000",
+        "visible",
+        "none"
+      ],
+      "fallback": null,
+      "leaks": 0,
+      "chargeFrames": 29,
+      "lungeFrames": 19,
+      "charge": [
+        [
+          0.09102139984612827,
+          [
+            676.62,
+            583.22,
+            89.91,
+            118.76,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.8201952172675113,
+          [
+            710.2,
+            494.82,
+            77.92,
+            98.89,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          1,
+          [
+            718.48,
+            473.02,
+            74.35,
+            93.5,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "flight": [
+        [
+          0.004240802863782279,
+          [
+            718.51,
+            472.25,
+            74.24,
+            93.36,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.20776557706459275,
+          [
+            719.67,
+            435.22,
+            68.94,
+            86.7,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          1,
+          [
+            724.17,
+            291.05,
+            48.32,
+            60.77,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ]
+    },
+    {
+      "width": 1440,
+      "tag": "after",
+      "media": {
+        "width": 1440,
+        "height": 900,
+        "seconds": 4.92,
+        "peak": 0.4184
+      },
+      "hpBefore": "77 / 77",
+      "hpAfter": "0 / 77",
+      "hit": "격파! · 초과 피해 +11",
+      "layer": [
+        "fixed",
+        "1000",
+        "visible",
+        "none"
+      ],
+      "fallback": null,
+      "leaks": 0,
+      "chargeFrames": 14,
+      "lungeFrames": 9,
+      "charge": [
+        [
+          0,
+          [
+            672.43,
+            594.25,
+            91.11,
+            121,
+            1
+          ],
+          [
+            719.98,
+            569,
+            14,
+            14,
+            0
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.44916666666666794,
+          [
+            711.06,
+            573.07,
+            77.57,
+            98.34,
+            1
+          ],
+          [
+            719.98,
+            569,
+            14,
+            14,
+            0
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.9491666666666676,
+          [
+            719.99,
+            569,
+            10.65,
+            14.15,
+            0
+          ],
+          [
+            719.98,
+            569,
+            37.59,
+            37.59,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "flight": [
+        [
+          0,
+          [
+            719.99,
+            569,
+            9.11,
+            12.1,
+            0
+          ],
+          [
+            719.98,
+            569,
+            35,
+            35,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.1367736248251828,
+          [
+            720.7,
+            530.78,
+            8.67,
+            11.52,
+            0
+          ],
+          [
+            720.69,
+            530.78,
+            33.32,
+            33.32,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.8347486275387798,
+          [
+            724.29,
+            335.74,
+            6.45,
+            8.56,
+            0
+          ],
+          [
+            724.29,
+            335.74,
+            24.77,
+            24.77,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ]
+    },
+    {
+      "width": 1920,
+      "tag": "before",
+      "media": {
+        "width": 1920,
+        "height": 1080,
+        "seconds": 4.56,
+        "peak": 0.3744
+      },
+      "hpBefore": "77 / 77",
+      "hpAfter": "0 / 77",
+      "hit": "격파! · 초과 피해 +11",
+      "layer": [
+        "fixed",
+        "1000",
+        "visible",
+        "none"
+      ],
+      "fallback": null,
+      "leaks": 0,
+      "chargeFrames": 19,
+      "lungeFrames": 11,
+      "charge": [
+        [
+          0.09128676396996327,
+          [
+            905.96,
+            763.18,
+            112.83,
+            118.97,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.7693849095712679,
+          [
+            945.17,
+            680.98,
+            97.29,
+            101.86,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          1,
+          [
+            958.5,
+            653.02,
+            91.2,
+            95.27,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "flight": [
+        [
+          0.00426657275951841,
+          [
+            958.53,
+            652.09,
+            91.06,
+            95.13,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.2454391300719902,
+          [
+            960.19,
+            599.29,
+            83.36,
+            87.09,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          1,
+          [
+            965.38,
+            434.08,
+            59.28,
+            61.93,
+            1
+          ],
+          null,
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ]
+    },
+    {
+      "width": 1920,
+      "tag": "after",
+      "media": {
+        "width": 1920,
+        "height": 1080,
+        "seconds": 4.92,
+        "peak": 0.4088
+      },
+      "hpBefore": "77 / 77",
+      "hpAfter": "0 / 77",
+      "hit": "격파! · 초과 피해 +11",
+      "layer": [
+        "fixed",
+        "1000",
+        "visible",
+        "none"
+      ],
+      "fallback": null,
+      "leaks": 0,
+      "chargeFrames": 10,
+      "lungeFrames": 6,
+      "charge": [
+        [
+          0,
+          [
+            900.68,
+            774.25,
+            114.64,
+            121,
+            1
+          ],
+          [
+            960,
+            749,
+            14,
+            14,
+            0
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.5336666667262706,
+          [
+            954.38,
+            750.8,
+            93.12,
+            97.35,
+            1
+          ],
+          [
+            960,
+            749,
+            14,
+            14,
+            0
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          1,
+          [
+            960,
+            749,
+            11.46,
+            12.1,
+            0
+          ],
+          [
+            960,
+            749,
+            35,
+            35,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "flight": [
+        [
+          0,
+          [
+            960,
+            749,
+            11.46,
+            12.1,
+            0
+          ],
+          [
+            960,
+            749,
+            35,
+            35,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.14690725406361524,
+          [
+            960.93,
+            702.46,
+            10.87,
+            11.48,
+            0
+          ],
+          [
+            960.93,
+            702.46,
+            33.2,
+            33.2,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        [
+          0.7655548971360451,
+          [
+            964.87,
+            506.48,
+            8.39,
+            8.86,
+            0
+          ],
+          [
+            964.87,
+            506.48,
+            25.62,
+            25.62,
+            1
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      ]
+    }
+  ],
+  "assigned": [
+    {
+      "name": "chain",
+      "tag": "before",
+      "version": "0.23.2",
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "beat": 260,
+      "phases": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          620
+        ],
+        [
+          "CHARGE",
+          680
+        ],
+        [
+          "LUNGE",
+          400
+        ],
+        [
+          "IMPACT",
+          70
+        ],
+        [
+          "RECOIL",
+          300
+        ]
+      ],
+      "events": 20,
+      "runes": 6,
+      "runeFlights": 6,
+      "soundNodes": 24,
+      "eventsHash": "25c89e5be8f9b17267042a3472684925347fecc3167cf72dac26b1a4a61c6b4b",
+      "soundCues": 19,
+      "outcome": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 9.18,
+        "peak": 0.4129
+      },
+      "status": "FINISHED",
+      "leaks": 0,
+      "maxTask": 86
+    },
+    {
+      "name": "chain",
+      "tag": "after",
+      "version": "0.23.2.1",
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "beat": 260,
+      "phases": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          620
+        ],
+        [
+          "CHARGE",
+          680
+        ],
+        [
+          "LUNGE",
+          400
+        ],
+        [
+          "IMPACT",
+          70
+        ],
+        [
+          "RECOIL",
+          300
+        ]
+      ],
+      "events": 20,
+      "runes": 6,
+      "runeFlights": 6,
+      "soundNodes": 24,
+      "eventsHash": "25c89e5be8f9b17267042a3472684925347fecc3167cf72dac26b1a4a61c6b4b",
+      "soundCues": 19,
+      "outcome": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 9.24,
+        "peak": 0.412
+      },
+      "status": "FINISHED",
+      "leaks": 0,
+      "maxTask": 142
+    },
+    {
+      "name": "long",
+      "tag": "before",
+      "version": "0.23.2",
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "beat": 260,
+      "phases": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          700
+        ],
+        [
+          "CHARGE",
+          750
+        ],
+        [
+          "LUNGE",
+          400
+        ],
+        [
+          "IMPACT",
+          110
+        ],
+        [
+          "RECOIL",
+          450
+        ]
+      ],
+      "events": 55,
+      "runes": 26,
+      "runeFlights": 26,
+      "soundNodes": 107,
+      "eventsHash": "9ad3c861967671f1aa0f1c101f96e53a61e0f96d382c959d2615349337eb5e73",
+      "soundCues": 54,
+      "outcome": {
+        "finalPower": 51065,
+        "actualHpLoss": 77,
+        "enemyHpBefore": 77,
+        "enemyHpAfter": 0,
+        "overkill": 50988,
+        "status": "REWARD",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [],
+        "settlements": 1
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 19.32,
+        "peak": 0.4264
+      },
+      "status": "FINISHED",
+      "leaks": 0,
+      "maxTask": 126
+    },
+    {
+      "name": "long",
+      "tag": "after",
+      "version": "0.23.2.1",
+      "browser": "134.0.6998.35",
+      "speed": 1,
+      "beat": 260,
+      "phases": [
+        [
+          "LOCK",
+          50
+        ],
+        [
+          "POWER",
+          700
+        ],
+        [
+          "CHARGE",
+          750
+        ],
+        [
+          "LUNGE",
+          400
+        ],
+        [
+          "IMPACT",
+          110
+        ],
+        [
+          "RECOIL",
+          450
+        ]
+      ],
+      "events": 55,
+      "runes": 26,
+      "runeFlights": 26,
+      "soundNodes": 107,
+      "eventsHash": "9ad3c861967671f1aa0f1c101f96e53a61e0f96d382c959d2615349337eb5e73",
+      "soundCues": 54,
+      "outcome": {
+        "finalPower": 51065,
+        "actualHpLoss": 77,
+        "enemyHpBefore": 77,
+        "enemyHpAfter": 0,
+        "overkill": 50988,
+        "status": "REWARD",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [],
+        "settlements": 1
+      },
+      "media": {
+        "width": 1366,
+        "height": 768,
+        "seconds": 25.8,
+        "peak": 0.455
+      },
+      "status": "FINISHED",
+      "leaks": 0,
+      "maxTask": 945
+    },
+    {
+      "name": "fast",
+      "tag": "before",
+      "version": "0.23.2",
+      "browser": "134.0.6998.35",
+      "speed": 1.5,
+      "beat": 173,
+      "phases": [
+        [
+          "LOCK",
+          33
+        ],
+        [
+          "POWER",
+          413
+        ],
+        [
+          "CHARGE",
+          453
+        ],
+        [
+          "LUNGE",
+          267
+        ],
+        [
+          "IMPACT",
+          47
+        ],
+        [
+          "RECOIL",
+          200
+        ]
+      ],
+      "events": 20,
+      "runes": 6,
+      "runeFlights": 6,
+      "soundNodes": 24,
+      "eventsHash": "25c89e5be8f9b17267042a3472684925347fecc3167cf72dac26b1a4a61c6b4b",
+      "soundCues": 19,
+      "outcome": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "leaks": 0,
+      "maxTask": 83
+    },
+    {
+      "name": "fast",
+      "tag": "after",
+      "version": "0.23.2.1",
+      "browser": "134.0.6998.35",
+      "speed": 1.5,
+      "beat": 173,
+      "phases": [
+        [
+          "LOCK",
+          33
+        ],
+        [
+          "POWER",
+          413
+        ],
+        [
+          "CHARGE",
+          453
+        ],
+        [
+          "LUNGE",
+          267
+        ],
+        [
+          "IMPACT",
+          47
+        ],
+        [
+          "RECOIL",
+          200
+        ]
+      ],
+      "events": 20,
+      "runes": 6,
+      "runeFlights": 6,
+      "soundNodes": 24,
+      "eventsHash": "25c89e5be8f9b17267042a3472684925347fecc3167cf72dac26b1a4a61c6b4b",
+      "soundCues": 19,
+      "outcome": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "leaks": 0,
+      "maxTask": 247
+    },
+    {
+      "name": "double",
+      "tag": "before",
+      "version": "0.23.2",
+      "browser": "134.0.6998.35",
+      "speed": 2,
+      "beat": 130,
+      "phases": [
+        [
+          "LOCK",
+          25
+        ],
+        [
+          "POWER",
+          310
+        ],
+        [
+          "CHARGE",
+          340
+        ],
+        [
+          "LUNGE",
+          200
+        ],
+        [
+          "IMPACT",
+          35
+        ],
+        [
+          "RECOIL",
+          150
+        ]
+      ],
+      "events": 20,
+      "runes": 6,
+      "runeFlights": 6,
+      "soundNodes": 24,
+      "eventsHash": "25c89e5be8f9b17267042a3472684925347fecc3167cf72dac26b1a4a61c6b4b",
+      "soundCues": 19,
+      "outcome": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "leaks": 0,
+      "maxTask": 74
+    },
+    {
+      "name": "double",
+      "tag": "after",
+      "version": "0.23.2.1",
+      "browser": "134.0.6998.35",
+      "speed": 2,
+      "beat": 130,
+      "phases": [
+        [
+          "LOCK",
+          25
+        ],
+        [
+          "POWER",
+          310
+        ],
+        [
+          "CHARGE",
+          340
+        ],
+        [
+          "LUNGE",
+          200
+        ],
+        [
+          "IMPACT",
+          35
+        ],
+        [
+          "RECOIL",
+          150
+        ]
+      ],
+      "events": 20,
+      "runes": 6,
+      "runeFlights": 6,
+      "soundNodes": 24,
+      "eventsHash": "25c89e5be8f9b17267042a3472684925347fecc3167cf72dac26b1a4a61c6b4b",
+      "soundCues": 19,
+      "outcome": {
+        "finalPower": 1136,
+        "actualHpLoss": 1136,
+        "enemyHpBefore": 1200,
+        "enemyHpAfter": 64,
+        "overkill": 0,
+        "status": "BATTLE",
+        "attacks": 1,
+        "turns": 5,
+        "hand": [
+          "starter.12",
+          "starter.08",
+          "starter.28",
+          "starter.19",
+          "starter.01",
+          "starter.02",
+          "starter.03"
+        ],
+        "settlements": 0
+      },
+      "status": "FINISHED",
+      "leaks": 0,
+      "maxTask": 204
+    }
+  ]
+}
