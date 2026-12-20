@@ -1,14 +1,14 @@
 // Assigned scenes only. The title and controls are measured after webfont swap.
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {boot,scene,measure,settle} from './helpers/battle024.js';
 import {reward,action} from './helpers/reward0241.js';
-const baseline=process.argv.includes('--baseline');
-const dir='.local-validation/v0241/'+(baseline?'before':'after');
+const baseline=process.argv.includes('--baseline'),wk=process.argv.includes('--webkit');
+const dir='.local-validation/v0241/'+(wk?'webkit':baseline?'before':'after');
 await mkdir(dir,{recursive:true});
-const browser=await chromium.launch(),errors=[],rows=[];
-const sizes=[[390,844],[320,568],[360,640],[430,932],[667,375],[844,390],[820,1180],[1180,820],[1280,720],[1796,1005],[1920,1080],[2048,1280]];
+const browser=await (wk?webkit:chromium).launch(),errors=[],rows=[];
+const sizes=wk?[[390,844],[844,390],[820,1180]]:[[390,844],[320,568],[360,640],[430,932],[667,375],[844,390],[820,1180],[1180,820],[1280,720],[1796,1005],[1920,1080],[2048,1280]];
 function header(){
  const find=s=>document.querySelector(s),box=s=>find(s).getBoundingClientRect();
  const r=box('.stage-path'),a=box('.header-actions'),brand=box('.brand-small'),h=box('.stage-path h1');
@@ -28,7 +28,7 @@ try{
   try{
    await boot(p);
    const row={width,height,touch,titles:[]};rows.push(row);
-   for(const [stage,round] of [[11,2],[10,4],[4,4]]){
+   for(const [stage,round] of [[11,2],[10,4],[8,4],[9,4],[4,4]]){
     await scene(p,{stage,round,board:3,slots:4});
     const h=await p.evaluate(header);row.titles.push(h);
     if(!baseline)check(h.visible&&Math.abs(h.offset)<2&&Math.min(...h.room)>=0,h);
@@ -66,7 +66,7 @@ try{
     }else check(await p.evaluate(()=>q.submitted?.choiceId==='three'),'upgrade');
     await p.keyboard.press('Escape');await p.locator('dialog[open]').waitFor({state:'hidden'});
    }
-   console.log(width,'complete',row.titles[2].title,errors.length);
+   console.log(width,'complete',row.titles.at(-1).title,errors.length);
   }catch(e){console.log(width,e.message.slice(0,150));errors.push([width,e.message.slice(0,260)]);await snap('error');}
   finally{await p.close();}
  }

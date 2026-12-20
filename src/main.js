@@ -10,7 +10,7 @@ import {openHallOfFame,hallStatusText} from './ui/hallOfFame.js';
 import {renderEnding} from './ui/ending.js';
 import {canAutoPlayEnding} from './ui/endingEligibility.js';
 import {installOrientationGate} from './ui/orientation.js';
-import {installViewport,syncFullscreenButtons} from './ui/viewport.js';
+import {installViewport,syncFullscreenButtons,watchTitleWeight} from './ui/viewport.js';
 import {presentOperation} from './ui/operationPresentation.js';
 import {isGuided,isCombatFirst,tutorialCommand,tutorialPanel} from './game/guidedTutorial.js';
 import {finishGuidedAttack,attachGuidedCoach,showScoreGate,skipTutorialButton} from './ui/guidedCoach.js';
@@ -80,7 +80,7 @@ import {actionText} from './ui/displayText.js';
 import {checkpoint,unsaved} from './ui/saveSummary.js';
 import { LocalStore, newProfile, applyProfileEvent, canSaveRun } from './services/localStore.js';
 
-installViewport();syncFullscreenButtons();installOrientationGate();
+installViewport();syncFullscreenButtons();installOrientationGate();watchTitleWeight();
 const musicDirector=createMusicDirector(audio);
 const root=document.querySelector('#app');
 const firstPreparation=createFirstPreparationGate();
