@@ -6,7 +6,7 @@ import {clear,defeat} from './helpers/device0242.js';
 import {buildFinaleUiPlan} from './helpers/finale-ui-plan.js';
 import {APP_VERSION} from '../src/appVersion.js';
 const baseline=process.argv.includes('--baseline');
-const out='.local-validation/v0242/'+(baseline?'before':'after');
+const out=(process.env.SB_REVIEW_DIR||'.local-validation/v0242')+'/'+(baseline?'before':'after');
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch(),errors=[];
 const ctx=await browser.newContext({hasTouch:true});

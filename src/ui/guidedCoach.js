@@ -1,11 +1,12 @@
+import {monsterViewFor} from './monsterArt.js';
 import {audio} from '../services/audio.js';
 import {el,button,confirmDialog,modal} from './dom.js';
 import {isGuided,isCombatFirst,tutorialCardId as id,tutorialCommand,tutorialPanel} from '../game/guidedTutorial.js';
 export const GUIDED_TEXT={
  1:'두 문장을 만들어 공격을 연습하세요.',2:'be 카드를 누르거나 조합대로 드래그하세요.',3:'happy를 be 뒤에 놓으세요.',
- 4:'Be happy!는 ‘행복해!’라는 명령문이에요.\nhappy를 눌러 손패로 돌려보내세요.',5:'happy를 다시 올리세요.',6:'주어로 쓸 카드를 새로 받으세요.',
+ 4:'Be happy!는 맞는 명령문이에요. 이번엔 I가 주어예요.\nhappy를 눌러 손패로 돌려보내세요.',5:'happy를 다시 올리세요.',6:'주어로 쓸 카드를 새로 받으세요.',
  7:'이번엔 ‘나는 행복해’를 만들어 볼까요?\nrun 아래의 체크칸을 누르세요.',8:'‘1장 버리기’를 눌러 새 카드를 받으세요.',
- 9:'I를 조합대에 올리세요.',10:'I를 드래그해서 be 앞에 놓으세요.',11:'이번에는 be를 그대로 두고 공격하세요.',
+ 9:'I를 조합대에 올리세요.',10:'I를 드래그해서 be 앞에 놓으세요.',11:'이번엔 틀린 문장을 시험해 볼게요. be를 그대로 두고 공격하세요.',
  13:'I와 함께 쓸 때는 am을 써요.',
  14:'버린 카드 더미를 열고 닫으세요.',15:'사전에서 단어를 확인하세요.',16:'뽑을 카드 더미를 열고 닫으세요.',
  17:'사전에서 단어 뜻을 살펴본 뒤 닫으세요.',18:'룬은 장착하면 힘을 더합니다.',19:'첫 공격 뒤 새 카드 세 장을 받았습니다.',
@@ -95,6 +96,12 @@ function placeCoach(root,bubble,selector,destination=null){
   // The coach never covers the hand, sentence/drop lane, menu, or attack rail.
   const x0=b?b.left+b.width/2:(left+right)/2,y0=b?b.top+b.height/2:stage?.top??top;
   const menus=[...root.querySelectorAll('.battle-guide-actions,.status-nav,.rune-title,.enemy-hp')].filter(visible).map(n=>n.getBoundingClientRect());
+  // Keep the eyes of the first practice opponent clear of the coach.
+  const sprite=monsterViewFor(root.querySelector('.enemy-avatar'))?.visibleRect();
+  if(sprite?.height){
+    menus.push({left:sprite.left+sprite.width*.24,right:sprite.left+sprite.width*.76,
+      top:sprite.top+sprite.height*.39,bottom:sprite.top+sprite.height*.75,face:true});
+  }
   const points=[header,...protectedRects,...menus].filter(Boolean);
   const widths=[...new Set([360,488,600].map(width=>Math.min(width,right-left,vw-24)))];
   let best;
@@ -107,7 +114,7 @@ function placeCoach(root,bubble,selector,destination=null){
     const x=clamp(a,left,right-w),y=clamp(c,top,bottom-h);
     const area=r=>Math.max(0,Math.min(x+w,r.right)-Math.max(x,r.left))*Math.max(0,Math.min(y+h,r.bottom)-Math.max(y,r.top));
     const overlap=protectedRects.reduce((sum,r)=>sum+area(r),0);
-    const cost=Math.hypot(x+w/2-x0,y+h/2-y0)+h*.55+w*.14+menus.reduce((sum,r)=>sum+area(r)*.08,0);
+    const cost=Math.hypot(x+w/2-x0,y+h/2-y0)+h*.55+w*.14+menus.reduce((sum,r)=>sum+area(r)*(r.face?3:.08),0);
     if(!best||overlap<best.overlap||overlap===best.overlap&&cost<best.cost)best={x,y,w,h,overlap,cost};
    }
   }

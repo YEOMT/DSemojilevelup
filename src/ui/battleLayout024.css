@@ -51,6 +51,7 @@ html[data-handheld=false] body[data-stage-theme] #app .game-shell.responsive-bat
   & .core-actions #attack-submit { font-size:clamp(18px,1.35vw,24px) }
   & .hand-section {
     padding-inline:6px;
+    --hand-card-height:min(216px,var(--hand-width-limit,150px)*1.35,var(--hand-height) - var(--hand-pager-height) - 26px);
     --hand-command-top:5px;
     grid-template-columns:6% minmax(0,1fr) 6%; grid-template-rows:var(--hand-pager-height) minmax(0,1fr);
     padding-block:var(--hand-command-top) var(--hand-clearance);
@@ -65,21 +66,15 @@ html[data-handheld=false] body[data-stage-theme] #app .game-shell.responsive-bat
   & .card-pager .pager-hand-title {display:flex;align-items:center;margin:0}
   & .card-pager button {line-height:1}
   & .hand-cards .card-footline .card-metadata {line-height:1.05}
-  & .hand-cards .card-footer-detail {
-    position:relative; inset:auto; display:flex; align-items:center; padding:0;
-    width:auto; flex:1; min-width:0; height:100%;
-  }
-  & .hand-cards .card-footer-detail > span[aria-hidden] {position:absolute; right:0; top:2px; font-size:9px; line-height:1}
   & .combat-sentence .form-button {font-size:clamp(11px,1vw,17px)}
   @media(min-height:800px){
     & .enemy-info:has(.enemy-mechanics:not(:empty)) .enemy-label {display:block}
   }
-  & .comma-dock {justify-self:start}
+  & .comma-dock {align-self:center}
   & .hand-page-row { grid-template-columns:minmax(0,1fr); height:100%; min-height:0 }
   & .hand-cards {
     height:100%; min-height:0; padding:0;
     gap:clamp(4px,calc(1.5vw - 12px),18px); align-items:center; justify-content:center;
-    --hand-card-height:min(216px,var(--hand-width-limit,150px)*1.35,var(--hand-height) - var(--hand-pager-height) - 26px);
     --hand-body:calc(var(--hand-card-height) - var(--hand-foot) - 6px);
   }
   & .hand-cards > .word-card {
@@ -135,4 +130,25 @@ html[data-handheld=false] body[data-stage-theme] #app .game-shell.responsive-bat
     & .rune-slot .rune-order-toggle {height:39px; flex-basis:39px}
     & .core-actions {max-width:640px}
   }
+}
+
+/* On tablet-size landscape displays the same ten slots fit on both sides
+   of the compact breakpoint. Follow the available space, not card count. */
+html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .game-shell.responsive-battle {
+  --hand-card-height:clamp(76px,min(10.8vw,var(--viewport-height)*.24 - 66px),112px);
+  --hand-body:calc(var(--hand-card-height) - 38px);
+  & :is(.hand-page-row,.hand-cards,.hand-cards>.word-card) {height:var(--hand-card-height); min-height:0}
+  & .hand-cards .card-body {height:var(--hand-body)}
+}
+
+/* The footer is a sibling of the card body. Reserve it inside the border
+   including the entire checkbox target, also on tall portrait tablets. */
+html[data-portrait=true] body[data-stage-theme] #app .game-shell.responsive-battle .hand-cards > .selectable-card {
+  --selection-height:22px;
+  @media(min-width:600px){--selection-height:34px}
+  display:grid; grid-template-rows:minmax(0,1fr) var(--selection-height);
+  & > .card-body {height:100%;min-height:0}
+  & > .card-footline {display:flex; height:var(--selection-height); min-height:0; padding:0}
+  & .operation-use {height:100%;width:auto;flex:1}
+  & .card-select {position:static;flex:none}
 }

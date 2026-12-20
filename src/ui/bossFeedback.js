@@ -48,7 +48,8 @@ export function bossFeedback(r){
   default:return null;
  }
  const protection=guard&&r.preventedDamage>0?`${guard} · 막힌 피해 ${r.preventedDamage}`:'';
- const label=blocked?'같은 문형을 예견했습니다. 주절의 형식을 바꾸세요.':progress||protection;
+ const stopped=id==='FROST_CRYSTAL_LOCK'&&r.finalPower>0&&r.actualHpLoss===0;
+ const label=stopped?`위력 ${r.finalPower} · ${progress||('막힌 피해 '+r.preventedDamage)}`:blocked?'같은 문형을 예견했습니다. 주절의 형식을 바꾸세요.':progress||protection;
  return {label,progress,blocked,dedicated,protection};
 }
 

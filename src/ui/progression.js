@@ -240,15 +240,18 @@ export function renderReward(root,state,handlers={}){
     chooseServiceCard(state,{kind:choice.serviceKind,ids:choice.targetCardIds,onBack:showChoices,
      commit:id=>choose(choice,{targetCardInstanceId:id,...(choice.serviceKind==='REMOVE'?{confirmRemoval:true}:{})})});
   }
+  let hint=handlers.saveHint;
   function showChoices(){const summary=state.combat.victorySummary;
     modal(offer.firstRuneIntro?'첫 룬을 선택하세요':'전투 승리 · 보상 하나를 선택하세요',[
       el('p',{class:'victory-summary',text:summary?`획득 골드 +${summary.totalGold}`:'승리 골드 정산 완료'}),
+      hint&&el('p',{class:'helper recovery-tip',text:hint}),
       offer.firstRuneIntro&&el('p',{class:'helper',text:'수정은 완벽한 문장, 호박은 짧은 문장, 구리는 버리기 횟수를 돕습니다.'}),
       el('div',{class:'reward-choices mixed-rewards'},offer.choices.map(choice=>{
         if(choice.kind==='RUNE')return runeCard(choice,()=>choose(choice));
         if(choice.kind==='SERVICE')return el('section',{class:'reward-choice service-choice',dataset:{choiceId:choice.choiceId,serviceKind:choice.serviceKind}},el('div',{class:'service-symbol',text:choice.serviceKind==='POLISH'?'✦':'−'}),el('h3',{text:choice.serviceKind==='POLISH'?'카드 연마':'카드 제거'}),el('p',{text:choice.serviceKind==='POLISH'?'카드 한 장을 더 강하게 만듭니다.':'카드 한 장을 덱에서 뺍니다.'}),button(choice.targetCardIds?.length===0?'대상 없음':choice.serviceKind==='POLISH'?'연마할 카드 고르기':'제거할 카드 고르기',()=>showTargets(choice),'primary',{disabled:choice.targetCardIds?.length===0}));
         const model=cardModel({instanceId:choice.choiceId,cardDefId:choice.cardDefId,polishLevel:0},null,state,state.wordPolishPolicy);return el('section',{class:'reward-choice',dataset:{choiceId:choice.choiceId}},wordCard(model,{readonly:true}),el('p',{text:model.cardKind==='OPERATION'?operationText(model).effect:model.glossKo}),button('덱에 추가',()=>choose(choice),'primary'));
       }))],{wide:true,actions:[saveAction(state,auxiliary(onSaves)),button('사전',auxiliary(onDictionary),'quiet'),button(`건너뛰기 · +${offer.skipGold} 골드`,()=>choose('SKIP'),'secondary flow-forward',{id:'skip-reward'})]});
+    hint=null;
   }
   showChoices();
   const stop=warmSceneImages(backdrop.element,nextVisualSceneForRun(state),backdrop.imagesReady);

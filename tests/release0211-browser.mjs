@@ -45,8 +45,8 @@ try{
  await page.route('**/src/services/firestoreHallTransport.js*',r=>r.fulfill({contentType:'text/javascript',
   body:"export const createFirestoreHallTransport=()=>({configured:true,getUid(){throw Error('unexpected request')}})"}));
  await page.reload();await lobby();
- await expect(share).toBeChecked();
- assert.equal(await loc('#player-name').getAttribute('placeholder'),'이름을 입력하세요');
+ await expect(share).not.toBeChecked();
+ assert.equal(await loc('#player-name').getAttribute('placeholder'),'닉네임을 입력하세요');
  await expect(loc('.profile-name-field')).toContainText('여행자 이름');
  await expect(loc('.traveler-summary')).toHaveText('여행자 · 난이도 1');
  await expect(loc('.seed-details summary')).toHaveText('원정 시드 직접 입력');
@@ -78,7 +78,7 @@ try{
  const select=page.getByLabel('로컬 프로필 선택');
  const choose=async label=>{await select.selectOption({label});await expect(share).toBeEnabled();};
  await choose('여행자');await expect(share).not.toBeChecked();await expect(loc('#share-notice')).toContainText('이 기기에만');
- await choose('두 번째');await expect(share).toBeChecked();await choose('여행자');
+ await choose('두 번째');await expect(share).not.toBeChecked();await choose('여행자');
  await share.check();await expect(loc('#share-notice')).toContainText('다음 개인 최고 기록');
  await page.reload();await choose('여행자');await expect(share).toBeChecked();
  results.push('connected / disconnected, eight viewports, blank name, consent and profile changes');

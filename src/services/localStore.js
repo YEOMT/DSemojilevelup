@@ -353,6 +353,8 @@ export function validateRunState(run,registry) {
   return true;
 }
 const deviceKey=(playerId,runId)=>'hall:run:'+JSON.stringify([playerId,runId]);
+// Keep the automatic checkpoint outside both manual-slot and completion key ranges.
+const recentKey=playerId=>'recent:v1:'+JSON.stringify(playerId);
 const range=prefix=>IDBKeyRange.bound(prefix,prefix+'\uffff');
 function metadataOf(row){
   return {
@@ -509,6 +511,54 @@ export class LocalStore {
   async listClearTop(options={}){const rows=(await this._transaction('slots','readonly',s=>s.getAll(range('finale:best:'))))??[];return topClearRecords(rows.filter(row=>row.kind==='FINAL_CLEAR_BEST').map(row=>row.record),options);}
   async getOwnClearBest({playerKey,rulesetId=FINALE_RULESET_ID}){const row=await this._transaction('slots','readonly',s=>s.get(bestStorageKey(playerKey,rulesetId)));if(!row)return null;validateClearRecord(row.record);if(row.record.playerId!==playerKey||row.record.rulesetId!==rulesetId)throw Error('클리어 순위의 프로필이 다릅니다.');return clone(row.record);}
   async listFinaleClears(playerId){const rows=(await this._transaction('slots','readonly',s=>s.getAll(range('finale:clear:'))))??[];return rows.filter(row=>row.kind==='FINAL_CLEAR'&&row.record.playerId===playerId).map(row=>{validateClearRecord(row.record);return clone(row.record);});}
+  async recentProgress(playerId){
+    const row=await this._transaction('slots','readonly',s=>s.get(recentKey(playerId)));
+    if(!row)return null;
+    if(!playerId||row.playerId!==playerId||row.version!==SAVE_VERSION||!row.generation||!row.runId||
+       !Number.isSafeInteger(row.revision)||!Number.isFinite(row.savedAt))throw Error('최근 진행의 저장 정보나 버전을 확인할 수 없습니다.');
+    if(row.closed&&!row.run)return row;
+    if(row.closed||row.run?.runId!==row.runId||row.run.revision!==row.revision||
+       row.run.status==='CONTENT_COMPLETE'||!canSaveRun(row.run))throw Error('최근 진행이 안전한 저장 지점이 아닙니다.');
+    validateRunState(row.run,this.registry);
+    return row;
+  }
+
+  // A stamp belongs to one open controller, never re-read it on a failed write.
+  // Closing keeps a small tombstone so an older tab cannot recreate a missing row.
+  async writeProgress(playerId,expected,run,{closed=false,claim=false,localOnly=false}={}){
+    if(!playerId||!run?.runId||!Number.isSafeInteger(run.revision)||
+       (expected&&expected.playerId!==playerId))throw Error('최근 진행의 여행자와 원정을 확인하세요.');
+    if(!closed){
+      if(!canSaveRun(run)||run.status==='CONTENT_COMPLETE')throw Error('저장 가능한 진행 상태가 아닙니다.');
+      validateRunState(run,this.registry);
+    }
+    const key=recentKey(playerId);
+    const record={key,playerId,runId:run.runId,revision:run.revision,generation:uniqueId('recent'),
+      version:SAVE_VERSION,savedAt:Date.now(),closed,localOnly,run:closed?null:clone(run)};
+    return new Promise((resolve,reject)=>{
+      const tx=this.db.transaction('slots','readwrite'),slots=tx.objectStore('slots'),read=slots.get(key);
+      const ended=slots.get(deviceKey(playerId,run.runId));
+      let failure;
+      ended.onsuccess=()=>{
+        try{
+          const old=read.result??null;
+          if(old?.playerId!==expected?.playerId||old?.runId!==expected?.runId||
+             old?.generation!==expected?.generation||old?.revision!==expected?.revision||
+             old?.closed!==expected?.closed)throw Error('다른 창에서 진행이 바뀌었습니다. 저장 목록을 다시 확인하세요.');
+          if(!closed&&(ended.result||old?.runId===run.runId&&old.closed))throw Error('이미 종료된 원정입니다.');
+          if(old?.runId===run.runId&&old.revision>run.revision)throw Error('더 최근 진행을 유지했습니다.');
+          if(claim){
+            if(!old?.run||JSON.stringify(old.run)!==JSON.stringify(run))throw Error('최근 진행이 바뀌었습니다.');
+            record.savedAt=old.savedAt;
+            record.localOnly=old.localOnly;
+          }
+          slots.put(record);
+        }catch(error){failure=error;tx.abort();}
+      };
+      tx.oncomplete=()=>resolve(record);
+      tx.onabort=()=>reject(failure??tx.error??Error('최근 진행을 저장하지 못했습니다.'));
+    });
+  }
   async listSlots(playerId){const rows=(await this._transaction('slots','readonly',s=>s.getAll(range(playerId+':'))))??[];return [1,2,3].map(slot=>rows.find(r=>r.key===`${playerId}:${slot}`)??{slot,empty:true});}
   async saveRun(playerId,slot,run,expected=undefined){
     requireInteger(slot,'slot',1,3);if(!canSaveRun(run))throw Error('전투 시작 전이나 보상·전투 사이에서 저장할 수 있습니다.');validateRunState(run,this.registry);

@@ -1,4 +1,6 @@
-앱 **0.24.0** · [문장 판정과 전투 경험 검증](docs/V024_REPORT.md) · [변경 내역](CHANGELOG.md)
+앱 **0.24.3** · [교실용 공유·진행 복구·카드 검증](docs/V0243_REPORT.md) · [문법 검증](docs/V0243_GRAMMAR.md) · [변경 내역](CHANGELOG.md)
+
+> 앱 **0.24.0** · [문장 판정과 전투 경험 검증](docs/V024_REPORT.md)
 
 > 앱 **0.23.2** · [공격 연출과 전투 준비, 저장 및 카드 선택 검증](docs/FINAL_POLISH_0.23.2_REPORT.md)
 

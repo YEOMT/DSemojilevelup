@@ -67,7 +67,8 @@ try{
   assert.deepEqual(await phone.evaluate(()=>q.c.getState()),state);
   console.log('PASS open dialog',width,height,m.size,m.capacity);
  }
- await phone.locator('dialog[open] .dialog-header button').tap();
+ await phone.locator('dialog[open]').getByRole('button',{name:/닫기/}).tap();
+ await phone.locator('dialog[open]').waitFor({state:'hidden'});
  await withVisibleArea(phone,async()=>{
   await phone.evaluate(()=>document.documentElement.style.setProperty('--safe-bottom','20px'));
   await visibleArea(phone,725);await settle(phone);

@@ -61,6 +61,8 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const guided=isGuided(state);if(guided)selected=new Set(state.tutorialSession.selectedIds);
   let cleanupDrag,handPager,cleanupBoard,attack,prepare;
   let discardMode=!guided&&combat.exchangesRemaining>0&&(retained?.discardMode??false);
+  // A check alone doesn't enter the exclusive discard picker.
+  let explicitDiscard=discardMode&&retained.explicitDiscard;
   let exchangePending=false;
   let lastExchangeAt=retained?.lastExchangeAt??-Infinity;
   const portrait=()=>document.documentElement.dataset.portrait==='true';
@@ -73,7 +75,11 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const scoreWrap=el('div',{class:'score-stage'},score,el('div',{class:'score-copy'},issue,learningGuide));
   const sentence=el('div',{class:'sentence-cards combat-sentence',dataset:{cardZone:'sentence',presentation:'sentence'}});
   const hand=el('div',{class:'hand-cards',dataset:{cardZone:'hand'}});
-  function doCommand(cmd){if(!locked&&(!discardMode||cmd.type==='EXCHANGE'))return command(tutorialCommand(state,cmd));}
+  function doCommand(cmd){
+    const punctuation=cmd.type==='SET_COMMA'||cmd.type==='REMOVE_COMMA';
+    if(!locked&&(cmd.type==='EXCHANGE'||(!exchangePending&&(!discardMode||(punctuation&&!explicitDiscard)))))
+      return command(tutorialCommand(state,cmd));
+  }
   async function openForm(id,{editor=false}={}){
     if(locked||discardMode)return;
     if(!editor&&guided&&guidedAllowed(state,tutorialCommand(state,{type:'TUTORIAL_FORM_OPEN',cardId:id}))){const r=await doCommand({type:'TUTORIAL_FORM_OPEN',cardId:id});if(!r?.ok)return;}
@@ -99,7 +105,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     // rather than consuming an extra click to enter mobile selection mode.
     if(!cardIds.length){
       // A second tap can land on the freshly rendered empty button.
-      if(!guided&&performance.now()-lastExchangeAt>250){discardMode=!discardMode;renderHand();}
+      if(!guided&&performance.now()-lastExchangeAt>250){explicitDiscard=discardMode=!discardMode;renderHand();}
       return;
     }
     lastExchangeAt=performance.now();
@@ -116,6 +122,11 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   hand.addEventListener('keydown',e=>{if(!['Enter',' '].includes(e.key)||!discardMode||locked||exchangePending)return;const card=e.target.closest('.word-card[data-card-kind]');if(card&&e.target.closest('.card-body,.operation-use')){e.preventDefault();e.stopPropagation();if(!e.repeat)toggleSelection(card.dataset.cardId);}},true);
   function renderHand(){
     const selecting=discardMode;
+    if(!selecting)explicitDiscard=false;
+    commaTool.setBlocked?.(explicitDiscard||exchangePending);
+    const focus=hand.contains(document.activeElement)?document.activeElement:null;
+    const focusedId=focus?.closest('.word-card')?.dataset.cardId;
+    const focusedPart=['card-select','card-body','card-info','operation-use'].find(cls=>focus?.classList.contains(cls));
     hand.classList.toggle('expanded-hand',combat.handIds.length>10);
     hand.replaceChildren(...combat.handIds.map(id=>wordCard(cardModel(state.cardInstances[id],handSelection(id),state,state.wordPolishPolicy),{zone:'hand',sealed:isTurnSealed(state,id),selected:selected.has(id),readonly:locked||exchangePending,onSelect:()=>toggleSelection(id),onActivate:()=>selecting?toggleSelection(id):doCommand({type:'ADD_CARD',cardId:id}),onUse:()=>selecting?toggleSelection(id):useCard(id),useDisabled:!selecting&&!operationAvailability(state,id).ok,useCount:operationAvailability(state,id).actualDrawCount})));
     if(combat.exchangesRemaining===0)hand.querySelectorAll('.card-select').forEach(n=>{n.disabled=true;});
@@ -123,7 +134,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     confirmExchange.textContent=selected.size?`${selected.size}장 버리기`:selecting?'버리기 취소':'카드 버리기';
     if(attack){
      clear.disabled=locked||selecting||exchangePending||!recoverable;
-     sentence.inert=selecting||exchangePending;
+     sentence.inert=explicitDiscard||exchangePending||(selecting&&!combat.commaUnlocked);
     }
     confirmExchange.classList.toggle('discard-ready',selected.size>0);
     confirmExchange.classList.toggle('discard-prompt',selecting&&selected.size===0);
@@ -134,6 +145,10 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     if(prepare)prepare.disabled=locked||exchangePending||selecting;
     if(!combat.handIds.length)hand.append(el('p',{class:'helper',text:'손패가 비었습니다. 턴 넘기기로 다음 턴 카드를 뽑을 수 있습니다.'}));
     handPager?.update();
+    if(focusedId&&focusedPart){
+      const same=[...hand.children].find(n=>n.dataset.cardId===focusedId&&!n.hidden);
+      same?.querySelector('.'+focusedPart)?.focus({preventScroll:true});
+    }
   }
   sentence.append(...combat.sentenceSlots.map(slot=>wordCard(cardModel(state.cardInstances[slot.cardInstanceId],slot.selection,state,state.wordPolishPolicy),{zone:'sentence',readonly:locked,onActivate:id=>doCommand({type:'RETURN_CARD',cardId:id}),onForm:id=>openForm(id),onEdit:id=>openForm(id,{editor:true})})));if(!combat.sentenceSlots.length&&!guided)sentence.append(el('div',{class:'board-placeholder'},el('p',{text:'손패에서 단어 카드를 눌러 문장을 만드세요.'})));
   const status=el('aside',{class:'status-panel'},el('div',{},el('div',{class:'status-label',text:'남은 턴'}),el('div',{class:'turn-count'},combat.turnsRemaining,el('small',{text:` / ${rules.turnLimit}`})),el('div',{class:'turn-pips','aria-label':`남은 턴 ${combat.turnsRemaining}`},Array.from({length:rules.turnLimit},(_,i)=>el('i',{class:i<combat.turnsRemaining?'filled':''})))),el('div',{class:'resource-row'},el('span',{text:'버리기'}),el('strong',{text:`${combat.exchangesRemaining}회`})),el('div',{class:'resource-row'},el('span',{text:'골드'}),el('strong',{text:`${state.economy.gold} ◈`})),el('div',{class:'status-nav'},button('사전',()=>openOverlay('dictionary'),'quiet',{disabled:locked,dataset:{overlay:'dictionary'}}),button('내 덱',()=>openOverlay('deck'),'quiet',{disabled:locked}),button('도감',()=>openOverlay('records'),'quiet',{disabled:locked}),button('기록',()=>openOverlay('recent'),'quiet',{disabled:locked}),button('저장',()=>openOverlay('saves'),'quiet',{disabled:locked}),button('설정',()=>openOverlay('settings'),'quiet',{disabled:locked})));
@@ -323,5 +338,5 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const escape=e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')&&!locked&&!exchangePending&&!guided){discardMode=false;selected.clear();renderHand();}};window.addEventListener('keydown',escape);
   const removePhasesListener=()=>document.removeEventListener('atlas:viewport',placePhases);
   let cleaned=false;
-  return{battleKey,imagesReady:prepared?.gate,cleanupMonster,get discardMode(){return discardMode;},get lastExchangeAt(){return lastExchangeAt;},get boardScroll(){return sentence.scrollTop;},handPageMemory:handPager.memory,matches:next=>`${next.runId}:${next.combat?.enemyState.id}:${next.tutorialSession?.sessionId??''}`===battleKey,cleanup({preserveStage=false}={}){if(cleaned)return;cleaned=true;clearFormFeedback(root);removePhasesListener();document.removeEventListener('atlas:viewport',placeActions);if(!preserveStage){cleanupMonster();shell.querySelector('.scene-backdrop')?.cleanup?.();}stageGeometry.disconnect();commaTool.cleanup();handPager.cleanup();cleanupBoard();cleanupRunes();cleanupDrag();window.removeEventListener('keydown',escape);},beginPresentation(){score.hidden=false;if(shell.querySelector('.score-idle'))shell.querySelector('.score-idle').hidden=true;},showAnalysis(analysis){issue.textContent=analysis.messageKo||'문장을 확인하세요.';if(shell.querySelector('.score-idle'))shell.querySelector('.score-idle').hidden=true;for(const id of analysis.issues?.flatMap(i=>i.cardIds||[])||[]){[...shell.querySelectorAll('[data-card-id]')].find(n=>n.dataset.cardId===id)?.classList.add('grammar-error');}},element:shell};
+  return{battleKey,imagesReady:prepared?.gate,cleanupMonster,get discardMode(){return discardMode;},get explicitDiscard(){return explicitDiscard;},get lastExchangeAt(){return lastExchangeAt;},get boardScroll(){return sentence.scrollTop;},handPageMemory:handPager.memory,matches:next=>`${next.runId}:${next.combat?.enemyState.id}:${next.tutorialSession?.sessionId??''}`===battleKey,cleanup({preserveStage=false}={}){if(cleaned)return;cleaned=true;clearFormFeedback(root);removePhasesListener();document.removeEventListener('atlas:viewport',placeActions);if(!preserveStage){cleanupMonster();shell.querySelector('.scene-backdrop')?.cleanup?.();}stageGeometry.disconnect();commaTool.cleanup();handPager.cleanup();cleanupBoard();cleanupRunes();cleanupDrag();window.removeEventListener('keydown',escape);},beginPresentation(){score.hidden=false;if(shell.querySelector('.score-idle'))shell.querySelector('.score-idle').hidden=true;},showAnalysis(analysis){issue.textContent=analysis.messageKo||'문장을 확인하세요.';if(shell.querySelector('.score-idle'))shell.querySelector('.score-idle').hidden=true;for(const id of analysis.issues?.flatMap(i=>i.cardIds||[])||[]){[...shell.querySelectorAll('[data-card-id]')].find(n=>n.dataset.cardId===id)?.classList.add('grammar-error');}},element:shell};
 }

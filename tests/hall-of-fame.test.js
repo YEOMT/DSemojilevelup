@@ -17,7 +17,10 @@ function run(n=49,power=1000,id='run.hall'){
 }
 const candidate=(n=49,power=1000,id='run.hall')=>buildHallCandidate(run(n,power,id),profile);
 function store(){let state=emptyHallState();
- state.participation={[JSON.stringify(profile.playerId)]:true,[JSON.stringify('second')]:true};return{available:true,archives:[],async getHallState(){return structuredClone(state);},async updateHallState(fn,archive){state=fn(structuredClone(state));if(archive)this.archives.push(archive);return structuredClone(state);}};}
+ // Both travelers have explicitly opted in for these outbox/retry tests.
+ state.participation={[JSON.stringify(profile.playerId)]:true,[JSON.stringify('second')]:true};
+ state.confirmedParticipation={...state.participation};
+ return{available:true,archives:[],async getHallState(){return structuredClone(state);},async updateHallState(fn,archive){state=fn(structuredClone(state));if(archive)this.archives.push(archive);return structuredClone(state);}};}
 test('hall progress counts only contiguous committed victories, 47/48/49/50 retain exact single-run attack',()=>{
  for(const n of [0,47,48,49,50]){const r=run(n),row=buildHallCandidate(r,profile);assert.equal(row.clearedBattles,n);assert.equal(row.bestDamage,1000);assert.equal(row.bestSentence,'I ran');assert.equal(row.runId,r.runId);}
  const failed=run(49,9000);failed.status='GAME_OVER';assert.equal(buildHallCandidate(failed,profile).clearedBattles,49);assert.equal(buildHallCandidate(failed,profile).bestDamage,9000);

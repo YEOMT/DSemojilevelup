@@ -98,7 +98,7 @@ export function openDictionary(state) {
   return modal('사전',[el('div',{class:'dictionary-toolbar'},search,count),grid],{size:'dictionary'});
 }
 
-function learningBlock(record){
+function learningBlock(record,feedback){
  record=displayLearningRecord(record);
  if(!record)return small('이전 문장 기록이 없습니다.');
  return el('section',{class:'learning-evidence'},el('strong',{text:studentStatus(record)}),
@@ -112,9 +112,9 @@ function learningBlock(record){
   ...(record.nominalStructures??[]).map(n=>el('p',{class:'nominal-evidence',text:n.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' ')+' · '+NOMINAL_GUIDE[n.kind]+(n.validity!=='VALID'?' · 구문 형태 확인':'')})),
   ...(record.relativeClauses??[]).map(r=>el('p',{class:'relative-evidence',text:(record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===r.antecedentHeadCardId)?.surface??'')+' → '+r.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' ')+' · '+(RELATIVE_ROLE_LABELS[r.relativeRole]??'관계절')+(r.markerOmitted?' · 목적격 관계사 생략':'')+(r.ownIssueIds.length?' · 관계절 형태 확인':'')})),
   ...[...(record.questionClauses??[]),...(record.embeddedQuestions??[])].map(q=>el('p',{class:'question-evidence',text:q.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' ')+' · '+(q.kind.startsWith('EMBEDDED')?'간접의문절':'의문문')+' · '+(QUESTION_ROLE_LABELS[q.whRole]??'질문 구조')})),
-  // A failed core parse does not establish which particular constituent is missing.
+  // Use the committed explanation. Never infer missing parts from old receipts.
   ...(record.status==='INVALID_CORE'
-    ? [el('p',{class:'learning-feedback',text:'피드백 · 문장을 완성하지 못하면 데미지를 줄 수 없습니다. 주어와 동사의 위치를 다시 확인해 보세요.'})]
+    ? [el('p',{class:'learning-feedback',text:'피드백 · '+(feedback||'문장을 완성하지 못하면 데미지를 줄 수 없습니다. 주어와 동사의 위치를 다시 확인해 보세요.')})]
     : (record.issues??[]).filter(i=>i.messageKo).map(i=>el('p',{class:'learning-feedback',text:'피드백 · '+i.messageKo}))));
 }
 function submittedExplanation(resolution){
@@ -139,7 +139,7 @@ function attackRecord(resolution) {
     resolution.resistanceResult?.applied&&small(`저항 전 ${number(resolution.preResistancePower)} → 저항 후 ${number(resolution.postResistancePower)} · 저항 ${resolution.resistanceResult.percent}%`),
     resolution.foresightResult&&small(effectLabel(resolution.foresightResult.labelKo)),
     resolution.clauseThreadResult&&small(effectLabel(resolution.clauseThreadResult.labelKo)),
-    submittedExplanation(resolution),learningBlock(learningRecord(resolution)),table,
+    submittedExplanation(resolution),learningBlock(learningRecord(resolution),resolution.feedbackKo),table,
   );
 }
 
@@ -292,6 +292,7 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
   const message = el('p',{class:'muted',role:'status','aria-live':'polite'});
   const present = locked(state), canSave = canSaveRun(state) && !present;
   const travelers=profiles.filter(Boolean);
+  let recent=null;
   let owner=profile??travelers[0], busy=false, slots=[], loaded=false, request=0, confirming=false;
   const choose=travelers.length>1 && el('select',{'aria-label':'저장한 여행자',onchange:e=>{
     owner=travelers.find(p=>p.playerId===e.target.value);void refresh();
@@ -338,13 +339,30 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
       },'secondary',{disabled:busy||!loaded||!saved||present,'aria-label':'슬롯 '+slot+' 불러오기'});
       return el('article',{class:'save-slot'},info,el('div',{class:'save-slot-actions'},save,load));
     }));
+    if(recent?.run){
+      const run=recent.run;
+      const suffix=['SHOP','STAGE_CLEAR'].includes(run.status)?' · '+run.progress.battleNumber+'전':'';
+      const info=el('div',{},el('strong',{text:'최근 진행'}),
+        el('p',{text:saveSummary(run)+suffix}),small(new Date(recent.savedAt).toLocaleString('ko-KR')));
+      const resume=button('이어하기',()=>perform(async()=>{
+        await onLoad(run,owner,current,recent);
+        view.close();
+      }),'primary',{disabled:busy});
+      const abandon=button('포기',()=>ask('최근 진행을 포기할까요? 수동 슬롯은 유지됩니다.',info,'포기하기',
+        ()=>perform(async()=>{
+          await store.writeProgress(owner.playerId,recent,run,{closed:true});
+          recent=null;
+          message.textContent='최근 진행을 포기했습니다.';
+        }),true),'quiet',{disabled:busy});
+      list.prepend(el('article',{class:'recent-progress'},info,el('div',{class:'save-slot-actions'},resume,abandon)));
+    }
   }
   function ask(text,info,label,action,overwrite){
     if(busy||confirming)return;
     confirming=true;
     reload.disabled=true;
     if(choose)choose.disabled=true;
-    const cancel=button('취소',render,'secondary');
+    const cancel=button('취소',()=>{message.textContent='취소했습니다.';render();},'secondary');
     list.replaceChildren(el('strong',{text}),info,el('div',{class:'flow-actions'},cancel,
       button(label,action,overwrite?'destructive':'primary')));
     cancel.focus();
@@ -359,17 +377,22 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
     const close=view.dialog.querySelector('.dialog-header button');
     close.disabled=true;
     try{await action();}
-    catch(error){if(current())message.textContent='완료하지 못했습니다. '+error.message;}
+    catch(error){if(current())message.textContent='완료하지 못했습니다. '+error.message+' 목록을 새로고침한 뒤 다시 시도하세요.';}
     finally{busy=false;close.disabled=false;if(current())render();}
   }
   async function refresh(){
     const ticket=++request;
-    loaded=false;busy=true;slots=[];message.textContent='저장 목록을 확인하고 있습니다.';render();
+    loaded=false;busy=true;slots=[];recent=null;message.textContent='저장 목록을 확인하고 있습니다.';render();
     try{
       if(!store?.available||!owner?.playerId)throw Error('저장소 또는 여행자 정보를 확인할 수 없어요.');
       const result=await store.listSlots(owner.playerId);
+      let latest=null,notice=reason;
+      if((!state||['DEFEAT','CONTENT_COMPLETE'].includes(state.status))&&store.recentProgress){
+        try{latest=await store.recentProgress(owner.playerId);}
+        catch(error){notice='최근 진행 조회 실패 · '+error.message+' 수동 슬롯을 확인하세요.';}
+      }
       if(ticket!==request||!current())return;
-      slots=result;loaded=true;message.textContent=reason;
+      recent=latest;slots=result;loaded=true;message.textContent=notice;
     }catch(error){if(current())message.textContent='저장 목록을 읽지 못했습니다. '+error.message;}
     finally{if(ticket===request&&current()){busy=false;render();}}
   }

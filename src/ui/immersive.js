@@ -82,14 +82,14 @@ export function enterLandscape(win=window, doc=document) {
   return result;
 }
 
-function shareControls() {
+export function shareControls(label = '게임 주소 복사', success = '공식 게임 주소를 복사했습니다.') {
   const url = OFFICIAL_GAME_URL;
   const address = el('input',{value:url,readOnly:true,'aria-label':'게임 주소'});
   const status = el('span',{role:'status'});
-  const copy = button('게임 주소 복사', async () => {
+  const copy = button(label, async () => {
     try {
       await navigator.clipboard.writeText(url);
-      status.textContent = '공식 게임 주소를 복사했습니다.';
+      status.textContent = success;
     } catch {
       address.focus();
       address.select();
