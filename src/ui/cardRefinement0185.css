@@ -47,40 +47,49 @@ html[data-handheld=true] .responsive-battle .hand-cards .operation-card .operati
 html[data-handheld=true] .responsive-battle .hand-cards .operation-card .operation-limit { font-size:8px; line-height:10px; }
 html[data-handheld=true] .responsive-battle .hand-cards .operation-limit-full { display:none; }
 html[data-handheld=true] .responsive-battle .hand-cards .operation-limit-short { display:inline; }
-/* Metadata may use two short rows; the word/card/check boxes never shrink. */
-html[data-portable=true] .responsive-battle .hand-cards .card-metadata { flex-direction:column; align-items:flex-start; justify-content:center; gap:0; line-height:10px; }
-html[data-portable=true] .responsive-battle .hand-cards .card-rarity-label { font-size:8px; line-height:10px; }
-html[data-portable=true] .responsive-battle .hand-cards .card-metadata .polish-badge { font-size:8px; line-height:9px; padding:0 1px; }
-html[data-portable=true] .responsive-battle .hand-cards .card-detail-metadata { width:100%; }
-html[data-portable=true] .responsive-battle .hand-cards .card-footer-detail .card-metadata { flex-direction:column; gap:0; align-items:flex-start; justify-content:center; }
-html[data-portable=true] .responsive-battle .hand-cards .card-footer-detail > span[aria-hidden] { font-size:8px; line-height:8px; }
-html[data-portable=true][data-portrait=false] body[data-stage-theme] .responsive-battle .hand-cards .card-footer-detail { position:relative; }
-html[data-portable=true][data-portrait=false] body[data-stage-theme] .responsive-battle .hand-cards .card-footer-detail > span[aria-hidden] { position:absolute; right:0; top:1px; line-height:8px; }
-html[data-portable=true][data-portrait] body[data-stage-theme] .responsive-battle .card-detail-metadata .polish-badge { font-size:8px; line-height:9px; padding:0 1px; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .hand-cards .card-footer-detail { position:relative; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .hand-cards .card-footer-detail > span[aria-hidden] { position:absolute; right:0; top:1px; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .card-detail-metadata .polish-badge { font-size:7px; padding:0; }
-/* One metadata row fits the short portrait footer; its existing detail button
-   keeps the same hit box and accessible name, without a duplicate info glyph. */
-html[data-portrait=true][data-handheld=true] .responsive-battle .hand-cards .card-metadata { flex-direction:row; justify-content:space-between; gap:0; width:calc(100% + 2px); margin-left:-1px; }
-html[data-portrait=true][data-handheld=true] .responsive-battle .hand-cards .card-footline > .card-metadata { width:calc(100% - 22px); }
-html[data-portrait=true][data-handheld=true] .responsive-battle .hand-cards .card-footer-detail .card-metadata { flex-direction:row; justify-content:space-between; }
-html[data-portrait=true][data-handheld=true] .responsive-battle .hand-cards .card-rarity-label { font-size:7px; }
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .responsive-battle .hand-cards .card-metadata .polish-badge { font-size:6.5px; padding:0; }
-html[data-portrait=true][data-handheld=true] .responsive-battle .hand-cards .card-footer-detail > span[aria-hidden] { display:none; }
+/* Split the footer into real hit regions. Query the *remaining* width once
+   the native-sized check button is laid out, including on a drag copy. */
+html body[data-stage-theme] .responsive-battle .hand-cards .word-card.selectable-card[data-zone=hand],
+html body .word-card.selectable-card.drag-ghost[data-zone=hand] {
+  & > .card-footline:not(.obstacle-footer) {
+    display:flex; align-items:center; gap:0; padding:0 0 0 1px;
+    & .card-select {position:static;flex:none}
+    &.operation-footer {position:relative; inset:auto; width:100%;}
+    & .operation-use {min-width:0; flex:1; width:auto; padding-inline:0; white-space:nowrap}
+    & .card-footer-detail {
+      position:static; display:flex; flex-direction:row; align-items:center; margin:0; padding:0;
+      height:100%; min-height:20px; width:auto; min-width:0; flex:1; gap:0;
+      container:metadata / inline-size; color:inherit;
+    }
+    & .card-detail-metadata {display:block; flex:1; min-width:0; font-size:inherit}
+    & .card-footer-detail > span[aria-hidden] {position:static; flex:none; font-size:10px; line-height:1}
+    & .card-metadata {
+      display:flex; flex-wrap:wrap; flex-direction:row; justify-content:space-evenly;
+      align-items:center; width:100%; gap:0 2px; line-height:1.1;
+      font-size:clamp(9px,14cqi,14px); white-space:nowrap;
+    }
+    & .card-type-badge {font:inherit; white-space:nowrap; line-height:1}
+    & .card-type-badge:empty {display:none}
+    & .polish-badge {font-size:clamp(8px,14cqi,12px); padding:0 1px; line-height:1.05}
+    @container metadata (width < 63px) {
+      & .card-metadata:has(.polish-badge,.card-type-badge:not(:empty)) .card-rarity-label,
+      & .card-metadata [data-level="0"] {display:none}
+    }
+    @container metadata (width < 42px) {
+      & .card-metadata .polish-spark {display:none}
+      & .card-footer-detail > span[aria-hidden] {font-size:8px}
+    }
+    @container metadata (width < 32px) {
+      & .card-footer-detail > span[aria-hidden] {display:none}
+      & .card-metadata {font-size:8px; text-decoration:underline dotted; text-underline-offset:1px}
+      & .polish-badge {font-size:8px; padding:0; line-height:1; text-decoration:none}
+    }
+  }
+}
 html[data-handheld=true] .responsive-battle .card-engraving { inset:1px; }
 html[data-handheld=true] .responsive-battle .engraving-corner { max-width:8px; max-height:7px; border-top-width:1px; border-left-width:1px; }
 html[data-handheld=true] .responsive-battle .engraving-line { opacity:.25; }
 
-/* Keep the existing detail action off long dual-use words on desktop too.
-   Card/body/word dimensions and the portable controls remain unchanged. */
-html[data-portable=false] .responsive-battle .hand-cards .card-footer-detail {
- position:static; display:flex; align-items:center; justify-content:space-between;
- width:calc(100% - 22px); min-width:0; height:22px; min-height:22px;
- margin:0; padding:0; font:inherit; line-height:inherit;
-}
-html[data-portable=false] .responsive-battle .hand-cards .card-detail-metadata { min-width:0; }
-html[data-portable=false] .responsive-battle .hand-cards .card-footer-detail > span[aria-hidden] { font-size:10px; }
 html[data-portable=false] .responsive-battle .combat-sentence .card-info {
  top:auto; bottom:0; right:0; width:22px; height:20px; min-height:20px; line-height:20px;
 }

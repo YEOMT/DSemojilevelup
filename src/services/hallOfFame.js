@@ -13,7 +13,9 @@ const publicCandidate=record=>({displayName:record.displayName,clearedBattles:re
 const chooseEnded=(old,candidate)=>!old||compareFirestoreHallScores(candidate,old)<0?copy(candidate):copy(old);
 const pendingKeyFor=(uid,owner)=>key(HALL_SUBMISSION_POLICY,key(uid??'UNBOUND',owner));
 const consentKey=id=>JSON.stringify(id);
-const participates=(s,id)=>s.participation?.[consentKey(id)]===true;
+// Older versions pre-checked the box. Preserve that preference for display,
+// but a queued or newly finished run needs a confirmed choice before sending.
+const participates=(s,id)=>s.participation?.[consentKey(id)]===true&&s.confirmedParticipation?.[consentKey(id)]===true;
 const sendable=(entry,state)=>entry?.policy===HALL_SUBMISSION_POLICY&&participates(state,entry.playerId)
  &&entry.endedRunId===entry.candidate?.runId&&['DEFEAT','CONTENT_COMPLETE'].includes(entry.endedStatus)
  &&entry.requestKey===hallRequestKey(entry.candidate);
@@ -58,11 +60,15 @@ function mergeEndedCapture(state,candidate,playerId,uid,endedStatus,allow){
  if(old&&compareFirestoreHallScores(candidate,old)>=0)return next;
  next.best[owner]=copy(candidate);
  if(candidate.rulesetId!==HALL_CURRENT_RULESET)return next;
+ const queue=allow&&participates(next,playerId);
+ if(!queue){
+  next.statuses[owner]={state:'LOCAL_ONLY',policy:HALL_SUBMISSION_POLICY,playerId,rulesetId:candidate.rulesetId,requestKey:hallRequestKey(candidate)};
+  return next;
+ }
  const requestKey=hallRequestKey(candidate);
  const entry={candidate:copy(candidate),playerId,uid,requestKey,policy:HALL_SUBMISSION_POLICY,endedRunId:candidate.runId,endedStatus};
- const queue=allow&&participates(next,playerId);
- if(queue)next.pending[pendingKeyFor(uid,owner)]=entry;
- next.statuses[owner]=receipt(entry,queue?'PENDING':'LOCAL_ONLY');
+ next.pending[pendingKeyFor(uid,owner)]=entry;
+ next.statuses[owner]=receipt(entry,'PENDING');
  return next;
 }
 const terminalCodes=new Set(['functions/invalid-argument','hall/invalid-argument','invalid-argument','firestore/invalid-argument']);
@@ -105,6 +111,11 @@ export class HallOfFameService{
  async _update(reducer,archive){if(this.persistent)return this.store.updateHallState(reducer,archive);this.memory=reducer(copy(this.memory));return copy(this.memory);}
  subscribe(fn){this.listeners.add(fn);return()=>this.listeners.delete(fn);}
  _notify(){for(const fn of this.listeners){try{fn();}catch{}}}
+ async participationChoice(playerId){
+  const s=await this._read(),id=consentKey(playerId);
+  const checked=!this.blocked.has(playerId)&&s.participation?.[id]===true;
+  return {checked,needsConfirmation:checked&&!participates(s,playerId)};
+ }
  async getParticipation(playerId){
   const value=(await this._read()).participation?.[consentKey(playerId)];
   return this.blocked.has(playerId)?false:typeof value==='boolean'?value:null;
@@ -114,6 +125,7 @@ export class HallOfFameService{
   this.blocked.add(playerId);
   await this._update(s=>{
    (s.participation??={})[consentKey(playerId)]=enabled;
+   (s.confirmedParticipation??={})[consentKey(playerId)]=enabled;
    if(!enabled){
     for(const [id,row] of Object.entries(s.pending)){
      if(row.playerId!==playerId)continue;
@@ -165,7 +177,7 @@ export class HallOfFameService{
     &&best&&saved.requestKey===hallRequestKey(best)&&(!saved.uid||!this.currentUid||this.currentUid===saved.uid);
   const state=!this.configured?'UNCONFIGURED':rulesetId!==HALL_CURRENT_RULESET?'INELIGIBLE_RULESET':
    !this.persistent?'STORAGE_FAILED':s.participation?.[consentKey(playerId)]===false?'OPTED_OUT':
-   this.blocked.has(playerId)?'STORAGE_FAILED':known?saved.state:saved||best?'LOCAL_ONLY':'NONE';
+   this.blocked.has(playerId)?'STORAGE_FAILED':!participates(s,playerId)&&known&&saved.state==='PENDING'?'LOCAL_ONLY':known?saved.state:saved||best?'LOCAL_ONLY':'NONE';
   return {state,persistent:this.persistent,uid:this.currentUid};}
  async listTop({rulesetId=HALL_CURRENT_RULESET,shouldContinue=()=>true}={}){
   if(!this.configured)throw Object.assign(Error('공용 랭킹 미연결'),{code:'UNCONFIGURED'});

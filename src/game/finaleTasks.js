@@ -27,7 +27,7 @@ export function matchFinaleTask(task,analysis,{comboEligibility=null,submittedCa
  }
  if(task.type==='TENSE'){
   if(!main||!cleanVP(vp)||!vp.finiteCardId||!vp.temporalEvidenceEligible||vp.mood==='COUNTERFACTUAL')return null;
-  const aspects=vp.aspects??[],simple=aspects.length===0&&!vp.modal;
+  const aspects=vp.aspects??[],simple=aspects.length===0&&!vp.modal&&!vp.futureMarker;
   const tag={PAST_SIMPLE:'TIME.PAST',PRESENT_PROGRESSIVE:'TIME.PROGRESSIVE',PRESENT_PERFECT:'TIME.PERFECT',FUTURE_WILL:'TIME.FUTURE_WILL'}[task.target];
   const h=tag?hits.find(h=>h.tag===tag&&h.scopeNodeId===vp.nodeId):null;
   const ok={PRESENT_SIMPLE:simple&&vp.tenseFamily==='PRESENT',PAST_SIMPLE:simple&&vp.tenseFamily==='PAST',PRESENT_PROGRESSIVE:vp.tenseFamily==='PRESENT'&&!vp.modal&&aspects.length===1&&aspects[0]==='PROGRESSIVE',PRESENT_PERFECT:vp.tenseFamily==='PRESENT'&&!vp.modal&&aspects.length===1&&aspects[0]==='PERFECT',FUTURE_WILL:vp.modal==='will'&&aspects.length===0}[task.target];

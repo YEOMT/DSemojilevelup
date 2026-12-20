@@ -59,3 +59,19 @@ html[data-portrait=true][data-handheld=true] .result-page .reward-footer.flow-ac
  html[data-portrait=true][data-handheld=true] .app-dialog.with-actions .reward-choice{grid-template-columns:120px minmax(0,1fr);gap:4px 7px;padding:6px}
  html[data-portrait=true][data-handheld=true] .flow-actions button{max-width:100%;white-space:normal}
 }
+
+/* Reserve the action row even when the first save hint adds several lines. */
+html[data-portrait=true][data-handheld=true] body dialog.app-dialog.with-actions[open]:has(.mixed-rewards) {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  max-height:calc(var(--visual-height,100dvh) - var(--safe-top,0px) - var(--safe-bottom,0px) - 16px);
+  & > .dialog-body {overflow-y:auto;touch-action:pan-y;scroll-padding-block:12px;padding-bottom:14px}
+  & > .dialog-footer {position:static;align-self:end}
+  & .mixed-rewards {min-height:min-content;overflow:visible;grid-auto-rows:max-content}
+  & .reward-choice {min-height:min-content}
+}
+@media (max-width:360px) and (max-height:680px) {
+  html[data-portrait=true] .app-dialog.with-actions:has(.mixed-rewards) .victory-summary::after {
+    content:' ↓ 아래 보상도 살펴보세요';font-size:12px;font-weight:500;
+  }
+}

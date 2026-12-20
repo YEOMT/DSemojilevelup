@@ -70,7 +70,7 @@ export function cardPager(zone,{label,title,selected=()=>0,pageSize=14,memory={p
   // A reserved ten-card row, independent of the last page's occupancy.
   if(!portrait&&!landscape){
    const w=Math.max(74,(zoneWidth-gap*9)/10);
-   zone.style.setProperty('--hand-width-limit',w+'px');
+   (zone.closest('.hand-section')??zone).style.setProperty('--hand-width-limit',w+'px');
   }
   const width=portrait?Math.max(1,(zoneWidth-gap*(portraitSize-1))/portraitSize):landscape?Math.max(1,(zoneWidth-gap*(landscapeSize-1))/landscapeSize):(valid(visible?.offsetWidth)?visible.getBoundingClientRect().width:(valid(memory.measuredCardWidth)?memory.measuredCardWidth:82));
   if(portrait)zone.style.setProperty('--portrait-hand-card-width',`${width}px`);else zone.style.removeProperty('--portrait-hand-card-width');

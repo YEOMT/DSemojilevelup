@@ -32,7 +32,7 @@ try{
    const ctx=document.createElement('canvas').getContext('2d');
    function hex(color){ctx.fillStyle=color;return ctx.fillStyle.toUpperCase();}
    const rgb=s=>s.match(/rgb\([^)]+\)/g)?.map(hex)||[];
-   return {mode,base:value('--stage-base'),face:rgb(c.backgroundImage),ink:hex(c.color),fill:hex(c.webkitTextFillColor),
+   return {mode,base:hex(value('--stage-base')),face:rgb(c.backgroundImage),ink:hex(c.color),fill:hex(c.webkitTextFillColor),
     shadow:rgb(c.boxShadow),focus:hex(c.outlineColor),focusStyle:c.outlineStyle};
   },mode);
  }
@@ -83,7 +83,7 @@ try{
   let release,held=new Promise(resolve=>{release=resolve;});
   await phone.route('**/Hahmlet*.woff2*',async route=>{
    if(block==='delay')await held;
-   return block==='both'||block==='static'&&route.request().url().includes('-700.')?route.abort():route.continue();
+   return block==='both'||block==='static'&&/\/Hahmlet-700(?:-[^/?]+)?\.woff2(?:\?|$)/.test(route.request().url())?route.abort():route.continue();
   });
   await phone.goto(base,{waitUntil:'domcontentloaded'});
   const input=phone.locator('#player-name');await input.fill('가나다');await input.selectText();

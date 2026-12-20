@@ -2,14 +2,29 @@
 body[data-stage-theme] .responsive-battle.comma-enabled .hand-section{grid-template-columns:72px minmax(0,1fr) 48px 72px}
 .responsive-battle.comma-enabled .hand-section>.pile-discard{grid-column:4}
 .comma-dock{grid-column:3;grid-row:2;align-self:center;min-width:0;position:relative;z-index:2}
-.comma-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;min-width:44px;height:76px;padding:3px;color:#fff0cf;background:linear-gradient(#704a2d,#3e291d);border:1px solid #af8659;border-radius:8px;font-size:12px;touch-action:none}
+.comma-dock .comma-tool {
+  --stripe:clamp(4px,.64vw,9px);
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; text-align:left;
+  position:relative; width:100%; height:var(--hand-card-height,76px); min-height:44px;
+  padding:calc(var(--stripe) + 2px) 2px 2px;
+  font-size:clamp(9px,1vw,16px); line-height:1.15; white-space:nowrap;
+  color:#414839; background:linear-gradient(#ad7652 0 var(--stripe),transparent var(--stripe)),var(--card-paper);
+  border:1px solid #b7ad92; border-radius:8px;
+  box-shadow:0 2px #968d76,0 3px 5px #0003; touch-action:none;
+}
+.comma-dock .comma-symbol {
+  align-self:center; justify-self:center; font:700 calc(var(--hand-card-height,76px)*.8)/1 Georgia,serif;
+  color:#27382f; transform:translateY(-.31em); pointer-events:none;
+}
+@media (min-width:600px) and (orientation:portrait){.comma-dock .comma-tool {font-size:11px;padding-inline:2px}}
+.comma-tool .comma-kind {border-top:1px solid #c4bca3; padding-top:2px;color:#736a54}
+.comma-tool:disabled {opacity:.68}
 .comma-dock:has(.comma-introduction){z-index:20}
 .comma-dock:has(.comma-introduction) .comma-tool{outline:2px solid #ffdf91}
 .comma-introduction{position:absolute;right:0;bottom:calc(100% + 9px);width:min(310px,65vw);padding:9px 12px;color:#fff0cf;background:#30251bfa;border:1px solid #d6ae70;border-radius:9px;font-size:15px;line-height:1.35;word-break:keep-all}
 .comma-introduction::after{content:'';position:absolute;bottom:-7px;right:16px;border:7px solid transparent;border-top-color:#d6ae70;border-bottom:0}
 .comma-introduction p{margin:4px 0;color:inherit}
 .comma-introduction button{display:block;margin-left:auto;min-height:40px}
-.comma-symbol{font:700 43px/.8 Georgia,serif;height:37px}
 .comma-tool[aria-pressed=true]{outline:2px solid #fff0cf;outline-offset:1px}
 .comma-controls{position:absolute;right:calc(100% + 6px);bottom:0;width:min(340px,58vw);padding:4px;border:1px solid #af8659;border-radius:7px;background:#30251bf5;box-shadow:0 3px 12px #0008;color:#fff0cf;display:flex;flex-wrap:wrap;gap:4px;z-index:30}
 .comma-controls[hidden]{display:none}.comma-controls>span{flex-basis:100%;font-size:12px}.comma-controls button{min-height:40px;padding:6px 10px;font-size:12px}
@@ -27,7 +42,6 @@ body[data-stage-theme] .responsive-battle.comma-enabled .combat-sentence{--sente
 .comma-placing .word-card[data-zone=sentence] .card-body{cursor:crosshair}
 .clause-threads{font-size:12px;line-height:1.5;white-space:normal;color:#f0d9a6}
 html[data-handheld=true] body[data-stage-theme] .responsive-battle.comma-enabled .hand-section{grid-template-columns:44px minmax(0,1fr) 44px 72px}
-html[data-handheld=true] .comma-tool{width:44px;height:58px;font-size:10px}
 html[data-handheld=true] body[data-stage-theme] .responsive-battle.comma-enabled .combat-sentence{--comma-width:16px;--comma-space:20px;column-gap:4px;row-gap:4px;padding-inline:12px}
 html[data-handheld=true] .comma-marker{--comma-width:16px;--comma-space:20px;font-size:29px}
 html[data-handheld=true] .clause-threads{font-size:10px}

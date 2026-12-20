@@ -22,6 +22,12 @@ try{
  await page.goto(base+'__hall_app_bootstrap__');
  await page.evaluate(async()=>{const {LocalStore,newProfile}=await import('/src/services/localStore.js'),{registry}=await import('/src/data/language/index.js'),{GUIDED_VERSION}=await import('/src/game/guidedTutorial.js');const db=await new LocalStore({registry}).init(),profile=newProfile('격리 흐름 확인');profile.guideSeen=true;profile.guidedTutorialSkippedVersion=GUIDED_VERSION;profile.settings={...profile.settings,speed:2,effectsOff:true,muted:true};await db.saveProfile(profile);db.db.close();});
  await page.goto(base+'#lobby');await page.locator('#start-run').waitFor();assert.deepEqual(await calls(),{auth:0,cut:0,submit:0,list:0});
+ const choice=page.locator('#share-best');
+ await expect(choice).toBeEnabled();
+ await expect(choice).not.toBeChecked();
+ await choice.check();
+ await expect(choice).toBeEnabled();
+ await expect(choice).toBeChecked();
  await page.locator('#start-run').click();await enterBattle();
  await page.evaluate(()=>{window.dispatchEvent(new Event('online'));window.dispatchEvent(new Event('pageshow'));document.dispatchEvent(new Event('visibilitychange'));});
  for(let i=0;i<5;i++){await page.locator('.prepare-button').click();await expect(page.locator('.prepare-button')).toBeEnabled();assert.deepEqual(await calls(),{auth:0,cut:0,submit:0,list:0});}

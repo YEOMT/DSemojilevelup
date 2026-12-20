@@ -73,6 +73,29 @@ test('a combat/new-run guard stops before auth and stops stale auth/cut callback
  }
 });
 
+test('classroom opt-in requires an explicit choice, including pending entries from default-on builds',async()=>{
+ const db=store(),remote=transport(),a=new HallOfFameService({store:db,transport:remote}),b=new HallOfFameService({store:db,transport:remote});
+ const id=profile.playerId;
+ assert.deepEqual(await a.participationChoice(id),{checked:false,needsConfirmation:false});
+ await a.capture(run(5,100,'local'),profile);
+ await a.flush();assert.deepEqual(Object.keys((await db.getHallState()).pending),[]);
+ await a.setParticipation(id,true);
+ await a.capture(run(6,200,'queued'),profile);
+ await db.updateHallState(s=>{delete s.confirmedParticipation;return s;});
+ assert.deepEqual(await b.participationChoice(id),{checked:true,needsConfirmation:true});
+ await b.flush();assert.equal(remote.calls.auth,0);
+ await b.setParticipation(id,false);
+ await a.flush();assert.equal(remote.calls.auth,0);
+ await b.setParticipation(id,true);
+ await b.flush();assert.equal(remote.calls.auth,0);
+ await a.capture(run(7,300,'new'),profile);
+ remote.readCut=async()=>{await b.setParticipation(id,false);return null;};
+ await a.flush();
+ assert.equal(remote.calls.submit,0);
+ assert.deepEqual(Object.keys((await db.getHallState()).pending),[]);
+ assert.equal(db.devices.length,3);
+});
+
 test('shared UID never gives a bystander the winner’s receipt, even on ties or rejection',async()=>{
  for(const status of ['REGISTERED','KEPT','OUTSIDE_TOP50','REJECTED']){
   const remote=transport(),sent=[],service=new HallOfFameService({store:store(),transport:remote});

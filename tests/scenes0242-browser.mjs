@@ -10,7 +10,7 @@ import {SHOP_BEFORE_ENTRY_POLICY} from '../src/game/shopFlow.js';
 
 const sizes=[[1440,800],[390,844],[667,375],[320,568],[820,1180],[1180,820],[2048,1105],[1920,1080],[1366,768],[1280,720],[1024,768],[844,390],[430,932],[360,640]];
 const baseline=process.argv.includes('--baseline');
-const out='.local-validation/v0242/'+(baseline?'before':'after');
+const out=(process.env.SB_REVIEW_DIR||'.local-validation/v0242')+'/'+(baseline?'before':'after');
 await mkdir(out,{recursive:true});
 function shopAt(stage){
  const c=bossReward(stage,RunController),s=c.getState();
@@ -109,7 +109,21 @@ for(const [width,height] of sizes){
    await press(p.locator('.rune-reader footer .quiet'));
    await p.locator('dialog[open]').waitFor({state:'hidden'});
   }
-  await reward(p,0,{replace:true});await shot('reward',action);if(compare)await fonts(action);
+  await reward(p,0,{replace:true});await shot('reward',action);
+  if(width===320&&!baseline){
+   const body=p.locator('dialog[open] .dialog-body');
+   const last=p.locator('.mixed-rewards .reward-choice').last();
+   const cdp=await p.context().newCDPSession(p),r=await body.boundingBox();
+   const swipe=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:64,y:r.y+y}]:[]});
+   for(let n=0;n<4&&await body.evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop>1);n++){
+    await swipe('touchStart',r.height-12);
+    for(let i=1;i<=8;i++){await swipe('touchMove',r.height-12-(r.height-26)*i/8);await p.waitForTimeout(20);}
+    await swipe('touchEnd');await p.waitForTimeout(330);
+   }
+   const third=await last.boundingBox(),bar=await p.locator('dialog[open] .dialog-footer').boundingBox();
+   check(third.y>=r.y-1&&third.y+third.height<=bar.y+1&&bar.y+bar.height<=height+1,'last choice vs footer '+JSON.stringify({third,bar}));
+   await p.screenshot({path:out+'/320-last.jpg',quality:93});
+  }if(compare)await fonts(action);
   await press(p.locator(action));await press(p.getByRole('button',{name:'교체 취소',exact:true}));await p.locator(action).waitFor();
   await p.evaluate(()=>document.querySelector('dialog[open]').close());
   if(compare)for(const round of [0,1,2]){await assign(11,round);await shot('final'+round,'#attack-submit');check(row['final'+round][3]===['surface','deep','universal'][round],'final phase');}

@@ -130,7 +130,7 @@ export function resolveAttack({ analysis, cards, equippedRunes = [], enemy, stag
       versions:{...(wordPolishPolicy?{balance:wordPolishPolicy}:{}),grammar:analysis.grammarVersion,language:sentenceSnapshot.languageVersion,submission:policyVersion},
       scoreTimeline:[],preRuneScore:0,postRuneScore:0,postRegionScore:0,preBossScore:0,finalPower:0,actualHpLoss:0,overkill:0,
       enemyHpBefore:hp,enemyHpAfter:hp,killed:false,bossEffects:[],zeroReason:'INCOMPLETE_SENTENCE',
-      feedbackKo:'문장을 완성하지 못하면 데미지를 줄 수 없습니다.\n주어와 동사의 위치를 다시 확인해 보세요.',
+      feedbackKo:analysis.languageClassroom243&&analysis.messageKo?analysis.messageKo:'문장을 완성하지 못하면 데미지를 줄 수 없습니다.\n주어와 동사의 위치를 다시 확인해 보세요.',
       proposedStateEffects:{consumeTurn:true,discardCardIds:cardScoringSnapshot.map(c=>c.instanceId),killGold:0},
       visualBasis:{intensityBaseline:enemy.maxHp??hp,enemyBefore:structuredClone(enemy),enemyAfter:structuredClone(enemy),synthetic:false}};
   }

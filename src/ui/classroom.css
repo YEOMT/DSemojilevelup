@@ -1,0 +1,53 @@
+/* Opening and classroom sharing only. Keep the quiet zone part of the PNG. */
+html body #app:has(>main.lobby) {
+  & .profile-name-field small {font:500 12px/1.35 var(--reading);color:var(--sky-note);white-space:nowrap}
+  & .profile-name-field>span {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+  & > .lobby-topbar nav .lobby-menu {border-color:var(--sky-line);border-radius:6px;padding-inline:9px}
+}
+@media(max-width:1000px){.lobby-topbar .quick-qr {display:none}}
+@media(max-width:530px){html body #app:has(>main.lobby)>.lobby-topbar nav .quick-records {display:none}}
+html body dialog.classroom-dialog {
+  --edge:12px;
+  width:min(450px,calc(100vw - 2 * var(--edge)));
+  max-width:none;max-height:calc(var(--viewport-height,100dvh) - 18px - var(--safe-top,0px) - var(--safe-bottom,0px));
+  margin:auto;padding:0;border:1px solid #a7d9f48c;border-radius:12px;
+  color:#f4f8ff;background:linear-gradient(145deg,#1f3857,#0b1933 78%);
+  box-shadow:0 20px 60px #02091780;overflow:hidden;
+  &[open]{display:flex;flex-direction:column}
+  &::backdrop {background:#020a1bd6}
+  & header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid #97bed64f}
+  & h2{font:700 clamp(18px,3vw,23px)/1.2 var(--headline);margin:0;color:#effaff}
+  & .classroom-body{display:flex;flex-direction:column;padding:14px;gap:12px;text-align:center;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+  @media (max-height:600px){& .classroom-body{padding:8px 12px;gap:8px}}
+  & p,& small{margin:0;font:500 14px/1.45 var(--reading);color:#e2efff}
+  & small{font-size:12px}
+  & small a{color:#b5e5ff;text-decoration:underline}
+  & [role=status]{color:#c8ebff;font-size:14px}
+  & [role=status]:empty{display:none}
+  & img {flex:none;align-self:center;width:min(100%,300px,42dvh);height:auto;aspect-ratio:1;background:white;border:0;border-radius:0;image-rendering:pixelated;filter:none}
+  & input {min-height:38px;text-align:center;user-select:text;-webkit-user-select:text;font:500 clamp(12px,3.6vw,15px)/1.2 var(--reading);color:#f7f9ff;background:#06142d;border:1px solid #789fbd;padding:4px}
+  & .share-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  & :is(button,.share-actions a){display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #87accd;border-radius:6px;background:#193152;color:#ecf6ff;text-decoration:none;font:600 15px/1.2 var(--reading);padding:6px 14px}
+  & [hidden] {display:none}
+  & .primary {background:linear-gradient(#e3f6ff,#abcef6);color:#10284b;box-shadow:0 2px #587da6}
+  & :is(button,a):focus-visible{outline:2px solid #cff5ff;outline-offset:2px}
+  & .share-actions a:last-child{grid-column:span 2}
+  &.zoomed {
+    --square:min(82vw,82dvh,calc(var(--viewport-height,100dvh) - 81px - var(--safe-top,0px) - var(--safe-bottom,0px)));
+    width:calc(var(--square) + 22px);
+    & header{padding:4px 10px}
+    & .classroom-body{padding:9px}
+    & .classroom-body>:not(img){display:none}
+    & img{width:var(--square)}
+  }
+}
+@media (orientation:landscape) and (max-height:510px){
+  html body dialog.classroom-dialog:has(img):not(.zoomed) {
+    width:min(680px,93vw);
+    & header {padding:4px 12px}
+    & .classroom-body {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(270px,1.45fr);gap:6px 14px;padding:8px 12px}
+    & img {grid-column:1;grid-row:1/6;width:min(100%,60dvh);justify-self:center}
+    & .classroom-body>:not(img) {grid-column:2}
+    & .share-actions {gap:5px}
+  }
+}

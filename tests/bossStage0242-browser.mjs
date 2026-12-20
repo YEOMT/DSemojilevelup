@@ -5,13 +5,13 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const before=process.argv.includes('--before');
-const out='.local-validation/v0242/boss-'+(before?'before':'after');
+const out=(process.env.SB_REVIEW_DIR||'.local-validation/v0242')+'/boss-'+(before?'before':'after');
 await fs.mkdir(out,{recursive:true});
 const screens=[[390,844],[1440,800],[820,1180],[844,390],[1180,820],[320,568],[430,932],[667,375]];
 const encounters=[[1,0],[1,2],[2,3],...Array.from({length:8},(_,i)=>[i+3,4]),[11,0],[11,1],[11,2]];
 const selected=process.argv.slice(2).map(Number).filter(Boolean);
 const browser=await chromium.launch(),errors=[],rows=[];
-const previous=await fs.readFile('.local-validation/v0242/boss-before/metrics.json','utf8').then(JSON.parse,()=>[]);
+const previous=await fs.readFile((process.env.SB_REVIEW_DIR||'.local-validation/v0242')+'/boss-before/metrics.json','utf8').then(JSON.parse,()=>[]);
 async function verify(p,m,options){
  const {id,width,stageBox:[x,y,w,h],actual:[l,t,bw,bh]}=m;
  const check=(test,reason)=>{if(!test)errors.push([width,id,reason]);};

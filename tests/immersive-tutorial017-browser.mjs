@@ -88,6 +88,7 @@ try {
    await page.keyboard.press('Escape');
    await inspect(24);await activate(card(10,'.form-button'));
    await activate(page.locator('dialog[open] .form-choice').filter({hasText:/^ran/}));
+   await expect(page.locator('.guided-copy')).toContainText('runs를 고르세요.');
    await inspect(24);await activate(card(10,'.form-button'));
    await expect(runs).toHaveClass(/guided-form-target/);
   }

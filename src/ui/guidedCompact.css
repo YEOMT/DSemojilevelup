@@ -40,7 +40,8 @@
   text-align:center;
   word-break:keep-all;
 }
-.form-dialog .form-choices .guided-form-target{outline:3px solid #ffdb72;outline-offset:1px;box-shadow:inset 0 0 0 2px #563c17}
+.form-dialog .form-choices .guided-form-target::after{content:'➜';position:absolute;left:3px;top:50%;transform:translateY(-50%);font-size:14px;color:currentColor;pointer-events:none}
+.form-dialog .form-choices .guided-form-target{position:relative;outline:3px solid #ffdb72;outline-offset:1px;box-shadow:inset 0 0 0 2px #563c17}
 .guided-compact ~ .guided-arrow{width:24px;text-align:center;text-shadow:0 1px 3px #000;color:#ffdf87;animation:none}
 .guided-compact ~ .guided-destination{box-shadow:0 0 6px #ffcd4b}
 /* The real drop boundary replaces the lesson hint while the cards open. */

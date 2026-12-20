@@ -38,3 +38,11 @@ test('the book closes only on a successful, nonlethal suppression receipt',()=>{
  assert.equal(bookClosed(receipt),true);
  for(const change of [{actionType:'PREPARE'},{killed:true},{actualDamage:0},{suppressed:false}])assert.equal(bookClosed({...receipt,...change}),false);
 });
+
+test('at 1 HP a protected strike distinguishes blocked power and actual crystal progress',()=>{
+ const frozen=(power,n)=>bossFeedback({bossStateBefore:{id:'FROST_CRYSTAL_LOCK',crystalsRemaining:5},
+  bossStateAfter:{id:'FROST_CRYSTAL_LOCK',crystalsRemaining:5-n},frostCrystalResult:{brokenCrystalCount:n},
+  finalPower:power,actualHpLoss:0,preventedDamage:power});
+ assert.equal(frozen(71,0).label,'위력 71 · 막힌 피해 71');
+ assert.equal(frozen(168,2).label,'위력 168 · 빙결핵 2개 파괴 · 3개 남음');
+});

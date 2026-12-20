@@ -14,8 +14,8 @@ export const RARITY_LABELS = { COMMON: '일반', UNCOMMON: '고급', RARE: '희�
 function polishMark(model){
   const level=model.polish??0;
   const operation=model.cardKind==='OPERATION';
-  return el('span',{class:level?'polish-badge':'',text:level?(operation?`+${level}`:`✦ +${level}`):(operation?'':'◇'),
-    'aria-label':`연마 +${level}`,title:operation?`연마 +${level}`:`기본 ${model.baseScore??10} + 연마 ${cardDisplayScore(model)-(model.baseScore??10)} = ${cardDisplayScore(model)}`});
+  return el('span',{class:level?'polish-badge':'','data-level':level,
+    'aria-label':`연마 +${level}`,title:operation?`연마 +${level}`:`기본 ${model.baseScore??10} + 연마 ${cardDisplayScore(model)-(model.baseScore??10)} = ${cardDisplayScore(model)}`},level&&!operation?el('span',{class:'polish-spark',text:'✦ '}):null,level?`+${level}`:operation?'':'◇');
 }
 function rarityLabel(model){return el('span',{class:'card-rarity-label',text:RARITY_LABELS[model.rarity]});}
 /** Display-only card model. No grammar inspection takes place while rendering. */
@@ -36,7 +36,7 @@ export function wordCard(model, { zone, displayMode=zone??'catalog', onActivate,
   node.append(cardFinish(),body);
   const dual=model.secondaryLexemes?.length>0;
   if(dual){node.classList.add('dual-usage-card');const label=body.querySelector('.pos-label');label.replaceChildren(el('span',{class:'dual-usage-badge',text:model.definition.dualUsage?.label??'동·명'}));}
-  if((dual||model.temporary)&&['hand','sentence'].includes(zone)){
+  if(zone==='hand'||((dual||model.temporary)&&zone==='sentence')){
     const details=()=>modal(model.surface+' · 카드 상세',[sealed&&el('p',{text:sealExplanation}),el('p',{text:`${RARITY_LABELS[model.rarity]} · 카드 점수 ${cardDisplayScore(model)} · 연마 +${model.polish}`}),model.polish<3&&!model.temporary&&el('p',{text:polishPreview(model)}),
       ...(dual?[el('p',{text:model.definition.dualUsage?.description??'동사: 돕다 / 명사: 도움(셀 수 없는 명사)'}),...(model.definition.dualUsage?.examples??['I help you.','I need more help.']).map(text=>el('p',{text})),el('p',{text:'실제 용법은 표면형과 문장 구조로 제출 후 판정합니다.'})]:[]),
       ...(model.temporary?[el('p',{text:'이번 전투에서만 쓸 수 있습니다. 공격에 사용하면 사라집니다.'}),model.deer&&el('p',{text:model.frostCore?'이 빙정 카드를 문장에 넣어 공격하면 빙결핵이 하나 깨집니다. too나 enough로 정도를 나타내도 빙결핵이 깨집니다.':'문장 조합을 돕는 카드입니다. 빙결핵은 깨지지 않습니다.'})]:[])]);

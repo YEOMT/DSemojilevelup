@@ -17,6 +17,7 @@ export function freeze0186Start(s){
  delete s.contentManifest.causativeBarePolicy;
  // Keep the historical grant-before-shop order and grammar policy in this fixture.
  delete s.contentManifest.languagePolish024;
+ delete s.contentManifest.languageClassroom243;
  s.config.shopFlowPolicy=SHOP_FLOW_POLICY;
  s.contentManifest.cardDefIds=campaignCards(s.version).filter(c=>c.runtimeReady).map(c=>c.id);
  return s;

@@ -59,6 +59,7 @@ import './ui/battleLayout024.css';
 import './ui/atlasType.css';
 import './ui/opening.css';
 import './ui/bossStage.css';
+import './ui/recovery.css';
 import {resourceRuneCues} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
 import {usesShopBeforeEntry} from './game/shopFlow.js';
@@ -115,8 +116,45 @@ function persistFinalClear(next,record,{restored=false}={}){
  saveQueue=saveQueue.catch(()=>{}).then(()=>store.available?store.saveFinaleClear(frozen,snapshot,{restored}):sessionLeaderboard.upsertClear(snapshot,{restored})).catch(async error=>{rankingSessionFallback=true;await sessionLeaderboard.upsertClear(snapshot,{restored});toast(`클리어는 완료했습니다. 기록은 이번 세션에 보존합니다: ${error.message}`);});return saveQueue;
 }
 let savedCheckpoint=null,localOnlyRun=false;
-function makeController(owner){unsavedDefeat=null;return new RunController({profile:owner,onProfileEvent:(event,next)=>{if(event.type==='FINAL50_CLEAR')void persistFinalClear(next,event.clearRecord);else void persistProfile(next);}});}
+let recovery=null;
+const shownSaveHint=new WeakSet();
+async function inspectProgress(playerId){
+  if(!store.available)return null;
+  try{return {playerId,prior:await store.recentProgress(playerId)};}
+  catch(error){toast('최근 진행을 확인하지 못했습니다. 수동 슬롯을 사용하세요. '+error.message);return null;}
+}
+function rememberProgress(state,closed=false){
+  const session=recovery;
+  if(!session||session.playerId!==profile?.playerId||session.closed||!state)return;
+  if(!closed&&(!canSaveRun(state)||state.status==='CONTENT_COMPLETE'))return;
+  const key=checkpoint(state);
+  if(!closed&&session.last===key)return;
+  session.last=key;
+  session.closed=closed;
+  const localOnly=localOnlyRun;
+  // Queue the controller's immutable snapshot. No re-dispatch, RNG or UI state.
+  saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+    session.prior=await store.writeProgress(session.playerId,session.prior,state,{closed,localOnly});
+    session.warned=false;
+  }).catch(error=>{
+    if(!session.warned||closed)toast((closed?'종료 상태를 저장하지 못했습니다. ':'최근 진행 저장 실패. 수동 슬롯을 사용하세요. ')+error.message);
+    session.warned=true;
+  });
+}
+async function availableSaves(){
+  if(!store.available)return false;
+  await saveQueue.catch(()=>{});
+  const rows=await Promise.all(profiles.map(async p=>{
+    const manual=await store.listSlots(p.playerId);
+    const recent=await store.recentProgress(p.playerId).catch(()=>({damaged:true}));
+    return {id:p.playerId,manual:manual.some(s=>!s.empty),recent:recent&&!recent.closed};
+  }));
+  return {available:rows.some(p=>p.manual||p.recent),recovery:rows.some(p=>p.id===profile?.playerId&&p.recent)};
+}
+function makeController(owner){return new RunController({profile:owner,onProfileEvent:(event,next)=>{if(event.type==='FINAL50_CLEAR')void persistFinalClear(next,event.clearRecord);else void persistProfile(next);}});}
 function newController(next=makeController(profile)){
+ unsavedDefeat=null;
+ recovery=null;
  localOnlyRun=false;
  hallNetworkEpoch++;persistedEndingRunId=null;firstPreparation.clear();controller=next;
  savedCheckpoint=checkpoint(controller.getState());
@@ -160,6 +198,7 @@ function showDeviceRetry(){
  panel.querySelector('.reward-footer').before(notice);
 }
 function persistRunResult(before,after,{restored=false}={}){
+ if(!restored&&['CONTENT_COMPLETE','DEFEAT'].includes(after?.status))rememberProgress(after,true);
  if(!profile||!shouldCaptureHallResult(before,after,{restored}))return Promise.resolve();
  const frozen=structuredClone(after),owner=structuredClone(profile),session=controller,participate=!localOnlyRun&&!restored;
  saveQueue=saveQueue.catch(()=>{}).then(()=>hall.capture(frozen,owner,{debug:debugSession,participate,restored})).then(candidate=>{
@@ -223,7 +262,9 @@ async function startRun(config,{sameSeed=false}={}){
       catch{localOnlyRun=true;toast('참여 설정을 저장하지 못해 이번 기록은 이 기기에만 남겨요.');}
     }
     const result=controller.dispatch({type:'NEW_RUN',config:{character:'traveler',difficulty:1,vocabularyMode:config.vocabularyMode||'BEGINNER',...(debugSession?{debug:true}:{}),...(config.seed?{seed:config.seed}:{})},profile});
-    if(!result.ok){toast(result.message);return;}savedCheckpoint=checkpoint(controller.getState());selected.clear();changeRoute('game');
+    if(!result.ok){toast(result.message);return;}
+    recovery=await inspectProgress(profile.playerId);
+    savedCheckpoint=checkpoint(controller.getState());selected.clear();changeRoute('game');
   }finally{starting=false;}
 }
 // The old clear screen's only forward command. Consume it at the command boundary,
@@ -249,6 +290,14 @@ async function runCommand(command){
   if(presenting)return{ok:false,message:'공격 연출 중입니다.'};
   void audio.unlock();const before=controller.getState();const movementBefore=['EXCHANGE','PREPARE'].includes(command.type)?captureCardMovement(root):null;if(['CHOOSE_STAGE4_CONNECTOR','CHOOSE_STAGE8_WORD'].includes(command.type))command={...command,expectedRevision:before.revision,commandId:`entry.choice.${before.runId}.${before.revision}`};const result=continueJourney(controller,command.sessionId?command:tutorialCommand(before,command));
   if(!result.ok){
+    // The generic rejection toast can cover the lesson's only menu on short screens.
+    if(command.type==='SET_FORM'&&isGuided(before)&&before.tutorialSession.step===24){
+      const retry=root.querySelector('.guided-coach[data-tutorial-step="24"] .guided-copy p');
+      if(retry){
+        retry.replaceChildren('형태 버튼을 다시 눌러 ',el('b',{text:'runs'}),'를 고르세요.');
+        return result;
+      }
+    }
     if(result.needsTutorialExplanation){explainFirstAttack(()=>{controller.dispatch({type:'ACK_ATTACK_GUIDE'});runCommand(command);});return result;}
     if(result.needsConfirmation&&command.type==='PREPARE')confirmDialog('마지막 행동 턴','이대로 넘기면 패배합니다. 마지막 턴을 준비에 사용하시겠습니까?','턴 넘기기',()=>runCommand({...command,confirmed:true}));
     else if(!result.needsReplacement&&!result.needsConfirmation){toast(actionText(result.message)||'이 행동을 처리하지 못했습니다.');if(result.analysis)combatView?.showAnalysis(result.analysis);}
@@ -308,7 +357,7 @@ async function interruptTutorial(mode){
  const state=controller.getState();if(!isGuided(state))return;
  const result=controller.dispatch(tutorialCommand(state,{type:mode==='skip'?'SKIP_TUTORIAL':mode==='restart'?'TUTORIAL_RESTART':'TUTORIAL_EXIT',commandId:`${state.tutorialSession.sessionId}:${mode}:${state.revision}`,confirmed:true}));
  if(!result.ok){toast(result.message);return;}presentationEpoch++;presentationAbort?.abort();presentationAbort=null;presenting=false;selected.clear();
- if(mode==='exit')changeRoute('lobby');else render();
+ if(mode==='exit'){rememberProgress(controller.getState(),true);changeRoute('lobby');}else render();
 }
 async function presentResolution(before,resolution){
  selected.clear();presenting=true;showCombat(before,{locked:true});combatView.beginPresentation();
@@ -357,7 +406,7 @@ function leaveToLobby(){
  const state=controller?.getState();
  if(isGuided(state)){confirmDialog('튜토리얼 나가기','완료나 보상 없이 로비로 돌아갑니다.','튜토리얼 나가기',()=>interruptTutorial('exit'));return;}
  if(!unsaved(state,savedCheckpoint)){changeRoute('lobby');return;}
- const view=modal('로비로 돌아가기',el('p',{text:'저장하지 않은 진행은 사라집니다.'}),{actions:[
+ const view=modal('로비로 돌아가기',el('p',{text:recovery?'최근 진행은 새 원정을 시작하면 교체됩니다. 이 원정을 남기려면 슬롯에 저장하세요.':'저장하지 않은 진행은 사라집니다.'}),{actions:[
    button('계속하기',()=>view.close(),'secondary',{autofocus:true}),
    canSaveRun(savePoint(state))&&store.available&&profile?button('저장하기',()=>{view.close();showSaves(true);},'primary'):null,
    button('로비로',()=>{view.close();changeRoute('lobby');},'secondary')
@@ -372,15 +421,28 @@ function showSaves(leaveAfterSave=false){
      savedCheckpoint=checkpoint(state);
      if(leaveAfterSave&&!unsaved(controller.getState(),savedCheckpoint)){view.close();changeRoute('lobby');}
    },
-   onLoad:async(loaded,owner,current)=>{
+   onLoad:async(loaded,owner,current,recent)=>{
      const candidate=makeController(owner);
      const result=continueJourney(candidate,{type:'RESUME_RUN',state:loaded});
      if(!result.ok)throw Error(result.message);
      const record=loaded.finale?.clearRecord;
      if(record&&record.playerId!==owner.playerId)throw Error('다른 여행자의 완료 기록입니다.');
      const next=record?applyProfileEvent(owner,{type:'FINAL50_CLEAR',clearRecord:record}):owner;
+     await saveQueue.catch(()=>{});
+     let progress=null;
+     if(!current()||session!==controller||location.hash!==route)throw Error('화면이 변경되었습니다.');
+     if(recent){
+       const prior=await store.writeProgress(owner.playerId,recent,loaded,{claim:true});
+       progress={playerId:owner.playerId,prior,last:checkpoint(loaded)};
+       if(loaded.status==='REWARD')shownSaveHint.add(candidate);
+     }else if(loaded.status!=='CONTENT_COMPLETE'){
+       progress=await inspectProgress(owner.playerId);
+       if(progress)progress.last=checkpoint(loaded);
+     }
      if(!current()||session!==controller||location.hash!==route)throw Error('화면이 변경되었습니다.');
      profile=next;newController(candidate);selected.clear();
+     recovery=progress;
+     if(recent)localOnlyRun=!!recent.localOnly;
      if(!finalClear(loaded))void clearCompletionReturn();
      if(record){controller.setProfile(next);void persistFinalClear(next,record,{restored:true});}
      await persistRunResult(null,controller.getState(),{restored:true});
@@ -442,6 +504,7 @@ function render(){
     musicDirector.sync(location.hash,current,controller,firstPreparation.current(controller,current));
   });
   if(location.hash==='#game'&&state){
+    rememberProgress(savePoint(state));
     if(state.status==='STAGE_INTRO'){
       const owner=controller,valid=()=>owner===controller&&location.hash==='#game'&&controller.getState().runId===state.runId&&controller.getState().revision===state.revision;
       if(preparation){cleanup=renderBetween(root,state,{first:true,saveState:savePoint(state),encounterIndex:preparation.encounterIndex,onNext:()=>{if(!valid())return;const cmd=firstPreparation.take(owner,controller.getState());if(cmd)runCommand(cmd);},onBack:()=>{if(valid()){firstPreparation.clear();render();}},onDictionary:()=>openOverlay('dictionary'),onSettings:()=>openOverlay('settings'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby});return;}
@@ -462,7 +525,10 @@ function render(){
              current.reward?.offerId===state.reward.offerId)restore();
         },{once:true});
       };
+      const saveHint=state.progress.battleNumber===1&&!shownSaveHint.has(controller);
+      shownSaveHint.add(controller);
       cleanup=renderReward(root,state,{command:runCommand,onSaves:restore=>auxiliary('saves',restore),
+        saveHint:saveHint&&(store.available&&canSaveRun(state)?'수업을 멈출 땐 여기에 저장하세요. 같은 기기와 브라우저에서 이어 할 수 있어요.':'지금은 저장할 수 없습니다. 창을 닫으면 진행이 사라질 수 있습니다.'),
         onDictionary:restore=>auxiliary('dictionary',restore),onLobby:leaveToLobby});
       return;
     }
@@ -470,8 +536,8 @@ function render(){
     if(state.clearKind==='FINAL_CLEAR'&&state.status==='CONTENT_COMPLETE'){musicDirector.endingResult(state,controller);cleanup=renderFinalClear(root,state,{playerName:state.finale?.clearRecord?.displayName||profile?.displayName,sessionOnly:!store.available||rankingSessionFallback,localSaved:store.available&&persistedEndingRunId===state.runId,onRetryLocal:()=>retryEndingSave(state),onLobby:leaveToLobby,onSaves:()=>openOverlay('saves'),onLeaderboard:showClearLeaderboard,onHallOfFame:showHallOfFame,onReplayEnding:()=>replayEnding(state),registrationStatus:'등록 상태 확인 중…'});refreshHallStatus();return;}
     if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});showDeviceRetry();return;}
   }
-  renderLobby(root,{storageAvailable:store.available,profiles,activeProfile:profile,hall,hasSaves:async()=>store.available&&
-    (await Promise.all(profiles.map(p=>store.listSlots(p.playerId)))).some(slots=>slots.some(s=>!s.empty)),onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,onProfile:id=>{profile=profiles.find(p=>p.playerId===id)||null;controller=null;render();},onCreateProfile:()=>{profile=null;controller=null;render();}});
+  renderLobby(root,{storageAvailable:store.available,profiles,activeProfile:profile,hall,hasSaves:availableSaves,
+    onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,onProfile:id=>{profile=profiles.find(p=>p.playerId===id)||null;controller=null;render();},onCreateProfile:()=>{profile=null;controller=null;render();}});
 }
 window.addEventListener('hashchange',event=>{
   // Browser back must pass the same guard as the lobby button, without remounting the battle.
