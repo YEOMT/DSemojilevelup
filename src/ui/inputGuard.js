@@ -1,7 +1,7 @@
 /** Gesture ownership survives view replacement; it never mutates a run. */
 const guards=new WeakMap();
 const editable=n=>n?.closest?.('input,textarea,select,[contenteditable=true]');
-const scope=n=>n?.closest?.('#app,dialog.app-dialog,dialog.orientation-gate,.fullscreen-help');
+const scope=n=>n?.closest?.('#app,.practice-overlay,.toast,dialog.app-dialog,dialog.orientation-gate,.fullscreen-help');
 const action=n=>n?.closest?.('button,[role=button],a,summary')??n;
 export const inputRevision=n=>n.closest('[data-input-revision]')?.dataset.inputRevision;
 export function installInputGuard(doc=document,win=window){
@@ -35,10 +35,17 @@ export function installInputGuard(doc=document,win=window){
   if(row&&(row.blocked||!row.target.isConnected||row.target!==action(e.target)))stop(e);
   if(row)row.blocked=true; // A repeated compatibility click is still this gesture.
  };
+ const nativeSelection=e=>{
+  const target=e.target.nodeType===3?e.target.parentElement:e.target;
+  if(scope(target)&&!editable(target)&&!target.closest?.('a:not(.brand-small),[data-allow-copy]')&&
+    (e.type!=='dragstart'||target.closest?.('img,picture,svg,.brand-small')))e.preventDefault();
+ };
+ const nativeEvents=['contextmenu','selectstart','dragstart'];
+ for(const type of nativeEvents)doc.addEventListener(type,nativeSelection,true);
  const hidden=()=>{if(doc.hidden)releaseAll();};
  doc.addEventListener('pointerdown',down,true);doc.addEventListener('pointerup',end,true);doc.addEventListener('pointercancel',end,true);doc.addEventListener('click',click,true);
  doc.addEventListener('atlas:cancel-drag',block);doc.addEventListener('visibilitychange',hidden);
  for(const t of ['blur','pagehide','pageshow','hashchange'])win.addEventListener(t,releaseAll);
- const guard={suppress,get blocked(){return multiple;},dispose(){releaseAll();doc.removeEventListener('pointerdown',down,true);doc.removeEventListener('pointerup',end,true);doc.removeEventListener('pointercancel',end,true);doc.removeEventListener('click',click,true);doc.removeEventListener('atlas:cancel-drag',block);doc.removeEventListener('visibilitychange',hidden);for(const t of ['blur','pagehide','pageshow','hashchange'])win.removeEventListener(t,releaseAll);guards.delete(doc);}};
+ const guard={suppress,get blocked(){return multiple;},dispose(){releaseAll();for(const type of nativeEvents)doc.removeEventListener(type,nativeSelection,true);doc.removeEventListener('pointerdown',down,true);doc.removeEventListener('pointerup',end,true);doc.removeEventListener('pointercancel',end,true);doc.removeEventListener('click',click,true);doc.removeEventListener('atlas:cancel-drag',block);doc.removeEventListener('visibilitychange',hidden);for(const t of ['blur','pagehide','pageshow','hashchange'])win.removeEventListener(t,releaseAll);guards.delete(doc);}};
  guards.set(doc,guard);return guard;
 }

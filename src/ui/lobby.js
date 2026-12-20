@@ -66,8 +66,9 @@ export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfil
     onHallOfFame&&button('명예의 전당',onHallOfFame,'secondary full-width hall-open-button',{id:'open-hall-of-fame'}),
     !sharing&&!storageAvailable?el('p',{class:'local-note',text:'기기 저장을 사용할 수 없습니다.'}):null));
   const preview=el('div',{class:'hero-card-fan','aria-hidden':'true'},[['I','대명사','PRONOUN'],['make','동사','VERB'],['stories','명사','NOUN']].map(([word,pos,type],i)=>el('div',{class:`hero-word-card pos-${type} fan-${i}`},el('span',{text:pos}),el('strong',{text:word}),el('small',{text:'10  ◇'}))));
-  const header=el('header',{class:'topbar lobby-topbar'},
-    el('a',{class:'brand-small',href:'#lobby',text:'SYNTAX ATLAS'}),
+  const brand=el('a',{class:'brand-small',href:'#lobby',text:'SYNTAX ATLAS'});
+  brand.draggable=false;
+  const header=el('header',{class:'topbar lobby-topbar'},brand,
     el('nav',{},soundButton(),fullscreenButton({entry:true}),el('span',{class:'lobby-install'},appInstallButton()),
       button('내 기록',onRecords,'quiet'),button('설정',onSettings,'quiet lobby-settings',{'aria-label':'설정',title:'설정'})));
   const regions=el('div',{class:'chapter-preview region-summary',role:'img','aria-label':'11개 지역, 50번의 전투'},

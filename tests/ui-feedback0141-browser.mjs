@@ -27,7 +27,8 @@ async function boot({width=1280,height=720,mobile=false}={}){
   };q.show();
  });await settle();
 }
-const rects=()=>page.locator('.combat-sentence .word-card').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return [n.dataset.cardId,r.x,r.y,r.width,r.height];}));
+// The transient 0.24 gap moves paint, never the layout boxes or sequence.
+const rects=()=>page.locator('.combat-sentence .word-card').evaluateAll(ns=>ns.map(n=>[n.dataset.cardId,n.offsetLeft,n.offsetTop,n.offsetWidth,n.offsetHeight]));
 const point=async n=>{const r=await n.boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2};};
 async function dragStart(source,target){await page.mouse.move(source.x,source.y);await page.mouse.down();await page.mouse.move(target.x,target.y,{steps:10});}
 try{
@@ -36,10 +37,12 @@ try{
   for(const [width,height,mobile]of [[1280,720,false],[1024,768,false],[844,390,true]]){
    await boot({width,height,mobile});await page.waitForFunction(()=>document.querySelector('.monster-image[data-ready=true]'));
    await expect(page.getByRole('button',{name:'목표 문법',exact:true})).toHaveCount(1);
-   await expect(page.locator('.enemy-tactics')).toContainText('지역 보너스');await expect(page.locator('.region-bonus')).toContainText('×1.25');
-   await expect(page.locator('.pile-button').first()).toContainText('뽑을 카드');await expect(page.locator('.pile-discard')).toContainText('버린 카드');assert.ok((await page.locator('.rune-slot.empty').allTextContents()).every(t=>t==='비어 있음'));
+   // The student guide now gives the actual stage condition on the button.
+   await expect(page.locator(mobile?'.enemy-info .region-bonus-line':'.enemy-tactics .region-bonus-line')).toHaveText('1·2·3형식 ×1.25');await expect(page.locator('.region-bonus')).toContainText('×1.25');
+   await expect(page.locator('.pile-button').first()).toContainText('뽑을 카드');await expect(page.locator('.pile-discard')).toContainText('버린 카드');await expect(page.locator('.rune-slot.empty')).toHaveCount(3);
+   for(const slot of await page.locator('.rune-slot.empty').all())await expect(slot).toHaveAccessibleName('비어 있는 룬 슬롯');
    assert.equal(await page.locator('.mobile-resources').isVisible(),mobile);await expect(page.locator('.game-header .mobile-battle-hud')).toHaveCount(0);
-   const before=await state();await page.getByRole('button',{name:'목표 문법',exact:true}).click();await expect(page.locator('dialog[open]')).toContainText('이번 전투');await expect(page.locator('dialog[open]')).toContainText('제출 후');await close();assert.deepEqual(await state(),before);
+   const before=await state();await page.getByRole('button',{name:'목표 문법',exact:true}).click();await expect(page.locator('dialog[open] .target-multiplier')).toHaveText('점수 보너스(1.25배)');await expect(page.locator('dialog[open] .lesson-directive')).not.toBeEmpty();await expect(page.locator('dialog[open] .target-example')).toBeVisible();await close();assert.deepEqual(await state(),before);
    await page.evaluate(()=>{q.stage=q.root.querySelector('.enemy-area');q.monster=q.root.querySelector('.monster-art-motion');q.background=q.root.querySelector('.combat-backdrop');});
    await page.locator('.hand-cards .word-card:not([hidden]) .card-body').first().click();await page.locator('#clear-sentence').click();await page.locator('.prepare-button').click();
    await page.locator('.hand-cards .card-select').first().click();await page.locator('#discard-selected').click();
@@ -53,7 +56,9 @@ try{
   await boot();await page.evaluate(()=>q.assigned('I like games'));await settle();const before=await state(),geometry=await rects();
   const hand=page.locator('.hand-cards>.word-card:not([hidden])').first(),target=page.locator('.combat-sentence .word-card').nth(1),r=await target.boundingBox();
   const source=await point(hand),id=await hand.getAttribute('data-card-id');await dragStart(source,await point(page.locator('.hand-cards>.word-card:not([hidden])').nth(1)));await expect(page.locator('.drop-before,.drop-after,.drop-replace')).toHaveCount(0);await page.mouse.up();assert.deepEqual(await state(),before);await dragStart(source,{x:r.x+2,y:r.y+r.height/2});
-  await expect(page.locator('.drop-before')).toHaveCount(1);assert.deepEqual(await rects(),geometry);const hint=await target.evaluate(n=>({content:getComputedStyle(n,'::before').content,width:getComputedStyle(n,'::before').width,color:getComputedStyle(n,'::before').backgroundColor}));assert.equal(hint.content,'""');assert.equal(hint.width,'3px');
+  await expect(page.locator('.drop-before')).toHaveCount(1);assert.deepEqual(await rects(),geometry);
+  assert.equal(await page.locator('.combat-sentence .word-card[style*="--preview-shift"]').count(),2);
+  const hint=await target.evaluate(n=>({content:getComputedStyle(n,'::before').content,width:getComputedStyle(n,'::before').width,color:getComputedStyle(n,'::before').backgroundColor}));assert.equal(hint.content,'""');assert.equal(hint.width,'3px');
   await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await expect(page.locator('.drop-replace')).toHaveCount(1);await expect(page.locator('.drop-before,.drop-after')).toHaveCount(0);assert.deepEqual(await rects(),geometry);
   // Final coordinates choose insertion after card 2, not the previous hover/SWAP.
   await page.mouse.move(r.x+r.width-2,r.y+r.height/2);await page.mouse.up();await settle();assert.equal((await state()).combat.sentenceSlots[2].cardInstanceId,id);assert.equal((await state()).revision,before.revision+1);
@@ -73,7 +78,7 @@ try{
    await page.evaluate(({text,gap,effects})=>{q.effects=effects;q.assigned(text);q.command({type:'SET_COMMA',afterCardInstanceId:q.c.getState().combat.sentenceSlots[gap].cardInstanceId});},{text,gap,effects});const original=await state();await page.locator('#attack-submit').click();if(gap===0&&!process.argv.includes('--no-captures')){await page.waitForFunction(()=>{const n=document.querySelector('.score-overlay[data-feedback="grammar-loss"] .score-overlay-label');if(!n)return false;const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility==='visible'&&Number(s.opacity)>0&&r.bottom>0&&r.top<innerHeight;});await capture('punctuation-loss');}await page.waitForFunction(()=>q.resolution&&!q.presenting);
    const proof=await page.evaluate(()=>({r:q.resolution,s:q.c.getState(),events:q.events,phases:q.phases}));assert.equal(proof.s.combat.turnsRemaining,original.combat.turnsRemaining-1);assert.equal(proof.s.stats.history.filter(h=>h.attackId===proof.r.attackId).length,1);
    assert.ok(proof.phases.some(x=>x.phase==='CHARGE'));assert.ok(proof.phases.every(x=>x.copies===0),'static effect modes preserve information without moving copies');assert.ok(proof.phases.some(x=>x.phase==='LUNGE'));
-   for(const e of proof.events){if(e.event.sourceId==='PUNCTUATION.COMMA'){const loss=e.event.before-e.event.after;assert.equal(e.label.split('−'+loss).length-1,1);assert.equal(e.comma,true);assert.deepEqual(e.errors.sort(),[...e.event.highlightCardIds].sort());assert.equal(e.color,'rgb(255, 139, 117)');}if(e.event.phase==='RESISTANCE'){assert.deepEqual(e.errors,[]);assert.equal(e.comma,false);assert.equal(e.color,'rgb(177, 203, 221)');}}
+   for(const e of proof.events){if(e.event.sourceId==='PUNCTUATION.COMMA'){const loss=e.event.before-e.event.after;assert.equal(e.label.split('−'+loss).length-1,1);assert.equal(e.comma,true);assert.deepEqual(e.errors.sort(),[...e.event.highlightCardIds].sort());assert.equal(e.color,'rgb(255, 177, 144)');}if(e.event.phase==='RESISTANCE'){assert.deepEqual(e.errors,[]);assert.equal(e.comma,false);assert.equal(e.color,'rgb(211, 232, 245)');}}
    if(gap===0)assert.ok(proof.events.some(e=>e.event.sourceId==='PUNCTUATION.COMMA'));else assert.equal(proof.r.analysis.status,'VALID');
    await expect(page.locator('.grammar-error,.score-overlay,.attack-overlay')).toHaveCount(0);results.push({text,status:proof.r.analysis.status,power:proof.r.finalPower,eventCount:proof.events.length,effects,once:true});
   }return {formSuccessOnly:true,results};
