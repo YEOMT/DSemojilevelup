@@ -3,8 +3,8 @@ html body #app :is(#start-run,#attack-submit,#start-battle,#first-battle-start,#
 body dialog.app-dialog .dialog-footer button.primary:enabled {
  background:var(--stage-primary,linear-gradient(#ffe7ac,#d4ae5b));color:var(--stage-on-primary,#25281d);border-color:var(--stage-highlight,#ffe7ac);text-shadow:none;
 }
-html body #app :is(.shop-item,.shop-service,.reward-choice,.reward-target)>button:enabled,
-body dialog.app-dialog :is(.reward-choice,.reward-target)>button:not(.destructive):enabled {
+html body #app :is(.shop-item,.shop-service,.reward-choice,.reward-target)>button:not(.primary,.destructive,.danger):enabled,
+body dialog.app-dialog :is(.reward-choice,.reward-target)>button:not(.primary,.destructive,.danger):enabled {
  background:var(--stage-button-surface,#194547);border-color:var(--stage-accent,#70b8a6);color:var(--cream,#e0fff2);text-shadow:none;box-shadow:inset 0 1px #ffffff1f;
 }
 body dialog.app-dialog button.destructive:enabled {
@@ -15,7 +15,7 @@ body dialog.app-dialog :is(.save-slot-actions,.form-choices,.reward-choice,.rewa
  background:#293b41;color:#b6c5c7;opacity:1;filter:none;box-shadow:none;text-shadow:none;border-color:#627479;
 }
 html body :is(#app,dialog.app-dialog) button:focus-visible,
-body .hall-choice input:focus-visible {outline:2px solid #fff1b4;outline-offset:2px}
+body .hall-choice input:focus-visible {outline:2px solid var(--scene-focus,#fff1b4);outline-offset:2px}
 body .lobby .lobby-compact .hall-choice {
  grid-column:1/-1;display:grid;gap:2px;line-height:1.32;text-align:left;min-width:0;
 }

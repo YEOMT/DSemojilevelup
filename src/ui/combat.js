@@ -38,6 +38,18 @@ import {isGuided,tutorialCommand,guidedAllowed} from '../game/guidedTutorial.js'
 const displayedSealKeys=new WeakMap();
 let operationCommandSerial=0;
 
+function stageStar(){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 10 14');
+ svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('focusable','false');
+ const path=document.createElementNS(svg.namespaceURI,'path');
+ path.setAttribute('d','M5 0 Q5 7 10 7 Q5 7 5 14 Q5 7 0 7 Q5 7 5 0');
+ path.setAttribute('fill','currentColor');
+ svg.append(path);
+ return svg;
+}
+
 export function renderCombat(root,state,{command,openOverlay,selected=new Set(),locked=false,handSelection=()=>null,onTutorialSkip,previous=null,speed=1}={}){
   const battleKey=`${state.runId}:${state.combat.enemyState.id}:${state.tutorialSession?.sessionId??''}`;
   const retained=previous?.battleKey===battleKey?previous:null;
@@ -187,7 +199,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     el('div',{class:'battle-target-guide',dataset:{hasBonus:String(hasBonus)}},bonusLine,
       el('div',{class:'battle-guide-actions'},button('목표 문법',()=>openTargetGrammar(state),'quiet target-grammar',{disabled:locked}),describeBoss(enemy,{run:state})&&button('보스 공략',()=>openBossGuide(enemy,{run:state}),'quiet boss-guide-button',{disabled:locked}))));
   enemyArea.prepend(tactics);
-  let shell=el('main',{class:`game-shell responsive-battle discard-compact ${locked?'presentation-locked':''}`},el('header',{class:'game-header'},el('div',{class:'stage-path'},el('span',{class:'active',text:finale?`FINAL BOSS - ${state.progress.roundIndex+1}`:`STAGE ${Number(state.progress.stageId.slice(-2))}-${state.progress.roundIndex+1}`}),el('span',{text:' / '}),el('h1',{text:stageDisplayName(stage)})),el('span',{class:'brand-small',text:'SYNTAX ATLAS'}),el('div',{class:'header-actions'},soundButton(),fullscreenButton(),button('로비',()=>openOverlay('lobby'),'quiet',{disabled:locked}))),enemyArea,el('div',{class:'combat-middle'},status,el('section',{class:'sentence-area'},el('div',{class:'board-heading'},el('strong',{text:'문장 조합대'}),el('span',{class:'sentence-count',text:`${combat.sentenceSlots.length} / ${rules.sentenceLimit}장`})),scoreWrap,sentence,el('div',{class:'combat-actions'},button('조합대 비우기',()=>doCommand({type:'CLEAR_SENTENCE'}),'quiet',{id:'clear-sentence',title:'손패 빈자리만큼 오른쪽 카드부터 회수합니다.',disabled:locked||!combat.sentenceSlots.length}),button('공격',()=>doCommand({type:'SUBMIT'}),'primary attack-button',{id:'attack-submit',disabled:locked||!combat.sentenceSlots.length}),button('턴 넘기기',()=>doCommand({type:'PREPARE'}),'secondary prepare-button',{disabled:locked}))),runePanel),el('section',{class:'hand-section'},el('div',{class:'exchange-row'},),cancelExchange,tip,button('',()=>openOverlay('draw'),'pile-button',{disabled:locked}),el('div',{class:'hand-center'},el('div',{class:'hand-title'},el('span',{text:`나의 손패 ${combat.handIds.length}/${rules.handLimit}`})),hand),button('',()=>openOverlay('discard'),'pile-button pile-discard',{disabled:locked})));
+  let shell=el('main',{class:`game-shell responsive-battle discard-compact ${locked?'presentation-locked':''}`},el('header',{class:'game-header'},el('div',{class:'stage-path'},el('span',{class:'active',text:finale?`FINAL BOSS - ${state.progress.roundIndex+1}`:`STAGE ${Number(state.progress.stageId.slice(-2))}-${state.progress.roundIndex+1}`}),stageStar(),el('h1',{text:stageDisplayName(stage)})),el('span',{class:'brand-small',text:'SYNTAX ATLAS'}),el('div',{class:'header-actions'},soundButton(),fullscreenButton(),button('로비',()=>openOverlay('lobby'),'quiet',{disabled:locked}))),enemyArea,el('div',{class:'combat-middle'},status,el('section',{class:'sentence-area'},el('div',{class:'board-heading'},el('strong',{text:'문장 조합대'}),el('span',{class:'sentence-count',text:`${combat.sentenceSlots.length} / ${rules.sentenceLimit}장`})),scoreWrap,sentence,el('div',{class:'combat-actions'},button('조합대 비우기',()=>doCommand({type:'CLEAR_SENTENCE'}),'quiet',{id:'clear-sentence',title:'손패 빈자리만큼 오른쪽 카드부터 회수합니다.',disabled:locked||!combat.sentenceSlots.length}),button('공격',()=>doCommand({type:'SUBMIT'}),'primary attack-button',{id:'attack-submit',disabled:locked||!combat.sentenceSlots.length}),button('턴 넘기기',()=>doCommand({type:'PREPARE'}),'secondary prepare-button',{disabled:locked}))),runePanel),el('section',{class:'hand-section'},el('div',{class:'exchange-row'},),cancelExchange,tip,button('',()=>openOverlay('draw'),'pile-button',{disabled:locked}),el('div',{class:'hand-center'},el('div',{class:'hand-title'},el('span',{text:`나의 손패 ${combat.handIds.length}/${rules.handLimit}`})),hand),button('',()=>openOverlay('discard'),'pile-button pile-discard',{disabled:locked})));
   // Move the same command button, never clone it: guided targets, disabled state
   // and one-submit semantics are shared by desktop and handheld layouts.
   const actions=shell.querySelector('.combat-actions'),clear=actions.querySelector('#clear-sentence');
