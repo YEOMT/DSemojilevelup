@@ -55,6 +55,7 @@ import './ui/bossArena.css';
 import './ui/releasePolish.css';
 import './ui/studentGuides.css';
 import './ui/servicePicker.css';
+import './ui/battleLayout024.css';
 import {resourceRuneCues} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
 import {usesShopBeforeEntry} from './game/shopFlow.js';

@@ -47,11 +47,12 @@ export function observeBoard(zone){
  const fitWords=()=>{
   frame=0;if(disposed)return;
   const words=shell?.querySelectorAll('.word-card .card-word')??[];
-  const portable=document.documentElement.dataset.portable==='true';
+  const compact=document.documentElement.dataset.handheld==='true';
   for(const word of words){
    if(!word.closest('.word-card').hidden){
-    const scale=word.closest('.combat-sentence')?parseFloat(getComputedStyle(word).getPropertyValue('--board-scale'))||1:1;
-    applyMeasuredWordFit(word,{maxSize:portable?22:23*scale,minScale:document.documentElement.dataset.handheld==='true'?.8:.75});
+    const width=word.closest('.word-card').offsetWidth;
+    const maxSize=compact&&width<95?22:Math.round(Math.min(36,Math.max(20,width*.245)));
+    applyMeasuredWordFit(word,{maxSize,minScale:compact?.8:.75});
    }
    else{word.style.removeProperty('--measured-word-size');word.style.removeProperty('--measured-word-scale');delete word.dataset.wordFitReadable;}
   }
@@ -155,7 +156,7 @@ export function observeBoard(zone){
   fitWords();
  };
  // Parent/rune-rail size can change without a window resize. No game callbacks are involved.
- const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(document.documentElement.dataset.portable==='true')update();}):null;resize?.observe(zone);if(hand)resize?.observe(hand);
+ const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{update();}):null;resize?.observe(zone);if(hand)resize?.observe(hand);
  // Selection and paging may replace/show hand cards without changing the board.
  const handChanges=typeof MutationObserver==='function'?new MutationObserver(requestFit):null;
  if(hand)handChanges?.observe(hand,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});

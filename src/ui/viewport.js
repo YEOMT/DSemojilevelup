@@ -38,7 +38,7 @@ export function cardPager(zone,{label,title,selected=()=>0,pageSize=14,memory={p
   const zoneWidth=valid(zone.clientWidth)?zone.clientWidth:(valid(memory.measuredZoneWidth)?memory.measuredZoneWidth:82);
   // A hidden card's computed width may be an unresolved calc(...), not pixels.
   // Measure a visible physical card; preserve valid geometry through zero-size layouts.
-  const visibleWidth=cards.find(n=>!n.hidden&&n.getBoundingClientRect().width>0)?.getBoundingClientRect().width;
+  const visible=cards.find(n=>!n.hidden);
   let minCardWidth=0;
   if(portrait||landscape){
    metrics??=zone.ownerDocument.createElement('canvas').getContext('2d');
@@ -48,11 +48,16 @@ export function cardPager(zone,{label,title,selected=()=>0,pageSize=14,memory={p
   // viewport or an actual long word may use the specification's five-card fallback.
   const portraitSize=portraitHandCapacity(zoneWidth,gap,minCardWidth);
   const landscapeSize=landscapeHandCapacity(zoneWidth,gap,minCardWidth);
-  const width=portrait?Math.max(1,(zoneWidth-gap*(portraitSize-1))/portraitSize):landscape?Math.max(1,(zoneWidth-gap*(landscapeSize-1))/landscapeSize):(valid(visibleWidth)?visibleWidth:(valid(memory.measuredCardWidth)?memory.measuredCardWidth:82));
+  // A reserved ten-card row, independent of the last page's occupancy.
+  if(!portrait&&!landscape){
+   const w=Math.max(74,(zoneWidth-gap*9)/10);
+   zone.style.setProperty('--hand-width-limit',w+'px');
+  }
+  const width=portrait?Math.max(1,(zoneWidth-gap*(portraitSize-1))/portraitSize):landscape?Math.max(1,(zoneWidth-gap*(landscapeSize-1))/landscapeSize):(valid(visible?.offsetWidth)?visible.getBoundingClientRect().width:(valid(memory.measuredCardWidth)?memory.measuredCardWidth:82));
   if(portrait)zone.style.setProperty('--portrait-hand-card-width',`${width}px`);else zone.style.removeProperty('--portrait-hand-card-width');
   if(landscape)zone.style.setProperty('--landscape-hand-card-width',`${width}px`);else zone.style.removeProperty('--landscape-hand-card-width');
   memory.measuredZoneWidth=zoneWidth;memory.measuredCardWidth=width;
-  const {size,pages,page,start,end}=handPageForLayout({cardIds:cards.map(n=>n.dataset.cardId),memory,preserveAnchor:navigate!==true,width:zoneWidth,cardWidth:width,gap,pageSize:portrait?portraitSize:landscape?landscapeSize:pageSize});memory.page=page;memory.size=size;memory.anchorId=cards[start]?.dataset.cardId??null;
+  const {size,pages,page,start,end}=handPageForLayout({cardIds:cards.map(n=>n.dataset.cardId),memory,preserveAnchor:navigate!==true,width:zoneWidth,cardWidth:width,gap,pageSize:portrait?portraitSize:landscape?landscapeSize:Math.min(pageSize,10)});memory.page=page;memory.size=size;memory.anchorId=cards[start]?.dataset.cardId??null;
   cards.forEach((n,i)=>{n.hidden=i<start||i>=end;n.dataset.absoluteIndex=String(i);});
   zone.style.setProperty('--visible-cards',String(end-start||1));
   zone.dataset.page=String(page);zone.dataset.pageSize=String(size);

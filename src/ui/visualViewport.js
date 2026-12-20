@@ -1,4 +1,4 @@
-import {handheldLayout, portableInput, portraitLayout} from './deviceLayout.js';
+import {compactLayout, portableInput, portraitLayout} from './deviceLayout.js';
 
 const positive = value => Number.isFinite(value) && value > 0;
 const pixel = value => Math.round(value);
@@ -38,10 +38,7 @@ export function installViewport(win=window, doc=document) {
     }
     // The keyboard reduces usable height, not the chosen editing layout.
     const portrait = portraitLayout({width:layoutWidth,height:lastUnfocused.height});
-    const handheld = portrait || portable && handheldLayout({
-      touchPoints: win.navigator.maxTouchPoints, coarse: true,
-      width: layoutWidth
-    });
+    const handheld = portrait || compactLayout({width:layoutWidth,height:lastUnfocused.height});
     // Classify from the layout viewport even when a former desktop minimum width
     // has caused the browser to zoom out during rotation.
     if (visual && (!positive(visual.scale) || !positive(visual.width) || !positive(visual.height))) return;

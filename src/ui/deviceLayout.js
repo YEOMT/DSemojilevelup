@@ -1,5 +1,8 @@
-/** Twelve tablet columns need a 1024px layout viewport. Narrow touch windows
- * reuse the existing eight-column view; visual height never changes this choice. */
+/** Touch, pen and mouse share geometry. A short window also needs the compact rails. */
+export function compactLayout({width,height}) {
+  return width>0 && (width<1024 || height<510);
+}
+
 export function handheldLayout({touchPoints=0,coarse=false,mobile=false,width}) {
   return touchPoints > 0 && (coarse || mobile) && width > 0 && width < 1024;
 }

@@ -65,7 +65,8 @@ function checkBounds(m,width,portrait,remaining){
   if(!portrait)return;
   assert.ok(Math.abs(m.left)<=1&&Math.abs(m.right)<=1,'stage centers');
   assert.ok(m.foot>=Math.min(11,m.stage*.05)-1&&m.foot<=23,'ground '+m.foot);
-  assert.ok(m.card<=74);
+  if(width>=600)assert.ok(m.card>=100&&m.card<=158,'tablet portrait hand');
+  else assert.ok(m.card<=74,'phone hand cap');
   if(remaining!==undefined)assert.equal(m.count,remaining,'all remaining hand cards');
   else assert.ok(m.count===5||m.count===6,'first page capacity');
   assert.ok(m.detail['.exchange-row'][1]>=m.detail['.hand-section'][1]+2,'pile top inset');
