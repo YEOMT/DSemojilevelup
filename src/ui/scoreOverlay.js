@@ -6,7 +6,7 @@ import {runeFxProfile} from './runeFxProfiles.js';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 /** Read actual visible geometry. Reserves no layout row and never moves game controls. */
-function availableBounds(root){
+function availableBounds(root,launched=false){
  const doc=root.ownerDocument,win=doc.defaultView,v=win.visualViewport,app=doc.querySelector('#app')?.getBoundingClientRect(),board=root.querySelector('.combat-sentence')?.getBoundingClientRect(),legacy=root.querySelector('[data-presentation="score"]')?.getBoundingClientRect();
  const b=board??legacy;if(!b)return null;
  const left=Math.max(v?.offsetLeft??0,app?.left??0)+6,right=Math.min((v?.offsetLeft??0)+(v?.width??win.innerWidth),app?.right??win.innerWidth)-6,top=Math.max(v?.offsetTop??0,app?.top??0)+4;
@@ -26,6 +26,13 @@ function availableBounds(root){
  const handheld=doc.documentElement?.dataset.handheld==='true';
  const visible=handheld?[]:[...root.querySelectorAll('.combat-sentence .word-card')].map(n=>n.getBoundingClientRect()).filter(r=>r.width&&r.bottom>b.top&&r.top<b.bottom);
  const rowTop=visible.length?Math.max(b.top,Math.min(...visible.map(r=>r.top))):b.top+12;
+ // Once the cards have converged, the landscape board has a clear left
+ // wing. Show final damage there rather than over the incoming projectile.
+ if(launched&&handheld&&b.width>320&&b.height>=64){
+  const width=Math.min(260,b.width*.38),x=b.left+b.width*.24;
+  return {x,y:b.top+b.height*.61,rowTop,left:x-width/2,right:x+width/2,
+   top:b.top+4,bottom:b.bottom-4,maxWidth:width,labelMax:width,landscape:true};
+ }
  if(handheld||b.top<hudBottom+40){
   const centerLeft=Math.max(left,runes?.right??left)+4,centerRight=Math.min(right,hp?.left??right)-4;
   const x=clamp(b.left+b.width/2,centerLeft+32,centerRight-32),width=2*Math.min(x-centerLeft,centerRight-x);
@@ -72,10 +79,12 @@ export function createScoreOverlay(root){
   const peak=Math.min(1.18,peakLimit,cue.pulsePeak+emphasis);
   const duration=cue.actualDurationMs??cue.baseDurationMs/(settings.speed??1);
   const glow=rune?` drop-shadow(0 0 5px ${rune.color})`:'';
+  const progress=bonus&&cue.bonusCount?cue.bonusOrdinal/cue.bonusCount:0;
   const rest={transform:'scale(1)',filter:'brightness(1)',easing:'ease-out'};
   const frames=loss?[rest,{transform:host.dataset.feedback==='defense'?'scale(.94)':'scale(.93)',offset:.45},rest]:[
    rest,{transform:`scale(${multiply ? .96 : bonus ? .98 : 1})`,offset:.14,easing:'ease-out'},
-   {transform:`scale(${peak})`,filter:`brightness(${burst?1.35:multiply?1.25:1.12})${glow}`,offset:.38,easing:'ease-out'},rest
+   {transform:`scale(${peak})`,filter:`brightness(${burst?1.35:(multiply?1.2:1.12)+.12*progress})${glow}`,offset:.38,easing:'ease-out'},
+   {transform:`scale(${1-.035*progress})`,offset:.76},rest
   ];
   digitAnimation?.cancel();
   digitAnimation=animate(number,frames,duration*(loss||kind==='POWER' ? .5 : .6));
@@ -96,7 +105,7 @@ export function createScoreOverlay(root){
  }
  function position(){if(!host)return;if(!root.isConnected){clear();return;}
   const parent=doc.fullscreenElement??doc.body;if(host.parentNode!==parent)parent.append(host);
-  const bounds=availableBounds(root);if(!bounds)return;
+  const bounds=availableBounds(root,host.dataset.launched==='true');if(!bounds)return;
   label.style.maxWidth=Math.max(1,bounds.labelMax)+'px';
   label.style.removeProperty('font-size');
   geometry=reserveLabel(bounds,label);
@@ -161,6 +170,7 @@ export function createScoreOverlay(root){
    pulse(cue,state.burst,resonance);
    embers(state);
   },
+  launched(){if(host){host.dataset.launched='true';position();}},
   power(cue){if(!host||confirmed||stale(cue)||value<=0)return;confirmed=true;pulse(cue);},
   restoreHeat(){
    if(!host)return;

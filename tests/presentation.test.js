@@ -43,13 +43,13 @@ test('presentation: readable duration and, speed settings preserve exact score e
   const resolution = attack();
   const base = buildPresentationTimeline(resolution);
   const duration = timeline => timeline.reduce((sum, step) => sum + step.duration, 0);
-  assert.equal(duration(base),50 + 5*260 + 420 + 600 + 400 + 24 + base.at(-1).duration);
-  assert.ok(base.filter(s=>s.kind==='SCORE').every(s=>s.duration===260));
+  assert.equal(duration(base),50 + 2*273 + 296 + 2*286 + 420 + 600 + 400 + 24 + base.at(-1).duration);
+  assert.deepEqual(base.filter(s=>s.kind==='SCORE').map(s=>s.duration),[273,273,296,286,286]);
   for (const speed of [1.5, 2]) {
     const scaled = buildPresentationTimeline(resolution, { speed });
     // Game-feel contract: keep gather/lunge visible at 2x instead of scaling below their floor.
     for(const [i,step]of scaled.entries())assert.equal(step.duration,
-      Math.max(step.kind==='CHARGE'?250:step.kind==='LUNGE'?200:step.kind==='IMPACT'?16:0,Math.round(base[i].duration/speed)));
+      Math.max(step.kind==='CHARGE'?250:step.kind==='LUNGE'?200:step.kind==='IMPACT'?16:0,Math.round((step.kind==='SCORE'?260:base[i].duration)/speed)));
     assert.deepEqual(scaled.filter(step => step.event).map(step => step.event), resolution.scoreTimeline);
   }
   // A 50-point hit now holds for 24 ms. Static modes keep the original no-hold path.

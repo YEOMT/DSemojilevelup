@@ -26,17 +26,18 @@ test('SCORE beat: frozen receipts keep every event, pitch and flight at all spee
   for(const pattern of ['ccccccaammrrr','caarrrrrrrrr','c'.repeat(24)+'aammmmm'+'r'.repeat(9),'rr','clrnrgdb','n']){
     const receipt=sequence(pattern),saved=structuredClone(receipt);
     for(const speed of [1,1.5,2]){
-      const beat=Math.round(260/speed),travel=150/speed;
+      const beat=e=>speed!==1?Math.round(260/speed):e.phase==='CARD_BASE'?273:e.phase==='MAIN_FRAME'?286:['RUNE','GRAMMAR'].includes(e.sourceType)?296:286;
+      const travel=150/speed;
       let time=0,confirmed=0;
       const scores=[],flights=[],tones=[];
       const steps=buildPresentationTimeline(receipt,{speed});
-      assert.ok(steps.filter(s=>s.kind==='SCORE').every(s=>s.duration===beat));
+      assert.ok(steps.filter(s=>s.kind==='SCORE').every(s=>s.duration===beat(s.event)));
       const status=await playAttack(receipt,{
         flyRune(event,{duration,delay}){flights.push({event,at:time+delay,duration});},
         onScore(event,{cue}){
           scores.push({event,time});
           const voices=scoreVoicePlan(event,cue);
-          for(const tone of voices)assert.ok((tone.delay+tone.duration)*1000<=beat-9);
+          for(const tone of voices)assert.ok((tone.delay+tone.duration)*1000<=beat(event)-9);
           if(event.before===event.after)assert.equal(voices.length,0);
           if(cue.bonus)tones.push(cue.leadHz);
         },
@@ -46,7 +47,7 @@ test('SCORE beat: frozen receipts keep every event, pitch and flight at all spee
       assert.equal(confirmed,Number(receipt.finalPower>0));
       assert.deepEqual(scores.map(s=>s.event),saved.scoreTimeline);
       assert.equal(scores[0].time,Math.round(50/speed)+(pattern.startsWith('r')?travel:0));
-      for(let i=1;i<scores.length;i++)assert.equal(scores[i].time-scores[i-1].time,beat);
+      for(let i=1;i<scores.length;i++)assert.equal(scores[i].time-scores[i-1].time,beat(scores[i-1].event));
       assert.deepEqual(flights.map(f=>f.event),receipt.scoreTimeline.filter(e=>e.sourceType==='RUNE'));
       for(const f of flights){
         assert.equal(f.duration,travel);

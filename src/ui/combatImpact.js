@@ -75,7 +75,7 @@ export function createCombatImpact(root,profile,settings={}){
   // The origin stays INSIDE the stage, where the pre-existing card attack
   // enters it. The actual body anchor is shared by travel, core and burst.
   const origin={x:clamp(x-Math.min(radius*.25,6),2,r.width-2),y:clamp(y+Math.min(r.height*.34,body.height*.46),y,r.height-6)};
-  geometry={x,y,radius:Math.max(5,radius),origin,width:r.width,height:r.height};
+  geometry={x,y,bodyWidth:body.width,bodyHeight:body.height,radius:Math.max(5,radius),origin,width:r.width,height:r.height};
   return true;
  }
  function energy(at,size=1){return node('energy',at.x,at.y,geometry.radius*2*size);}
@@ -113,7 +113,7 @@ export function createCombatImpact(root,profile,settings={}){
   // Keep only a static current-phase cue at freshly measured coordinates.
   clearEffects();if(!geometry)return;
   if(phase==='impact')core();
-  else if(!staticMode()&&(phase==='charge'||phase==='lunge'))energy(phase==='charge'?geometry.origin:geometry,.55);
+  else if(!staticMode()&&phase==='lunge')energy(geometry,.45);
  }
  function onVisibility(){if(doc.hidden)clearEffects();else reposition();}
  function cleanup(){
@@ -124,23 +124,15 @@ export function createCombatImpact(root,profile,settings={}){
  if(stage){resize=new win.ResizeObserver(()=>{if(host)reposition();});resize.observe(stage);}
  win.addEventListener('resize',reposition);win.addEventListener('pagehide',cleanup);doc.addEventListener('fullscreenchange',reposition);doc.addEventListener('atlas:viewport',reposition);doc.addEventListener('visibilitychange',onVisibility);win.visualViewport?.addEventListener('resize',reposition);
  return {
-  charge(duration){
-   if(!start('charge')||staticMode()||profile.power<=0)return;
-   const n=energy(geometry.origin),tier=clamp(profile.tier??0,0,6);
-   animate(n,[{opacity:.15,transform:'translate(-50%,-50%) scale(.25)'},{opacity:.7,transform:`translate(-50%,-50%) scale(${1+tier*.08})`,offset:.68},{opacity:1,transform:'translate(-50%,-50%) scale(.48)'}],duration,{easing:'cubic-bezier(.32,.05,.68,1)'});
-   // At most eight inward glints, separate from the post-impact burst budget.
-   const count=Math.min(budget(),2+tier);
-   for(let i=0;i<count;i++){
-    const angle=i*Math.PI*2/count,radius=geometry.radius*(1.1+(i%3)*.15),p=node('glint',geometry.origin.x,geometry.origin.y,2+(i%2));
-    animate(p,[{opacity:0,transform:`translate(-50%,-50%) translate(${Math.cos(angle)*radius}px,${Math.sin(angle)*radius}px)`},{opacity:.8,offset:.35},{opacity:0,transform:'translate(-50%,-50%) translate(0,0)'}],duration,{remove:true,easing:'ease-in'});
-   }
-  },
+  // The submitted cards already carry one light from the board. Do not
+  // spawn a second charging projectile at the monster's feet.
+  charge(){start('charge');},
   lunge(duration){
    if(!start('lunge')||staticMode()||profile.power<=0)return;
    const n=energy(geometry.origin,.55),dx=geometry.x-geometry.origin.x,dy=geometry.y-geometry.origin.y;
-   animate(n,[{opacity:1,transform:'translate(-50%,-50%) scale(.65,1.2)'},{opacity:1,transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.7,1.45)`}],duration,{easing:'cubic-bezier(.65,0,.85,.45)'});
+   animate(n,[{opacity:0},{opacity:0,offset:.67,transform:'translate(-50%,-50%) scale(.5)'},{opacity:.85,transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.7,1.45)`}],duration,{easing:'linear'});
    const trail=node('trail',geometry.origin.x,geometry.origin.y,geometry.radius*.55);
-   animate(trail,[{opacity:0,transform:'translate(-50%,-50%) scale(.6,1)'},{opacity:.65,offset:.45},{opacity:.15,transform:`translate(-50%,-50%) translate(${dx}px,${dy*.9}px) scale(.5,3.2)`}],duration,{easing:'ease-in'});
+   animate(trail,[{opacity:0,transform:'translate(-50%,-50%) scale(.6,1)'},{opacity:0,offset:.54},{opacity:.65,offset:.8},{opacity:.15,transform:`translate(-50%,-50%) translate(${dx}px,${dy*.9}px) scale(.5,3.2)`}],duration,{easing:'ease-in'});
   },
   impact(options={}){
    // The current clock supplies its own collision, including break fragments.
@@ -160,8 +152,23 @@ export function createCombatImpact(root,profile,settings={}){
    animate(n,[{opacity:defended() ? .65 : .9,transform:'translate(-50%,-50%) scale(1)'},{opacity:0,transform:`translate(-50%,-50%) scale(${defended()?1.45:2.1})`}],Math.min(tail,Math.max(100,(profile.flash??30)*2)),{remove:true});
    if(defended())return;
    const count=Math.min(budget(),Math.max(0,profile.particles??0));host.dataset.particles=String(count);
+   // Spend part of the existing particle budget on the trailing dissolve.
+   // Deterministic offsets are independent of the expedition RNG.
+   const motes=profile.killed?Math.min(mobile()?8:14,Math.ceil(count/3)):0;
+   for(let i=0;i<motes;i++){
+    const angle=i*2.3999632297,dx=Math.cos(angle)*geometry.bodyWidth*.32,dy=Math.sin(angle)*geometry.bodyHeight*.33;
+    const mote=node('particle',geometry.x+dx,geometry.y+dy,2.5+i%3);
+    const rise=Math.min(geometry.bodyHeight*.35,36)*(1+(i%4)*.2);
+    const drift=(i%2?-1:1)*rise*.38;
+    animate(mote,[
+     {opacity:0,transform:'translate(-50%,-50%) scale(.4)'},
+     {opacity:0,offset:.25+(i%5)*.055},
+     {opacity:1,offset:.53+(i%4)*.06,transform:'translate(-50%,-50%) scale(1)'},
+     {opacity:0,transform:`translate(-50%,-50%) translate(${drift}px,${-rise}px) scale(.32)`}
+    ],duration,{remove:true,easing:'linear'});
+   }
    const spread=Math.min(geometry.radius*(2.1+(profile.tier??0)*.1),geometry.height*.56,mobile()?86:150);
-   for(let i=0;i<count;i++){
+   for(let i=0;i<count-motes;i++){
     // Golden-angle sampling is deterministic and never consumes game RNG.
     const angle=i*2.3999632297,speed=.5+(i%7)/12,dx=Math.cos(angle)*spread*speed,dy=Math.sin(angle)*spread*speed;
     const size=i%6===0?4.5:2+(i%3)*.65,p=node('particle',geometry.x,geometry.y,size);
