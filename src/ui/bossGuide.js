@@ -1,6 +1,6 @@
 import {el,button,modal} from './dom.js';
 import {teachingExample} from './targetGrammar.js';
-import {relativeExample} from '../data/battleLearningGuide.js';
+import {relativeExample,skyExamples} from '../data/battleLearningGuide.js';
 import {describeBoss} from './bossGuideModel.js';
 import {bossImage} from './bossAssets.js';
 import {bookClosed} from './bossFeedback.js';
@@ -86,6 +86,7 @@ export function bossStatusView(enemy,options={}){
 }
 
 function exampleView(model,e){
+ if(model.mechanicId==='CLAUSE_LINK_SHIELD')return teachingExample(skyExamples.find(t=>t.example===e.text));
  if(model.mechanicId==='DUAL_RELATIVE_SEAL')return teachingExample(relativeExample);
  if(model.mechanicId==='FROST_CRYSTAL_LOCK'){
   const as=()=>el('b',{class:'example-crystal'},bossImage('frost_core'),'as');

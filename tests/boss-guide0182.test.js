@@ -86,7 +86,7 @@ test('0.18.2 frost reflects actual consumed crystal copies and same-hit HP lock 
  const result=resolveFrostCrystalLock(p.analysis,100,enemy,{attackId:'guide.frost',submittedCards:p.cards,temporaryCardMeta:{[too.instanceId]:{source:'MIRROR_SNOWFIELD',battleId:enemy.id,cardDefId:too.cardDefId,crystalBearing:true}}});
  assert.equal(result.enemyHpAfter,0);assert.equal(result.brokenCrystalCount,1);
  assert.deepEqual(describeBoss({...enemy,hp:result.enemyHpAfter,bossMechanic:result.bossStateAfter}).statusLines,['격파 완료']);
- assert.match(text(describeBoss(enemy)),/결정 표시가 있는 빙정 카드.*비교하는 문장/);
+ assert.match(text(describeBoss(enemy)),/비교 문장이 아니어도.*결정 표시가 있는 빙정 카드로 피해를 주세요/);
  assert.match(text(describeBoss(enemy)),/그 카드를 한 장 쓸 때마다 빙결핵이 하나씩/);
 });
 

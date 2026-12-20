@@ -1,4 +1,5 @@
-import {bossLessons} from '../data/battleLearningGuide.js';
+import {SKY_DETAIL} from '../data/stage4.js';
+import {bossLessons,skyExamples} from '../data/battleLearningGuide.js';
 import {enemyDisplayName} from './displayText.js';
 import {runeForVersion} from '../data/runes.js';
 import {FINALE_CONFIRMED,FINALE_INITIAL} from '../data/finalePolicy.js';
@@ -73,8 +74,10 @@ export function describeBoss(enemy,{run,preview=false}={}){
    }[id];
    if(!preview&&m.active===false){line(released);teach(released+' · 자유롭게 공격하세요.');break;}
    line(title+' · 피해 '+percent(m.multiplier??{num:1,den:ratio})+'% 감소');
-   teach(bossLessons[number],rule,number===32&&'동명사로도 비늘을 벗길 수 있습니다.');
-   show(sample);break;
+   teach(bossLessons[number],rule,number===17&&SKY_DETAIL,number===7&&'I gave him a book.은 4형식입니다. I gave a book to him.은 간접목적어 대신 to를 쓰는 3형식입니다.',number===32&&'동명사로도 비늘을 벗길 수 있습니다.');
+   if(number===17)model.examples=skyExamples.map(t=>example(t.label,t.pattern,t.example));
+   else show(sample);
+   break;
   }
   case 'TIME_GOLEM':{
    const phases=m.phases??[],active=phases[m.activePhase];
@@ -97,7 +100,7 @@ export function describeBoss(enemy,{run,preview=false}={}){
   case 'FROST_CRYSTAL_LOCK':{
    if(!preview&&m.crystalsRemaining===0){line('빙결핵을 모두 파괴했습니다.');teach('빙결핵을 모두 파괴했습니다.');break;}
    line('빙결핵 '+m.crystalsRemaining+'개 남음');
-   teach(bossLessons[27],'그 카드를 한 장 쓸 때마다 빙결핵이 하나씩 깨집니다.','빙결핵이 남아 있는 한 사슴은 쓰러지지 않습니다.');
+   teach(bossLessons[27],'비교 문장이 아니어도 그 카드를 한 장 쓸 때마다 빙결핵이 하나씩 깨집니다.','빙결핵이 남아 있는 한 사슴은 쓰러지지 않습니다.');
    show('I am as good as you.');break;
   }
   case 'DUAL_RELATIVE_SEAL':{

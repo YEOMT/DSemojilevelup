@@ -160,8 +160,10 @@ try{
   for(const id of ids)q.f.checked(q.c,{type:'EXCHANGE',cardIds:[id]});q.render();});
  assert.match(await page.locator('.boss-status-compact').innerText(),/카드 0장 봉인/);
  const rune=page.locator('.rune-sealed'),index=Number(await rune.getAttribute('data-rune-index')),held=await rune.getAttribute('data-rune-instance-id');
- await rune.locator('.rune-order-toggle').click();
- await rune.locator(index?'.rune-up':'.rune-down').click();
+ await rune.locator('.rune-info').tap();
+ assert.match(await page.locator('.rune-reader .reader-sealed').innerText(),/봉인 중 · 주절/);
+ await page.locator(index?'.rune-forward':'.rune-backward').tap();
+ await page.locator('.rune-reader footer .quiet').tap();
  assert.equal(Number(await rune.getAttribute('data-rune-index')),index?index-1:1);
  assert.equal(await page.locator('.rune-shackle').evaluate(n=>n.closest('.rune-slot').dataset.runeInstanceId),held);
  await page.evaluate(()=>q.set(27));await ready();

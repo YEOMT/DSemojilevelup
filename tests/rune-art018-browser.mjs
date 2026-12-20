@@ -17,7 +17,7 @@ try{
  report.panel=await decoded('.rune-slot .rune-art img');assert.equal(report.panel.length,4);assert.ok(report.panel.every(r=>r.w===120&&r.h===120));
  assert.equal(await page.locator('.rune-slot .rune-gem,.rune-slot .rune-toggle-gem').count(),0);
  await page.waitForFunction(()=>document.querySelector('.combat-backdrop[data-ready=true]'));await page.screenshot({path:out+'/battle.png'});report.screens.push('battle.png');
- const old=await page.evaluate(()=>q.c.getState().runes.orderedInstanceIds);await page.locator('.rune-order-toggle').first().click();await page.locator('.rune-down').first().click();assert.deepEqual(await page.evaluate(()=>q.c.getState().runes.orderedInstanceIds),[old[1],old[0],...old.slice(2)]);
+ const old=await page.evaluate(()=>q.c.getState().runes.orderedInstanceIds);await page.locator('button.rune-toggle-number').first().click();await page.locator('.rune-down').first().click();assert.deepEqual(await page.evaluate(()=>q.c.getState().runes.orderedInstanceIds),[old[1],old[0],...old.slice(2)]);
  await page.locator('.rune-info').first().click();await decoded('dialog .rune-art img');await expect(page.locator('dialog[open]')).toContainText('Lv.3');await page.screenshot({path:out+'/detail.png'});report.screens.push('detail.png');await close();
  await page.evaluate(async()=>{(await import('/src/ui/runes.js')).runeCatalog(q.c.getState());});
  report.catalog=await decoded('dialog .rune-art img');assert.equal(report.catalog.length,22);assert.equal(new Set(report.catalog.map(r=>r.id)).size,22);assert.ok(report.catalog.every(r=>r.w===120&&r.h===120));

@@ -113,7 +113,7 @@ html[data-handheld=false] body[data-stage-theme] #app .game-shell.responsive-bat
     & .status-nav {gap:3px}
     & .rune-panel:has(.rune-slot:nth-child(5)) .rune-effect {display:none}
   }
-  & .rune-order-toggle img { width:clamp(18px,2.3vh,26px); height:auto }
+  & .rune-order-toggle .rune-art-panel { --rune-art-size:clamp(18px,2.3vh,26px) }
 }
 @media(min-width:600px) and (min-height:900px) {
   html[data-portrait=true] body[data-stage-theme] #app .game-shell.responsive-battle {

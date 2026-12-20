@@ -1,4 +1,4 @@
-import {battleLearningGuide} from '../data/battleLearningGuide.js';
+import {battleLearningGuide,skyExamples} from '../data/battleLearningGuide.js';
 import {stageForRun} from '../data/stages.js';
 import {bossTaskDescription,taskInstruction} from './bossGuideModel.js';
 import {el,button,modal} from './dom.js';
@@ -31,6 +31,7 @@ export function lessonView(model){
   body.replaceChildren(el('p',{class:'lesson-directive',text:t?.instruction??model.instruction}));
   const example=teachingExample(t);
   if(example)body.append(example);
+  if(t===skyExamples[0])body.append(...skyExamples.slice(1).map(teachingExample));
   if(t?.meaning)body.append(el('p',{class:'target-meaning',text:t.meaning}));
  };
  const buttons=topics.length>1?topics.map((t,i)=>button(t.label,()=>select(i),'quiet lesson-choice')):[];

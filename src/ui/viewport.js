@@ -2,6 +2,25 @@ import {button} from './dom.js';
 export {installViewport} from './visualViewport.js';
 export {fullscreenButton, lobbyAddress, syncFullscreenButtons} from './immersive.js';
 
+// Some WebKit builds accept the weight axis but draw Hahmlet at its
+// lightest weight for every heading. The bundled face has different advances
+// at these two weights. Probe only once it loads naturally, never block play.
+export function watchTitleWeight(){
+ if(!document.fonts)return;
+ for(const face of document.fonts){
+  if(face.family!=='Hahmlet')continue;
+  face.loaded.then(()=>{
+   const context=document.createElement('canvas').getContext('2d');
+   if(!context)return;
+   const width=weight=>{
+    context.font=weight+' 48px Hahmlet';
+    return context.measureText('이음의 하늘섬 Syntax Atlas').width;
+   };
+   if(width(100)===width(700))document.documentElement.style.setProperty('--headline','var(--reading)');
+  },()=>{}); // The CSS stack already handles a failed font request.
+ }
+}
+
 /** One measured row on every viewport. Paging only changes visibility, never card IDs. */
 export function handPageWindow({count,width,cardWidth,gap=5,page=0,pageSize=10,mobile=false}){
  const finite=(value,fallback,min=0)=>Number.isFinite(value)&&value>=min?value:fallback;
@@ -68,7 +87,10 @@ export function cardPager(zone,{label,title,selected=()=>0,pageSize=14,memory={p
  };
  // Paging reacts to committed renders and viewport changes, not animated content.
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(update):null;resize?.observe(zone);
- document.addEventListener('atlas:viewport',update);update();
+ document.addEventListener('atlas:viewport',update);
+ // During a retained battle render, the hand is still empty at mount.
+ // renderHand calls update even for a genuinely empty hand. Don't erase the page anchor here.
+ if(zone.childElementCount)update();
  return {update,memory,cleanup(){resize?.disconnect();document.removeEventListener('atlas:viewport',update);}};
 }
 
