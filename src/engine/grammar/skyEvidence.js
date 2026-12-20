@@ -18,7 +18,7 @@ export function skyEvidence(best,{tokens,registry,candidateCount,workUnits,limit
   nodes.push(record);sourceNodes.set(node,id);let clauseId=parentClauseId,nextLevel=level;
   if(node.nonfinite)nonfiniteSources.push({node:record,source:node});
   if(node.clauseData&&!node.adjunct){const c=node.clauseData,isMain=c.verbIndex===mainVerb&&!clauses.some(x=>x.id==='clause.main');clauseId=isMain?'clause.main':`clause.${clauses.length}`;
-   const clause={id:clauseId,nodeId:id,parentClauseId,level,role:isMain?'MAIN':node.clauseRole&&node.clauseRole!=='MAIN'?node.clauseRole:inheritedRole,frameId:c.frameId,internalFrameId:c.internalFrame,...(c.mood?{mood:c.mood,implicitSubject:c.implicitSubject}:{}),verbCardId:at(c.verbIndex),subjectNodeId:null,objectNodeId:null,indirectObjectNodeId:null,directObjectNodeId:null};clauses.push(clause);clauseSources.set(clause,c);record.clauseId=clauseId;nextLevel=level+1;
+   const clause={id:clauseId,nodeId:id,parentClauseId,level,role:isMain?'MAIN':node.clauseRole&&node.clauseRole!=='MAIN'?node.clauseRole:inheritedRole,frameId:c.frameId,internalFrameId:c.internalFrame,...(c.mood?{mood:c.mood,implicitSubject:c.implicitSubject}:{}),verbCardId:c.mood==='EXCLAMATIVE'?null:at(c.verbIndex),subjectNodeId:null,objectNodeId:null,indirectObjectNodeId:null,directObjectNodeId:null};clauses.push(clause);clauseSources.set(clause,c);record.clauseId=clauseId;nextLevel=level+1;
   }
   if(node.verbPhrase)vpRows.push({node:record,vp:node.verbPhrase,clauseId});
   if(node.kind==='PARTICIPIAL_CONNECTION'){
@@ -31,7 +31,8 @@ export function skyEvidence(best,{tokens,registry,candidateCount,workUnits,limit
  }
  const rootNodeId=walk(best.tree),main=clauses.find(c=>c.id==='clause.main');
  const argumentNode=(p,role)=>p?(sourceNodes.get(p)??nodes.find(n=>n.grammaticalRole===(role??p.npRole)&&n.headCardId===at(p.head)&&n.cardIds.length===p.end-p.start)?.id??null):null;
- for(const [c,source]of clauseSources){c.subjectNodeId=source.mood==='IMPERATIVE'?null:argumentNode(source.subject);c.objectNodeId=source.frameId==='frame.svo'?argumentNode(source.complement,'OBJECT'):desert&&source.frameId==='frame.svoc'?argumentNode(source.complement?.object):null;c.indirectObjectNodeId=argumentNode(source.complement?.indirectObject);c.directObjectNodeId=argumentNode(source.complement?.directObject);if(desert){c.subjectComplementNodeId=source.frameId.startsWith('frame.svc')?argumentNode(source.complement):null;c.objectComplementNodeId=source.frameId==='frame.svoc'?argumentNode(source.complement?.complement):null;c.finite=source.chunks.some(n=>n.verbPhrase?.finiteIndex!==null&&n.verbPhrase?.finiteIndex!==undefined);}}
+ for(const [c,source]of clauseSources){c.subjectNodeId=source.mood==='IMPERATIVE'?null:argumentNode(source.subject);c.objectNodeId=source.frameId==='frame.svo'?argumentNode(source.complement,'OBJECT'):desert&&source.frameId==='frame.svoc'?argumentNode(source.complement?.object):null;c.indirectObjectNodeId=argumentNode(source.complement?.indirectObject);c.directObjectNodeId=argumentNode(source.complement?.directObject);if(desert){c.subjectComplementNodeId=source.frameId.startsWith('frame.svc')?argumentNode(source.complement):null;c.objectComplementNodeId=source.frameId==='frame.svoc'?argumentNode(source.complement?.complement):null;const finite=n=>n.verbPhrase?.finiteIndex!=null||registry.languagePolish024&&n.kind==='VP_COORDINATION'&&n.children.some(finite);
+   c.finite=source.chunks.some(finite);}}
  if(!main)throw Error('Missing primary clause evidence');
  const rawHits=best.tree.hits??[],uniqueHits=[...new Map(rawHits.map(h=>[h.evidenceKey,h])).values()];
  const validity=cardIds=>issues.some(i=>i.cardIds.some(id=>cardIds.includes(id)))?'RECOVERED':'VALID';

@@ -178,9 +178,25 @@ export function languageVersionFor(value) {
 }
 // Keep historical receipt validation on the vocabulary registry used at submission.
 const causativeRegistry=freeze({...vocabulary019Registry,causativeBarePolicy:true});
+// Extend only the governed patterns of existing senses. LIKE is not a free
+// preposition in the vocabulary; it requires a linking LOOK or FEEL here.
+const governedBindings={
+ 'lex.look.verb.sense.basic':[{frameId:'frame.sv',requiredPreposition:'at'},{frameId:'frame.sv',requiredPreposition:'for'},{frameId:'frame.svc.np',governedLike:true}],
+ 'lex.feel.verb.sense.basic':[{frameId:'frame.svc.np',governedLike:true}],
+ 'lex.think.verb.sense.basic':[{frameId:'frame.svoc.adj'}],
+ 'lex.want.verb.sense.basic':[{frameId:'frame.svoc.adj'}],
+};
+const polishedSenses=causativeRegistry.senses.map(s=>{
+ const additions=governedBindings[s.id];
+ return !additions?s:{...s,frameBindings:[...s.frameBindings,...additions.map(b=>({
+  ...b,runtimeReady:true,requiredCapabilityIds:['cap.present.basic'],requiresPolish024:true}))]};
+});
+const polishedFrames=[...causativeRegistry.frames,{id:'frame.exclamation',tag:'EXCLAMATION.NP',comboImplemented:false}];
+const polishedRegistry=freeze({...causativeRegistry,languagePolish024:true,
+ senses:polishedSenses,senseById:index(polishedSenses),frames:polishedFrames,frameById:index(polishedFrames)});
 export function registryForVersion(value) {
  const version=languageVersionFor(value);
- if(version==='0.19.0'&&value?.contentManifest?.causativeBarePolicy===true)return causativeRegistry;
+ if(version==='0.19.0'&&value?.contentManifest?.causativeBarePolicy===true)return value.contentManifest.languagePolish024===true?polishedRegistry:causativeRegistry;
  return version==='0.19.0'?vocabulary019Registry:version==='0.14.0'?clause014Registry:version==='0.12.1'?polish0121Registry:version==='0.12.0'?learning012Registry:version==='0.11.0'?currentSubmissionRegistry:version==='0.10.2'?recoveryRegistry:['0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1'].includes(version)?campaign010Registry:version==='0.9.0'?campaign09Registry:['0.1.0','0.1.1'].includes(version)?legacyRegistry:version==='0.2.0'?campaign02Registry:version==='0.2.1'?campaign021Registry:version==='0.2.2'?campaign022Registry:version==='0.3.0'?campaign03Registry:version==='0.4.0'?campaign04Registry:['0.5.0','0.5.1'].includes(version)?campaign05Registry:version==='0.6.0'?campaign06Registry:version==='0.6.1'?campaign061Registry:version==='0.7.0'?campaign07Registry:['0.8.0','0.8.1'].includes(version)?campaign08Registry:version===undefined?registry:(()=>{throw new TypeError('Unsupported language version: '+version);})(); }
 
 /** Resolve a definition, instance, or definition ID to its registered Lexeme. */
