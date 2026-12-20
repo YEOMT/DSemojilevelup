@@ -9,7 +9,7 @@ import {resolveNormalResistance} from './normalResistance.js';
 import {libraryTargetEvidence} from './libraryEvidence.js';
 import {resolveDualRelativeSeal} from './dualRelativeSeal.js';
 import {emberScaleEvent} from './emberScaleShield.js';
-import {skyShieldEvent,skyShieldReleaseHits} from './skyShield.js';
+import {skyShieldEvent,skyShieldReleaseHits,usesLegacySkyRules} from './skyShield.js';
 import {resolveFrostCrystalLock} from './frostCrystalLock.js';
 import { SCORE_BALANCE, ECONOMY, scoreBalanceForVersion } from '../data/balance.js';
 import {resolveTimeGolem} from './timeGolem.js';
@@ -39,7 +39,7 @@ export function resolveEncounter(analysis, postRuneScore, enemy, {
   // Replacing a temporal score multiplier does not remove its existing canyon eligibility.
   const timeHits=stage.id==='stage.03'?(analysis.grammarHits??[]).filter(h=>h.tag.startsWith('TIME.')||analysis.grammarVersion==='0.10.0'&&['CORRIDOR.PAST_PERFECT','CORRIDOR.PRESENT_PERFECT_PROGRESSIVE'].includes(h.tag)):[];
   const skyHits=stage.id==='stage.04'?skyShieldReleaseHits(originalAnalysis,submittedCards):[];
-  const linkHits=stage.id==='stage.04'&&originalAnalysis.grammarVersion==='0.4.0'?
+  const linkHits=stage.id==='stage.04'&&usesLegacySkyRules(originalAnalysis)?
     analysis.grammarHits.filter(h=>h.tag==='LINK.CLAUSE'):skyHits;
   const nonfiniteHits=stage.id==='stage.05'?(analysis.grammarHits??[]).filter(h=>['CLAUSE.INFINITIVE','CLAUSE.GERUND'].includes(h.tag)&&h.validity==='VALID'&&h.bonusEligible!==false):[];
   if(stage.id==='stage.10'){const evidence=(analysis.grammarHits??[]).filter(h=>(h.tag.startsWith('CORRIDOR.')&&h.tag!=='CORRIDOR.PRESENT_PERFECT_PROGRESSIVE'||policyVersion==='0.14.0'&&['CLAUSE.PARTICIPIAL.ACTIVE','CLAUSE.PARTICIPIAL.PASSIVE'].includes(h.tag))&&h.validity==='VALID'&&h.bonusEligible!==false);if(evidence.length)emit({phase:'REGION',sourceType:'STAGE',sourceId:stage.id,labelKo:stage.regionLabelKo,operation:'MULTIPLY',operand:stage.regionMultiplier,evidenceRefs:evidence.map(h=>h.id),highlightCardIds:[...new Set(evidence.flatMap(h=>h.cardIds))]});}

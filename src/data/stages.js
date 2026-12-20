@@ -19,6 +19,11 @@ export { STAGE1, STAGE2, STAGE3, STAGE4, STAGE5, STAGE6, STAGE7, STAGE8, STAGE9,
 export const STAGE_BY_ID = Object.freeze({ [STAGE1.id]: STAGE1, [STAGE2.id]: STAGE2, [STAGE3.id]:STAGE3, [STAGE4.id]:STAGE4, [STAGE5.id]:STAGE5, [STAGE6.id]:STAGE6, [STAGE7.id]:STAGE7, [STAGE8.id]:STAGE8, [STAGE9.id]:STAGE9, [STAGE10.id]:STAGE10, [STAGE_FINAL.id]:STAGE_FINAL });
 export const STAGE_VERSION = 'stage.0.2.0';
 export const isCurrentCampaign = run => ['0.2.0','0.2.1','0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run?.version);
+// The first Sky and Desert campaigns included this copy in their stage snapshots.
+const SKY_ORIGINAL=deepFreeze({...STAGE4,
+  bossHintKo:'연결의 보호막: 절을 잇는 접속사 공격으로 해제합니다.\n보호막이 남아 있으면 피해가 50%로 줄어듭니다.',
+  rounds:STAGE4.rounds.map(r=>r.battleNumber===17?{...r,focusKo:'접속사로 절을 잇기'}:r)
+});
 const POLISH_HP={'stage.04':[520,570,620,680,760],'stage.05':[620,670,720,780,960]};
 const POLISH_STAGES=deepFreeze(Object.fromEntries([STAGE4,STAGE5].map(s=>[s.id,{...clone(s),rounds:s.rounds.map((r,i)=>({...clone(r),hp:POLISH_HP[s.id][i]}))}])));
 const LIBRARY_STAGES=deepFreeze(Object.fromEntries(Object.values(STAGE_BY_ID).map(stage=>[stage.id,{...clone(POLISH_STAGES[stage.id]??stage),rounds:(POLISH_STAGES[stage.id]??stage).rounds.map(r=>{const n=Number(stage.id.slice(-2));if(!Number.isFinite(n)||n>8||r.kind!=='REGIONAL_BOSS')return clone(r);const next={...clone(r),hp:LIBRARY_CONFIRMED.existingBossHp[n-1]};if(n===3){next.bossMechanic.policyVersion='0.9.0';next.bossMechanic.phases=next.bossMechanic.phases.map(p=>({...p,hp:280,maxHp:280}));}return next;})}])));
@@ -33,6 +38,7 @@ export function stageForRun(run) {
   if(stage?.id===STAGE7.id&&!hasEmberCampaign(run))throw new RangeError('Stage 7 requires a 0.7 campaign');
   if(stage?.id===STAGE6.id&&!hasSnowCampaign(run))throw new RangeError('Stage 6 requires a 0.6 campaign');
   if (stage?.id===STAGE4.id&&!hasSkyCampaign(run))throw new RangeError('Stage 4 requires a 0.4 campaign');
+  if(stage?.id===STAGE4.id&&['0.4.0','0.5.0'].includes(run.version))return SKY_ORIGINAL;
   if(stage?.id===STAGE5.id&&!hasDesertCampaign(run))throw new RangeError('Stage 5 requires a 0.5 campaign');
   if (!stage || stage.id === STAGE2.id && !isCurrentCampaign(run)||stage.id===STAGE3.id&&!['0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run?.version)) throw new RangeError('Unsupported stage for this campaign version');
   if(run.version==='0.14.0'&&stage.id===STAGE10.id)return hasPlayFeedback(run)?{...STAGE10_CLAUSE,rounds:STAGE10_CLAUSE.rounds.map((r,i)=>i===4?{...r,bossMechanic:initialFateThreads()}:r)}:STAGE10_CLAUSE;
