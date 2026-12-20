@@ -44,12 +44,11 @@ try{
           }));
           data.reads=0;data.retries=0;
           const repository={mode:'LOCAL',persistence:memory?'MEMORY':'INDEXEDDB',
-            listTop:async({rulesetId,limit})=>{
-              data.limit=limit;data.rule=rulesetId;
-              return Array.from({length:completions},(_,i)=>({playerId:String(i),displayName:'검사 '+i,clearId:String(i),rulesetId,
-                bestAttackSnapshot:{sentenceText:'Local '+i,finalPower:500-i,battleNumber:30}}));
-            },getOwnBest:async()=>null};
+            deviceBoard:async()=>({entries:Array.from({length:completions},(_,i)=>({record:{
+              playerId:String(i),displayName:'검사 '+i,clearId:String(i),rulesetId:i%2?CLAUSE_RULESET_ID:PLAY_FEEDBACK_RULESET,
+              bestAttackSnapshot:{sentenceText:'Local '+i,finalPower:500-i,battleNumber:30}}}))})};
           const service={
+            deviceSummary:async()=>({runs:[],best:{displayName:'여행자',clearedBattles:47,bestSentence:'My local record.',bestDamage:700}}),
             getStatus:async()=>({state,persistent:!memory}),
             getOwnBest:async({rulesetId})=>rulesetId===PLAY_FEEDBACK_RULESET?{clearedBattles:47,bestSentence:'My local record.',bestDamage:700}:null,
             listTop:async({shouldContinue})=>{
@@ -68,9 +67,9 @@ try{
       await open({state:'UNCONFIGURED',completions:0});
       await expect(page.locator('.hall-summary')).toContainText('47 / 50');
       await expect(page.locator('.finale-leaderboard')).toContainText('아직 등록된 50전투 클리어 기록이 없습니다.');
-      await page.getByLabel('클리어 기록 규칙').selectOption('0.14.0');
-      assert.equal(await page.evaluate(()=>fixture.rule===fixture.CLAUSE_RULESET_ID),true);
-      await expect(page.locator('.hall-summary')).toContainText('아직 이 기기에');
+      await expect(page.getByLabel('클리어 기록 규칙')).toHaveCount(0);
+      await expect(page.locator('.hall-local-best')).toContainText('My local record.');
+      await expect(page.locator('.hall-summary')).toContainText('47 / 50');
       assert.equal(await reads(),0);
       await close();
       await open({state:'UNCONFIGURED',memory:true});
@@ -117,7 +116,7 @@ try{
           const scroll=await list.evaluate(n=>n.scrollTop);
           await tab('내 기기 기록').click();
           await expect(page.locator('.finale-ranking-entry')).toHaveCount(20);
-          assert.equal(await page.evaluate(()=>fixture.limit),20);
+          await expect(page.locator('.finale-ranking-entry')).toHaveCount(20);
           await page.locator('.finale-ranking-entry summary').last().click();
           await expect(page.locator('.finale-ranking-entry[open]')).toContainText('달성 전투 30');
           const device=page.locator('.hall-device-list');
@@ -249,14 +248,14 @@ try{
         await expect(page.locator('.record-grid')).toContainText('10지역');
         await expect(page.locator('.record-grid')).not.toContainText('50전');
         await expect(page.locator('.record-preview')).toHaveCount(0);
-        await page.locator('.record-history summary').click();
-        await btn('0.14 쉼표·분사구문 규칙').click();
-        await expect(page.locator('.record-best')).toHaveText('최고 문장 원문이 남아 있지 않습니다.');
-        await btn('내 기록으로').click();
-        await page.locator('.record-history summary').click();
-        await btn('0.12 이전 규칙').click();
-        await expect(page.locator('.record-best')).toHaveText('최고 문장 원문이 남아 있지 않습니다.');
+        await expect(page.locator('.record-history')).toHaveCount(0);
+        await expect(page.locator('.record-best')).toHaveText('아직 최고 공격 기록이 없습니다.');
         await close();
+        for(const version of ['0.14.0','0.12.1']){
+          await page.evaluate(v=>{fixture.openRecords(fixture.build(1,true),{version:v});},version);
+          await expect(page.locator('.record-best')).toHaveText('최고 문장 원문이 남아 있지 않습니다.');
+          await close();
+        }
         await page.evaluate(()=>{fixture.openRecentAttack({
           version:'0.14.0',playFeedbackPolicy:fixture.PLAY_FEEDBACK_POLICY,stats:{history:[]}
         },fixture.build(12));});

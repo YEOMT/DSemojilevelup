@@ -1,0 +1,158 @@
+[
+  {
+    "width": 1440,
+    "height": 800,
+    "fonts": {
+      ".expedition-title h2": [
+        [
+          "Hahmlet-Regular"
+        ],
+        "700",
+        true
+      ],
+      ".hero h1": [
+        [
+          "CinzelRoman"
+        ],
+        "650",
+        true
+      ],
+      "#start-run": [
+        [
+          "Hahmlet-Regular"
+        ],
+        "700",
+        true
+      ],
+      ".hall-dialog h2": [
+        [
+          "Hahmlet-Regular",
+          "Georgia-Bold"
+        ],
+        "700",
+        true
+      ],
+      ".intro-page h1": [
+        [
+          "Hahmlet-Regular",
+          "CinzelRoman"
+        ],
+        "700",
+        true
+      ],
+      ".preparation-identity h1": [
+        [
+          "Hahmlet-Regular"
+        ],
+        "700",
+        true
+      ],
+      ".stage-path h1": [
+        [
+          "Hahmlet-Regular"
+        ],
+        "700",
+        true
+      ],
+      ".stage-path .active": [
+        [
+          "CinzelRoman"
+        ],
+        "650",
+        true
+      ],
+      ".card-word": [
+        [
+          "Georgia-Bold"
+        ],
+        "700",
+        true
+      ],
+      ".mixed-rewards [data-rune-id] > button": [
+        [
+          "Pretendard-SemiBold"
+        ],
+        "600",
+        true
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "fonts": {
+      ".expedition-title h2": [
+        [
+          "Hahmlet-Regular"
+        ],
+        "700",
+        true
+      ],
+      ".hero h1": [
+        [
+          "CinzelRoman"
+        ],
+        "650",
+        true
+      ],
+      "#start-run": [
+        [
+          "Hahmlet-Regular"
+        ],
+        "700",
+        true
+      ],
+      ".hall-dialog h2": [
+        [
+          "Hahmlet-Regular",
+          "Georgia-Bold"
+        ],
+        "700",
+        true
+      ],
+      ".intro-page h1": [
+        [
+          "Hahmlet-Regular",
+          "CinzelRoman"
+        ],
+        "700",
+        true
+      ],
+      ".preparation-identity h1": [
+        [
+          "Hahmlet-Regular"
+        ],
+        "700",
+        true
+      ],
+      ".stage-path h1": [
+        [
+          "Hahmlet-Regular"
+        ],
+        "700",
+        true
+      ],
+      ".stage-path .active": [
+        [
+          "CinzelRoman"
+        ],
+        "650",
+        true
+      ],
+      ".card-word": [
+        [
+          "Georgia-Bold"
+        ],
+        "700",
+        true
+      ],
+      ".mixed-rewards [data-rune-id] > button": [
+        [
+          "Pretendard-SemiBold"
+        ],
+        "600",
+        true
+      ]
+    }
+  }
+]

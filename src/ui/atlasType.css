@@ -5,7 +5,7 @@
 @font-face{font-family:Pretendard;src:url('./fonts/Pretendard-SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
 :root {
   --reading:Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
-  --headline:Hahmlet,var(--reading);
+  --headline:HahmletStatic,Hahmlet,var(--reading);
   --inscription:Cinzel,Georgia,serif;
   font-family:var(--reading);
   font-weight:500;
@@ -77,3 +77,89 @@ html[data-portable] body[data-stage-theme] dialog.app-dialog .dialog-header butt
   border-color:transparent;
   box-shadow:none;
 }
+
+/* Fixed 700 is deliberate. Even if the variable weight probe fails, the
+   Korean title keeps its serifs. Same Hahmlet OFL as the variable face. */
+@font-face {
+  font-family:HahmletStatic;
+  src:url('./fonts/Hahmlet-700.woff2') format('woff2');
+  font-weight:700;
+  font-display:swap;
+}
+body[data-stage-theme] #app .preparation-topbar .brand-small {
+  font-family:Cinzel,var(--headline);
+  letter-spacing:.035em;
+  color:var(--scene-title);
+}
+body[data-stage-theme] #app .preparation-identity h1 {
+  font-family:var(--headline);
+  color:var(--scene-title);
+  line-height:1.28;
+}
+body[data-stage-theme] #app .intro-page.responsive-intro:not(.battle-preparation) {
+  isolation:isolate;
+  & > :is(h1,p) {
+    align-self:center;
+    width:fit-content;
+    max-width:100%;
+    padding:0;
+    background:none;
+    word-break:keep-all;
+    text-wrap:balance;
+    color:var(--scene-text);
+    text-shadow:0 1px 3px var(--scene-shadow),0 2px 7px var(--scene-scrim);
+  }
+  & > h1 {
+    position:relative;
+    font:700 clamp(30px,4vw,52px)/1.32 var(--headline);
+    letter-spacing:.015em;
+    margin:clamp(10px,3.5vh,40px) 0 0;
+    color:color-mix(in srgb,var(--scene-title) 40%,white);
+  }
+  & > h1::before {
+    content:attr(data-chapter);
+    display:block;
+    font:650 clamp(12px,1.1vw,16px)/1.4 var(--inscription);
+    letter-spacing:.24em;
+    padding-left:.24em;
+    margin-bottom:.42em;
+    color:var(--scene-title);
+  }
+  & > h1::after {
+    content:"";
+    position:absolute;
+    pointer-events:none;
+    z-index:-1;
+    left:50%;top:76%;
+    transform:translate(-50%,-50%);
+    width:min(96vw,15em);
+    height:6.4em;
+    background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--scene-shadow) 38%,transparent),color-mix(in srgb,var(--scene-shadow) 17%,transparent) 52%,transparent);
+  }
+  & > p {font:600 clamp(15px,1.22vw,18px)/1.55 var(--reading);margin:9px 0 0}
+}
+@media (max-height:500px) {
+  body[data-stage-theme] #app .intro-page.responsive-intro:not(.battle-preparation) {
+    & > h1 {font-size:26px;margin-top:0}
+    & > h1::before {margin-bottom:2px;font-size:11px}
+    & > p {margin-top:4px;font-size:14px}
+  }
+}
+body :is(.dialog-header h2,.settings-group h3,.shop-page h1,.intro-page h1,.reward-choice h3,.result-page h1,.hall-local-best h3,.finale-leaderboard h3) {
+  font-family:var(--headline);font-weight:700;line-height:1.32;letter-spacing:-.022em;
+}
+html body .app-dialog .dialog-header h2 {font-size:clamp(20px,2vw,26px);overflow-wrap:anywhere}
+html body .app-dialog :is(.dialog-footer,.settings-row,.dictionary-toolbar,.record-grid) {font-variant-numeric:tabular-nums}
+html body .app-dialog .dictionary-word .word-heading {font-family:Georgia,serif}
+html body .intro-page .flow-actions button.primary,
+html body .intro-page .intro-footer button.primary {font:700 clamp(16px,1.35vw,20px)/1.25 var(--headline)}
+body .device-version {
+  display:inline-block;
+  margin-inline-start:.55em;
+  font:500 12px/1.4 var(--reading);
+  color:inherit;
+  opacity:.85;
+  white-space:nowrap;
+}
+body .device-history summary {cursor:pointer;padding-block:10px}
+body .device-history p {margin:.55em 0;line-height:1.5;font-size:14px}

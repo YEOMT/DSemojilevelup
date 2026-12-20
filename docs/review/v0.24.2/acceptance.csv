@@ -1,0 +1,57 @@
+ID,영역,재현 단계,통과 조건,결과,기기·브라우저,증거 경로,메모
+UI-01,오프닝,바탕부터 하단까지 검사,상단·하단 바가 좌우 끝에 닿고 짧은 화면은 내용 뒤에 서명이 보인다,PASS,Chromium / Node,docs/review/v0.24.2/opening-390.jpg,scenes0242 · 14개 화면과 짧은 로비 스크롤 및 상하단 실측
+UI-02,오프닝,기존 프로필→새 이름→시드 입력,"키보드가 떠도 시작과 닫기 접근 가능, 조작 겹침 없음",PASS,Chromium / Node,docs/review/v0.24.2/opening-390.jpg,actions0242 + palette0242 · 기존 이름 고정·새 이름·시드·390×550 축소 모사. 네이티브 키보드 NOT RUN
+UI-03,오프닝,앱 설치 상태·전체화면·랭킹 동의 변경,앱 설치 실버튼이 유지되고 시안 전용 비교 버튼과 임시 데이터가 없다,PASS,Chromium / Node,docs/review/v0.24.2/opening-1440.jpg,actions0242 + install-guidance0183 + viewport024 · 동의 전환·전체화면·설치 이벤트 모사. 실제 홈 설치 NOT RUN
+UI-04,오프닝,카피와 로고 확인,"영문장 덱빌딩 로그라이트, Every world begins with a word., Developed by YeomT 정확",PASS,Chromium / Node,docs/review/v0.24.2/opening-1440.jpg,palette0242 · 영문 슬로건과 한글 장르·서명 일치
+UI-05,오프닝,로고·새로운 원정·시작 버튼·설명·영어 카드의 실제 폰트 추적,Cinzel·Hahmlet 고정 700·Pretendard·기존 영어 전용체가 역할에 맞는다,PASS,Chromium / Node,docs/review/v0.24.2/glyphs.json,scenes0242 · 1440과 390에서 CDP 실제 글리프·굵기·박스 확인
+UI-06,공통,한글 웹폰트 차단→지연 후 복구,보이지 않는 글자나 막힌 입력 없이 대체·복구한다,PASS,Chromium / Node,tests/palette0242-browser.mjs,palette0242 · 고정 파일 실패·동시 실패·지연 복구·시드 입력
+UI-07,공통,모든 색상으로 기본·보조 버튼 열기,상단 광택·밑면·테두리·그림자·글자 모두 현재 테마를 따른다,PASS,Chromium / Node,docs/review/v0.24.2/contrast.csv,palette0242 · 15개 테마의 면·밑면·초점·글자·팝업 확인
+UI-08,공통,마우스 올림→누름→이탈과 터치 후 재진입,기본 금색 복귀와 밝은 바탕 위 밝은 글자 없음,PASS,Chromium / WebKit,docs/review/v0.24.2/journey-390.jpg,palette0242 + view0241 · 마우스 상태 지정과 실제 터치 후 복귀
+UI-09,공통,포커스·선택·비활성·처리 중 비교,"색 외 표시 유지, 초점 고리와 비활성 이유가 명확하다",PASS,Chromium / Node,docs/review/v0.24.2/contrast.csv,palette0242 + contrast024 + actions0242 · 키보드 표시·선택 중 공격 잠금·최고 레벨
+UI-10,공통,팝업→확인창→뒤로가기→로비,"한 번에 한 단계 복귀, 기존 스크롤·초점·지역 복원",PASS,Chromium / Node,tests/ending-stale-save-browser.mjs,ending-stale-save + palette0242 · 전당 뒤로가기와 룬 교체 Esc 1단계 복귀
+UI-11,공통,모바일 배경·제목·카드·버튼 더블 탭·길게 누름,게임 UI 텍스트 선택·이미지 끌기·복사 메뉴·중복 명령 없음,PASS,Chromium / Node,tests/input-surfaces024-browser.mjs,input-surfaces024 + card-drop024 · 터치 및 마우스 총 42개 확인
+UI-12,공통,이름·시드·검색 입력 및 스크롤·키보드 탐색,선택·붙여넣기·한글 조합·확대와 접근성 유지,PARTIAL,Chromium / Node,tests/input-surfaces024-browser.mjs,input-surfaces024 + palette0242 · 선택·붙여넣기·검색·스크롤. 실제 OS 한글 조합과 확대 NOT RUN
+UI-13,지역,초원·항구 입장 및 최장 지명,"긴 띠 두 개 없음, 지명과 부제가 배경에서 명료함",PASS,Chromium / Node,docs/review/v0.24.2/opening-1440.jpg,scenes0242 + region-flow02321 · 초원·항구 및 후반 진입. 각 지역 화면 실물 연결 확인
+UI-14,지역,항구 수문장 전투 준비,"청색 이름·문법·짙은 밑면, 몬스터와 예문 잘림 없음",PASS,Chromium / Node,docs/review/v0.24.2/opening-390.jpg,scenes0242 · 수문장과 문법 안내 및 진행 조작 확인
+UI-15,지역,최종 입장→Surface→Deep→Universal,미리보기와 실제 입장 번호·페이즈 팔레트 일치,PASS,Chromium / Node,docs/review/v0.24.2/last-390.jpg,scenes0242 + final-runtime0222 + monster-roster · 최종 입장과 48~50 전용 배경·테마·늦은 로딩
+UI-16,전투,PC 일반·보스·전체화면·극단 종횡비,"몬스터 실루엣 확보, 양 패널과 중앙 겹침 없음",PASS,Chromium / Node,docs/review/v0.24.2/sky-wide.jpg,layout024 + viewport024 + bossStage0242 · 보스는 날개 등의 HUD 뒤 겹침 허용. 몸체·표식·무대 경계 별도 검사
+UI-17,전투,손패 3·6장 및 확장 한도·긴 단어,"PC 1대1.35 기준 비율 유지, 세로 중앙 정렬, 페이지·체크 읽힘",PASS,Chromium / Node,tests/layout024-browser.mjs,layout024 + viewport024 · PC 148.2×200.1과 121×163.3. 손패 장수 및 영문 범위
+UI-18,전투,조합 1·6·12·13·24장,줄바꿈·형태 선택·쉼표·모두 회수 정상,PASS,Chromium / Node,tests/card-drop024-browser.mjs,layout024 + card-drop024 · 1~24 조합과 회수·형태·쉼표
+UI-19,전투,손패 드래그→맨 앞·사이·맨 뒤,"끝 여백 포함, 미리보기·벌어짐과 실제 결과가 일치",PASS,Chromium / Node,tests/card-drop024-browser.mjs,card-drop024 · 터치 삽입과 페이지·행 끝
+UI-20,전투,조합대 재정렬·줄 경계·취소·회전,"원본 제외 인덱스 적용, 취소 시 순서·형태·선택 유지",PASS,Chromium / Node,tests/card-drop024-browser.mjs,card-drop024 + viewport024 · 재정렬·취소·회전·맞교환
+UI-21,전투,버리기 진입→재클릭 취소→다시 확정,"취소는 미소비, 확정은 한 번만 실행",PASS,Chromium / Node,tests/card-drop024-browser.mjs,card-drop024 + layout024 · 재선택과 해제 및 버리기
+UI-22,전투,모바일 가로·세로와 태블릿 회전,"행동과 손패 오동작 없음, 제목·개수·룬·자원 보존",PASS,Chromium / Node,docs/review/v0.24.2/sky-tablet.jpg,viewport024 + bossStage0242 · 세로·가로·태블릿 경계 및 가시영역·상태 유지
+UI-23,연출,1·1.5·2배속에 같은 공격,"위력·실제 피해 동일, 1배속의 문법 단계와 누적이 읽힘",PASS,Chromium / Node,docs/review/v0.24.2/attack-390.jpg,capture-flow024 + score-crescendo023 · 지정 공격에서 4453 위력·1000 피해. 세 배속 비교
+UI-24,연출,약타·강타·보호막·처치 및 최종 페이즈,"고조·응축·피격·소멸 순서, 실제 피해와 반응 일치",PASS,Chromium / Node,docs/review/v0.24.2/attack-1366.jpg,boss-direction021 + bossImpact0242 + attack-flow024 · 일반·약타·보호·공략 해제와 처치 연출. 실제 제출과 연출 시계 지정 구분
+UI-25,연출,음소거·효과 끄기·스킵·백그라운드 복귀,중복 정산·음향 잔류·입력 잠금 없음,PARTIAL,Chromium / Node,tests/score-crescendo023-browser.mjs,score-crescendo023 + npm test · 효과 축소·공격 중단·정산·음소거 모사. 기기 백그라운드와 청취 NOT RUN
+UI-26,상점,"1→2, 3→4, 5→6, 7→8, 9→10, 10→최종","상점은 출발지 색, 다음 입장에서 한 번만 전환",PASS,Chromium / Node,docs/review/v0.24.2/journey-1440.jpg,region-flow02321 + shop-polish0201 · 6개 상점 경계 및 상점 없는 경계
+UI-27,상점,골렘 승리→보상 정산→상점→하늘섬,"상점 입장 준비 없음, 연결어는 하늘섬에서만 선택",PASS,Chromium / Node,docs/review/v0.24.2/journey-390.jpg,region-flow02321 · 골렘 뒤 협곡 상점→하늘섬 선택
+UI-28,상점,동굴 뒤 상점→수로도시,관계사 선택·받지 않기가 상점 뒤에 나타남,PASS,Chromium / Node,tests/region-flow02321-browser.mjs,region-flow02321 · 동굴 뒤 상점→수로 입장 및 선택
+UI-29,상점,정상 구매·골드 부족·품절·연마·제거·룬 교체,"가격과 효과, 대상·취소·보유 골드가 정확하고 중복 소비 없음",PASS,Chromium / Node,tests/student-shop022-browser.mjs,student-shop022 + actions0242 + npm test · 대상과 취소·두 번 누름·골드·룬 교체
+UI-30,상점,상점 전후·입장 전후 저장 재개,기존 원정 정책과 원래 상품·재화·지급 횟수 보존,PASS,Chromium / Node,tests/region-flow02321-browser.mjs,region-flow02321 + journey024 + npm test · 정책별 진행과 상품 복원. 실제 저장 슬롯 왕복은 대표 경계
+UI-31,보상,하늘섬 remember·a·호박 룬 Lv.1,룬 획득 기본·눌림·복귀 상태 글자 대비 4.5 이상,PASS,Chromium / Node,docs/review/v0.24.2/journey-390.jpg,view0241 + palette0242 · 하늘섬 룬 획득과 눌림·취소·복귀
+UI-32,보상,중복·최고 레벨·슬롯 부족·교체 취소,"강화와 불가 사유가 명확, 원래 선택지와 상태 유지",PASS,Chromium / Node,tests/actions0242-browser.mjs,actions0242 + scenes0242 + npm test · 최고 레벨 거절과 가득 찬 슬롯의 교체 취소·기존 강화 정책
+UI-33,보상,추가·연마·제거·건너뛰기·저장·사전,의도한 보상만 적용되고 하단 조작이 잘리지 않음,PASS,Chromium / Node,tests/actions0242-browser.mjs,actions0242 + journey024 + npm test · 대상 취소와 건너뛰기·실제 보상 진행·서비스 정산
+UI-34,룬,모바일 아이콘·번호·레벨 탭,첫 탭에 정보가 열리고 순서는 바뀌지 않음,PASS,Chromium / WebKit,docs/review/v0.24.2/journey-390.jpg,view0241 + runes0241 · 모바일 슬롯 정보 열기와 첫 조작
+UI-35,룬,"0·1·3·4개 장착, 봉인·만렙·순서 이동",선택한 사본의 순서·봉인·수치·설명 일치,PASS,Chromium / Node,tests/runes0241-browser.mjs,runes0241 + actions0242 + npm test · 봉인·순서·만렙 및 장착 개수 경계
+UI-36,룬,PC 드래그·키보드·저장 재개,"정보 열기와 순서 변경 분리, 재개 후 발동 순서 동일",PASS,Chromium / Node,tests/runes0241-browser.mjs,runes0241 · 드래그·키보드·재개 및 발동 순서
+UI-37,사전,항구 전투와 대서고 전투에서 같은 사전 열기,지역색만 달라지고 검색·형태·영문 예문 가독성 유지,PASS,Chromium / Node,docs/review/v0.24.2/tools-1440.jpg,scenes0242 · 같은 사전에 서로 다른 호출 지역 반영
+UI-38,사전,검색 0건·긴 뜻·키보드·상세 복귀,오입력·잘림 없이 닫기와 스크롤 복원,PASS,Chromium / Node,docs/review/v0.24.2/tools-390.jpg,scenes0242 + input-surfaces024 · 검색 0건·한글 뜻 검색·포커스·닫기
+UI-39,사전,내 덱·뽑을 카드·버린 카드·도감,"품사·원화·등급 유지, 전투 상태 불변",PASS,Chromium / Node,tests/records-hall0201-browser.mjs,records-hall0201 + input-surfaces024 + journey024 · 도감·카드 조회와 선택 보존. 카드 데이터 무변경
+UI-40,설정,소리·연출 배속·전체화면·도움말·재진입,"토글 값·슬라이더·실제 동작 일치, 지역색 상속",PASS,Chromium / Node,docs/review/v0.24.2/tools-390.jpg,scenes0242 + viewport024 + install-guidance0183 + npm test · 설정 1.5배와 전체화면·설치 안내·소리 상태
+UI-41,저장,빈 슬롯·기존 슬롯·덮어쓰기 취소·저장 실패,"기존 저장 유지, 성공과 실패 구분",PASS,Chromium / Node,tests/actions0242-browser.mjs,actions0242 + ending-stale-save · 빈 슬롯·취소·실패·지연 콜백
+UI-42,튜토리얼,탭·드래그·형태→runs·쉼표·첫 공격,강조 대상이 실제 입력 가능하고 문구가 손가락·상단에 가리지 않음,PASS,Chromium / Node,tests/immersive-tutorial017-browser.mjs,immersive-tutorial017 + journey024 + card-drop024 · 튜토리얼 가로 54·세로 36. 쉼표는 해금된 별도 전투에서 조작
+UI-43,문법,Be happy!와 have to 및 공유 목적어 원 제보,"유효성·과제 충족·배율·피해를 구별, 이상하면 원인 기록",PASS,Chromium / Node,tests/grammar024-browser.mjs,grammar024 + npm test · 공유 목적어와 have to 공격. 명령문 및 has to는 엔진 검사
+UI-44,문법,하늘섬 32문장과 전 보스 대조,"관계절·생략형 인정, 지시사·단순 병렬 오인 없음",PASS,Node,tests/fixtures/sky0241.tsv,sky0241 + boss0241 · 32문장과 보스 사례 비교
+UI-45,문법,보호막 유지→해제 공격→다음 단문→복원,약점이 해당 타격부터 반영되며 안내·영수증·실제 피해 일치,PASS,Chromium / Node,tests/sky0241.test.js,sky0241 + boss-direction021 · 보호막 전후와 복원·공략 영수증 확인
+UI-46,명예의 전당,"공용·기기 탭, 빈 목록·통신 실패·재시도","상태와 개인 순위 구분, 버전 분리 UI 없음",PASS,Chromium / Node,docs/review/v0.24.2/history-390.jpg,records-hall0201 + scenes0242 · 격리된 전송 대역과 기기 전환. 운영 요청 없음
+UI-47,기기 기록,"여러 버전의 완주·저득점·패배, 같은 닉네임 두 프로필","이력 누락과 타인 이력 혼입 없음, 완주 최고는 프로필당 한 건",PASS,Chromium / Node / IndexedDB,docs/review/v0.24.2/history-1440.jpg,device0242 + deviceHistory · 1800·1400·17전 패배와 동명이인 분리
+UI-48,기기 기록,20위 경계·21위·동률·기기 최고 요약,"전체에서 집계 후 자르기, 동점 순서와 20위 밖 본인 표시 유지",PASS,Node,tests/deviceHistory.test.js,deviceHistory · 통합 후 상위 20과 순위 밖 본인·동점
+UI-49,기기 기록,예전 기록·새 기록·이전 버전 세이브 종료,"알 수 없는 버전 생략, 실제 종료 버전 작은 글자로 표시",PASS,Chromium / Node / IndexedDB,docs/review/v0.24.2/history-390.jpg,device0242 + deviceHistory · 버전 불명 과거 기록과 신규 원정 종료 버전 분리
+UI-50,기기 기록,두 탭·재시도·결과 재개·업데이트,"한 원정 한 건, 원래 버전·날짜·대표 문장 보존",PASS,Chromium / Node,tests/device0242-browser.mjs,device0242 · 2000 완주 동시 처리와 재개 후 총 4건·원래 날짜 유지
+UI-51,기기 기록,참여 해제·오프라인·공용 순위권 밖,정상 종료 기록은 기기에 남고 허가 없는 전송 없음,PASS,Chromium / Node,tests/firestore-hall-lifecycle.test.js,device0242 + firestore-hall-lifecycle · 비참여·대기·순위권 밖 로컬 보존·공용 가짜 전송
+UI-52,기기 기록,할당량 부족·손상된 한 건·재실행,"거짓 저장 성공 없음, 정상 이력 조회와 복구 경로 확인",PASS,Chromium / Node / IndexedDB,tests/device0242-browser.mjs,device0242 + deviceHistory · IndexedDB 중단과 할당량 실패·정상 원장 복구·손상 행 격리
+UI-53,기기 기록,연습·QA·샌드박스·튜토리얼·재생,기기 및 공용 정식 순위에 신규 기록 없음,PASS,Chromium / Node / IndexedDB,tests/deviceHistory.test.js,deviceHistory + device0242 · 제외 모드와 실제 QA 표시 원정 거절
+UI-54,기기 기록,공용 제출 데이터와 오래된 이력 대량 조회,"기기 전용 필드 유출 없음, 이력 더보기·반응 속도 정상",PASS,Chromium / Node,tests/device0242-browser.mjs,device0242 + firestore-hall-lifecycle · 504건과 손상 행·더보기 10→20. 공용 필드 불변
+UI-55,결과,일반 패배·최종 완주·엔딩·로비 복귀,"전용 배경 유지, 기록 상태 정확, 테마와 입력 잠금 해제",PASS,Chromium / Node,tests/ending-stale-save-browser.mjs,ending-stale-save + journey024 + input-surfaces024 · 지정 완주·엔딩 다시보기·로비 복귀와 일반 패배 재도전
+UI-56,출시,패키지·앱·빌드·설치 캐시의 버전 비교,0.24.2로 일치하며 이전 원정·규칙 버전 유지,PARTIAL,Chromium / Node,docs/V0242_REPORT.md,build + production · 패키지·번들·재연결 확인. 설치 캐시 실기기 NOT RUN

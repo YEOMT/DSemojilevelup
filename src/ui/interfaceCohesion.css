@@ -5,7 +5,7 @@
 .app-dialog[data-size]>.dialog-body{min-height:0;max-height:none;overflow:auto;padding:20px 24px}
 .app-dialog[data-size=settings]{--dialog-width:560px}
 .app-dialog[data-size=dictionary]{--dialog-width:1080px}
-.app-dialog[data-size=dictionary] .dictionary-toolbar{display:flex;gap:14px;align-items:center;position:sticky;top:-20px;background:#18362b;padding:0 0 12px;z-index:1}
+.app-dialog[data-size=dictionary] .dictionary-toolbar{display:flex;gap:14px;align-items:center;position:sticky;top:-20px;background:var(--stage-panel);padding:0 0 12px;z-index:1}
 .dictionary-toolbar input{min-width:0;flex:1;font-size:16px;min-height:44px}
 .dictionary-count{flex:none;font-size:13px;color:var(--muted)}
 .app-dialog[data-size=dictionary] .dictionary-grid{margin-top:0;gap:14px;align-items:start}
@@ -33,7 +33,17 @@
 .target-conditions details,.target-boss-preview{font-size:15px;line-height:1.65}
 .target-conditions p,.target-boss p{margin:6px 0}
 .settings-groups{display:grid;gap:18px}
-.settings-group{display:grid;gap:8px;min-width:0}
+.settings-group{display:grid;gap:8px;min-width:0;padding:12px clamp(10px,2vw,18px)}
+.app-dialog[data-size=dictionary] .dictionary-word .word-heading{grid-column:1;grid-row:1;align-self:center}
+.app-dialog[data-size=dictionary] .dictionary-word .dictionary-gloss{grid-column:2;grid-row:1}
+.app-dialog[data-size=dictionary] .dictionary-heading small,.dictionary-word .dictionary-pos{opacity:1}
+.app-dialog[data-size=dictionary] .dictionary-usage{padding:0 10px;border-radius:6px}
+.app-dialog[data-size=dictionary] .dictionary-form{border-radius:4px;padding:2px 6px;max-width:100%;flex-wrap:wrap}
+@media(max-width:480px){
+  .app-dialog[data-size=dictionary] .dictionary-word .dictionary-word-heading {grid-template-columns:auto 1fr;gap:2px 10px}
+  .app-dialog[data-size=dictionary] .dictionary-word .dictionary-gloss{font-size:17px}
+  .app-dialog[data-size=dictionary] .dictionary-word .word-heading{font-size:20px}
+}
 .settings-group h3{font-size:16px;color:var(--gold);margin-bottom:2px}
 .settings-row{display:grid;grid-template-columns:100px minmax(0,1fr) 48px;align-items:center;gap:10px;min-height:44px;font-size:14px}
 .settings-row input[type=range]{min-width:0;width:100%;padding:0}

@@ -21,7 +21,7 @@ body .intro-page.battle-preparation.panorama-preparation{
 .panorama-preparation .preparation-scene{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom;visibility:hidden;pointer-events:none}
 .panorama-preparation .preparation-scene[data-ready=true]{visibility:visible}
 .panorama-preparation .preparation-monster{position:absolute;inset:0;pointer-events:none}
-.panorama-preparation .monster-preview-image{position:absolute;max-width:none;object-fit:fill;visibility:hidden;filter:drop-shadow(0 7px 9px #0005)}
+.panorama-preparation .monster-preview-image{position:absolute;max-width:none;object-fit:fill;visibility:hidden;filter:drop-shadow(0 7px 9px var(--scene-scrim))}
 .panorama-preparation .monster-preview-image[data-ready=true]{visibility:visible}
 .panorama-preparation .preparation-monster-fallback{position:absolute;left:50%;bottom:10px;translate:-50% 0;font-size:clamp(80px,15vh,180px);line-height:1}
 .panorama-preparation .preparation-monster[data-boss=true] .preparation-monster-fallback{font-size:clamp(100px,23vh,260px)}
@@ -29,11 +29,11 @@ body .intro-page.battle-preparation.panorama-preparation{
 .panorama-preparation .preparation-identity{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .panorama-preparation .preparation-identity h1{font-size:26px;margin:0;line-height:1.15}
 .panorama-preparation .preparation-identity small{font-size:12px}
-.panorama-preparation .preparation-guide{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;padding:12px 18px;background:#102323bd;border-color:#aaa16a55}
+.panorama-preparation .preparation-guide{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;padding:12px 18px;background:var(--stage-panel);border-color:var(--battle-edge)}
 .panorama-preparation .preparation-guide strong{grid-column:1/-1;font-size:17px;line-height:1.3}
 .panorama-preparation .preparation-guide p{margin:0;font-size:14px;line-height:1.4}
 .panorama-preparation .preparation-guide .preparation-effect,.panorama-preparation .preparation-guide .preparation-boss,.panorama-preparation .preparation-guide .preparation-notice{grid-column:1/-1}
-.panorama-preparation .preparation-boss summary{cursor:pointer;color:#efd6a1;font-size:13px;line-height:1.4;padding:3px 0}
+.panorama-preparation .preparation-boss summary{cursor:pointer;color:var(--scene-title);font-size:13px;line-height:1.4;padding:3px 0}
 .panorama-preparation .preparation-boss .boss-rule{font-size:13px;line-height:1.45;margin:5px 0}
 .panorama-preparation .preparation-resources{font-size:13px;line-height:1.4;margin:8px 0 0;text-align:center}
 .panorama-preparation .preparation-actions.reward-footer{margin:0 0 auto;padding:6px max(12px,var(--inset-right)) 0 max(12px,var(--inset-left));min-height:0;gap:10px;align-items:center;flex:none}

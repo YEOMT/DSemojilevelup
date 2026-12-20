@@ -1,8 +1,7 @@
 import {el,button,modal} from './dom.js';
 import {recordTabs,trackRecordBack} from './recordTabs.js';
-import {renderClearLeaderboard} from './finale.js';
+import {renderClearLeaderboard,versionNote} from './finale.js';
 import {PLAY_FEEDBACK_RULESET} from '../data/playFeedbackPolicy.js';
-import {CLAUSE_RULESET_ID} from '../services/clearLeaderboard.js';
 import {sceneBackdrop} from '../services/sceneAssets.js';
 import './hallOfFame.css';
 
@@ -105,20 +104,34 @@ export function openHallOfFame(service,{profile,rulesetId=PLAY_FEEDBACK_RULESET,
     const footer=el('div',{class:'hall-summary'});
     panel.append(el('div',{class:'hall-device-list',tabIndex:0},local,board),footer);
     let generation=0;
-    async function showOwn(id){
+    async function showOwn(){
       const request=++generation;
       local.replaceChildren();footer.textContent='기록을 읽는 중입니다.';
       try{
-        const own=await best(id);
+        const {runs,best:own,clears}=await service.deviceSummary(profile?.playerId);
         if(!current()||request!==generation)return;
         footer.textContent=own?(profile.displayName||'여행자')+'의 최고 기록 · '+stats(own):'아직 이 기기에 남긴 원정 기록이 없습니다.';
-        if(own)local.append(el('h3',{text:(profile.displayName||'여행자')+'의 최고 기록'}),el('p',{class:'hall-sentence',text:own.bestSentence||'아직 확정된 공격 문장이 없습니다.'}));
+        if(own)local.append(el('h3',{text:'개인 최고'},versionNote(own.appVersion)),el('strong',{text:own.displayName+' · '+stats(own)}),el('p',{class:'hall-sentence',text:own.bestSentence||'아직 확정된 공격 문장이 없습니다.'}));
+        if(runs.length){
+          const history=el('details',{class:'device-history'},el('summary',{text:'내 원정 기록 · '+runs.length+'회'}));
+          let offset=0;
+          const more=button('더 보기',appendPage,'secondary');
+          function appendPage(){
+            more.remove();
+            for(const run of runs.slice(offset,offset+10)){
+              const date=run.endedAt?new Date(run.endedAt).toLocaleDateString('ko-KR')+' · ':'';
+              history.append(el('p',{text:date+run.displayName+' · '+stats(run)},versionNote(run.appVersion)));
+            }
+            offset+=10;
+            if(offset<runs.length)history.append(more);
+          }
+          appendPage();local.append(history);
+        }
+        if(repository)await renderClearLeaderboard(board,repository,{profile,embedded:true,memory,clears});
       }catch{if(current()&&request===generation)footer.textContent='기기 개인 기록을 읽지 못했습니다.';}
     }
-    if(repository){
-      const version=rulesetId===PLAY_FEEDBACK_RULESET?'0.15.0':rulesetId===CLAUSE_RULESET_ID?'0.14.0':'0.12.1';
-      void renderClearLeaderboard(board,repository,{profile,embedded:true,version,onRulesChange:showOwn});
-    }else void showOwn(rulesetId);
+    void showOwn();
+
   }
 
   function showStatus(){

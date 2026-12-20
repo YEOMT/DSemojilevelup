@@ -1,0 +1,167 @@
+theme,mode,selector,disabled,min text contrast,min edge contrast
+stage.01,battle,.stage-path,false,7.240,
+stage.01,battle,.enemy-info h2,false,7.240,
+stage.01,battle,.enemy-label,false,5.821,
+stage.01,battle,.sentence-count,false,6.388,
+stage.01,battle,.status-nav button,false,8.320,5.879
+stage.01,battle,#attack-submit,false,8.205,5.879
+stage.01,battle,#discard-selected,false,8.320,5.947
+stage.01,battle,.region-bonus-rate,false,6.304,
+stage.01,selected,#discard-selected,false,8.320,4.754
+stage.01,selecting,#attack-submit,true,8.205,4.700
+stage.01,dialog,.dialog-header h2,false,8.320,
+stage.01,dialog,.dialog-header button,false,8.320,
+stage.01,dialog,.lesson-directive,false,9.564,
+stage.02,battle,.stage-path,false,7.193,
+stage.02,battle,.enemy-info h2,false,7.193,
+stage.02,battle,.enemy-label,false,5.091,
+stage.02,battle,.sentence-count,false,5.628,
+stage.02,battle,.status-nav button,false,8.311,5.131
+stage.02,battle,#attack-submit,false,9.282,5.131
+stage.02,battle,#discard-selected,false,8.311,5.188
+stage.02,battle,.region-bonus-rate,false,7.217,
+stage.02,selected,#discard-selected,false,8.311,6.541
+stage.02,selecting,#attack-submit,true,9.282,6.469
+stage.02,dialog,.dialog-header h2,false,8.311,
+stage.02,dialog,.dialog-header button,false,8.311,
+stage.02,dialog,.lesson-directive,false,8.291,
+stage.03,battle,.stage-path,false,6.323,
+stage.03,battle,.enemy-info h2,false,6.323,
+stage.03,battle,.enemy-label,false,5.079,
+stage.03,battle,.sentence-count,false,5.575,
+stage.03,battle,.status-nav button,false,7.266,4.866
+stage.03,battle,#attack-submit,false,7.301,4.866
+stage.03,battle,#discard-selected,false,7.266,4.922
+stage.03,battle,.region-bonus-rate,false,5.291,
+stage.03,selected,#discard-selected,false,7.266,3.811
+stage.03,selecting,#attack-submit,true,7.301,3.768
+stage.03,dialog,.dialog-header h2,false,7.266,
+stage.03,dialog,.dialog-header button,false,7.266,
+stage.03,dialog,.lesson-directive,false,8.502,
+stage.04,battle,.stage-path,false,6.065,
+stage.04,battle,.enemy-info h2,false,6.065,
+stage.04,battle,.enemy-label,false,5.260,
+stage.04,battle,.sentence-count,false,5.803,
+stage.04,battle,.status-nav button,false,6.995,5.924
+stage.04,battle,#attack-submit,false,12.326,5.924
+stage.04,battle,#discard-selected,false,6.995,5.990
+stage.04,battle,.region-bonus-rate,false,7.597,
+stage.04,selected,#discard-selected,false,6.995,6.936
+stage.04,selecting,#attack-submit,true,12.326,6.860
+stage.04,dialog,.dialog-header h2,false,6.995,
+stage.04,dialog,.dialog-header button,false,6.995,
+stage.04,dialog,.lesson-directive,false,8.460,
+stage.05,battle,.stage-path,false,6.540,
+stage.05,battle,.enemy-info h2,false,6.540,
+stage.05,battle,.enemy-label,false,5.254,
+stage.05,battle,.sentence-count,false,5.742,
+stage.05,battle,.status-nav button,false,7.480,5.194
+stage.05,battle,#attack-submit,false,7.958,5.194
+stage.05,battle,#discard-selected,false,7.480,5.253
+stage.05,battle,.region-bonus-rate,false,5.585,
+stage.05,selected,#discard-selected,false,7.480,4.187
+stage.05,selecting,#attack-submit,true,7.958,4.139
+stage.05,dialog,.dialog-header h2,false,7.480,
+stage.05,dialog,.dialog-header button,false,7.480,
+stage.05,dialog,.lesson-directive,false,8.660,
+stage.06,battle,.stage-path,false,6.856,
+stage.06,battle,.enemy-info h2,false,6.856,
+stage.06,battle,.enemy-label,false,5.420,
+stage.06,battle,.sentence-count,false,5.975,
+stage.06,battle,.status-nav button,false,7.900,6.397
+stage.06,battle,#attack-submit,false,11.674,6.397
+stage.06,battle,#discard-selected,false,7.900,6.468
+stage.06,battle,.region-bonus-rate,false,6.766,
+stage.06,selected,#discard-selected,false,7.900,5.762
+stage.06,selecting,#attack-submit,true,11.674,5.698
+stage.06,dialog,.dialog-header h2,false,7.900,
+stage.06,dialog,.dialog-header button,false,7.900,
+stage.06,dialog,.lesson-directive,false,8.531,
+stage.07,battle,.stage-path,false,7.795,
+stage.07,battle,.enemy-info h2,false,7.795,
+stage.07,battle,.enemy-label,false,6.331,
+stage.07,battle,.sentence-count,false,6.975,
+stage.07,battle,.status-nav button,false,8.991,5.460
+stage.07,battle,#attack-submit,false,5.697,5.460
+stage.07,battle,#discard-selected,false,8.991,5.524
+stage.07,battle,.region-bonus-rate,false,5.989,
+stage.07,selected,#discard-selected,false,8.991,4.031
+stage.07,selecting,#attack-submit,true,5.697,3.985
+stage.07,dialog,.dialog-header h2,false,8.991,
+stage.07,dialog,.dialog-header button,false,8.991,
+stage.07,dialog,.lesson-directive,false,11.034,
+stage.08,battle,.stage-path,false,6.667,
+stage.08,battle,.enemy-info h2,false,6.667,
+stage.08,battle,.enemy-label,false,5.373,
+stage.08,battle,.sentence-count,false,5.943,
+stage.08,battle,.status-nav button,false,7.723,5.274
+stage.08,battle,#attack-submit,false,7.697,5.274
+stage.08,battle,#discard-selected,false,7.723,5.335
+stage.08,battle,.region-bonus-rate,false,5.723,
+stage.08,selected,#discard-selected,false,7.723,4.236
+stage.08,selecting,#attack-submit,true,7.697,4.187
+stage.08,dialog,.dialog-header h2,false,7.723,
+stage.08,dialog,.dialog-header button,false,7.723,
+stage.08,dialog,.lesson-directive,false,9.019,
+stage.09,battle,.stage-path,false,7.498,
+stage.09,battle,.enemy-info h2,false,7.498,
+stage.09,battle,.enemy-label,false,6.006,
+stage.09,battle,.sentence-count,false,6.650,
+stage.09,battle,.status-nav button,false,8.699,5.959
+stage.09,battle,#attack-submit,false,7.666,5.959
+stage.09,battle,#discard-selected,false,8.699,6.030
+stage.09,battle,.region-bonus-rate,false,6.418,
+stage.09,selected,#discard-selected,false,8.699,4.710
+stage.09,selecting,#attack-submit,true,7.666,4.655
+stage.09,dialog,.dialog-header h2,false,8.699,
+stage.09,dialog,.dialog-header button,false,8.699,
+stage.09,dialog,.lesson-directive,false,10.096,
+stage.10,battle,.stage-path,false,7.490,
+stage.10,battle,.enemy-info h2,false,7.490,
+stage.10,battle,.enemy-label,false,6.069,
+stage.10,battle,.sentence-count,false,6.746,
+stage.10,battle,.status-nav button,false,8.724,5.744
+stage.10,battle,#attack-submit,false,6.886,5.744
+stage.10,battle,#discard-selected,false,8.724,5.812
+stage.10,battle,.region-bonus-rate,false,6.219,
+stage.10,selected,#discard-selected,false,8.724,4.397
+stage.10,selecting,#attack-submit,true,6.886,4.345
+stage.10,dialog,.dialog-header h2,false,8.724,
+stage.10,dialog,.dialog-header button,false,8.724,
+stage.10,dialog,.lesson-directive,false,10.327,
+surface,battle,.stage-path,false,6.935,
+surface,battle,.enemy-info h2,false,6.909,
+surface,battle,.enemy-label,false,6.909,
+surface,battle,.sentence-count,false,6.067,
+surface,battle,.status-nav button,false,7.970,5.895
+surface,battle,#attack-submit,false,9.415,5.895
+surface,battle,#discard-selected,false,7.970,5.963
+surface,selected,#discard-selected,false,7.970,4.994
+surface,selecting,#attack-submit,true,9.415,4.937
+surface,dialog,.dialog-header h2,false,7.970,
+surface,dialog,.dialog-header button,false,7.970,
+surface,dialog,.lesson-directive,false,8.934,
+deep,battle,.stage-path,false,6.885,
+deep,battle,.enemy-info h2,false,6.717,
+deep,battle,.enemy-label,false,6.717,
+deep,battle,.sentence-count,false,5.993,
+deep,battle,.status-nav button,false,7.925,6.327
+deep,battle,#attack-submit,false,11.285,6.327
+deep,battle,#discard-selected,false,7.925,6.398
+deep,selected,#discard-selected,false,7.925,5.655
+deep,selecting,#attack-submit,true,11.285,5.593
+deep,dialog,.dialog-header h2,false,7.925,
+deep,dialog,.dialog-header button,false,7.925,
+deep,dialog,.lesson-directive,false,8.620,
+universal,battle,.stage-path,false,6.424,
+universal,battle,.enemy-info h2,false,6.209,
+universal,battle,.enemy-label,false,6.209,
+universal,battle,.sentence-count,false,5.502,
+universal,battle,.status-nav button,false,7.293,6.275
+universal,battle,#attack-submit,false,13.589,6.275
+universal,battle,#discard-selected,false,7.293,6.342
+universal,selected,#discard-selected,false,7.293,5.898
+universal,selecting,#attack-submit,true,13.589,5.835
+universal,dialog,.dialog-header h2,false,7.293,
+universal,dialog,.dialog-header button,false,7.293,
+universal,dialog,.lesson-directive,false,7.694,

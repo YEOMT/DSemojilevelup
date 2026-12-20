@@ -16,7 +16,7 @@ export function watchTitleWeight(){
     context.font=weight+' 48px Hahmlet';
     return context.measureText('이음의 하늘섬 Syntax Atlas').width;
    };
-   if(width(100)===width(700))document.documentElement.style.setProperty('--headline','var(--reading)');
+   if(width(100)===width(700))document.documentElement.style.setProperty('--headline','HahmletStatic,var(--reading)');
   },()=>{}); // The CSS stack already handles a failed font request.
  }
 }

@@ -1,8 +1,8 @@
 /* These views sit outside #app in the native top layer. */
 html body dialog.app-dialog:is(.hall-dialog,.records-dialog)[open]{
-  --record-ink:#fff5dc;--record-gold:#f5d58a;--record-sub:#c3d1e3;
-  --record-bg:#0b182bee;--record-line:#829abc69;
-  color:var(--record-ink);background:#0b182b;isolation:isolate;
+  --record-ink:var(--scene-text);--record-gold:var(--scene-title);--record-sub:var(--stage-muted);
+  --record-bg:var(--scene-scrim);--record-line:var(--battle-edge);
+  color:var(--record-ink);background:var(--stage-base);isolation:isolate;
   font-size:15px;line-height:1.5;overflow:hidden
 }
 html body dialog.app-dialog.wide.hall-dialog[open]{
@@ -15,16 +15,16 @@ html body dialog.app-dialog.wide.hall-dialog[open]{
 html body dialog.app-dialog.wide.hall-dialog[open]>.dialog-header{
   position:relative;display:grid;justify-content:center;text-align:center;
   padding:clamp(14px,calc(var(--visual-height)*.04),44px) 0 20px;
-  border:none;background:linear-gradient(#061225b3,transparent)
+  border:none;background:linear-gradient(var(--scene-scrim),transparent)
 }
 html body dialog.app-dialog.wide.hall-dialog[open]>.dialog-header h2{
-  margin:0;color:var(--record-ink);font-size:28px;line-height:1.25;text-shadow:0 2px 4px #060e1f,0 0 12px #040918
+  margin:0;color:var(--record-ink);font-size:28px;line-height:1.25;text-shadow:0 2px 4px var(--scene-shadow),0 0 12px var(--scene-shadow)
 }
 .hall-dialog>.dialog-header small,.hall-dialog>.dialog-header span{display:block;font-size:14px;font-weight:500;letter-spacing:0;margin-top:8px}
 .hall-dialog>.dialog-header small{font:700 12px Georgia,serif;color:var(--record-gold);letter-spacing:.22em;margin:0 0 5px}
 html body dialog.app-dialog.wide.hall-dialog[open]>.dialog-header button{
   position:absolute;right:clamp(12px,3vw,44px);top:50%;transform:translateY(-50%);
-  background:#0b182bbc;border:1px solid #889bb6;color:var(--record-ink);min-height:44px;font-size:14px
+  background:var(--stage-panel-inner);border:1px solid var(--scene-border);color:var(--record-ink);min-height:44px;font-size:14px
 }
 html body dialog.app-dialog.wide.hall-dialog[open]>.dialog-body{
   flex:1;align-self:center;width:min(940px,100% - 28px);display:flex;
@@ -39,17 +39,17 @@ html body dialog.app-dialog.wide.hall-dialog[open]>.dialog-body{
   flex:1;min-width:0;min-height:44px;padding:5px 2px;border:1px solid transparent;
   background:none;color:var(--record-sub);font-size:15px;font-weight:650;border-radius:7px
 }
-:is(.records-dialog,.hall-dialog) .record-tabs button[aria-selected=true]{background:#3b3940;color:var(--record-gold);border-color:#eaca87}
-:is(.records-dialog,.hall-dialog) .record-tabs button:hover{color:var(--record-ink);background:#25364c}
+:is(.records-dialog,.hall-dialog) .record-tabs button[aria-selected=true]{background:var(--stage-button-surface);box-shadow:inset 0 -3px var(--scene-focus);color:var(--record-gold);border-color:var(--scene-focus)}
+:is(.records-dialog,.hall-dialog) .record-tabs button:hover{color:var(--record-ink);background:var(--stage-panel)}
 :is(.records-dialog,.hall-dialog) :is([role=tabpanel],.hall-list,.hall-device-list):focus-visible{outline:2px solid var(--record-gold);outline-offset:-3px}
-.hall-dialog .record-panel{flex:1;min-height:0;background:#0a172be6;border:1px solid var(--record-line);border-top:none;border-radius:0 0 12px 12px;overflow:hidden}
+.hall-dialog .record-panel{flex:1;min-height:0;background:color-mix(in srgb,var(--stage-base) 93%,transparent);border:1px solid var(--record-line);border-top:none;border-radius:0 0 12px 12px;overflow:hidden}
 .hall-dialog .record-panel:not([hidden]){display:flex;flex-direction:column}
 .hall-notices{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 12px;text-align:center;
-  background:#172943f7;font-size:14px;color:var(--record-sub)}
+  background:var(--stage-panel);font-size:14px;color:var(--record-sub)}
 .hall-notices>*{margin:0;padding:6px 8px}
 .hall-connection{color:var(--record-gold);font-weight:700}
 .hall-connection:empty{display:none}
-.hall-notices strong{color:#fff2c4}
+.hall-notices strong{color:var(--scene-title)}
 .hall-dialog .hall-list,.hall-dialog .hall-device-list{
   min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-padding-block:48px 8px
 }
@@ -60,7 +60,7 @@ html body dialog.app-dialog.wide.hall-dialog[open]>.dialog-body{
   grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;
   text-align:center;overflow-wrap:normal;font-size:15px
 }
-.hall-dialog .hall-list .hall-columns{position:sticky;top:0;z-index:1;background:#14253e;color:var(--record-sub);min-height:38px;font-size:13px}
+.hall-dialog .hall-list .hall-columns{position:sticky;top:0;z-index:1;background:var(--stage-panel-inner);color:var(--record-sub);min-height:38px;font-size:13px}
 .hall-dialog :is(.hall-columns,.hall-row)>:nth-child(2){text-align:left}
 .hall-dialog :is(.hall-columns,.hall-row)>:last-child{text-align:right;padding-right:24px}
 .hall-dialog .hall-entry{border-bottom:1px solid #8da5c233}
@@ -82,7 +82,7 @@ html body dialog.app-dialog.wide.hall-dialog[open]>.dialog-body{
 .hall-dialog .hall-damage{color:var(--record-gold);white-space:nowrap}
 .hall-dialog .hall-summary{
   display:flex;align-items:center;justify-content:center;gap:8px 16px;flex:none;padding:10px 20px;
-  background:#192d48;color:var(--record-gold);font-weight:650;text-align:center;border-top:1px solid var(--record-line)
+  background:var(--stage-panel);color:var(--record-gold);font-weight:650;text-align:center;border-top:1px solid var(--record-line)
 }
 .hall-dialog .hall-summary p{margin:0}
 .hall-dialog .hall-summary .hall-own-position{flex:1;text-align:left}
@@ -93,10 +93,10 @@ html body dialog.app-dialog.wide.hall-dialog[open]>.dialog-body{
 .hall-dialog .hall-device-list{padding:0 clamp(14px,3vw,28px) 20px}
 .hall-dialog .hall-device-list h3{font-size:18px;color:var(--record-gold);margin:0}
 .hall-dialog .hall-device-list p{margin:10px 0}
-.hall-dialog .hall-local-best:not(:empty){padding:18px 0 10px;border-bottom:1px solid var(--record-line)}
+.hall-dialog .hall-local-best:not(:empty){margin-top:14px;padding:12px;border:1px solid var(--record-line)}
 .hall-dialog .hall-sentence{line-height:1.5;overflow-wrap:anywhere;font:600 20px/1.5 Georgia,serif}
 .finale-leaderboard .clear-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:16px 0}
-html body dialog.hall-dialog .clear-controls select{max-width:100%;min-height:44px;padding-inline:10px;background:#14253e;color:var(--record-ink);border:1px solid #829abc;font-size:14px}
+html body dialog.hall-dialog .clear-controls select{max-width:100%;min-height:44px;padding-inline:10px;background:var(--stage-panel-inner);color:var(--record-ink);border:1px solid var(--scene-border);font-size:14px}
 .hall-dialog .finale-leaderboard{overflow-wrap:anywhere}
 .hall-dialog .finale-ranking-entry summary{min-height:44px}
 .hall-dialog .finale-leaderboard .helper{display:block;color:var(--record-sub);font-size:13px;margin-top:14px}
@@ -133,3 +133,10 @@ html[data-short-viewport=true] .hall-dialog .hall-entry>.hall-row{min-height:44p
 .hall-dialog .hall-notices p,.hall-dialog .hall-device-list .helper{text-wrap:balance;word-break:keep-all}
 .hall-dialog .hall-summary .hall-own-position{text-wrap:balance}
 .hall-dialog .hall-device-list:not(:has(.finale-ranking-entry)) .finale-leaderboard>div[aria-live]{text-align:center;margin:clamp(12px,calc(var(--visual-height)*.08),100px) auto 0}
+
+.hall-dialog .hall-local-best h3 {margin-bottom:6px}
+.hall-dialog .hall-local-best .hall-sentence {font:600 17px/1.45 Georgia,var(--reading);overflow-wrap:anywhere}
+.hall-dialog .device-history {border-top:1px solid var(--record-line);margin-top:12px}
+.hall-dialog .device-history summary {min-height:44px;color:var(--scene-bright)}
+.hall-dialog .device-history p {border-inline-start:2px solid var(--stage-accent);padding-inline-start:10px;overflow-wrap:anywhere}
+.hall-dialog .device-version {color:var(--stage-muted);opacity:1}

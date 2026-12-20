@@ -2,7 +2,7 @@ import {audio} from '../services/audio.js';
 import {el,button,confirmDialog,modal} from './dom.js';
 import {isGuided,isCombatFirst,tutorialCardId as id,tutorialCommand,tutorialPanel} from '../game/guidedTutorial.js';
 export const GUIDED_TEXT={
- 1:'두 문장을 만들어 공격을 연습하세요.',2:'be 카드를 누르세요.',3:'happy를 be 뒤에 놓으세요.',
+ 1:'두 문장을 만들어 공격을 연습하세요.',2:'be 카드를 누르거나 조합대로 드래그하세요.',3:'happy를 be 뒤에 놓으세요.',
  4:'Be happy!는 ‘행복해!’라는 명령문이에요.\nhappy를 눌러 손패로 돌려보내세요.',5:'happy를 다시 올리세요.',6:'주어로 쓸 카드를 새로 받으세요.',
  7:'이번엔 ‘나는 행복해’를 만들어 볼까요?\nrun 아래의 체크칸을 누르세요.',8:'‘1장 버리기’를 눌러 새 카드를 받으세요.',
  9:'I를 조합대에 올리세요.',10:'I를 드래그해서 be 앞에 놓으세요.',11:'이번에는 be를 그대로 두고 공격하세요.',

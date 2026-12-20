@@ -1,3 +1,4 @@
+import {APP_VERSION} from '../appVersion.js';
 import {VOCABULARY_POLICY} from '../data/vocabularyPolicy.js';
 import {hasPlayFeedback,PLAY_FEEDBACK_RULESET} from '../data/playFeedbackPolicy.js';
 import {formatSentence,validatePunctuation} from '../punctuation.js';
@@ -8,7 +9,7 @@ export const CLAUSE_RULESET_ID='syntax-atlas.0.14.0';
 export const rulesetForVersion=version=>version==='0.15.0'?PLAY_FEEDBACK_RULESET:version==='0.14.0'?CLAUSE_RULESET_ID:FINALE_RULESET_ID;
 export const rulesetForRun=run=>hasPlayFeedback(run)?PLAY_FEEDBACK_RULESET:rulesetForVersion(run?.version);
 export const LOCAL_LEADERBOARD_LABEL='이 기기의 클리어 랭킹';
-export const LOCAL_LEADERBOARD_NOTICE='동일한 브라우저와 사이트의 프로필 기록만 표시합니다. 공용 랭킹은 연결되지 않았습니다.';
+export const LOCAL_LEADERBOARD_NOTICE='동일한 브라우저와 사이트의 프로필 기록만 표시합니다. 공용 랭킹과 별도로 집계합니다.';
 export const MEMORY_LEADERBOARD_NOTICE='이번 세션 기록 — 브라우저를 닫으면 사라질 수 있음';
 const text=(value,name,max)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw Error(`${name} 정보가 잘못되었습니다.`);return value;};
 const fields=(value,allowed,name)=>{if(!value||Object.getPrototypeOf(value)!==Object.prototype||Object.keys(value).some(key=>!allowed.includes(key)))throw Error(`${name} 형식이 잘못되었습니다.`);};
@@ -74,16 +75,42 @@ export function topClearRecords(records,{rulesetId=FINALE_RULESET_ID,limit=20}={
   return [...best.values()].sort(compareRecords).slice(0,limit).map(clone);
 }
 /** Persistence, not gameplay authority. Caller supplies an engine-produced record. */
+export function deviceClearBoard(rows,playerId){
+  // Keep the wire record untouched. Rank once per player across all rulesets.
+  const best=new Map();
+  for(const row of rows){
+    validateClearRecord(row.record);
+    requireInteger(row.record.storedSequence,'storedSequence',1);
+    const old=best.get(row.record.playerId);
+    if(!old||compareRecords(row.record,old.record)<0)best.set(row.record.playerId,row);
+  }
+  const entries=[...best.values()].sort((a,b)=>compareRecords(a.record,b.record)).slice(0,20);
+  return clone({entries,own:best.get(playerId)??null});
+}
 export class LocalLeaderboardRepository{
   constructor(store,{profile}={}){this.mode='LOCAL';this.store=store;this.profile=profile;this.verificationLevel='LOCAL_UNVERIFIED';}
+  async deviceBoard(playerId,rows){return deviceClearBoard(rows??await this.store.listDeviceClearRows(),playerId);}
   listTop(options){return this.store.listClearTop(options);}
   getOwnBest(options){return this.store.getOwnClearBest(options);}
-  upsertClear(clearRecord,{idempotencyKey=clearRecord.clearId,profile=this.profile}={}){if(idempotencyKey!==clearRecord.clearId)return Promise.reject(Error('클리어 재전송 키가 다릅니다.'));return this.store.saveFinaleClear(profile,clearRecord);}
+  upsertClear(clearRecord,{idempotencyKey=clearRecord.clearId,profile=this.profile,restored=false}={}){if(idempotencyKey!==clearRecord.clearId)return Promise.reject(Error('클리어 재전송 키가 다릅니다.'));return restored?this.store.saveFinaleClear(profile,clearRecord,{restored}):this.store.saveFinaleClear(profile,clearRecord);}
 }
 /** Explicit session-only fallback; this is never described as public or durable. */
 export class MemoryLeaderboardRepository{
-  constructor(){this.mode='LOCAL';this.persistence='MEMORY';this.verificationLevel='LOCAL_UNVERIFIED';this.records=new Map();this.sequence=0;}
-  async upsertClear(record,{idempotencyKey=record.clearId}={}){validateClearRecord(record);if(idempotencyKey!==record.clearId)throw Error('클리어 재전송 키가 다릅니다.');const old=this.records.get(record.clearId);if(old&&old.playerId!==record.playerId)throw Error('클리어 플레이어가 다릅니다.');if(!old)this.records.set(record.clearId,{...clone(record),storedSequence:++this.sequence});return {record:clone(this.records.get(record.clearId)),ownBest:await this.getOwnBest({playerKey:record.playerId,rulesetId:record.rulesetId}),duplicate:Boolean(old),mode:this.mode,persistence:this.persistence};}
+  constructor(){this.mode='LOCAL';this.persistence='MEMORY';this.verificationLevel='LOCAL_UNVERIFIED';this.records=new Map();this.versions=new Map();this.sequence=0;}
+  async upsertClear(record,{idempotencyKey=record.clearId,restored=false}={}){
+    validateClearRecord(record);
+    if(idempotencyKey!==record.clearId)throw Error('클리어 재전송 키가 다릅니다.');
+    const old=this.records.get(record.clearId);
+    if(old&&old.playerId!==record.playerId)throw Error('클리어 플레이어가 다릅니다.');
+    if(!old){
+      this.versions.set(record.clearId,restored?null:APP_VERSION);
+      this.records.set(record.clearId,{...clone(record),storedSequence:++this.sequence});
+    }
+    return {record:clone(this.records.get(record.clearId)),
+      ownBest:await this.getOwnBest({playerKey:record.playerId,rulesetId:record.rulesetId}),
+      duplicate:Boolean(old),mode:this.mode,persistence:this.persistence};
+  }
+  async deviceBoard(playerId){return deviceClearBoard([...this.records.values()].map(record=>({record,appVersion:this.versions.get(record.clearId)??null})),playerId);}
   async listTop(options){return topClearRecords([...this.records.values()],options);}
   async getOwnBest({playerKey,rulesetId=FINALE_RULESET_ID}){requireId(playerKey,'playerKey');return topClearRecords([...this.records.values()].filter(r=>r.playerId===playerKey),{rulesetId,limit:1})[0]??null;}
   async listClears(playerId){return [...this.records.values()].filter(r=>r.playerId===playerId).map(clone);}

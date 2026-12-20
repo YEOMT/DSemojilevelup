@@ -237,7 +237,7 @@ body[data-stage-theme] .responsive-battle :is(.status-panel,.sentence-area,.rune
 .responsive-battle .rune-effect{color:#d8e4dd;margin:4px 0}
 .responsive-battle .rune-slot.empty{background:#09192266;border-color:#718c9444;color:#a5b5bb}
 .responsive-battle .combat-actions :is(.quiet,.secondary){background:#19333fcc;border:1px solid #91afbe80;color:#eee9d8}
-.responsive-battle #attack-submit:disabled{opacity:.7;color:#e0d6b7;background:#555441;cursor:not-allowed}
+.responsive-battle #attack-submit:disabled{opacity:1;color:var(--stage-muted);background:var(--stage-panel-inner);border:1px dashed var(--battle-edge);box-shadow:none;cursor:not-allowed}
 /* Existing between-battle previews only; region-entry screens are unchanged. */
 .intro-art.monster-preview{height:130px;line-height:130px}
 .monster-preview img{width:220px;height:130px;object-fit:contain;vertical-align:top}
