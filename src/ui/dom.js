@@ -68,7 +68,7 @@ export function downloadJson(filename, data) {
   const link = el('a', { href: url, download: filename }); link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 let modalSerial = 0;
-export function modal(title, content, { wide = false, size, onClose, closeable = true, actions } = {}) {
+export function modal(title, content, { wide = false, size, onClose, closeable = true, footerClose = false, actions } = {}) {
   const serial = ++modalSerial;
   let dismissal;
   document.dispatchEvent(new Event('atlas:cancel-drag'));
@@ -77,7 +77,7 @@ export function modal(title, content, { wide = false, size, onClose, closeable =
   if(['settings','grammar','dictionary'].includes(size))dialog.dataset.size=size;
   const close = () => dialog.close();
   const dismiss = event => { dismissal = event; close(); };
-  const header = el('header', { class: 'dialog-header' }, el('h2', { text: title }), closeable && button('닫기 ×', dismiss, 'quiet', { 'aria-label': `${title} 닫기` }));
+  const header = el('header', { class: 'dialog-header' }, el('h2', { text: title }), closeable && !footerClose && button('닫기 ×', dismiss, 'quiet', { 'aria-label': `${title} 닫기` }));
   dialog.append(header, el('div', { class: 'dialog-body' }, content));
   // Explicit actions stay outside the scrolling choice area. DOM order is also
   // keyboard order: cancel/save first, the forward action last.

@@ -10,7 +10,7 @@ function run(n=49,power=1000,id='run-ended'){
  return r;
 }
 function store(initial=emptyHallState()){
- let state=structuredClone(initial);return{available:true,archives:[],async getHallState(){return structuredClone(state);},async updateHallState(fn,archive){state=fn(structuredClone(state));if(archive)this.archives.push(archive);return structuredClone(state);}};
+ let state=structuredClone(initial);return{available:true,archives:[],devices:[],async getHallState(){return structuredClone(state);},async updateHallState(fn,archive){state=fn(structuredClone(state));if(archive?.completedRun)this.archives.push(archive);if(archive?.deviceRun)this.devices.push(archive.deviceRun);return structuredClone(state);}};
 }
 function transport(){return{configured:true,calls:{auth:0,cut:0,submit:0,list:0},async getUid(){this.calls.auth++;return 'owner';},async readCut(){this.calls.cut++;return null;},async submit(){this.calls.submit++;return {status:'REGISTERED'};},async listTop(){this.calls.list++;return[];}};}
 const cut=(clearedBattles,bestDamage=1000)=>({schemaVersion:1,revision:100,count:50,uid:'cut-owner',clearedBattles,bestDamage,acceptedOrder:50});
@@ -34,6 +34,9 @@ test('only a strict ended personal improvement queues; incomplete ties ignore da
  const row=Object.values((await db.getHallState()).pending)[0];assert.equal(row.policy,HALL_SUBMISSION_POLICY);assert.equal(row.endedRunId,'higher-progress');assert.equal(row.endedStatus,'DEFEAT');assert.equal(row.candidate.bestDamage,500);
  await service.capture(run(50,100,'clear-first'),profile);await service.capture(run(50,200,'clear-better'),profile);
  const best=await service.getOwnBest({playerId:profile.playerId});assert.equal(best.runId,'clear-better');assert.equal(best.bestSentence,'I ran');assert.equal(db.archives.length,2);
+ assert.deepEqual(db.devices.map(d=>d.candidate.runId),['first','same-progress','lower-progress','higher-progress','clear-first','clear-better']);
+ const {candidate}=Object.values((await db.getHallState()).pending)[0];
+ assert.ok(!('appVersion' in candidate)&&!('endedAt' in candidate));
 });
 
 test('legacy pending and registration status stay local; no auth or cutoff query without ended policy evidence',async()=>{

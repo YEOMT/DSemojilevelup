@@ -1,190 +1,201 @@
-/* Paint only: dimensions, card materials/POS, rune colors and interaction
-   states remain owned by the existing components. Import after device CSS. */
-body[data-stage-theme="stage.01"] { --stage-base:#142b24; --stage-panel:#254437; --stage-accent:#95bb76; --stage-highlight:#d8d4a0; }
-body[data-stage-theme="stage.02"] { --stage-base:#132d3c; --stage-panel:#254a59; --stage-accent:#70b9ca; --stage-highlight:#e4d3ac; }
-body[data-stage-theme="stage.03"] { --stage-base:#29282d; --stage-panel:#48434a; --stage-accent:#bda182; --stage-highlight:#e3ca91; }
-body[data-stage-theme="stage.04"] { --stage-base:#1b2c49; --stage-panel:#344967; --stage-accent:#9fcbea; --stage-highlight:#e4e9f2; }
-body[data-stage-theme="stage.05"] { --stage-base:#302439; --stage-panel:#544034; --stage-accent:#d2a65e; --stage-highlight:#f4d99b; }
-body[data-stage-theme="stage.06"] { --stage-base:#172c40; --stage-panel:#304b61; --stage-accent:#a4d9ed; --stage-highlight:#e5edf8; }
-body[data-stage-theme="stage.07"] { --stage-base:#291d23; --stage-panel:#47292a; --stage-accent:#d17c4c; --stage-highlight:#f0b078; }
-body[data-stage-theme="stage.08"] { --stage-base:#142e2c; --stage-panel:#30463c; --stage-accent:#6db8a5; --stage-highlight:#ba9863; }
-body[data-stage-theme="stage.09"] { --stage-base:#27223e; --stage-panel:#423453; --stage-accent:#b4a0dd; --stage-highlight:#e3c18b; }
-body[data-stage-theme="stage.10"] { --stage-base:#191d3d; --stage-panel:#343458; --stage-accent:#969cdd; --stage-highlight:#d4d9f6; }
-body[data-stage-theme="stage.final"] { --stage-base:#1c252e; --stage-panel:#3d4954; --stage-accent:#c0d8d9; --stage-highlight:#f2e7c8; }
-body[data-stage-theme="stage.final"][data-stage-phase=surface] { --stage-base:#1b252e; --stage-panel:#3b454c; --stage-accent:#a9c0c9; --stage-highlight:#dbbd80; }
-body[data-stage-theme="stage.final"][data-stage-phase=deep] { --stage-base:#142c34; --stage-panel:#2a4c57; --stage-accent:#95d9df; --stage-highlight:#e8d5a8; }
-body[data-stage-theme="stage.final"][data-stage-phase=universal] { --stage-base:#272d32; --stage-panel:#485258; --stage-accent:#d6e3e5; --stage-highlight:#f5eedc; }
-
-/* Tokens are inherited by top-layer dialogs too; lobby clears data-stage-theme. */
-html body[data-stage-theme] {
-  --stage-accent-soft:color-mix(in srgb,var(--stage-accent) 15%,transparent);
-  --stage-panel-raised:linear-gradient(145deg,color-mix(in srgb,var(--stage-panel) 92%,var(--stage-highlight)),var(--stage-panel));
-  --stage-panel-inner:color-mix(in srgb,var(--stage-base) 84%,#080c13);
-  --stage-modal-surface:linear-gradient(155deg,var(--stage-panel),color-mix(in srgb,var(--stage-base) 93%,#080c13));
-  --stage-primary:linear-gradient(165deg,color-mix(in srgb,var(--stage-highlight) 82%,white),color-mix(in srgb,var(--stage-accent) 68%,var(--stage-highlight)));
-  --stage-on-primary:#142026;
-  --stage-button-surface:linear-gradient(155deg,color-mix(in srgb,var(--stage-panel) 82%,var(--stage-accent)),var(--stage-base));
-  --stage-muted:color-mix(in srgb,var(--stage-accent) 30%,#c9d0d2);
-  --stage-gradient:radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--stage-accent) 12%,transparent),transparent 62%),linear-gradient(155deg,var(--stage-base),color-mix(in srgb,var(--stage-base) 72%,#090d16));
-  --battle-surface:linear-gradient(160deg,color-mix(in srgb,var(--stage-panel) 92%,transparent),color-mix(in srgb,var(--stage-base) 94%,transparent));
-  --battle-edge:color-mix(in srgb,var(--stage-highlight) 39%,var(--stage-panel));
-  --panel:var(--stage-panel); --line:var(--battle-edge); --muted:var(--stage-muted);
-  background:var(--stage-gradient);
-  scrollbar-color:color-mix(in srgb,var(--stage-accent) 50%,var(--stage-panel)) var(--stage-panel-inner);
+/* The body owns scene identity so native dialogs, toasts and the board share
+   it. Absence of a region means the night sky. Keep economic and card inks. */
+:root {
+  --stage-base:#101B38; --stage-panel:#1B2A50; --stage-accent:#ABEAFF;
+  --scene-title:#F4F8FF; --scene-text:#F4F8FF; --stage-muted:#C6D6EC;
+  --scene-border:#C1EFFF; --scene-focus:#D5F5FF; --scene-bevel:#425D78; --scene-shadow:#0A1022;
+  --scene-bright:#B3CAFA; --stage-on-primary:#101B38;
+  --stage-primary:linear-gradient(155deg,#A5D7FC,#D3F3FF 46%,var(--scene-bright));
 }
+body[data-stage-theme="stage.01"] {
+  --stage-base:#142B24; --stage-panel:#254437; --stage-accent:#95BB76;
+  --scene-title:#DAE7CF; --scene-text:#EEF4E9; --stage-muted:#BFD1C2;
+  --scene-border:#B1CD9A; --scene-focus:#CADDBB; --scene-bevel:#3D593E; --scene-shadow:#0C1818;
+  --scene-bright:#95BB76; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.02"] {
+  --stage-base:#132D3C; --stage-panel:#254A59; --stage-accent:#70B9CA;
+  --scene-title:#D8F4FF; --scene-text:#E4F1FA; --stage-muted:#B5CFDF;
+  --scene-border:#95CBD8; --scene-focus:#B8DCE5; --scene-bevel:#315A69; --scene-shadow:#0B1924;
+  --scene-bright:#8EE8EB; --stage-on-primary:#143444;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.03"] {
+  --stage-base:#29282D; --stage-panel:#48434A; --stage-accent:#BDA182;
+  --scene-title:#E8DED3; --scene-text:#F4F0EB; --stage-muted:#CBC9C6;
+  --scene-border:#CEB9A3; --scene-focus:#DED0C1; --scene-bevel:#584F48; --scene-shadow:#16161D;
+  --scene-bright:#BDA182; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.04"] {
+  --stage-base:#1B2C49; --stage-panel:#344967; --stage-accent:#9FCBEA;
+  --scene-title:#E3DDFF; --scene-text:#F0F7FC; --stage-muted:#C2D5E3;
+  --scene-border:#B8D9EF; --scene-focus:#CFE5F5; --scene-bevel:#455F7D; --scene-shadow:#0F182B;
+  --scene-bright:#B7ECFF; --stage-on-primary:#122139;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.05"] {
+  --stage-base:#302439; --stage-panel:#544034; --stage-accent:#D2A65E;
+  --scene-title:#EFE0C7; --scene-text:#F8F1E5; --stage-muted:#D1CBBC;
+  --scene-border:#DEBD88; --scene-focus:#E9D3AF; --scene-bevel:#644E45; --scene-shadow:#1A1423;
+  --scene-bright:#D2A65E; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.06"] {
+  --stage-base:#172C40; --stage-panel:#304B61; --stage-accent:#A4D9ED;
+  --scene-title:#DFF2F9; --scene-text:#F0F9FC; --stage-muted:#C4D9E4;
+  --scene-border:#BCE3F2; --scene-focus:#D2ECF6; --scene-bevel:#446377; --scene-shadow:#0D1826;
+  --scene-bright:#A4D9ED; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.07"] {
+  --stage-base:#291D23; --stage-panel:#47292A; --stage-accent:#D17C4C;
+  --scene-title:#EFD1C0; --scene-text:#F8EAE2; --stage-muted:#D0BFB7;
+  --scene-border:#DD9E7B; --scene-focus:#E8BEA6; --scene-bevel:#5F3B30; --scene-shadow:#161118;
+  --scene-bright:#D17C4C; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.08"] {
+  --stage-base:#142E2C; --stage-panel:#30463C; --stage-accent:#6DB8A5;
+  --scene-title:#CCE6E0; --scene-text:#E8F4F1; --stage-muted:#B4D0CF;
+  --scene-border:#93CABC; --scene-focus:#B6DCD2; --scene-bevel:#305A53; --scene-shadow:#0C191C;
+  --scene-bright:#6DB8A5; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.09"] {
+  --stage-base:#27223E; --stage-panel:#423453; --stage-accent:#B4A0DD;
+  --scene-title:#E5DEF3; --scene-text:#F3F0FA; --stage-muted:#C8C9DF;
+  --scene-border:#C8B9E6; --scene-focus:#DAD0EE; --scene-bevel:#544A71; --scene-shadow:#151325;
+  --scene-bright:#B4A0DD; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.10"] {
+  --stage-base:#191D3D; --stage-panel:#343458; --stage-accent:#969CDD;
+  --scene-title:#DADCF3; --scene-text:#EEEFFA; --stage-muted:#C0C8DF;
+  --scene-border:#B1B6E6; --scene-focus:#CBCEEE; --scene-bevel:#414670; --scene-shadow:#0E1125;
+  --scene-bright:#969CDD; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.final"] {
+  --stage-base:#1C252E; --stage-panel:#3D4954; --stage-accent:#C0D8D9;
+  --scene-title:#E9F1F2; --scene-text:#F5F9F9; --stage-muted:#CCD9DE;
+  --scene-border:#D0E2E3; --scene-focus:#E0ECEC; --scene-bevel:#505E65; --scene-shadow:#10151D;
+  --scene-bright:#C0D8D9; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.final"][data-stage-phase=surface] {
+  --stage-base:#1B252E; --stage-panel:#3B454C; --stage-accent:#A9C0C9;
+  --scene-title:#E1E9EC; --scene-text:#F1F5F6; --stage-muted:#C5D2DA;
+  --scene-border:#BFD0D7; --scene-focus:#D4E0E4; --scene-bevel:#485760; --scene-shadow:#0F151D;
+  --scene-bright:#A9C0C9; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.final"][data-stage-phase=deep] {
+  --stage-base:#142C34; --stage-panel:#2A4C57; --stage-accent:#95D9DF;
+  --scene-title:#DAF2F4; --scene-text:#EEF9FA; --stage-muted:#BFD9E0;
+  --scene-border:#B1E3E7; --scene-focus:#CAECEF; --scene-bevel:#3D636B; --scene-shadow:#0C1820;
+  --scene-bright:#95D9DF; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+body[data-stage-theme="stage.final"][data-stage-phase=universal] {
+  --stage-base:#272D32; --stage-panel:#485258; --stage-accent:#D6E3E5;
+  --scene-title:#F1F5F6; --scene-text:#F8FBFB; --stage-muted:#D2DCE1;
+  --scene-border:#E1EAEC; --scene-focus:#EBF1F2; --scene-bevel:#5F676B; --scene-shadow:#15191F;
+  --scene-bright:#D6E3E5; --stage-on-primary:#101822;
+  --stage-primary:linear-gradient(155deg,var(--scene-title),var(--scene-bright));
+}
+
+/* Resolve mixed surfaces at the element that owns the palette. */
+:root, body {
+  --stage-highlight:var(--scene-title);
+  --scene-control:var(--scene-title);
+  --scene-glow:color-mix(in srgb,var(--stage-accent) 26%,transparent);
+  --scene-scrim:color-mix(in srgb,var(--scene-shadow) 76%,transparent);
+  --scene-lift:0 4px 13px color-mix(in srgb,var(--scene-shadow) 55%,transparent);
+  --scene-inset:inset 0 1px color-mix(in srgb,var(--scene-title) 18%,transparent);
+  --action-depth:inset 0 1px color-mix(in srgb,var(--scene-text) 60%,transparent),0 2px var(--scene-bevel),var(--scene-lift);
+  --stage-accent-soft:color-mix(in srgb,var(--stage-accent) 15%,transparent);
+  --stage-panel-raised:linear-gradient(145deg,color-mix(in srgb,var(--stage-panel) 94%,var(--scene-title)),var(--stage-panel));
+  --stage-panel-inner:color-mix(in srgb,var(--stage-base) 84%,#080c13);
+  --stage-modal-surface:linear-gradient(155deg,var(--stage-panel),var(--stage-panel-inner));
+  --stage-button-surface:linear-gradient(155deg,var(--stage-panel),var(--stage-base));
+  --stage-gradient:radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--stage-accent) 12%,transparent),transparent 62%),linear-gradient(155deg,var(--stage-base),color-mix(in srgb,var(--stage-base) 72%,#090d16));
+  --battle-edge:color-mix(in srgb,var(--scene-border) 60%,var(--stage-panel));
+  --panel:var(--stage-panel); --line:var(--battle-edge); --muted:var(--stage-muted); --cream:var(--scene-text);
+  color:var(--scene-text);
+  scrollbar-color:var(--battle-edge) var(--stage-panel-inner);
+  accent-color:var(--scene-bright);
+}
+body[data-stage-theme] {background:var(--stage-gradient)}
 /* Earlier stages had local green/blue values on the shell; replace those
    actual values rather than merely declaring unused tokens on the body. */
-html[data-portable] body[data-stage-theme] .game-shell.responsive-battle {
+html body[data-stage-theme] .game-shell.responsive-battle {
   --battle-surface:linear-gradient(160deg,color-mix(in srgb,var(--stage-panel) 92%,transparent),color-mix(in srgb,var(--stage-base) 94%,transparent));
   --battle-edge:color-mix(in srgb,var(--stage-highlight) 39%,var(--stage-panel));
   --muted:var(--stage-muted); --gold:#e9c67b;
   background:var(--stage-gradient);
 }
-html[data-portable] body[data-stage-theme] .responsive-battle :is(.status-panel,.sentence-area,.rune-panel) {
+html body[data-stage-theme] .responsive-battle :is(.status-panel,.sentence-area,.rune-panel) {
   background:var(--battle-surface);
   border-color:var(--battle-edge);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--stage-highlight) 10%,transparent),0 3px 10px #0003;
 }
-html[data-portable] body[data-stage-theme] .responsive-battle .combat-sentence {
+html body[data-stage-theme] .responsive-battle .combat-sentence {
   background:linear-gradient(180deg,color-mix(in srgb,var(--stage-panel-inner) 70%,transparent),color-mix(in srgb,var(--stage-base) 35%,transparent));
   border-color:color-mix(in srgb,var(--stage-accent) 28%,var(--stage-base));
 }
-html[data-portable] body[data-stage-theme] .responsive-battle .hand-section {
+html body[data-stage-theme] .responsive-battle .hand-section {
   background:linear-gradient(180deg,color-mix(in srgb,var(--stage-panel) 88%,transparent),var(--stage-panel-inner));
   border-color:var(--battle-edge);
   box-shadow:inset 0 1px color-mix(in srgb,var(--stage-highlight) 10%,transparent);
 }
-html[data-portable] body[data-stage-theme] .responsive-battle :is(.enemy-info,.enemy-tactics) {
+html body[data-stage-theme] .responsive-battle :is(.enemy-info,.enemy-tactics) {
   background:linear-gradient(145deg,color-mix(in srgb,var(--stage-panel) 88%,transparent),color-mix(in srgb,var(--stage-base) 86%,transparent));
   border-color:var(--battle-edge);
   box-shadow:inset 0 1px color-mix(in srgb,var(--stage-highlight) 12%,transparent),0 4px 10px #0003;
 }
-html[data-portable] body[data-stage-theme] .responsive-battle .game-header,
-html[data-portable] body[data-stage-theme] > #app > .topbar {
+html body[data-stage-theme] .responsive-battle .game-header,
+html body[data-stage-theme] > #app > .topbar {
   background:linear-gradient(180deg,color-mix(in srgb,var(--stage-panel) 88%,transparent),color-mix(in srgb,var(--stage-base) 88%,transparent));
   border-color:var(--battle-edge);
 }
-html[data-portable] body[data-stage-theme] .responsive-battle :is(.board-heading,.rune-title,.status-label,.pager-hand-title,.battle-target-guide>strong) { color:var(--stage-highlight); }
-html[data-portable] body[data-stage-theme] .responsive-battle :is(.sentence-count,.enemy-label,.rune-title>span) { color:var(--stage-muted); }
-html[data-portable] body[data-stage-theme] .responsive-battle .resource-row { border-color:color-mix(in srgb,var(--stage-accent) 20%,transparent); }
-html[data-portable] body[data-stage-theme] .responsive-battle .rune-slot {
+html body[data-stage-theme] .responsive-battle :is(.board-heading,.rune-title,.status-label,.pager-hand-title,.battle-target-guide>strong) { color:var(--stage-highlight); }
+html body[data-stage-theme] .responsive-battle :is(.sentence-count,.enemy-label,.rune-title>span) { color:var(--stage-muted); }
+html body[data-stage-theme] .responsive-battle .resource-row { border-color:color-mix(in srgb,var(--stage-accent) 20%,transparent); }
+html body[data-stage-theme] .responsive-battle .rune-slot {
   background:color-mix(in srgb,var(--stage-panel-inner) 68%,var(--stage-panel));
   border-color:color-mix(in srgb,var(--stage-accent) 30%,var(--stage-panel));
 }
-html[data-portable] body[data-stage-theme] .responsive-battle .rune-slot.empty { background:var(--stage-panel-inner); color:var(--stage-muted); }
-html[data-portable] body[data-stage-theme] .responsive-battle .rune-slot.rune-sealed { border-color:#91a7bd; }
-html[data-portable] body[data-stage-theme] .responsive-battle :is(.pile-button,.hand-page-row>button,.status-nav button,.combat-actions .secondary,.rune-order-toggle,.rune-order-controls button) {
+html body[data-stage-theme] .responsive-battle .rune-slot.empty { background:var(--stage-panel-inner); color:var(--stage-muted); }
+html body[data-stage-theme] .responsive-battle .rune-slot.rune-sealed { border-color:#91a7bd; }
+html body[data-stage-theme] .responsive-battle :is(.pile-button,.hand-page-row>button,.status-nav button,.combat-actions .secondary,.rune-order-toggle,.rune-order-controls button) {
   background:var(--stage-button-surface);
   border-color:var(--battle-edge);
 }
-html[data-portable] body[data-stage-theme] .responsive-battle :is(.pile-button,.hand-page-row>button,.status-nav button,.combat-actions .secondary,.rune-order-toggle,.rune-order-controls button):hover:not(:disabled) {
+html body[data-stage-theme] .responsive-battle :is(.pile-button,.hand-page-row>button,.status-nav button,.combat-actions .secondary,.rune-order-toggle,.rune-order-controls button):hover:not(:disabled) {
   background:linear-gradient(160deg,color-mix(in srgb,var(--stage-panel) 70%,var(--stage-accent)),var(--stage-base));
 }
-html[data-portable] body[data-stage-theme] .responsive-battle #attack-submit {
-  background:var(--stage-primary);
-  border-color:var(--stage-highlight);
-  color:var(--stage-on-primary);
-  box-shadow:inset 0 1px #fff5d47a,0 2px 6px #0004;
-}
-html[data-portable] body[data-stage-theme] .responsive-battle #attack-submit:hover:not(:disabled) { background:var(--stage-highlight); }
-
-/* Non-battle scenes and their dialogs share the region; backgrounds/monster
-   assets remain unchanged and visible behind translucent foreground panels. */
-html[data-portable] body[data-stage-theme] :is(.panel,.reward-choice,.reward-target,.save-slot,.dictionary-entry,.shop-service,.preparation-guide,.record-grid>div) {
+html body[data-stage-theme] :is(.panel,.reward-choice,.reward-target,.shop-service,.preparation-guide,.record-grid>div) {
   background:var(--stage-panel-raised);
   border-color:var(--battle-edge);
-  --muted:var(--stage-muted);
 }
-html[data-portable] body[data-stage-theme] :is(.app-dialog,.form-dialog,.sound-panel,.fullscreen-help) {
-  background:var(--stage-modal-surface);
-  border-color:var(--battle-edge);
-  box-shadow:0 18px 70px var(--scene-scrim),var(--scene-inset);
-}
-html[data-portable] body[data-stage-theme] :is(.dialog-header,.settings-group,.target-conditions,.target-boss,.dictionary-usage,.reward-heading) { border-color:var(--battle-edge); }
-html[data-portable] body[data-stage-theme] .app-dialog[data-size=dictionary] .dictionary-toolbar { background:var(--stage-panel); }
-html[data-portable] body[data-stage-theme] :is(.target-pattern,.settings-toggle input,.dictionary-form,.record-entry) {
-  background:var(--stage-panel-inner);
-  border-color:color-mix(in srgb,var(--stage-accent) 28%,var(--stage-panel));
-}
-html[data-portable] body[data-stage-theme] .app-dialog :is(select,input:not([type=checkbox]):not([type=range])) {
-  background:var(--stage-panel-inner);
-  border-color:var(--battle-edge);
-}
-html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-page,.result-page,.app-dialog,.form-dialog) .secondary {
-  background:var(--stage-button-surface);
-  border-color:var(--battle-edge);
-}
-html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-page,.result-page,.app-dialog,.form-dialog) .secondary:hover:not(:disabled) {
-  background:linear-gradient(160deg,color-mix(in srgb,var(--stage-panel) 70%,var(--stage-accent)),var(--stage-base));
-}
-html[data-portable] body[data-stage-theme] :is(.topbar,.game-header,.app-dialog) .quiet:hover:not(:disabled) { background:var(--stage-accent-soft); }
-html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-page,.result-page,.app-dialog) .primary:enabled {
-  background:var(--stage-primary);
-  border-color:var(--stage-highlight);
-  color:var(--stage-on-primary);
-}
-html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-page,.result-page,.app-dialog) .primary:hover:enabled {
-  background:var(--stage-primary); color:var(--stage-on-primary); box-shadow:var(--scene-inset),0 0 10px var(--scene-glow);
-}
-html[data-portable] body[data-stage-theme] :is(.intro-page,.shop-page,.reward-page,.result-page,.app-dialog,.responsive-battle) :is(button,summary,input,select):focus-visible {
-  outline-color:var(--scene-focus);
-}
-html[data-portable] body[data-stage-theme] .settings-toggle input:checked { background:var(--stage-panel); border-color:var(--scene-bright); }
-html[data-portable] body[data-stage-theme] .shop-item[data-purchased=true] { border-color:#719e80; }
+html body[data-stage-theme] .shop-item[data-purchased=true] { border-color:#719e80; }
 html body[data-stage-theme="stage.final"][data-stage-phase=universal] .responsive-battle :is(.status-panel,.sentence-area,.rune-panel) {
   box-shadow:inset 0 1px color-mix(in srgb,var(--stage-highlight) 16%,transparent);
 }
 
 /* The active presentation region owns these tones, including the departing shop. */
-body[data-stage-theme] #app .intro-page:not(.battle-preparation)>h1 {color:var(--stage-highlight)}
-body[data-stage-theme] #app .intro-page:not(.battle-preparation)>p {color:var(--cream)}
-body[data-stage-theme] #app .game-shell .core-actions #attack-submit:enabled {
-  background:var(--stage-primary);color:var(--stage-on-primary);border-color:var(--stage-highlight);
-  box-shadow:inset 0 1px #fff8,0 2px 6px #0004;
-}
-body[data-stage-theme] #app :is(.intro-footer .start-button,#attack-submit):hover:enabled {filter:brightness(1.09)}
-body[data-stage-theme] #app .responsive-battle :is(.battle-target-guide button,.exchange-row .pile-button,.hand-dictionary,.status-nav button) {
-  background:var(--stage-button-surface);border-color:var(--battle-edge);color:var(--cream);
-}
 body[data-stage-theme] .service-picker .service-list [data-target-id][aria-pressed=true] {
   background:var(--stage-button-surface);border-color:var(--stage-highlight);color:var(--stage-highlight);
 }
 
-/* Shared by combat and the same scene's top-layer dialogs. Keep semantic
-   rarity, danger, POS, rune effects and scoring colours on their own tokens. */
 html body[data-stage-theme] {
-  --scene-title:color-mix(in srgb,var(--stage-accent) 35%,white);
-  --scene-text:color-mix(in srgb,var(--stage-accent) 16%,white);
-  --scene-bright:color-mix(in srgb,var(--stage-accent) 64%,white);
-  --scene-border:color-mix(in srgb,var(--stage-accent) 74%,white);
-  --scene-control:var(--scene-title);
-  --scene-focus:color-mix(in srgb,var(--scene-bright) 78%,white);
-  --scene-shadow:color-mix(in srgb,var(--stage-base) 50%,#03040c);
-  --scene-glow:color-mix(in srgb,var(--stage-accent) 26%,transparent);
-  --scene-scrim:color-mix(in srgb,var(--scene-shadow) 76%,transparent);
-  --scene-lift:0 4px 13px color-mix(in srgb,var(--scene-shadow) 55%,transparent);
-  --scene-inset:inset 0 1px color-mix(in srgb,var(--stage-highlight) 18%,transparent);
-  --stage-muted:color-mix(in srgb,var(--stage-accent) 28%,#d0d9e0);
-  --stage-primary:linear-gradient(165deg,var(--scene-title),var(--stage-accent));
-  --stage-button-surface:linear-gradient(155deg,var(--stage-panel),var(--stage-base));
-  --stage-on-primary:#101822;
-  --battle-edge:var(--scene-border);
-}
-html body[data-stage-theme="stage.02"] {
-  --scene-title:#d8f4ff; --scene-text:#e4f1fa; --stage-muted:#b5cfdf;
-  --scene-bright:#8ee8eb; --scene-border:#85bed4; --scene-control:#d5f3ff;
-  --stage-primary:linear-gradient(155deg,#d8f4ff,#8ee8eb);
-  --stage-on-primary:#143444;
-}
-html body[data-stage-theme="stage.04"] { --scene-title:#e3ddff; --scene-bright:#b7ecff;
-  --stage-primary:linear-gradient(155deg,#e3ddff,#b7ecff); --stage-on-primary:#122139;
-}
-html[data-portable] body[data-stage-theme] {
   & :is(.responsive-battle,.app-dialog,.sound-panel) {
     --battle-edge:var(--scene-border);
     color:var(--scene-text);
     scrollbar-color:var(--scene-border) var(--stage-panel-inner);
-    & :focus-visible { outline-color:var(--scene-bright) }
+    & :focus-visible { outline-color:var(--scene-focus) }
     & :is(.dialog-header h2,.dialog-header h3,.target-grammar-title) {color:var(--scene-title)}
     & :is(.dialog-header,.dialog-actions) button:not(.danger,.primary) {color:var(--scene-control); border-color:var(--scene-border)}
   }
@@ -194,21 +205,30 @@ html[data-portable] body[data-stage-theme] {
       background:linear-gradient(150deg,color-mix(in srgb,var(--stage-panel) 95%,transparent),color-mix(in srgb,var(--stage-base) 92%,transparent));
     }
     & :is(.brand-small,.stage-path,.stage-path .active,.stage-path h1,.enemy-info h2,.rune-title-action,.board-heading,.status-label,.pager-hand-title) {color:var(--scene-title)}
-    & :is(.region-bonus-rate,.turn-count,.resource-row strong,.enemy-hp,.pile-button strong) {color:var(--scene-bright)}
+    & :is(.region-bonus-rate,.turn-count,.resource-row strong,.enemy-hp,.pile-button strong) {
+      color:color-mix(in srgb,var(--scene-bright) 65%,var(--scene-text));
+    }
     & :is(.region-bonus,.resource-row,.rune-effect,.hand-center>.card-pager) {color:var(--scene-text)}
     & :is(.enemy-label,.board-placeholder,.rune-title>span,.sentence-count,.rune-slot.empty) {color:var(--stage-muted)}
     & :is(.battle-target-guide button,.status-nav button,.exchange-row .pile-button,.hand-dictionary,.rune-order-toggle,.prepare-button,#clear-sentence,#discard-selected) {
       background:var(--stage-button-surface); border-color:var(--scene-border); color:var(--scene-control);
     }
     & #discard-selected.discard-ready {border-color:var(--scene-bright);box-shadow:inset 0 0 0 1px var(--scene-bright)}
-    & #attack-submit { background:var(--stage-primary); color:var(--stage-on-primary); border-color:var(--scene-bright); box-shadow:inset 0 1px #fff9,0 2px 8px color-mix(in srgb,var(--stage-accent) 20%,transparent) }
+    & #attack-submit { background:var(--stage-primary); color:var(--stage-on-primary); border-color:var(--scene-bright); box-shadow:var(--action-depth) }
   }
 }
 
 /* The active world owns raised surfaces, including dialogs outside #app.
    Bind foreground and fill together through a sticky touch hover. */
-html[data-portable] body[data-stage-theme] {
-  & dialog.app-dialog::backdrop {background:var(--scene-scrim)}
+html body[data-stage-theme] {
+  & dialog.app-dialog::backdrop {
+    background:var(--scene-scrim);
+    /* Keep the dark regional scrim. Blurring every pixel of a moving battlefield
+       behind the modal can stall high-density WebKit touch interactions. */
+    @media (min-resolution:2dppx), (prefers-reduced-motion:reduce) {
+      backdrop-filter:none;
+    }
+  }
   & :is(.intro-page,.shop-page,.result-page,.reward-page,.app-dialog,.sound-panel,.guided-coach) {
     color:var(--scene-text);
     scrollbar-color:var(--scene-border) var(--stage-panel-inner);
@@ -224,20 +244,6 @@ html[data-portable] body[data-stage-theme] {
     & :is(.dialog-header,.dialog-footer,.dialog-actions,.shop-footer,.record-tabs) {
       border-color:var(--battle-edge); background:var(--stage-button-surface);
     }
-    & button.primary:enabled {
-      color:var(--stage-on-primary); -webkit-text-fill-color:currentColor;
-      background:var(--stage-primary); border-color:var(--scene-focus); text-shadow:none;
-      box-shadow:var(--scene-inset),var(--scene-lift); transition:transform .12s,box-shadow .15s;
-      & :is(span,svg,small) {color:inherit}
-      &:active {box-shadow:inset 0 2px 4px var(--scene-glow)}
-    }
-    & :is(.quiet,.secondary):enabled:not(.destructive,.danger,.primary) {
-      color:var(--scene-control); background:var(--stage-button-surface); border-color:var(--scene-border);
-      &:hover {box-shadow:var(--scene-inset); border-color:var(--scene-focus)}
-    }
-    & :is(.reward-target,.reward-choice,.shop-item,.shop-service)>button:disabled {
-      opacity:1; color:var(--stage-muted); background:var(--stage-panel-inner); border:1px dashed var(--stage-muted); box-shadow:none;
-    }
   }
   & #app .responsive-battle {
     & :is(.status-panel,.rune-panel,.sentence-area,.hand-section,.enemy-info,.enemy-tactics,.portrait-info-band) {
@@ -252,4 +258,102 @@ html[data-portable] body[data-stage-theme] {
     outline:2px solid var(--scene-focus);outline-offset:1px;
   }
   & dialog.app-dialog .dialog-header button:not(:focus-visible) {outline:none;box-shadow:none}
+}
+
+html body[data-stage-theme] .panorama-preparation {
+  & :is(.target-multiplier,.lesson-directive,.preparation-boss summary) {color:var(--scene-title)}
+  & .preparation-guide :is(p,small) {color:var(--scene-text)}
+  & .preparation-identity small:not(.preparation-boss-badge) {color:var(--stage-muted)}
+}
+
+/* Shared controls are independent of pointer/viewport classification.
+   Only action surfaces opt in. Printed cards, gold, medals and damage keep
+   their own materials and semantic inks. */
+html body {
+  & :is(button,input,select,summary,[tabindex]):focus-visible {
+    outline:2px solid var(--scene-focus);outline-offset:2px;
+  }
+  & :is(button,input,select,summary){-webkit-tap-highlight-color:transparent}
+  & :is(.app-dialog,.sound-panel,.fullscreen-help,.guided-coach,.toast,.form-dialog) {
+    background:var(--stage-modal-surface);color:var(--scene-text);
+    border-color:var(--battle-edge);
+    box-shadow:var(--scene-inset),0 12px 36px var(--scene-scrim);
+    scrollbar-color:var(--battle-edge) var(--stage-base);
+  }
+  & dialog::backdrop {background:var(--scene-scrim)}
+  & :is(.dialog-header,.dialog-footer,.dialog-actions) {
+    background:var(--stage-button-surface);border-color:var(--battle-edge);
+  }
+  & :is(.dialog-header h2,.eyebrow,.brand-small,.settings-group h3,.target-topic h3,
+        .shop-page h1,.shop-service h3,.shop-boss-hint p,.reward-choice h3,.rune-reader h3,
+        .result-page h1,.dialog-body .section-heading h2,.settings-group output,.guided-coach strong) {
+    color:var(--scene-title);text-shadow:0 1px 2px var(--scene-shadow);
+  }
+  & :is(.app-dialog,.sound-panel,.guided-coach,.shop-page,.result-page,.battle-preparation) {
+    & :is(.preparation-resources,.muted,.helper,.toggle-value,.dictionary-count,.version-badge,.settings-row span,.rune-reader small,.record-metadata) {
+      color:var(--stage-muted);
+    }
+    & :is(select,input[type=search],input[type=text],.settings-toggle input) {
+      color:var(--scene-text);background:var(--stage-panel-inner);border-color:var(--scene-border);
+    }
+    & :is(input[type=range],input[type=checkbox]) {accent-color:var(--scene-bright)}
+    & .settings-toggle input:checked {background:var(--scene-bevel);border-color:var(--scene-focus)}
+    & .settings-toggle input:checked::before {background:var(--scene-focus)}
+    & :is(.settings-group,.save-slot,.target-conditions,.target-pattern,.dictionary-entry,.rune-catalog-entry,.record-entry,.hall-local-best) {
+      background:var(--stage-panel-raised);border:1px solid var(--line);
+      border-radius:10px;box-shadow:var(--scene-inset);color:var(--scene-text)
+    }
+    & :is(.dictionary-form,.dictionary-usage,.record-preview,.target-boss,.shop-boss-hint,.shop-equipped,.entry-grant) {
+      background:var(--stage-panel-inner);color:var(--scene-text);border-color:var(--line)
+    }
+    & :is(.target-heading h3,.target-conditions h4,.target-boss h4,.target-multiplier,.dictionary-usage summary,.dictionary-gloss,.rune-reader .reader-effect,.shop-equipped summary) {color:var(--scene-title)}
+    & .dictionary-word .word-heading {color:var(--scene-text)}
+    & .dictionary-word .dictionary-pos {color:color-mix(in srgb,var(--pos) 33%,var(--scene-text));opacity:1}
+    & .target-conditions,& .target-boss {padding:12px}
+    & .settings-group .settings-row input[type=range] {background:transparent;border:0}
+    & .settings-group .settings-row input[type=range]:focus-visible {outline-offset:-2px}
+  }
+  & :is(.topbar,.game-header,.flow-actions,.dialog-header,.dialog-footer,.app-dialog,.fullscreen-help,.sound-panel,.guided-coach,.result-page,.shop-page) {
+    & button:is(.quiet,.secondary):not(.primary,.danger,.destructive,.form-choice,.word-card) {
+      color:var(--scene-control);border-color:var(--battle-edge);border-radius:6px;
+      background:var(--stage-button-surface);box-shadow:var(--scene-inset);
+      &:hover:enabled {border-color:var(--scene-border);box-shadow:var(--scene-inset),0 0 8px var(--scene-glow)}
+    }
+  }
+  & :is(.shop-page,.app-dialog,.intro-page,.result-page,.reward-page,.game-header,.sound-panel,.guided-coach,.ending-controls) {
+    & button:is(.danger,.destructive):enabled {background:#4e2529;border-color:#d98172;color:#ffded2;text-shadow:none}
+    & button[aria-busy=true] {cursor:progress;box-shadow:none}
+    & button[aria-pressed=true]:not(.word-card,.form-choice,.hall-name) {
+      border-color:var(--scene-focus);box-shadow:inset 0 -2px var(--scene-focus)
+    }
+  }
+  & :is(.setup-actions,.flow-actions,.combat-actions,.exchange-actions,.shop-item,.shop-service,
+        .reward-choice,.reward-target,.save-slot-actions,.dialog-footer,.rune-reader,.portrait-bottom-actions) button:disabled {
+    color:color-mix(in srgb,var(--stage-muted) 60%,var(--scene-text));background:var(--stage-panel-inner);border:1px dashed var(--battle-edge);
+    box-shadow:none;filter:none;opacity:1;text-shadow:none
+  }
+  & :is(.intro-footer,.flow-actions,.shop-footer,.settings-row,.dialog-footer) button {border-radius:6px}
+}
+body :is(.app-dialog,.topbar,.sound-panel,.fullscreen-help,.guided-coach,.toast) {
+  & :is(.dialog-header,.dialog-footer,.sound-row,.settings-group,.settings-footer) {border-color:var(--battle-edge)}
+}
+html body :is(#app,dialog.app-dialog,.guided-coach,.sound-panel,.fullscreen-help) button.primary:enabled:not(.danger,.destructive) {
+  color:var(--stage-on-primary);-webkit-text-fill-color:currentColor;
+  background:var(--stage-primary);border-color:var(--scene-border);border-radius:6px;
+  text-shadow:none;box-shadow:var(--action-depth);
+  transition:transform .12s,box-shadow .12s,border-color .12s;
+  & :is(span,small,svg) {color:inherit;-webkit-text-fill-color:currentColor}
+  &:hover {border-color:var(--scene-focus);box-shadow:var(--action-depth),0 0 12px var(--scene-glow)}
+  &:active {transform:translateY(1px);box-shadow:inset 0 2px 4px var(--scene-glow)}
+}
+html body[data-stage-theme] #app .game-shell .core-actions #attack-submit:enabled {
+  background:var(--stage-primary);border-color:var(--scene-border);color:var(--stage-on-primary);
+  box-shadow:var(--action-depth);
+  &:active {box-shadow:var(--scene-inset)}
+}
+@media(prefers-reduced-motion:reduce) {
+  html body :is(#app,dialog.app-dialog,.guided-coach,.sound-panel,.fullscreen-help) button:is(.primary,.secondary,.quiet){
+    transition:none;
+    &:active{transform:none}
+  }
 }

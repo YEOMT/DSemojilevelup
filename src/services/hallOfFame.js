@@ -1,3 +1,4 @@
+import {APP_VERSION} from '../appVersion.js';
 import {isRecordEligibleRun,rulesetForRun,validateBestAttackSnapshot,validateClearRecord} from './clearLeaderboard.js';
 import {HALL_SCHEMA_VERSION,HALL_CURRENT_RULESET,validateHallCandidate,selectHallCandidate,hallRequestKey} from '../../shared/hallLocalContract.js';
 import {compareFirestoreHallScores,qualifiesFirestoreHallCut} from '../../shared/firestoreHallContract.js';
@@ -65,8 +66,40 @@ function mergeEndedCapture(state,candidate,playerId,uid,endedStatus,allow){
  return next;
 }
 const terminalCodes=new Set(['functions/invalid-argument','hall/invalid-argument','invalid-argument','firestore/invalid-argument']);
+// Device-only metadata never enters the candidate reducer or public transport.
+export function summarizeDevice(playerId,{state,rows,clears}){
+ const excluded=new Set(state.excludedRunIds),seen=new Map();
+ const add=(candidate,source={},sequence=0)=>{
+  try{validateHallCandidate(candidate);}catch{return;}
+  const id=candidate.runId;
+  if(excluded.has(id)||seen.has(id))return;
+  const {appVersion,endedAt}=source;
+  seen.set(id,{...candidate,
+   appVersion:typeof appVersion==='string'&&/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(appVersion)?appVersion:null,
+   endedAt:Number.isSafeInteger(endedAt)&&endedAt>0&&endedAt<=8640000000000000?endedAt:null,
+   sequence});
+ };
+ for(const row of clears){
+  const {record}=row;
+  if(record.playerId!==playerId)continue;
+  const best=record.bestAttackSnapshot;
+  add({schemaVersion:HALL_SCHEMA_VERSION,displayName:record.displayName,runId:record.runId,
+   rulesetId:record.rulesetId,clearedBattles:50,bestDamage:best.finalPower,bestSentence:best.sentenceText,
+   bestAttackId:best.attackId,bestAttackBattle:best.battleNumber},row,record.storedSequence);
+ }
+ for(const row of rows)if(row?.playerId===playerId)add(row.candidate,row);
+ for(const [id,old] of Object.entries(state.best??{}))if(old&&id===key(playerId,old.rulesetId))add(old);
+ const runs=[...seen.values()];
+ // Keep earlier ties for personal best. Unknown dates stay after dated rows in history.
+ const stable=(a,b)=>a.sequence-b.sequence||(a.runId<b.runId?-1:a.runId>b.runId?1:0);
+ runs.sort((a,b)=>a.endedAt-b.endedAt||stable(a,b));
+ const best=runs.reduce(chooseEnded,null);
+ runs.sort((a,b)=>b.endedAt-a.endedAt||stable(a,b));
+ return {runs,best};
+}
+
 export class HallOfFameService{
- constructor({store,transport}={}){this.store=store;this.transport=transport;this.configured=Boolean(transport?.configured);this.currentUid=null;this._flush=null;this.listeners=new Set();this.memory=emptyHallState();this.blocked=new Set();}
+ constructor({store,transport}={}){this.store=store;this.transport=transport;this.configured=Boolean(transport?.configured);this.currentUid=null;this._flush=null;this.listeners=new Set();this.memory=emptyHallState();this.deviceRuns=new Map();this.blocked=new Set();}
  get persistent(){return Boolean(this.store?.available);}
  async _read(){return this.persistent?await this.store.getHallState():copy(this.memory);}
  async _update(reducer,archive){if(this.persistent)return this.store.updateHallState(reducer,archive);this.memory=reducer(copy(this.memory));return copy(this.memory);}
@@ -100,14 +133,31 @@ export class HallOfFameService{
   let candidate=alreadyExcluded||!isEndedHallRun(run)?null:buildHallCandidate(run,profile,options);
   const completed=run.status==='CONTENT_COMPLETE'&&run.clearKind==='FINAL_CLEAR'&&run.progress?.contentBoundary==='FINAL50_CLEAR';
   if(!candidate&&!completed&&!exclude)return null;
+  // Local history is independent of the public best/consent reducer.
+  const id=key(profile.playerId,run.runId);
+  const deviceRun=candidate&&!exclude?(this.deviceRuns.get(id)??{
+   playerId:profile.playerId,candidate:copy(candidate),
+   appVersion:options.restored?null:APP_VERSION,endedAt:options.restored?null:Date.now()
+  }):null;
+  if(deviceRun)this.deviceRuns.set(id,deviceRun);
   await this._update(s=>{
    if(exclude){s.excludedRunIds=[...new Set([...(s.excludedRunIds??[]),run.runId])];for(const [id,row]of Object.entries(s.pending))if(row.candidate.runId===run.runId)delete s.pending[id];for(const [id,row]of Object.entries(s.best))if(row.runId===run.runId){delete s.best[id];delete s.statuses[id];}}
    if(s.excludedRunIds?.includes(run.runId))candidate=null;
    return candidate?mergeEndedCapture(s,candidate,profile.playerId,this.currentUid,run.status,
      this.configured&&this.persistent&&!this.blocked.has(profile.playerId)&&options.participate!==false):s;
-  },completed?{profile,completedRun:run}:undefined);
+  },{...(completed?{profile,completedRun:run}:{}),deviceRun});
+  if(this.persistent||!candidate)this.deviceRuns.delete(id);
   this._notify();return candidate;
  }
+ async deviceSummary(playerId){
+  const snapshot=this.persistent&&this.store.deviceSnapshot?await this.store.deviceSnapshot(playerId):
+   {state:await this._read(),rows:[],clears:[]};
+  // A failed transaction keeps its first snapshot in this tab until retry.
+  if(this.deviceRuns.size)snapshot.rows.push(...this.deviceRuns.values());
+  return {...summarizeDevice(playerId,snapshot),clears:snapshot.clears};
+ }
+ async listDeviceRuns(playerId){return playerId?(await this.deviceSummary(playerId)).runs:[];}
+ async getDeviceBest(playerId){return (await this.deviceSummary(playerId)).best;}
  async getOwnBest({playerId,rulesetId=HALL_CURRENT_RULESET}={}){return copy((await this._read()).best[key(playerId,rulesetId)]??null);}
  async getStatus({playerId,rulesetId=HALL_CURRENT_RULESET}={}){
   const s=await this._read(),owner=key(playerId,rulesetId),saved=s.statuses[owner],best=s.best[owner];

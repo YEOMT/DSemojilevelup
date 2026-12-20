@@ -93,7 +93,8 @@ export function openDictionary(state) {
     }));
     if(!filtered.length)grid.append(small(words.length?'검색 결과가 없습니다.':'원정을 시작하면 만난 단어가 여기에 남습니다.'));
   };
-  search.addEventListener('input',render);render();
+  search.addEventListener('compositionend',render);
+  search.addEventListener('input',event=>{if(!event.isComposing)render();});render();
   return modal('사전',[el('div',{class:'dictionary-toolbar'},search,count),grid],{size:'dictionary'});
 }
 
@@ -203,7 +204,7 @@ function bestEvidence(profile){
   return snapshot?.finalPower===profile.bestAttack?snapshot.sentenceText??'':'';
 }
 
-function personalSummary(data,{getOwnBest,onDevice,showAll,history}){
+function personalSummary(data,{getOwnBest,onDevice,showAll}){
   const {profile,state,attacks,empty}=data;
   const metric=(label,value)=>el('div',{},el('strong',{text:value}),el('span',{text:label}));
   const progress=profile.highestCompletedStage?metric('최고 완료 지역',number(profile.highestCompletedStage)+'지역'):metric('최고 클리어 전투 수','—');
@@ -216,12 +217,12 @@ function personalSummary(data,{getOwnBest,onDevice,showAll,history}){
     attacks.length?attacks.slice(0,2).map(r=>el('div',{class:'record-preview'},el('span',{text:sentenceText(r)}),el('small',{text:'위력 '+number(r.finalPower)+' · 실제 피해 '+number(r.actualHpLoss)}))):small(empty),
     el('div',{class:'record-section'},small(`프로필 전체 · 초원 완료 원정 ${number(profile.qualifiedRunIds?.length)}회 · 완주 ${number(profile.storyClearCount)}회`),
       onDevice&&button('내 기기 기록',onDevice,'secondary')),
-    history,small('튜토리얼과 연습 화면은 기록하지 않습니다.'));
+    small('튜토리얼과 연습 화면은 기록하지 않습니다.'));
   const rulesetId=rulesetForRun(state);
   if(profile.playerId&&getOwnBest)void getOwnBest({playerId:profile.playerId,rulesetId}).then(own=>{
-    if(!summary.isConnected||!own||own.rulesetId!==rulesetId)return;
+    if(!summary.isConnected||!own)return;
     progress.replaceWith(metric('최고 클리어 전투 수',number(own.clearedBattles)+'전'));
-    if(!evidence&&own.bestAttackId&&own.bestSentence&&own.bestDamage===profile.bestAttack)sentence.textContent=own.bestSentence;
+    if(!evidence&&own.rulesetId===rulesetId&&own.bestAttackId&&own.bestSentence&&own.bestDamage===profile.bestAttack)sentence.textContent=own.bestSentence;
   }).catch(()=>{if(summary.isConnected)summary.append(small('기기 최고 원정 기록을 읽지 못했습니다.'));});
   return summary;
 }
@@ -234,18 +235,13 @@ export function openRecords(player,run,{initialTab='summary',getOwnBest,onDevice
   if(trackBack)view.dialog.addEventListener('close',trackRecordBack(view.close),{once:true});
   const title=view.dialog.querySelector('h2');
   const labels={summary:'요약',recent:'최근 공격',grammar:'문장 도감',runes:'룬 도감'};
-  function display(state,previous=''){
+  function display(state){
     const data=recordData(player,state);
     const tabs=recordTabs('records','기록 보기',Object.entries(labels),(key,panel)=>{
       title.textContent=key==='summary'?(player?.displayName||'여행자')+'의 기록':labels[key];
       if(panel.childElementCount)return;
       if(key==='summary'){
-        const history=!previous&&state.version==='0.14.0'&&el('details',{class:'record-history'},
-          el('summary',{text:'이전 규칙 기록'}),
-          small('0.15 예견·두 실, 0.14 쉼표·분사구문과 그 이전 규칙은 당시 점수로 따로 보관합니다.'),
-          state.playFeedbackPolicy&&button('0.14 쉼표·분사구문 규칙',()=>display({version:'0.14.0'},'0.14 쉼표·분사구문 규칙'),'secondary'),
-          button('0.12 이전 규칙',()=>display({version:'0.12.1'},'0.12 이전 규칙'),'secondary'));
-        panel.append(personalSummary(data,{history,getOwnBest,showAll:()=>tabs.select('recent'),
+        panel.append(personalSummary(data,{getOwnBest,showAll:()=>tabs.select('recent'),
           onDevice:onDevice&&(()=>onDevice(view,rulesetForRun(state)))}));
       }
       if(key==='recent')panel.append(el('h3',{text:(state.stats?'이번 원정 · ':'')+'최근 제출 '+data.attacks.length+'회'}),
@@ -257,8 +253,7 @@ export function openRecords(player,run,{initialTab='summary',getOwnBest,onDevice
       }
     });
     body.replaceChildren(tabs.list,...tabs.panels.values());
-    if(previous)tabs.list.after(el('div',{class:'previous-rule'},previous,button('내 기록으로',()=>display(run??currentRules),'quiet')));
-    tabs.select(previous?'summary':initialTab);
+    tabs.select(initialTab);
   }
   display(run??currentRules);
   return view;

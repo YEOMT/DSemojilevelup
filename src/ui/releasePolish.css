@@ -1,21 +1,3 @@
-/* Action roles apply only to the actual command buttons. Never recolor the card surface. */
-html body #app :is(#start-run,#attack-submit,#start-battle,#first-battle-start,#enter-stage,#next-battle,#next-stage,#leave-shop,#new-run-result,#finale-hall-of-fame):enabled,
-body dialog.app-dialog .dialog-footer button.primary:enabled {
- background:var(--stage-primary,linear-gradient(#ffe7ac,#d4ae5b));color:var(--stage-on-primary,#25281d);border-color:var(--stage-highlight,#ffe7ac);text-shadow:none;
-}
-html body #app :is(.shop-item,.shop-service,.reward-choice,.reward-target)>button:not(.primary,.destructive,.danger):enabled,
-body dialog.app-dialog :is(.reward-choice,.reward-target)>button:not(.primary,.destructive,.danger):enabled {
- background:var(--stage-button-surface,#194547);border-color:var(--stage-accent,#70b8a6);color:var(--cream,#e0fff2);text-shadow:none;box-shadow:inset 0 1px #ffffff1f;
-}
-body dialog.app-dialog button.destructive:enabled {
- background:#4e2529;border:1px solid #d98172;color:#ffded2;text-shadow:none;
-}
-html body #app :is(.setup-actions,.shop-page,.flow-actions,.combat-actions,.portrait-bottom-actions,.exchange-actions) button:disabled,
-body dialog.app-dialog :is(.save-slot-actions,.form-choices,.reward-choice,.reward-target)>button:disabled {
- background:#293b41;color:#b6c5c7;opacity:1;filter:none;box-shadow:none;text-shadow:none;border-color:#627479;
-}
-html body :is(#app,dialog.app-dialog) button:focus-visible,
-body .hall-choice input:focus-visible {outline:2px solid var(--scene-focus,#fff1b4);outline-offset:2px}
 body .lobby .lobby-compact .hall-choice {
  grid-column:1/-1;display:grid;gap:2px;line-height:1.32;text-align:left;min-width:0;
 }
@@ -35,11 +17,7 @@ html body dialog.hall-dialog .hall-own .hall-traveler small {
 body .app-dialog .save-slots {overflow-wrap:anywhere}
 body .save-slot small {color:#cbdcd8}
 body .save-slot p {margin:4px 0}
-body #app .intro-page:has(#start-battle,#enter-stage)>:is(h1,p) {
- text-shadow:0 1px 4px #041632,0 2px 8px #061e38;
- background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--stage-base,#081d3a) 76%,transparent) 18% 82%,transparent);
- padding-inline:clamp(20px,5vw,70px);max-width:100%;box-sizing:border-box;
-}
+
 .boss-compact-icons.core-strip {display:inline-flex;align-items:center;gap:1px;width:auto}
 .core-strip>span {display:block;width:13px;height:14px;background:transparent center/contain no-repeat}
 .core-strip>span.broken {opacity:.2;filter:grayscale(1)}

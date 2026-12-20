@@ -66,25 +66,9 @@ export function wordCard(model, { zone, displayMode=zone??'catalog', onActivate,
     foot.append(button(selected?'✓':'□',e=>{e.stopPropagation();onSelect(model.id);},'card-select',{disabled:readonly,'aria-label':`${model.surface} 버리기 선택`,'aria-pressed':String(selected),onpointerdown:e=>e.stopPropagation(),onkeydown:e=>e.stopPropagation()}));
   }
   if (onForm&&visibleForms(model.pos,model.forms).length>1) {
-    let contact;
     const activate=e=>{ e.stopPropagation(); if(!readonly)onForm(model.id); };
     const form=button('형태 ▾',activate,'form-button',{disabled:readonly,'aria-label':`${model.surface} 형태 선택`});
-    form.addEventListener('pointerdown',e=>{
-      e.stopPropagation();
-      if(e.pointerType==='touch')contact={id:e.pointerId,x:e.clientX,y:e.clientY};
-    });
-    form.addEventListener('pointercancel',()=>{contact=null;});
-    // A browser can omit the compatibility click immediately after a touch drag.
-    // Consume a single in-bounds tap; the shared guard rejects its later click.
-    form.addEventListener('pointerup',e=>{
-      if(!contact||contact.id!==e.pointerId)return;
-      const start=contact,doc=form.ownerDocument;
-      contact=null;
-      const guard=installInputGuard(doc,doc.defaultView);
-      guard.suppress(e.pointerId);
-      if(!guard.blocked&&Math.hypot(start.x-e.clientX,start.y-e.clientY)<=10&&
-          form.contains(doc.elementFromPoint(e.clientX,e.clientY)))activate(e);
-    });
+    bindActionTap(form,activate);
     node.append(form);
   }
   if(onEdit)node.append(button('⋯',e=>{e.stopPropagation();onEdit(model.id);},'card-edit-button',{disabled:readonly,'aria-label':`${model.surface} 세부 편집`,onpointerdown:e=>e.stopPropagation()}));
@@ -102,6 +86,28 @@ export function formMenu(model, forms, onSelect, { onMoveLeft, onMoveRight, onRe
   if(editor)view.dialog.classList.add('card-editor-dialog');
   return view;
 }
+// The two buttons routinely used immediately after dropping a card share
+// the same touch path. Mouse and keyboard still use the native click.
+export function bindActionTap(control,activate){
+  let contact;
+  control.addEventListener('pointerdown',e=>{
+    e.stopPropagation();
+    if(e.pointerType==='touch')contact={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  control.addEventListener('pointercancel',()=>{contact=null;});
+  // A browser can omit the compatibility click immediately after a touch drag.
+  // Consume a single in-bounds tap; the shared guard rejects its later click.
+  control.addEventListener('pointerup',e=>{
+    if(!contact||contact.id!==e.pointerId)return;
+    const start=contact,doc=control.ownerDocument;
+    contact=null;
+    const guard=installInputGuard(doc,doc.defaultView);
+    guard.suppress(e.pointerId);
+    if(!control.disabled&&!guard.blocked&&Math.hypot(start.x-e.clientX,start.y-e.clientY)<=10&&
+        control.contains(doc.elementFromPoint(e.clientX,e.clientY)))activate(e);
+  });
+}
+
 export function isCompletedCardTap(start,end,bounds){return Math.hypot(end.x-start.x,end.y-start.y)<8&&end.x>=bounds.left&&end.x<=bounds.right&&end.y>=bounds.top&&end.y<=bounds.bottom;}
 /** Pointer capture + one pointer + 8px threshold. Zones and stable IDs are supplied by the caller. */
 export function bindCardDrag(container, onDrop, { enabled = () => true, canDrop = () => true, onTap } = {}) {
@@ -235,7 +241,8 @@ export function bindCardDrag(container, onDrop, { enabled = () => true, canDrop 
     if (!active || e.pointerId !== active.pointerId) return;
     if(!valid()){cleanup();return;}
     const saved = active;
-    const touchTap=!!onTap&&saved.touch&&!saved.dragging&&!saved.scrolling&&doc.documentElement.dataset.portrait==='true';
+    // Touch can omit the compatibility click after a drag in either orientation.
+    const touchTap=!!onTap&&saved.touch&&!saved.dragging&&!saved.scrolling;
     const bounds=saved.body.getBoundingClientRect();
     const directTap=touchTap&&isCompletedCardTap({x:saved.startX,y:saved.startY},{x:e.clientX,y:e.clientY},bounds);
     const target=saved.dragging?permittedTarget(e.clientX,e.clientY):null;

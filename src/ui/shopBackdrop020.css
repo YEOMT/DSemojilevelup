@@ -1,8 +1,8 @@
 /* Keep the supplied counter visible and shade content panels rather than art. */
 #app:has(>.last-sentence-shop)>.scene-backdrop-full::after{background:none;}
 .last-sentence-shop :is(.shop-heading,.shop-boss-hint,.shop-footer,.entry-grant,.shop-equipped,.shop-pager){
-  background:rgb(10 24 29 / .88);border-radius:8px;
-  box-shadow:0 0 0 1px rgb(225 205 150 / .22),0 3px 12px #0002;
+  background:color-mix(in srgb,var(--stage-base) 93%,transparent);border-radius:8px;
+  box-shadow:0 0 0 1px var(--battle-edge),var(--scene-lift);
 }
 .last-sentence-shop :is(.shop-heading,.shop-footer){padding-inline:8px;}
 
@@ -48,3 +48,10 @@ html[data-handheld=false] .last-sentence-shop .shop-notices[open]>.shop-notice-c
 html[data-portrait=true] .last-sentence-shop .shop-notices[open]>.shop-notice-content{
   position:static;max-height:none;overflow:visible
 }
+
+body .last-sentence-shop .shop-notices>summary,
+body .last-sentence-shop .shop-notices[open]>.shop-notice-content {
+  background:var(--stage-button-surface);border-color:var(--battle-edge);color:var(--scene-text);
+  box-shadow:var(--scene-inset),var(--scene-lift)
+}
+body .last-sentence-shop .shop-resources span {color:var(--stage-muted)}

@@ -1,3 +1,4 @@
+import {APP_VERSION} from '../appVersion.js';
 import {validateVocabularyPolicy,hasVocabulary019} from '../data/vocabularyPolicy.js';
 import {validateWordPolishPolicy} from '../data/wordPolishPolicy.js';
 import {validatePlayFeedbackPolicy,hasPlayFeedback,PLAY_FEEDBACK_RULESET} from '../data/playFeedbackPolicy.js';
@@ -351,6 +352,44 @@ export function validateRunState(run,registry) {
   } else if(run.status==='REWARD')fail('고정 보상이 없습니다.');
   return true;
 }
+const deviceKey=(playerId,runId)=>'hall:run:'+JSON.stringify([playerId,runId]);
+const range=prefix=>IDBKeyRange.bound(prefix,prefix+'\uffff');
+function metadataOf(row){
+  return {
+    appVersion:typeof row?.appVersion==='string'&&/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(row.appVersion)?row.appVersion:null,
+    endedAt:Number.isSafeInteger(row?.endedAt)&&row.endedAt>0&&row.endedAt<=8640000000000000?row.endedAt:null
+  };
+}
+
+// Both the completion callback and recovery can be the first successful writer.
+// Serialize in the caller's transaction, retaining the first receipt on a retry.
+function writeClear(slots,record,stamp,done,abort){
+  let pending=3;
+  const values={};
+  const ready=()=>{
+    if(--pending)return;
+    try{
+      const existing=values.clear?.record,previous=values.best?.record;
+      if(existing){validateClearRecord(existing);requireInteger(existing.storedSequence,'storedSequence',1);if(existing.playerId!==record.playerId||existing.rulesetId!==record.rulesetId)throw Error('이미 다른 프로필의 클리어로 등록되었습니다.');}
+      if(previous){validateClearRecord(previous);requireInteger(previous.storedSequence,'storedSequence',1);if(previous.playerId!==record.playerId||previous.rulesetId!==record.rulesetId)throw Error('저장된 클리어 순위 정보가 잘못되었습니다.');}
+      const last=values.sequence?.sequence??0;requireInteger(last,'clear sequence',0,Number.MAX_SAFE_INTEGER-1);
+      const stored=existing??{...clone(record),storedSequence:last+1};
+      const ownBest=!previous||stored.bestAttackSnapshot.finalPower>previous.bestAttackSnapshot.finalPower?stored:previous;
+      // Version and clock belong to the envelope, never the validated wire record.
+      const meta=metadataOf(values.clear??stamp);
+      if(!existing){
+        slots.add({key:clearStorageKey(stored.clearId),kind:'FINAL_CLEAR',record:stored,...meta});
+        slots.put({key:FINALE_SEQUENCE_KEY,sequence:stored.storedSequence});
+      }
+      if(ownBest!==previous)slots.put({key:bestStorageKey(record.playerId,record.rulesetId),kind:'FINAL_CLEAR_BEST',record:ownBest,...meta});
+      done({record:stored,ownBest,duplicate:Boolean(existing),mode:'LOCAL',persistence:'INDEXED_DB'},meta);
+    }catch(error){abort(error);}
+  };
+  for(const [name,key]of [['clear',clearStorageKey(record.clearId)],['best',bestStorageKey(record.playerId,record.rulesetId)],['sequence',FINALE_SEQUENCE_KEY]]){
+    const request=slots.get(key);request.onsuccess=()=>{values[name]=request.result;ready();};
+  }
+}
+
 export class LocalStore {
   constructor({indexedDB=globalThis.indexedDB,registry}={}){this.factory=indexedDB;this.registry=registry;this.db=null;this.available=false;}
   async init(){
@@ -366,7 +405,7 @@ export class LocalStore {
   async createProfile(name){const p=newProfile(name);await this.saveProfile(p);return p;}
   async saveProfile(profile){assertSerializable(profile);if(!profile.playerId)throw Error('프로필 ID가 없습니다.');await this._transaction('profiles','readwrite',s=>s.put(clone(profile)));return clone(profile);}
   async getHallState(){const row=await this._transaction('slots','readonly',s=>s.get('hall:state:v1'));return row?.state??{schemaVersion:1,best:{},pending:{},statuses:{}};}
-  async updateHallState(reducer,{profile,completedRun}={}){
+  async updateHallState(reducer,{profile,completedRun,deviceRun}={}){
     if(completedRun){
       if(!profile?.playerId||completedRun.status!=='CONTENT_COMPLETE'||completedRun.clearKind!=='FINAL_CLEAR'||completedRun.progress?.contentBoundary!=='FINAL50_CLEAR')throw Error('완료 상태를 확인할 수 없습니다.');
       if(completedRun.finale?.clearRecord&&completedRun.finale.clearRecord.playerId!==profile.playerId)throw Error('완료 원정 소유자가 다릅니다.');
@@ -379,6 +418,17 @@ export class LocalStore {
       const req=slots.get('hall:state:v1');req.onsuccess=()=>{try{
         result=reducer(clone(req.result?.state??{schemaVersion:1,best:{},pending:{},statuses:{}}));assertSerializable(result);
         if(result.schemaVersion!==1)throw Error('명예의 전당 로컬 형식이 다릅니다.');
+        if(deviceRun&&!result.excludedRunIds?.includes(deviceRun.candidate.runId)){
+          const key=deviceKey(deviceRun.playerId,deviceRun.candidate.runId);
+          const append=meta=>{
+            const existing=slots.get(key);
+            existing.onsuccess=()=>{if(!existing.result)slots.add({key,kind:'DEVICE_RUN',...deviceRun,...meta});};
+          };
+          const clear=completedRun?.finale?.clearRecord;
+          if(clear){
+            writeClear(slots,clear,deviceRun,(_saved,meta)=>append(meta),error=>{failure=error;tx.abort();});
+          }else append(metadataOf(deviceRun));
+        }
         slots.put({key:'hall:state:v1',kind:'HALL_STATE',state:result});
         if(completedRun){slots.put({key:`hall:completed:${profile.playerId}`,kind:'HALL_COMPLETED_RUN',playerId:profile.playerId,run:clone(completedRun)});slots.put({key:'hall:completed-return',playerId:profile.playerId});tx.objectStore('profiles').put(clone(profile));}
       }catch(error){failure=error;tx.abort();}};
@@ -396,40 +446,70 @@ export class LocalStore {
     });
   }
   async clearCompletedReturn(){await this._transaction('slots','readwrite',s=>s.delete('hall:completed-return'));}
-  async saveFinaleClear(profile,record){
+  async saveFinaleClear(profile,record,{restored=false}={}){
     validateClearRecord(record);assertSerializable(profile);if(profile?.playerId!==record.playerId)throw Error('클리어 기록의 프로필이 다릅니다.');
     if(!this.db)throw Error('저장소를 사용할 수 없습니다. 이번 세션의 클리어 기록은 유지됩니다.');
     // The existing stores and database version remain unchanged. Read/write
     // serialization assigns a device-wide sequence and commits the ledger,
     // per-player best and profile together, including across browser tabs.
     return new Promise((resolve,reject)=>{
-      const tx=this.db.transaction(['profiles','slots'],'readwrite'),slots=tx.objectStore('slots');let result,failure,pending=3;
-      const values={},abort=error=>{failure=error;try{tx.abort();}catch{reject(error);}};
-      const ready=()=>{
-        if(--pending)return;
-        try{
-          const existing=values.clear?.record,previous=values.best?.record;
-          if(existing){validateClearRecord(existing);requireInteger(existing.storedSequence,'storedSequence',1);if(existing.playerId!==record.playerId||existing.rulesetId!==record.rulesetId)throw Error('이미 다른 프로필의 클리어로 등록되었습니다.');}
-          if(previous){validateClearRecord(previous);requireInteger(previous.storedSequence,'storedSequence',1);if(previous.playerId!==record.playerId||previous.rulesetId!==record.rulesetId)throw Error('저장된 클리어 순위 정보가 잘못되었습니다.');}
-          const last=values.sequence?.sequence??0;requireInteger(last,'clear sequence',0,Number.MAX_SAFE_INTEGER-1);
-          const stored=existing??{...clone(record),storedSequence:last+1};
-          const ownBest=!previous||stored.bestAttackSnapshot.finalPower>previous.bestAttackSnapshot.finalPower?stored:previous;
-          if(!existing){slots.put({key:clearStorageKey(stored.clearId),kind:'FINAL_CLEAR',record:stored});slots.put({key:FINALE_SEQUENCE_KEY,sequence:stored.storedSequence});}
-          if(ownBest!==previous)slots.put({key:bestStorageKey(record.playerId,record.rulesetId),kind:'FINAL_CLEAR_BEST',record:ownBest});
-          tx.objectStore('profiles').put(clone(profile));
-          result={record:clone(stored),ownBest:clone(ownBest),duplicate:Boolean(existing),mode:'LOCAL',persistence:'INDEXED_DB'};
-        }catch(error){abort(error);}
-      };
-      for(const [name,key]of [['clear',clearStorageKey(record.clearId)],['best',bestStorageKey(record.playerId,record.rulesetId)],['sequence',FINALE_SEQUENCE_KEY]]){
-        const request=slots.get(key);request.onsuccess=()=>{values[name]=request.result;ready();};
-      }
+      const tx=this.db.transaction(['profiles','slots'],'readwrite'),slots=tx.objectStore('slots');let result,failure;
+      const stamp=restored?null:{appVersion:APP_VERSION,endedAt:Date.now()};
+      writeClear(slots,record,stamp,saved=>{
+        result=saved;
+        tx.objectStore('profiles').put(clone(profile));
+      },error=>{failure=error;tx.abort();});
       tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(failure??tx.error??Error('클리어 기록을 저장하지 못했습니다.'));tx.onabort=()=>reject(failure??tx.error??Error('클리어 기록을 저장하지 못했습니다.'));
     });
   }
-  async listClearTop(options={}){const rows=(await this._transaction('slots','readonly',s=>s.getAll()))??[];return topClearRecords(rows.filter(row=>row.kind==='FINAL_CLEAR_BEST').map(row=>row.record),options);}
+  // A single snapshot for the history and leaderboard. Never scan save slots,
+  // archived games, or other players' defeat histories.
+  async deviceSnapshot(playerId){
+    if(!this.db)throw Error('기기 저장소가 열려 있지 않습니다.');
+    return new Promise((resolve,reject)=>{
+      const tx=this.db.transaction('slots','readonly'),slots=tx.objectStore('slots');
+      const state=slots.get('hall:state:v1'),clears=new Map();
+      const personal=playerId?slots.getAll(range('hall:run:'+JSON.stringify([playerId]).slice(0,-1)+',')):null;
+      for(const prefix of ['finale:clear:','finale:best:']){
+        const cursor=slots.openCursor(range(prefix));
+        cursor.onsuccess=()=>{
+          const item=cursor.result;
+          if(!item)return;
+          const row=item.value,record=row?.record;
+          try{
+            validateClearRecord(record);
+            requireInteger(record.storedSequence,'storedSequence',1);
+            const primary=prefix==='finale:clear:';
+            const expected=primary?clearStorageKey(record.clearId):bestStorageKey(record.playerId,record.rulesetId);
+            const id=deviceKey(record.playerId,record.runId);
+            if(expected===item.key&&(primary||!clears.has(id))){
+              const entry={record,...metadataOf(row)};
+              clears.set(id,entry);
+              if(!entry.appVersion){
+                const legacy=slots.get(id);
+                legacy.onsuccess=()=>{
+                  const previous=legacy.result;
+                  if(previous?.playerId===record.playerId&&previous.candidate?.runId===record.runId)
+                    Object.assign(entry,metadataOf(previous));
+                };
+              }
+            }
+          }catch{/* One malformed legacy row must not discard other players' results. */}
+          item.continue();
+        };
+      }
+      tx.oncomplete=()=>{
+        const hall=state.result?.state??{best:{}},excluded=new Set(hall.excludedRunIds);
+        resolve({state:hall,rows:personal?.result??[],clears:[...clears.values()].filter(r=>!excluded.has(r.record.runId))});
+      };
+      tx.onabort=()=>reject(tx.error??Error('기기 기록을 불러오지 못했습니다.'));
+    });
+  }
+  async listDeviceClearRows(){return (await this.deviceSnapshot()).clears;}
+  async listClearTop(options={}){const rows=(await this._transaction('slots','readonly',s=>s.getAll(range('finale:best:'))))??[];return topClearRecords(rows.filter(row=>row.kind==='FINAL_CLEAR_BEST').map(row=>row.record),options);}
   async getOwnClearBest({playerKey,rulesetId=FINALE_RULESET_ID}){const row=await this._transaction('slots','readonly',s=>s.get(bestStorageKey(playerKey,rulesetId)));if(!row)return null;validateClearRecord(row.record);if(row.record.playerId!==playerKey||row.record.rulesetId!==rulesetId)throw Error('클리어 순위의 프로필이 다릅니다.');return clone(row.record);}
-  async listFinaleClears(playerId){const rows=(await this._transaction('slots','readonly',s=>s.getAll()))??[];return rows.filter(row=>row.kind==='FINAL_CLEAR'&&row.record.playerId===playerId).map(row=>{validateClearRecord(row.record);return clone(row.record);});}
-  async listSlots(playerId){const rows=(await this._transaction('slots','readonly',s=>s.getAll()))??[];return [1,2,3].map(slot=>rows.find(r=>r.key===`${playerId}:${slot}`)??{slot,empty:true});}
+  async listFinaleClears(playerId){const rows=(await this._transaction('slots','readonly',s=>s.getAll(range('finale:clear:'))))??[];return rows.filter(row=>row.kind==='FINAL_CLEAR'&&row.record.playerId===playerId).map(row=>{validateClearRecord(row.record);return clone(row.record);});}
+  async listSlots(playerId){const rows=(await this._transaction('slots','readonly',s=>s.getAll(range(playerId+':'))))??[];return [1,2,3].map(slot=>rows.find(r=>r.key===`${playerId}:${slot}`)??{slot,empty:true});}
   async saveRun(playerId,slot,run,expected=undefined){
     requireInteger(slot,'slot',1,3);if(!canSaveRun(run))throw Error('전투 시작 전이나 보상·전투 사이에서 저장할 수 있습니다.');validateRunState(run,this.registry);
     const record={key:`${playerId}:${slot}`,slot,playerId,savedAt:Date.now(),version:SAVE_VERSION,run:clone(run)};

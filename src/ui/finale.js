@@ -24,43 +24,45 @@ export function finaleStatusText(bossState,run){
   return '';
 }
 
-function recordRow(record,rank){
+export function versionNote(version){
+  return version?el('small',{class:'device-version',text:'v'+version}):null;
+}
+function recordRow(record,rank,appVersion=null){
   const best=record.bestAttackSnapshot;
   return el('details',{class:'finale-ranking-entry',dataset:{playerId:record.playerId,clearId:record.clearId}},
-    el('summary',{},el('strong',{text:`${rank}  ${record.displayName}`}),el('span',{class:'finale-ranking-line',text:`${best.finalPower.toLocaleString()}점 · ${best.sentenceText}`})),
+    el('summary',{},el('strong',{text:`${rank}  ${record.displayName}`},versionNote(appVersion)),el('span',{class:'finale-ranking-line',text:`${best.finalPower.toLocaleString()}점 · ${best.sentenceText}`})),
     el('p',{class:'finale-full-sentence',text:best.sentenceText}),el('small',{text:`달성 전투 ${best.battleNumber} · 실제 제출 문장`}));
 }
-const clearRules=[
-  ['0.15.0','현재 규칙'],['0.14.0','0.14 쉼표·분사구문 규칙'],['0.12.1','0.12 이전 규칙'],
-];
+
 
 /** The local tab and the standalone leaderboard share one read-only renderer. */
-export async function renderClearLeaderboard(content,repository,{profile,memory=false,version='0.15.0',embedded=false,onRulesChange}={}){
+export async function renderClearLeaderboard(content,repository,{profile,memory=false,version='0.15.0',embedded=false,clears}={}){
   const local=repository.mode==='LOCAL',sessionOnly=memory||repository.persistence==='MEMORY';
   if(!local&&repository.connected===false){content.replaceChildren(el('p',{text:'공용 랭킹 미연결'}));return;}
   const result=el('div',{'aria-live':'polite'});
-  const selector=el('select',{'aria-label':'클리어 기록 규칙',onchange:()=>load(selector.value)},
-    clearRules.map(([value,text])=>el('option',{value,text,selected:rulesetForVersion(value)===rulesetForVersion(version)})));
-  content.replaceChildren(el('div',{class:'clear-controls'},el('h3',{text:'완주 기록 · 상위 20명'}),selector),
-    ...(!embedded?[el('p',{class:'helper',text:local?LOCAL_LEADERBOARD_NOTICE:'공용 서비스에서 제공하는 클리어 기록입니다.'})]:[]),
-    ...(!embedded&&sessionOnly?[el('p',{class:'helper finale-memory-notice',text:MEMORY_LEADERBOARD_NOTICE})]:[]),result);
-  let request=0;
-  async function load(selected){
-    const id=++request,rulesetId=rulesetForVersion(selected);
-    result.replaceChildren(el('p',{text:'클리어 기록을 읽는 중입니다.'}));
-    onRulesChange?.(rulesetId);
+  if(local){
+    content.replaceChildren(el('div',{class:'clear-controls'},el('h3',{text:'완주 기록 · 상위 20명'})),
+      !embedded?el('p',{class:'helper',text:LOCAL_LEADERBOARD_NOTICE}):'',
+      sessionOnly?el('p',{class:'helper finale-memory-notice',text:MEMORY_LEADERBOARD_NOTICE}):'',result);
+    result.textContent='클리어 기록을 읽는 중입니다.';
     try{
-      const [entries,own]=await Promise.all([repository.listTop({rulesetId,limit:20}),profile?.playerId?repository.getOwnBest({playerKey:profile.playerId,rulesetId}):null]);
-      if(id!==request)return;
-      const position=own?entries.findIndex(entry=>entry.playerId===own.playerId):-1;
+      const {entries,own}=await repository.deviceBoard(profile?.playerId,clears);
+      const position=entries.findIndex(row=>row.record.playerId===profile?.playerId);
+      const best=own?.record.bestAttackSnapshot;
       result.replaceChildren(...[
-        own&&el('p',{class:'finale-own-rank',text:position>=0?`클리어 완료 · 현재 ${position+1}위 · 개인 최고 ${own.bestAttackSnapshot.finalPower.toLocaleString()}점`:'클리어 완료 · 현재 Top20 밖'}),
-        own&&position<0&&el('p',{class:'finale-full-sentence',text:`개인 최고 ${own.bestAttackSnapshot.finalPower.toLocaleString()}점 · ${own.bestAttackSnapshot.sentenceText}`}),
-        entries.length?el('div',{class:'finale-ranking-list'},entries.slice(0,20).map((entry,index)=>recordRow(entry,index+1))):el('p',{text:'아직 등록된 50전투 클리어 기록이 없습니다.'}),
-        local&&el('small',{class:'helper',text:'기기 내 기록이며 외부 변조를 검증한 공용 기록이 아닙니다.'})].filter(Boolean));
-    }catch(error){if(id===request)result.replaceChildren(el('p',{text:`클리어 기록을 읽지 못했습니다. ${error.message}`}));}
+        own&&el('p',{class:'finale-own-rank',text:`클리어 완료 · ${position<0?'Top20 밖':(position+1)+'위'} · 개인 최고 ${best.finalPower.toLocaleString()}점`},position<0&&versionNote(own.appVersion)),
+        own&&position<0&&el('p',{class:'finale-full-sentence',text:best.sentenceText}),
+        entries.length?el('div',{class:'finale-ranking-list'},entries.map(({record,appVersion},i)=>recordRow(record,i+1,appVersion))):
+          el('p',{text:'아직 등록된 50전투 클리어 기록이 없습니다.'}),
+      ].filter(Boolean));
+    }catch(error){result.textContent='클리어 기록을 읽지 못했습니다. '+error.message;}
+    return;
   }
-  await load(version);
+  content.replaceChildren(result);
+  try{
+    const entries=await repository.listTop({rulesetId:rulesetForVersion(version),limit:20});
+    result.replaceChildren(...entries.slice(0,20).map((entry,index)=>recordRow(entry,index+1)));
+  }catch{result.textContent='공용 클리어 기록을 읽지 못했습니다.';}
 }
 
 export async function openClearLeaderboard(repository,options={}){

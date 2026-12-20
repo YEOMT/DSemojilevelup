@@ -57,6 +57,8 @@ import './ui/studentGuides.css';
 import './ui/servicePicker.css';
 import './ui/battleLayout024.css';
 import './ui/atlasType.css';
+import './ui/opening.css';
+import './ui/bossStage.css';
 import {resourceRuneCues} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
 import {usesShopBeforeEntry} from './game/shopFlow.js';
@@ -106,13 +108,14 @@ function updateSettings(patch,persist=true){
 }
 configureSoundControls(settings,updateSettings);
 function persistProfile(next){profile=next;profiles=profiles.filter(p=>p.playerId!==next.playerId).concat(next);applySettings();if(!store.available)return Promise.resolve();const frozen=structuredClone(next);saveQueue=saveQueue.catch(()=>{}).then(()=>store.saveProfile(frozen)).catch(error=>{toast(`개인 기록을 저장하지 못했습니다. 플레이는 계속할 수 있습니다. ${error.message}`);});return saveQueue;}
-function persistFinalClear(next,record){
+function persistFinalClear(next,record,{restored=false}={}){
  profile=next;profiles=profiles.filter(p=>p.playerId!==next.playerId).concat(next);applySettings();
+ if(debugSession)return Promise.resolve();
  const frozen=structuredClone(next),snapshot=structuredClone(record);
- saveQueue=saveQueue.catch(()=>{}).then(()=>leaderboard().upsertClear(snapshot,{profile:frozen})).catch(async error=>{rankingSessionFallback=true;await sessionLeaderboard.upsertClear(snapshot);toast(`클리어는 완료했습니다. 기록은 이번 세션에 보존합니다: ${error.message}`);});return saveQueue;
+ saveQueue=saveQueue.catch(()=>{}).then(()=>store.available?store.saveFinaleClear(frozen,snapshot,{restored}):sessionLeaderboard.upsertClear(snapshot,{restored})).catch(async error=>{rankingSessionFallback=true;await sessionLeaderboard.upsertClear(snapshot,{restored});toast(`클리어는 완료했습니다. 기록은 이번 세션에 보존합니다: ${error.message}`);});return saveQueue;
 }
 let savedCheckpoint=null,localOnlyRun=false;
-function makeController(owner){return new RunController({profile:owner,onProfileEvent:(event,next)=>{if(event.type==='FINAL50_CLEAR')void persistFinalClear(next,event.clearRecord);else void persistProfile(next);}});}
+function makeController(owner){unsavedDefeat=null;return new RunController({profile:owner,onProfileEvent:(event,next)=>{if(event.type==='FINAL50_CLEAR')void persistFinalClear(next,event.clearRecord);else void persistProfile(next);}});}
 function newController(next=makeController(profile)){
  localOnlyRun=false;
  hallNetworkEpoch++;persistedEndingRunId=null;firstPreparation.clear();controller=next;
@@ -138,16 +141,42 @@ async function showHallOfFame(){
 const finalClear=state=>state?.status==='CONTENT_COMPLETE'&&state.clearKind==='FINAL_CLEAR'&&state.progress?.contentBoundary==='FINAL50_CLEAR';
 const flushHall=()=>{const shouldContinue=hallRequestGuard();if(shouldContinue())void hall.flush({shouldContinue}).catch(error=>console.warn('Hall transmission pending',error));};
 function clearCompletionReturn(){if(!store.available)return;saveQueue=saveQueue.catch(()=>{}).then(()=>store.clearCompletedReturn()).catch(error=>console.warn('Completion return pointer',error));return saveQueue;}
+// Defeat may be rendered before (turn pass) or after (attack) the IDB transaction.
+let unsavedDefeat=null;
+function showDeviceRetry(){
+ const panel=root.querySelector('.defeat-summary');
+ if(!panel||panel.querySelector('.device-save-warning')||unsavedDefeat!==controller)return;
+ const owner=controller,state=owner.getState();
+ const retry=button('기기 저장 다시 시도',async()=>{
+  if(retry.disabled||controller!==owner)return;
+  retry.disabled=true;
+  const saved=await persistRunResult(null,state,{restored:true});
+  if(saved)notice.textContent='기기에 저장했습니다.';
+  else retry.disabled=false;
+ },'secondary');
+ const notice=el('div',{class:'device-save-warning flow-actions',role:'status'},
+  el('span',{text:store.available?'기기 저장에 실패했습니다. 이 탭에만 남아 있습니다.':'이 탭에만 기록이 남습니다.'}),
+  store.available&&retry);
+ panel.querySelector('.reward-footer').before(notice);
+}
 function persistRunResult(before,after,{restored=false}={}){
  if(!profile||!shouldCaptureHallResult(before,after,{restored}))return Promise.resolve();
  const frozen=structuredClone(after),owner=structuredClone(profile),session=controller,participate=!localOnlyRun&&!restored;
- saveQueue=saveQueue.catch(()=>{}).then(()=>hall.capture(frozen,owner,{debug:debugSession,participate})).then(()=>{
+ saveQueue=saveQueue.catch(()=>{}).then(()=>hall.capture(frozen,owner,{debug:debugSession,participate,restored})).then(candidate=>{
+  if(frozen.status==='DEFEAT'&&candidate&&controller===session){
+   unsavedDefeat=hall.persistent?null:session;
+   showDeviceRetry();
+  }
   if(finalClear(frozen)){
    if(!hall.persistent)throw Error('현재 기록은 이 탭에만 보관됩니다.');
-   if(controller===session)persistedEndingRunId=frozen.runId;
+   if(controller===session){persistedEndingRunId=frozen.runId;rankingSessionFallback=false;}
   }
   flushHall();return true;
- }).catch(error=>{toast(`원정 결과의 기기 저장을 완료하지 못했습니다. 현재 결과를 수동 저장해 주세요. ${error.message}`);return false;});
+ }).catch(error=>{
+  if(controller===session&&frozen.status==='DEFEAT'){unsavedDefeat=session;showDeviceRetry();}
+  else toast('원정 결과의 기기 저장을 완료하지 못했습니다. '+error.message);
+  return false;
+ });
  return saveQueue;
 }
 function refreshHallStatus(){
@@ -353,7 +382,7 @@ function showSaves(leaveAfterSave=false){
      if(!current()||session!==controller||location.hash!==route)throw Error('화면이 변경되었습니다.');
      profile=next;newController(candidate);selected.clear();
      if(!finalClear(loaded))void clearCompletionReturn();
-     if(record){controller.setProfile(next);void persistFinalClear(next,record);}
+     if(record){controller.setProfile(next);void persistFinalClear(next,record,{restored:true});}
      await persistRunResult(null,controller.getState(),{restored:true});
      if(controller===candidate)changeRoute('game');
    }});
@@ -375,7 +404,7 @@ function openOverlay(kind){
     const current=()=>!starting&&location.hash===route&&controller===owner&&playerId===profile?.playerId&&epoch===hallNetworkEpoch;
     const options={
       trackBack:true,
-      getOwnBest:query=>hall.getOwnBest(query),
+      getOwnBest:({playerId})=>hall.getDeviceBest(playerId),
       onDevice:async(parent,rulesetId)=>{
         await saveQueue.catch(()=>{});
         if(!current()||!parent.dialog.open||parent.dialog.classList.contains('hall-dialog'))return;
@@ -439,7 +468,7 @@ function render(){
     }
     if(state.status==='BETWEEN_BATTLES'){cleanup=renderBetween(root,state,{onNext:()=>runCommand({type:'NEXT_BATTLE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
     if(state.clearKind==='FINAL_CLEAR'&&state.status==='CONTENT_COMPLETE'){musicDirector.endingResult(state,controller);cleanup=renderFinalClear(root,state,{playerName:state.finale?.clearRecord?.displayName||profile?.displayName,sessionOnly:!store.available||rankingSessionFallback,localSaved:store.available&&persistedEndingRunId===state.runId,onRetryLocal:()=>retryEndingSave(state),onLobby:leaveToLobby,onSaves:()=>openOverlay('saves'),onLeaderboard:showClearLeaderboard,onHallOfFame:showHallOfFame,onReplayEnding:()=>replayEnding(state),registrationStatus:'등록 상태 확인 중…'});refreshHallStatus();return;}
-    if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});return;}
+    if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});showDeviceRetry();return;}
   }
   renderLobby(root,{storageAvailable:store.available,profiles,activeProfile:profile,hall,hasSaves:async()=>store.available&&
     (await Promise.all(profiles.map(p=>store.listSlots(p.playerId)))).some(slots=>slots.some(s=>!s.empty)),onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,onProfile:id=>{profile=profiles.find(p=>p.playerId===id)||null;controller=null;render();},onCreateProfile:()=>{profile=null;controller=null;render();}});

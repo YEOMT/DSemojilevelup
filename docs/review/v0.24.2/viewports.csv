@@ -1,0 +1,15 @@
+환경,CSS 너비,CSS 높이,로비,입장·준비,전투,상점,보상·룬,사전·도감,설정·저장,명예의 전당,결과,비고
+PC,2048,1105,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+PC,1920,1080,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+PC,1440,800,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+PC,1366,768,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+PC,1280,720,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+태블릿,1024,768,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+태블릿,820,1180,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+태블릿,1180,820,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+모바일 가로,844,390,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+모바일 가로,667,375,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+모바일 세로,390,844,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+모바일 세로,320,568,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+모바일 세로,430,932,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배
+모바일 세로,360,640,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,PASS,Chromium 지정 장면·도감은 문법 탭 진입·결과는 패배

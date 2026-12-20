@@ -68,14 +68,24 @@ function placeOnBody(node,reaction,key,size){
 
 // Use the fixed slot as the frame for independent goals, not the breathing pose.
 function layout(stage,slot,reaction,key,nodes){
-  const body=monsterViewFor(slot.querySelector('.enemy-avatar'))?.visibleRect();
+  const actor=monsterViewFor(slot.querySelector('.enemy-avatar'));
+  const body=actor?.restingRect()??actor?.visibleRect();
   if(!body?.width)return false;
   const frame=slot.getBoundingClientRect(),bounds=stage.getBoundingClientRect();
   const w=body.width,h=body.height;
   const left=body.left-frame.left,top=body.top-frame.top;
-  const inset=Math.max(bounds.left,...[...stage.querySelectorAll('.enemy-tactics,.mobile-resources')].map(n=>n.getBoundingClientRect().right));
-  const right=stage.querySelector('.enemy-info').getBoundingClientRect().left;
-  const room=Math.min(body.left-inset,right-body.left-w)-5;
+  // In tall layouts the HUD lives near the top. A knot level with the
+  // boss's waist can use the full width below it.
+  const obstacles=[...stage.querySelectorAll('.enemy-tactics,.mobile-resources,.enemy-info')].map(n=>n.getBoundingClientRect());
+  const roomAt=(y,size)=>{
+    const line=body.top+y*h;
+    let edge=Math.min(body.left-bounds.left,bounds.right-body.left-w);
+    for(const rect of obstacles){
+      if(!rect.width||rect.bottom<line-size/2||rect.top>line+size/2)continue;
+      edge=Math.min(edge,rect.left<body.left+w/2?body.left-rect.right:rect.left-body.left-w);
+    }
+    return edge-4;
+  };
   const position=(node,x,y,size)=>{
     Object.assign(node.style,{left:px(left+w*x),top:px(top+h*y),width:px(size),height:px(size)});
   };
@@ -84,13 +94,13 @@ function layout(stage,slot,reaction,key,nodes){
     return size>=(shield?20:17)&&placeOnBody(nodes[0],reaction,key,size);
   }
   if(key==='frost_core'){
-    const gap=body.top-bounds.top;
-    const size=Math.floor(Math.min(36,w*.155,(gap-7)/1.46));
-    if(size<16)return false;
-    const step=Math.min(.18*w,size*1.35);
+    // Once antlers reach the header, fan the five crystals across the
+    // lower silhouette. Their indices remain stable as they shatter.
+    const size=clamp(Math.floor(h*.108),12,32);
+    const step=Math.min(.175*w,size*1.28);
     for(const [i,node] of nodes.entries()){
       const x=i-2;
-      position(node,.5+x*step/w,(-size*(.6+.09*(4-x*x))-3)/h,size);
+      position(node,.5+x*step/w,.91-.016*x*x,size);
     }
     return true;
   }
@@ -100,13 +110,14 @@ function layout(stage,slot,reaction,key,nodes){
     Object.assign(node.style,{left:px(left),top:px(top),width:px(w),height:px(h)});
     Object.assign(node.querySelector('img').style,{left:tide?'14%':'50%',top:tide?'73%':'65%',width:px(size)});
     node.dataset.simple=String(h<102);
-    node.style.setProperty('--rim',px(clamp(room,0,5)));
+    node.style.setProperty('--rim',px(clamp(roomAt(.6,size),0,5)));
     return true;
   }
   const thread=key==='thread_participle';
   const size=thread?clamp(w*.15,24,32):clamp(w*.17,28,40);
+  const room=roomAt(thread ? .52 : .64,size);
   const offset=Math.min(room-size/2,w*(thread ? .075 : .04));
-  if(offset<-(thread ? .025 : .08)*w)return false;
+  if(offset<-.27*w)return false;
   nodes.forEach((node,i)=>{
     position(node,i?1+offset/w:-offset/w,thread ? .52 : .64,size);
     const line=node.firstElementChild;

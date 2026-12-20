@@ -1,0 +1,99 @@
+/* Only the painted arena leaves the grid. HUD placement, hand and board
+   continue to use the same viewport rows as a normal encounter. */
+html body[data-stage-theme] #app .responsive-battle .enemy-area[data-boss-stage] {
+  position:relative;
+  isolation:isolate;
+  & > .monster-slot {
+    position:absolute;
+    grid-area:auto;
+    inset:0;
+    width:auto;
+    height:auto;
+    margin:0;
+    overflow:clip;
+    z-index:1;
+    pointer-events:none;
+  }
+  & .monster-slot * {pointer-events:none}
+  & .monster-slot > .boss-arena {z-index:3}
+  /* A global reduced-motion duration must never interpolate an uninitialised
+     100% canvas into a fitted pose while its body mask is already in place. */
+  & :is(.monster-slot,.monster-image,.monster-art-motion,.monster-impact-motion,.boss-mantle,.boss-arena) {
+    transition-property:none;
+  }
+  & .enemy-avatar {z-index:2;transform-origin:50% calc(100% - var(--boss-ground))}
+  & .monster-art-motion {
+    transform:translate(var(--monster-x,0px),var(--monster-foot-shift,0px)) scale(var(--monster-scale,1));
+  }
+  & :is(.enemy-info,.enemy-tactics,.mobile-resources,.golem-phases) {z-index:3}
+  & :is(.enemy-label,.enemy-info h2) {color:var(--scene-text)}
+  & .enemy-info {--hud-tint:color-mix(in srgb,var(--stage-panel) 66%,var(--stage-base))}
+  & :is(.enemy-info,.enemy-tactics) {
+    background:linear-gradient(135deg,color-mix(in srgb,var(--hud-tint,var(--stage-panel)) 86%,transparent),color-mix(in srgb,var(--stage-base) 88%,transparent));
+    border-color:color-mix(in srgb,var(--scene-border) 52%,transparent);
+    box-shadow:inset 0 1px 0 #ffffff12,0 3px 12px color-mix(in srgb,var(--scene-shadow) 30%,transparent);
+    backdrop-filter:blur(4px);
+  }
+  & .combat-impact-stage {z-index:4}
+}
+.monster-slot > .boss-aura {
+  position:absolute;
+  bottom:var(--boss-ground);
+  left:50%;
+  translate:-50% 0;
+  height:var(--boss-height);
+  aspect-ratio:1;
+  z-index:0;
+  opacity:var(--aura-level);
+  color:var(--scene-bright);
+  border-radius:50%;
+  background:radial-gradient(ellipse closest-side,var(--stage-base),color-mix(in srgb,var(--stage-base) 68%,transparent) 54%,color-mix(in srgb,currentColor 38%,transparent) 80%,transparent 100%);
+  box-shadow:0 0 42px color-mix(in srgb,var(--stage-accent) 18%,transparent);
+}
+.boss-aura::before,.boss-aura::after {
+  content:"";position:absolute;inset:6%;border-radius:50%;
+  border:1px solid color-mix(in srgb,currentColor 37%,transparent);
+  box-shadow:inset 0 0 18px color-mix(in srgb,currentColor 26%,transparent);
+}
+.boss-aura::after {
+  inset:0 -8%;
+  border:0;box-shadow:none;
+  background:
+    radial-gradient(circle at 12% 42%,currentColor 1px,transparent 2px),
+    radial-gradient(circle at 80% 22%,currentColor 1px,transparent 2px),
+    radial-gradient(circle at 21% 66%,currentColor 1.5px,transparent 2.5px),
+    radial-gradient(circle at 84% 75%,currentColor 1px,transparent 2px),
+    radial-gradient(circle at 92% 50%,currentColor 1.5px,transparent 2.5px);
+  animation:boss-embers 1.6s ease-in-out infinite alternate;
+}
+body[data-stage-phase] .boss-aura::before {
+  inset:3%;
+  outline:1px solid color-mix(in srgb,currentColor 40%,transparent);
+  outline-offset:4px;
+}
+@keyframes boss-embers {from{opacity:.45;translate:0 4%}to{opacity:1;translate:0 -4%}}
+.effects-off .boss-aura::after {animation:none}
+@media(prefers-reduced-motion:reduce){.boss-aura::after{animation:none}}
+
+@media(min-width:1024px) {
+  html[data-handheld=false] body[data-stage-theme] #app .responsive-battle .enemy-area[data-boss-stage] {
+    column-gap:2.6%;
+  }
+}
+
+/* Leave the middle of a tall stage free for faces, clocks and seals. */
+html[data-portrait=true][data-handheld=true] body[data-stage-theme] #app .responsive-battle .enemy-area[data-boss-stage] {
+  & :is(.mobile-resources,.enemy-info) {
+    align-self:start;
+    margin-top:3px;
+    max-height:calc(100% - 6px);
+    background:linear-gradient(135deg,color-mix(in srgb,var(--hud-tint,var(--stage-panel)) 86%,transparent),color-mix(in srgb,var(--stage-base) 87%,transparent));
+    border-color:color-mix(in srgb,var(--scene-border) 55%,transparent);
+    backdrop-filter:blur(3px);
+  }
+  & .mobile-resources {gap:3px}
+  & .mobile-resources > div:first-child {flex-direction:row;align-items:center}
+  & .mobile-resources > div:first-child strong {font-size:13px;line-height:18px}
+  & .enemy-vitals {display:flex;flex-direction:column;align-items:stretch;gap:2px}
+  & .enemy-vitals :is(.enemy-hp,h2) {line-height:1.25;text-align:center;word-break:keep-all}
+}

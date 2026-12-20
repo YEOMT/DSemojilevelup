@@ -49,7 +49,7 @@ export function openEquippedRunes(run,{id,command,readonly=false,source}={}){
  const front=button('앞으로 이동',()=>move(-1),'secondary rune-forward');
  const rear=button('뒤로 이동',()=>move(1),'secondary rune-backward');
  const close=button('닫기',()=>view.close(),'quiet');
- const view=modal('나의 룬',[],{actions:[front,rear,close],onClose:()=>{
+ const view=modal('나의 룬',[],{footerClose:true,actions:[front,rear,close],onClose:()=>{
   if(document.querySelector('dialog[open]'))return;
   const target=source?.isConnected?source:fromList?document.querySelector('.rune-title-action'):
    [...document.querySelectorAll('.rune-slot')].find(n=>n.dataset.runeInstanceId===id)?.querySelector('.rune-info');
