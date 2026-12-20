@@ -1,0 +1,33 @@
+id	want	kind	text
+S01	YES	등위절	I run and he runs.
+S02	YES	부사절	I run because I am happy.
+S03	YES	명사절	I think that he is kind.
+S04	YES	접속사 생략	I think he is kind.
+S05	YES	주격 that	The student that likes music is my friend.
+S06	YES	목적격 that	I like the book that he wrote.
+S07	YES	목적격 생략	I like the book he wrote.
+S08	YES	목적격 which	I like the book which he wrote.
+S09	YES	주격 who	The student who likes music is my friend.
+S10	YES	what 명사절	I know what he wants.
+S11	YES	간접의문	I know where he lives.
+S12	YES	간접의문	I know whether he is happy.
+S13	YES	시간 부사절	I will go when he comes.
+S14	YES	조건 부사절	If you work hard, you can do it.
+S15	YES	관계절 두 개	A child who runs likes a book I made.
+S16	YES	보어절	The problem is that he is tired.
+S17	YES	복합 연결	I think that he is happy because he likes music.
+S18	YES	대조 절	I am happy but he is sad.
+S19	NO	지시 한정사	I like that book.
+S20	NO	동사 병렬	I read and write books.
+S21	NO	명사 병렬	I like books and music.
+S22	NO	형용사 병렬	He is kind and honest.
+S23	NO	의문사 부정사	I know where to go.
+S24	NO	동명사	I enjoy reading books.
+S25	NO	부정사	I want to go home.
+S26	NO	조동사	He can run.
+S27	NO	진행형	He is reading a book.
+S28	NO	수동태	The book was written by him.
+S29	NO	명령문	Be happy!
+S30	NO	연결어 뒤 미완성	I am happy because
+S31	NO	주어 병렬	My friend and I play games.
+S32	NO	단일절 의문문	Can you help me?

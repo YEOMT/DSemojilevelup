@@ -9,7 +9,7 @@ import {resolveNormalResistance} from './normalResistance.js';
 import {libraryTargetEvidence} from './libraryEvidence.js';
 import {resolveDualRelativeSeal} from './dualRelativeSeal.js';
 import {emberScaleEvent} from './emberScaleShield.js';
-import {skyShieldEvent} from './skyShield.js';
+import {skyShieldEvent,skyShieldReleaseHits} from './skyShield.js';
 import {resolveFrostCrystalLock} from './frostCrystalLock.js';
 import { SCORE_BALANCE, ECONOMY, scoreBalanceForVersion } from '../data/balance.js';
 import {resolveTimeGolem} from './timeGolem.js';
@@ -38,7 +38,9 @@ export function resolveEncounter(analysis, postRuneScore, enemy, {
   const frameId = analysis.mainFrameId ?? frameHit?.frameId;
   // Replacing a temporal score multiplier does not remove its existing canyon eligibility.
   const timeHits=stage.id==='stage.03'?(analysis.grammarHits??[]).filter(h=>h.tag.startsWith('TIME.')||analysis.grammarVersion==='0.10.0'&&['CORRIDOR.PAST_PERFECT','CORRIDOR.PRESENT_PERFECT_PROGRESSIVE'].includes(h.tag)):[];
-  const linkHits=stage.id==='stage.04'?(analysis.grammarHits??[]).filter(h=>h.tag==='LINK.CLAUSE'):[];
+  const skyHits=stage.id==='stage.04'?skyShieldReleaseHits(originalAnalysis,submittedCards):[];
+  const linkHits=stage.id==='stage.04'&&originalAnalysis.grammarVersion==='0.4.0'?
+    analysis.grammarHits.filter(h=>h.tag==='LINK.CLAUSE'):skyHits;
   const nonfiniteHits=stage.id==='stage.05'?(analysis.grammarHits??[]).filter(h=>['CLAUSE.INFINITIVE','CLAUSE.GERUND'].includes(h.tag)&&h.validity==='VALID'&&h.bonusEligible!==false):[];
   if(stage.id==='stage.10'){const evidence=(analysis.grammarHits??[]).filter(h=>(h.tag.startsWith('CORRIDOR.')&&h.tag!=='CORRIDOR.PRESENT_PERFECT_PROGRESSIVE'||policyVersion==='0.14.0'&&['CLAUSE.PARTICIPIAL.ACTIVE','CLAUSE.PARTICIPIAL.PASSIVE'].includes(h.tag))&&h.validity==='VALID'&&h.bonusEligible!==false);if(evidence.length)emit({phase:'REGION',sourceType:'STAGE',sourceId:stage.id,labelKo:stage.regionLabelKo,operation:'MULTIPLY',operand:stage.regionMultiplier,evidenceRefs:evidence.map(h=>h.id),highlightCardIds:[...new Set(evidence.flatMap(h=>h.cardIds))]});}
   if(stage.id==='stage.09'){const evidence=libraryTargetEvidence(originalAnalysis);if(evidence.length)emit({phase:'REGION',sourceType:'STAGE',sourceId:stage.id,labelKo:stage.regionLabelKo,operation:'MULTIPLY',operand:stage.regionMultiplier,evidenceRefs:evidence.map(n=>n.id),highlightCardIds:[...new Set(evidence.flatMap(n=>n.cardIds))]});}
@@ -85,7 +87,7 @@ export function resolveEncounter(analysis, postRuneScore, enemy, {
       operation: releases ? 'SET' : 'MULTIPLY', operand: releases ? score : { num: 1, den: 4 },
       evidenceRefs: releases ? [veilHit.id] : [], highlightCardIds: releases ? veilHit.cardIds : [], bossStateBefore, bossStateAfter });
   }
-  if(stage.id==='stage.04'&&bossStateBefore?.id==='CLAUSE_LINK_SHIELD'&&bossStateBefore.active){const event=skyShieldEvent(originalAnalysis,score,bossStateBefore);bossStateAfter=event.bossStateAfter;bossEffects.push({id:event.sourceId,synthetic:false,labelKo:event.labelKo,preBossScore:score,bossStateBefore,bossStateAfter});emit(event);}
+  if(stage.id==='stage.04'&&bossStateBefore?.id==='CLAUSE_LINK_SHIELD'&&bossStateBefore.active){const event=skyShieldEvent(originalAnalysis,score,bossStateBefore,skyHits);bossStateAfter=event.bossStateAfter;bossEffects.push({id:event.sourceId,synthetic:false,labelKo:event.labelKo,preBossScore:score,bossStateBefore,bossStateAfter});emit(event);}
   if(stage.id==='stage.07'&&bossStateBefore?.id==='EMBER_SCALE_SHIELD'&&bossStateBefore.active){const event=emberScaleEvent(originalAnalysis,score,bossStateBefore,{attackId,submittedCards});bossStateAfter=event.bossStateAfter;bossEffects.push({id:event.sourceId,synthetic:false,labelKo:event.labelKo,preBossScore:score,bossStateBefore,bossStateAfter});emit(event);}
   // Explicit test-only argument, never read from an enemy object or normal stage data.
   if (syntheticBossFixture !== null) {

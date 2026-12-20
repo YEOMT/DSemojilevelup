@@ -1,3 +1,4 @@
+import {SKY_GOAL,SKY_DETAIL} from './stage4.js';
 import {stageForRun} from './stages.js';
 import {registryForVersion} from './language/index.js';
 import {comboEligibility} from '../engine/comboEligibility.js';
@@ -28,7 +29,7 @@ const topics={
  14:lesson('but','but을 사용해서 대조되는 두 절을 연결하세요.','I am tired|but|I run.',LINK),
  15:lesson('because','because로 이유를 나타내는 절을 연결하세요.','Because I am happy,|I smile.','이유를 나타내는 절|주절'),
  16:lesson('that','that으로 시작하는 절을 동사의 목적어로 사용하세요.','I|think|that you work.','주어|동사|목적어인 절'),
- 17:lesson('because','주어와 동사가 있는 두 절을 접속사로 연결하세요.','I run|because I am happy.','주절|이유를 나타내는 절'),
+ 17:lesson('절 연결',SKY_GOAL,'I run|because I am happy.','주절|이유를 나타내는 절',SKY_DETAIL),
  18:lesson('to부정사 목적어','to부정사를 동사의 목적어로 사용하세요.','I|want|to run.',SVO),
  19:lesson('to부정사 수식','to부정사로 앞의 명사를 꾸미세요.','I|have|a book|to read.','주어|동사|목적어|명사 수식','a book to read는 ‘읽을 책’입니다.'),
  20:lesson('동명사','동명사를 동사의 목적어로 사용하세요.','I|like|running.',SVO,'running은 ‘달리는 것’입니다.'),
@@ -63,11 +64,16 @@ const topics={
  past:lesson('과거완료','과거의 한 시점보다 먼저 일어난 일을 had와 과거분사로 나타내세요.','I|had worked.','주어|과거완료'),
  lend:lesson('4형식','주절을 4형식으로 만드세요.','I|lend|you|a book.',SVOO,'you는 책을 빌려주는 대상이고, a book은 빌려주는 것입니다.'),
 };
+export const skyExamples=[
+ topics[17],
+ lesson('명사절',SKY_GOAL,'I think|he is kind.','주절의 주어와 동사|목적어인 절'),
+ lesson('관계절',SKY_GOAL,'I like the book|he wrote.','주절|book을 꾸미는 절')
+];
 export const relativeExample=topics[37];
 export const dativeExamples=[topics[4],topics[5],topics[6],topics.lend];
 const paths=[
  ['1·2·3형식',1,2,3],['4형식',4],['과거·진행·완료·미래',8,9,10,11],
- ['절 연결',13,14,'or',15,'when','if',16],['to부정사·동명사·5형식',18,19,20,21],
+ ['절 연결',13,14,'or',15,'when','if',16,17],['to부정사·동명사·5형식',18,19,20,21],
  ['비교·정도',23,24,25,26,'too'],['분사·수동태·사역·지각 등',28,29,30,31],
  ['관계절',33,34,35,36],['명사절·가주어와 진주어',38,39,40,41],
  ['분사구문·조건·가정법·과거완료',43,44,'real',45,46,'past']
@@ -77,9 +83,9 @@ const oldCorridor=['real',45,'past',46,'real'];
 export const bossLessons={
  7:'주절을 4형식으로 만드세요.',
  12:'표시된 코어의 시제에 맞춰 공격하세요.',
- 17:'주어와 동사가 있는 두 절을 접속사로 연결하세요.',
+ 17:SKY_GOAL,
  22:'봉인되지 않은 카드로 문장을 만드세요.',
- 27:'결정 표시가 있는 빙정 카드를 사용해서 비교하는 문장을 만드세요.',
+ 27:'결정 표시가 있는 빙정 카드로 피해를 주세요.',
  32:'현재분사나 과거분사를 사용하세요.',
  37:'주격 관계절과 목적격 관계절을 한 문장에 함께 사용하세요.',
  42:'명사절이나 가주어·진주어 구문으로 피해를 주세요.',

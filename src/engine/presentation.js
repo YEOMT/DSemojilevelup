@@ -397,7 +397,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       const enemy=find(root,'enemy');if(enemy)enemy.dataset.golemPhase=String(state.activePhase);
     }
     const node=find(root,'boss-veil');
-    if(node&&state?.id==='CLAUSE_LINK_SHIELD'){node.dataset.active=String(state.active);node.textContent=state.active?'연결의 보호막 · 피해 50%':'연결의 보호막 해제';}
+    if(node&&state?.id==='CLAUSE_LINK_SHIELD'){node.dataset.active=String(state.active);node.textContent=state.active?'연결 보호막 · 피해 50%':'연결 보호막 해제';}
     if(node&&state?.id==='SVOO_VEIL'){
       node.dataset.active=String(state.active);
       node.textContent=state.active?'보호 장막 · 피해 ×¼ · 4형식으로 해제':'보호 장막 해제';

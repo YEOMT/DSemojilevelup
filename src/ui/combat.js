@@ -153,7 +153,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
       enemyArea.querySelector('.enemy-info').append(el('p',{class:'boss-seal-status',role:'status','aria-live':'polite',title:TURN_HAND_SEAL_HINT,text:model?'이번 턴 봉인: '+model.surface+(combat.handIds.includes(model.id)?' · 버리기 가능':' · 현재 손패 밖'):'이번 턴 봉인 대상 없음'}));
     }
   }
-  if(sky){enemyArea.append(el('div',{class:'canyon-tools'},enemyArea.querySelector('.region-bonus'),el('small',{class:'canyon-focus',text:guide.title}),button('문지기 공략',()=>modal('하늘길의 문지기',el('p',{text:SKY_SHIELD_HINT})),'quiet canyon-strategy',{disabled:locked||guided})));if(enemy.bossMechanic?.id==='CLAUSE_LINK_SHIELD')enemyArea.querySelector('.enemy-info').append(el('span',{class:'boss-veil sky-shield',dataset:{presentation:'boss-veil',active:String(enemy.bossMechanic.active)},text:enemy.bossMechanic.active?'연결의 보호막 · 피해 50%':'연결의 보호막 해제'}));}
+  if(sky){enemyArea.append(el('div',{class:'canyon-tools'},enemyArea.querySelector('.region-bonus'),el('small',{class:'canyon-focus',text:guide.title}),button('문지기 공략',()=>modal('하늘길의 문지기',el('p',{text:SKY_SHIELD_HINT})),'quiet canyon-strategy',{disabled:locked||guided})));if(enemy.bossMechanic?.id==='CLAUSE_LINK_SHIELD')enemyArea.querySelector('.enemy-info').append(el('span',{class:'boss-veil sky-shield',dataset:{presentation:'boss-veil',active:String(enemy.bossMechanic.active)},text:enemy.bossMechanic.active?'연결 보호막 · 피해 50%':'연결 보호막 해제'}));}
   if(canyon){
     enemyArea.append(el('div',{class:'canyon-tools'},enemyArea.querySelector('.region-bonus'),el('small',{class:'canyon-focus',text:guide.title}),button('시간의 골렘 공략',()=>modal('시간의 골렘 · 세 시간 부위',el('p',{text:TIME_GOLEM_HINT})),'quiet canyon-strategy',{disabled:locked||guided})));
   }
