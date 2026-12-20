@@ -17,7 +17,7 @@ body :is(.dialog-header h2,.reward-choice h3,.intro-page h1,.shop-page h1,.shop-
           .result-page h1,.result-page h2,.preparation-title,.target-grammar-title,.rune-catalog-entry h3,.hall-title) {
   font-family:var(--headline);font-weight:700;letter-spacing:-.025em;line-height:1.25;
 }
-html[data-portable] body #app .game-shell.responsive-battle {
+html[data-portable] body[data-stage-theme] #app .game-shell.responsive-battle {
   & .game-header {position:relative}
   & .brand-small {font-family:var(--inscription);font-weight:700}
   & .stage-path {
@@ -37,23 +37,8 @@ html[data-portable] body #app .game-shell.responsive-battle {
     font-family:var(--headline);font-weight:700;line-height:1.2;letter-spacing:-.025em;
   }
 }
-
-/* Let the printed card set the tile height. Center the copy and action as
-   a pair rather than stretching the first grid track to fill the tile. */
-html[data-portrait=true][data-handheld=true] body[data-stage-theme] .app-dialog.with-actions .reward-choice {
-  grid-auto-rows:max-content; align-content:center; padding:10px;
-  & >.word-card {grid-row:1/3}
-  & >.rune-art {grid-row:1/5}
-  & >p {font-size:13px;font-weight:500}
-  & >button {font-size:14px;min-height:44px;line-height:1.25}
-}
-html[data-portable] body[data-stage-theme] dialog.app-dialog .dialog-header button:focus-visible {
-  outline-offset:-2px;
-  border-color:transparent;
-  box-shadow:none;
-}
-html[data-portable=true] body #app .game-shell.responsive-battle .stage-path h1 {font-size:clamp(20px,2vw,24px)}
-html[data-handheld=true][data-portable] body #app .game-shell.responsive-battle {
+html[data-portable=true] body[data-stage-theme] #app .game-shell.responsive-battle .stage-path h1 {font-size:clamp(20px,2vw,24px)}
+html[data-handheld=true][data-portable] body[data-stage-theme] #app .game-shell.responsive-battle {
   & .game-header {justify-content:flex-end}
   & .header-actions {margin-left:auto;justify-self:end}
   & .stage-path {gap:4px}
@@ -63,9 +48,32 @@ html[data-handheld=true][data-portable] body #app .game-shell.responsive-battle 
   & :is(.status-label,.rune-title-action) {font-family:var(--reading)}
 }
 @media(max-width:359px) {
-  html[data-handheld=true][data-portable] body #app .game-shell.responsive-battle .stage-path {
+  html[data-handheld=true][data-portable] body[data-stage-theme] #app .game-shell.responsive-battle .stage-path {
     gap:2px;
     & h1 {font-size:15px}
     & .active {font-size:10px;letter-spacing:0}
   }
+}
+/* Large touch monitors don't need a phone-width reward dialog. */
+@media(min-width:1100px) {
+  html[data-portable=true] body[data-stage-theme] dialog.app-dialog[open]:has(.mixed-rewards) {max-width:1040px}
+}
+@media(min-width:1600px) {
+  html[data-portable=true] body[data-stage-theme] #app .game-shell.responsive-battle .stage-path h1 {font-size:28px}
+}
+/* Let the printed card set the tile height. Center the copy and action as
+   a pair rather than stretching the first grid track to fill the tile. */
+html[data-portrait=true][data-handheld=true] body[data-stage-theme] .app-dialog.with-actions .reward-choice {
+  grid-auto-rows:max-content; align-content:center; padding:10px;
+  & >.word-card {grid-row:1/3}
+  &:has(>.word-card)>p {align-self:end}
+  &:has(>.word-card)>button {align-self:start}
+  & >.rune-art {grid-row:1/5}
+  & >p {font-size:13px;font-weight:500}
+  & >button {font-size:14px;min-height:44px;line-height:1.25}
+}
+html[data-portable] body[data-stage-theme] dialog.app-dialog .dialog-header button:focus-visible {
+  outline-offset:-2px;
+  border-color:transparent;
+  box-shadow:none;
 }

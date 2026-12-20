@@ -45,7 +45,7 @@ try{
     await page.setViewportSize({width,height});await visibleArea(page,h);
     for(const variant of ['normal','unaffordable','bought']){
       await page.evaluate(v=>shopQA.show('stage.final',v),variant);
-      await expect(page.getByRole('button',{name:'저장',exact:true})).toHaveCount(1);
+      await expect(page.getByRole('button',{name:'저장하기',exact:true})).toHaveCount(1);
       await expect(page.locator('#leave-shop')).toBeVisible();
       await page.locator('#save-shop').tap();
       await page.locator('.shop-notices>summary').tap();

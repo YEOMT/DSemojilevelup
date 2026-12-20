@@ -16,3 +16,58 @@ html[data-handheld=true] .rune-art-panel{--rune-art-size:24px}
 html[data-handheld=true] .rune-slot .rune-order-toggle{display:flex;grid-template:none}
 html[data-portable=true] .rune-art-offer{--rune-art-size:64px}
 @media(max-height:450px){html[data-portable=true] .responsive-shop .rune-art-offer{--rune-art-size:48px}}
+
+/* The art, label and seal share one button hit box. Only the desktop
+   number and drag controls sit above it. Keep the icon's animation anchor. */
+html body[data-stage-theme] #app :is(.rune-panel,.shop-equipped-grid) .rune-slot:not(.empty) {
+  position:relative;
+  & .rune-slot-head, & .rune-info {position:static}
+  & .rune-info:active {transform:none}
+  & .rune-info::after {content:"";position:absolute;inset:0;z-index:2;border-radius:6px}
+  & .rune-info:focus-visible::after {box-shadow:inset 0 0 0 2px var(--scene-focus)}
+  & .rune-order-toggle {pointer-events:none;z-index:3;border-radius:6px}
+  & button.rune-toggle-number {pointer-events:auto;z-index:3;min-height:18px;min-width:18px;padding:0;font-size:11px;line-height:1}
+  & .touch-number {display:none}
+  & .rune-order-controls {z-index:4}
+  & .rune-info {color:var(--scene-text)}
+}
+html:is([data-handheld=true],[data-portable=true]) body[data-stage-theme] #app :is(.rune-panel,.shop-equipped-grid) .rune-slot:not(.empty) {
+  & button.rune-toggle-number,& .rune-order-controls {display:none}
+  & .touch-number {display:block}
+  & .rune-info::after {touch-action:pan-y}
+}
+html body[data-stage-theme] dialog.app-dialog.rune-reader {
+  width:min(430px,96vw);max-height:calc(100dvh - 12px);text-align:left;
+  & .dialog-header {display:flex;align-items:center;gap:8px;padding:10px 14px}
+  & .dialog-header h2 {font-size:clamp(16px,4vw,21px);line-height:1.3;flex:1;outline:none;word-break:keep-all}
+  & .dialog-body {padding:12px 14px;display:flex;flex-direction:column;gap:10px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+  & .dialog-body>* {flex:none}
+  & .dialog-footer {display:flex;gap:6px;justify-content:center;padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+  & button {padding:5px 9px;min-width:44px;min-height:44px;font-size:14px}
+  & .dialog-footer button {flex:1 0 auto}
+  & button[hidden] {display:none}
+  & .equipped-row,.equipped-detail {display:flex;align-items:center;gap:10px}
+  & .equipped-row {background:var(--stage-button-surface);border:1px solid var(--scene-border);text-align:left;line-height:1.4;min-height:58px}
+  & .equipped-row small {display:block;color:var(--scene-text);font-weight:500}
+  & .rune-art-detail {--rune-art-size:clamp(64px,15dvh,94px);margin:0}
+  & .reader-order {color:var(--scene-bright);font-size:14px}
+  & .reader-effect {font-size:17px;line-height:1.42;font-weight:600;word-break:keep-all;margin-top:4px}
+  & .reader-sealed {color:#ffc2a7;font-weight:600;line-height:1.4}
+  & .reader-next,.reader-help {padding-top:10px;border-top:1px solid var(--battle-edge);color:var(--scene-text);line-height:1.45;font-size:14px}
+}
+@media(min-width:600px) {
+  html[data-portable] body[data-stage-theme] dialog.app-dialog.rune-reader[open] {width:min(430px,94vw)}
+}
+@media(max-width:599px) {
+html[data-handheld=true][data-portrait=true] body[data-stage-theme] dialog.app-dialog.rune-reader {
+  width:calc(var(--visual-width) - var(--safe-left) - var(--safe-right));max-width:100%;
+  inset:calc(var(--visual-top) + var(--visual-height)) auto auto calc(var(--visual-left) + var(--safe-left));
+  margin:0;transform:translateY(-100%);border-radius:18px 18px 0 0;
+}
+}
+@media (max-height:450px) {
+ html body[data-stage-theme] dialog.app-dialog.rune-reader {
+   & .dialog-body {padding:6px 12px;gap:6px}
+   & .dialog-header,& .dialog-footer {padding-block:5px}
+ }
+}

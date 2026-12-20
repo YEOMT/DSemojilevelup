@@ -68,7 +68,10 @@ export function cardPager(zone,{label,title,selected=()=>0,pageSize=14,memory={p
  };
  // Paging reacts to committed renders and viewport changes, not animated content.
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(update):null;resize?.observe(zone);
- document.addEventListener('atlas:viewport',update);update();
+ document.addEventListener('atlas:viewport',update);
+ // During a retained battle render, the hand is still empty at mount.
+ // renderHand calls update even for a genuinely empty hand. Don't erase the page anchor here.
+ if(zone.childElementCount)update();
  return {update,memory,cleanup(){resize?.disconnect();document.removeEventListener('atlas:viewport',update);}};
 }
 

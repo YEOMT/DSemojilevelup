@@ -77,7 +77,7 @@ function checkBounds(m,width,portrait,remaining){
 
 async function controls(p,tap,desktop){
   const first=s=>p.locator(s).first(),close=()=>tap(first('dialog[open] .dialog-header button'));
-  const title=p.getByRole('button',{name:'룬 도움말 열기',exact:true});
+  const title=p.getByRole('button',{name:'나의 룬 · 장착 목록과 발동 조건',exact:true});
   await expect(title).toHaveText('나의 룬');
   await expect(p.locator('.rune-title button')).toHaveCount(1);
   await expect(p.locator('.rune-title > span')).toHaveText('3 / 3');
@@ -86,7 +86,7 @@ async function controls(p,tap,desktop){
   await tap(title);await expect(p.locator('dialog[open]')).toContainText('발동 조건');await close();
   if(desktop){
     for(const key of ['Enter','Space']){
-      await first('.rune-order-toggle').focus();await p.keyboard.press('Shift+Tab');
+      await first('button.rune-toggle-number').focus();await p.keyboard.press('Shift+Tab');
       await expect(title).toBeFocused();await p.keyboard.press(key);
       await expect(p.locator('dialog[open]')).toContainText('위에서 아래');await close();
     }
@@ -94,8 +94,13 @@ async function controls(p,tap,desktop){
   await tap(first('.rune-info'));await expect(p.locator('dialog[open]')).toBeVisible();await close();
   assert.deepEqual(await p.evaluate(()=>q.c.getState()),previous);
   const down=first('.rune-down');
-  if(!await down.isVisible())await tap(first('.rune-order-toggle'));
-  await tap(down);
+  if(await first('button.rune-toggle-number').isVisible()){
+    if(!await down.isVisible())await tap(first('button.rune-toggle-number'));
+    await tap(down);
+  }else{
+    await tap(first('.rune-info'));await tap(first('.rune-backward'));
+    await expect(first('.reader-order')).toHaveText('발동 순서 2/3');await close();
+  }
   await expect(first('[data-rune-instance-id]')).toHaveAttribute('data-rune-instance-id','qa.svc');
   await tap(first('.hand-cards .card-select'));
   await expect(p.locator('#discard-selected')).toHaveText('1장 버리기');
