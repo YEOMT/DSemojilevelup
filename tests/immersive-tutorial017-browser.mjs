@@ -11,8 +11,9 @@ const browser=await chromium.launch();
 const report={kind:'ACTUAL_TUTORIAL_UI_CHROMIUM_TOUCH_EMULATION',physicalDevices:'NOT RUN',checks:[],errors:[]};
 let context,page;
 const portrait=process.argv.includes('--portrait');
+const review=process.argv.includes('--review');
 try {
- for(const [width,height,touch] of process.argv.some(x=>['--interrupts','--safe-area'].includes(x))?[]:portrait?[[360,600,true],[390,690,true]]:[[844,390,true],[844,310,true],[1280,720,false]]) {
+ for(const [width,height,touch] of process.argv.some(x=>['--interrupts','--safe-area'].includes(x))?[]:review?[[1280,720,false],[1024,768,true],[844,390,true],[390,844,true]]:portrait?[[360,600,true],[390,690,true]]:[[844,390,true],[844,310,true],[1280,720,false]]) {
   context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch});
   page=await context.newPage();page.setDefaultTimeout(18000);
   page.on('pageerror',e=>report.errors.push(e.message));
@@ -39,13 +40,18 @@ try {
   const drag=async(source,destination)=>{
    await expect(source).toBeVisible();await expect(source).toBeEnabled();
    const r=await source.boundingBox();assert.ok(r);const start={x:r.x+r.width/2,y:r.y+r.height/2},end=await destination();
-   report.lastDrag={start,end,hit:await page.evaluate(p=>{const n=document.elementFromPoint(p.x,p.y);return {tag:n?.tagName,cls:n?.className,card:n?.closest('.word-card')?.dataset.cardId,step:__SB_DEV__.getState().tutorialSession.step};},start)};
+   report.lastDrag={start,end,step:(await state()).tutorialSession.step,hit:await page.evaluate(p=>{const n=document.elementFromPoint(p.x,p.y);return {tag:n?.tagName,cls:n?.className,card:n?.closest('.word-card')?.dataset.cardId,step:__SB_DEV__.getState().tutorialSession.step};},start)};
+   const inspectDrop=async()=>{
+    if(!review||![10,22].includes(report.lastDrag.step))return;
+    await expect(page.locator('.combat-sentence :is(.drop-before,.drop-after)')).toHaveCount(1);
+    await page.screenshot({path:`${out}/${width}x${height}-${report.lastDrag.step}.jpg`,quality:86});
+   };
    if(cdp){
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...start}]});
     for(let n=1;n<=8;n++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{id:1,x:start.x+(end.x-start.x)*n/8,y:start.y+(end.y-start.y)*n/8}]});
     await expect(page.locator('.drag-ghost')).toHaveCount(1);
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   } else {await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:8});await expect(page.locator('.drag-ghost')).toHaveCount(1);await page.mouse.up();}
+    await inspectDrop();await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   } else {await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:8});await expect(page.locator('.drag-ghost')).toHaveCount(1);await inspectDrop();await page.mouse.up();}
    await expect(page.locator('.drag-ghost')).toHaveCount(0);
   };
   const boundary=async(index)=>{
@@ -73,7 +79,20 @@ try {
   await inspect(21);await activate(page.locator('.prepare-button'));
   await inspect(22);if(portrait)await activate(page.locator('#guided-insert'));else await drag(card(10),()=>boundary(1));
   await inspect(23);await activate(card(10,'.form-button'));
-  await expect(page.locator('dialog[open]')).toBeVisible();await activate(page.locator('[data-form-id="form.run.third"]'));
+  const runs=page.locator('dialog.form-dialog[open][data-form-card-id="tutorial.021.10"] [data-form-id="form.run.third"]');
+  if(review){
+   await expect(runs).toHaveClass(/guided-form-target/);
+   await expect(runs).toBeInViewport({ratio:1});
+   await expect(page.locator('dialog[open] .guided-form-tip')).toContainText('runs를 누르세요.');
+   await page.screenshot({path:`${out}/${width}x${height}-24.jpg`,quality:86});
+   await page.keyboard.press('Escape');
+   await inspect(24);await activate(card(10,'.form-button'));
+   await activate(page.locator('dialog[open] .form-choice').filter({hasText:/^ran/}));
+   await inspect(24);await activate(card(10,'.form-button'));
+   await expect(runs).toHaveClass(/guided-form-target/);
+  }
+  await expect(page.locator('dialog[open]')).toBeVisible();await activate(runs);
+  await expect(page.locator('.guided-form-tip,.guided-form-target')).toHaveCount(0);
   await inspect(25);await page.screenshot({path:`${out}/${width}x${height}-second-submit.png`});await activate(page.locator('#attack-submit'));
   await inspect(31);await expect(page.locator('.enemy-hp')).toContainText('0 / 77');await expect(page.locator('#guided-gate-confirm')).toHaveCount(0);
   assert.deepEqual((await state()).rng,initial.tutorialSession.parked.rng);await activate(page.locator('#guided-confirm'));

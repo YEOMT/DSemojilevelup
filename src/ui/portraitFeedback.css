@@ -1,6 +1,6 @@
 /* Existing tutorial and score presentation fitted to the real portrait slots. */
 html[data-portrait=true] .guided-coach.guided-compact{flex-direction:column;align-items:stretch;gap:4px;padding:6px 8px;background:#102b29ed}
-html[data-portrait=true] .guided-coach.guided-compact p{font-size:13px;line-height:1.3}
+html[data-portrait=true] .guided-coach.guided-compact p{font-size:15px;line-height:1.3}
 html[data-portrait=true] .guided-compact .guided-actions{justify-content:flex-end;flex-wrap:wrap}
 html[data-portrait=true] .guided-compact .guided-actions button{min-height:38px}
 html[data-portrait=true] .responsive-battle.has-score-overlay .battle-target-guide{visibility:hidden;pointer-events:none}

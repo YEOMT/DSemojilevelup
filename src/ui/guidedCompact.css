@@ -9,19 +9,42 @@
   overflow: visible;
   border: 1px solid #dec891a6;
   border-radius: 9px;
-  background: rgb(17 39 37 / 73%);
+  background: rgb(13 35 35 / 96%);
   box-shadow: 0 3px 12px #0005;
   color: #fff8e6;
   pointer-events: none;
 }
 .guided-compact .guided-copy {flex: 1; min-width: 0; pointer-events: none;}
 .guided-coach.guided-compact strong {display: block; font-size: 12px; line-height: 1.25; color: #f1d891;}
-.guided-coach.guided-compact p {margin: 2px 0 0; font-size: 15px; line-height: 1.35; word-break: keep-all;}
+.guided-coach.guided-compact p {margin: 2px 0 0; font-size: 18px; line-height: 1.35; word-break: keep-all;}
 .guided-compact .guided-actions {flex: 0 0 auto; gap: 6px; flex-wrap: nowrap; pointer-events: none;}
 .guided-compact .guided-actions button {min-height: 36px; padding: 6px 10px; font-size: 13px; white-space: nowrap; pointer-events: auto; touch-action: manipulation;}
 .guided-compact .guided-actions .guided-menu {min-width: 36px; font-size: 20px; line-height: 1; padding: 3px 8px;}
 .guided-menu-actions {flex-wrap: wrap;}
-.guided-compact ~ .guided-spotlight {box-shadow: 0 0 14px #efd38466; animation: guided-focus 1.2s ease-in-out 2;}
+.guided-compact ~ .guided-spotlight,.form-dialog .guided-form-target {
+  border: 2px solid #ffd971;
+  outline: 2px solid #193e37;
+  box-shadow: inset 0 0 0 1px #765129, 0 0 8px #efd38477;
+  animation: guided-focus .62s ease-in-out 2;
+}
+.guided-compact .guided-copy b,.guided-form-tip b{color:#ffe297}
+.guided-coach.guided-compact[hidden]{display:none}
+.guided-coach.guided-retry :is(#guided-insert,#guided-move){color:#ffeaad;border-color:#ffdc83;box-shadow:0 0 7px #ffc96680}
+.form-dialog .dialog-body .guided-form-tip {
+  margin:0 0 9px;
+  padding:7px 10px;
+  color:#fff8e6;
+  background:#0d2323;
+  border-radius:8px;
+  font-size:clamp(15px,1.5vw,19px);
+  text-align:center;
+  word-break:keep-all;
+}
+.form-dialog .form-choices .guided-form-target{outline:3px solid #ffdb72;outline-offset:1px;box-shadow:inset 0 0 0 2px #563c17}
+.guided-compact ~ .guided-arrow{width:24px;text-align:center;text-shadow:0 1px 3px #000;color:#ffdf87;animation:none}
+.guided-compact ~ .guided-destination{box-shadow:0 0 6px #ffcd4b}
+/* The real drop boundary replaces the lesson hint while the cards open. */
+:has(> .game-shell .combat-sentence.drop-zone-active) > .guided-destination{visibility:hidden}
 .guided-compact ~ .guided-arrow {font-size: 23px; line-height: 1;}
 .guided-compact ~ .guided-destination {width: 0; padding: 0; border-left-width: 2px;}
 .guided-coach.guided-compact[data-target-missing]:before {display: none;}
@@ -29,13 +52,37 @@
 @media (max-height: 600px), (max-width: 1023px) {
   .guided-coach.guided-compact {gap: 8px; padding: 5px 8px; border-radius: 7px;}
   .guided-coach.guided-compact strong {display: none;}
-  .guided-coach.guided-compact p {margin: 0; font-size: 14px; line-height: 1.3;}
+  .guided-coach.guided-compact p {margin: 0; font-size: 15px; line-height: 1.3;}
   .guided-compact .guided-actions {gap: 4px;}
   .guided-compact .guided-actions button {min-height: 32px; padding: 5px 8px; font-size: 12px;}
   .guided-compact .guided-actions .guided-menu {min-width: 32px; font-size: 20px; padding: 2px 6px;}
 }
 @media (prefers-reduced-motion: reduce) {.guided-compact ~ .guided-spotlight {animation: none;}}
-.effects-off .guided-compact ~ .guided-spotlight {animation: none;}
+.effects-off .guided-compact ~ .guided-spotlight,.effects-off .form-dialog .guided-form-target{animation:none}
+@media (prefers-reduced-motion:reduce){.form-dialog .guided-form-target{animation:none}}
+
+/* Detached practice has its own close bar. Reserve that height once. */
+body .practice-overlay{
+  top:var(--visual-top,0px);
+  left:var(--visual-left,0px);
+  height:var(--app-height,var(--viewport-height,100dvh));
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  padding:var(--inset-top,0px) var(--inset-right,0px) 0 var(--inset-left,0px);
+}
+.practice-overlay .practice-header{
+  height:auto;
+  padding:2px 10px;
+  gap:6px;
+  font-size:clamp(11px,1.7vw,14px);
+  word-break:keep-all;
+}
+.practice-overlay .practice-header button{min-height:34px;padding:4px 9px;white-space:nowrap}
+html body[data-stage-theme] .practice-overlay .practice-board .game-shell.responsive-battle{
+  height:100%;
+  min-height:0;
+}
+.practice-board{min-height:0;position:relative}
 
 /* Playback owns this button. The other header controls stay in their usual columns. */
 .game-header .stage-path:has(#guided-skip-live) {align-self:stretch;}
@@ -43,4 +90,9 @@
 .game-header .stage-path #guided-skip-live {
   min-height:0; height:100%; max-height:36px; padding:0 8px; font-size:12px;
   white-space:nowrap; touch-action:manipulation;
+}
+/* Keep the selection exercise accessible even on short PC/tablet layouts. */
+html[data-handheld=false] body[data-stage-theme]:has(.guided-coach) #app .game-shell.responsive-battle {
+  --hand-foot:clamp(44px,4.2vh,46px);
+  @media (min-height:550px) { --hand-height:max(156px,var(--field)*.24); }
 }

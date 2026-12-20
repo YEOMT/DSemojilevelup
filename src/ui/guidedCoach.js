@@ -3,28 +3,71 @@ import {el,button,confirmDialog,modal} from './dom.js';
 import {isGuided,isCombatFirst,tutorialCardId as id,tutorialCommand,tutorialPanel} from '../game/guidedTutorial.js';
 export const GUIDED_TEXT={
  1:'두 문장을 만들어 공격을 연습하세요.',2:'be 카드를 누르세요.',3:'happy를 be 뒤에 놓으세요.',
- 4:'조합대의 happy를 눌러 손패로 돌려보내세요.',5:'happy를 다시 올리세요.',6:'주어로 쓸 카드를 새로 받으세요.',
- 7:'주어가 필요합니다. run 아래의 체크 상자를 누르세요.',8:'‘1장 버리기’를 눌러 새 카드를 받으세요.',
- 9:'I를 조합대에 올리세요.',10:'I를 맨 앞으로 옮기세요.',11:'이번에는 일부러 be의 형태를 바꾸지 않고 공격하세요.',
- 13:'주어가 I일 때는 be동사 am을 사용합니다.',
+ 4:'Be happy!는 ‘행복해!’라는 명령문이에요.\nhappy를 눌러 손패로 돌려보내세요.',5:'happy를 다시 올리세요.',6:'주어로 쓸 카드를 새로 받으세요.',
+ 7:'이번엔 ‘나는 행복해’를 만들어 볼까요?\nrun 아래의 체크칸을 누르세요.',8:'‘1장 버리기’를 눌러 새 카드를 받으세요.',
+ 9:'I를 조합대에 올리세요.',10:'I를 드래그해서 be 앞에 놓으세요.',11:'이번에는 be를 그대로 두고 공격하세요.',
+ 13:'I와 함께 쓸 때는 am을 써요.',
  14:'버린 카드 더미를 열고 닫으세요.',15:'사전에서 단어를 확인하세요.',16:'뽑을 카드 더미를 열고 닫으세요.',
  17:'사전에서 단어 뜻을 살펴본 뒤 닫으세요.',18:'룬은 장착하면 힘을 더합니다.',19:'첫 공격 뒤 새 카드 세 장을 받았습니다.',
  20:'he, very, fast를 차례로 올리세요.',21:'‘턴 넘기기’를 눌러 카드를 더 받으세요. 조합대의 카드는 그대로 남습니다.',
- 22:'run을 he 뒤에 넣으세요.',23:'run의 형태 버튼을 누르세요.',24:'주어 He에 맞게 runs를 고르세요.',25:'‘공격’을 누르세요.',
+ 22:'run을 드래그해서 he와 very 사이에 놓으세요.',23:'run 아래의 형태 버튼을 누르세요.',24:'He가 주어인 현재형은 runs예요. runs를 누르세요.',25:'He runs very fast. 이제 공격하세요.',
  26:'사용한 카드의 점수를 더합니다.',27:'완전한 문장 보너스를 받습니다.',28:'문형과 수식 보너스를 더한 위력으로 공격합니다.',
  29:'He runs very fast.',30:'남은 턴만큼 추가 골드를 받습니다.',31:'연습을 마쳤습니다. 다음 전투부터 내 덱으로 도전하세요.'
 };
-function correction(){
- return el('p',{},GUIDED_TEXT[13],' I ',el('b',{class:'guided-am',text:'am'}),' happy.');
+function cueCopy(step){
+ const touch=matchMedia('(pointer: coarse)').matches;
+ const text=step===10&&touch?'I를 누른 채 be 앞으로 끌어 놓으세요.':GUIDED_TEXT[step]??'공격 결과를 확인하세요.';
+ const copy=el('p');
+ for(const part of text.split(/(드래그해서|끌어 놓으세요|체크칸|형태 버튼|누르세요|돌려보내세요|공격하세요|runs|\n)/)){
+  if(part==='\n')copy.append(el('br'));
+  else if(/^(드래그해서|끌어 놓으세요|체크칸|형태 버튼|누르세요|돌려보내세요|공격하세요|runs)$/.test(part))copy.append(el('b',{text:part}));
+  else copy.append(part);
+ }
+ if(step===13)copy.append(' I ',el('b',{class:'guided-am',text:'am'}),' happy.');
+ return copy;
+}
+
+// A native dialog is in the top layer. Its guide must share that layer and
+// belong to this run card, not another "run" or an older, closed menu.
+const runDialog=`dialog.form-dialog[open][data-form-card-id="${id(10)}"]`;
+const thirdForm='[data-form-id="form.run.third"]';
+function guideThirdForm(bubble){
+ let active=null,tip=null,frame;
+ const update=()=>{
+  const dialog=document.querySelector(runDialog),choice=dialog?.querySelector(thirdForm);
+  if(choice===active)return;
+  active?.classList.remove('guided-form-target');tip?.remove();
+  active=choice;
+  bubble.hidden=!!choice;
+  if(choice)bubble.dataset.positioned='false';
+  if(!choice)return;
+  tip=cueCopy(24);tip.className='guided-form-tip';tip.setAttribute('role','status');
+  choice.closest('.form-choices').before(tip);choice.classList.add('guided-form-target');
+  const body=dialog.querySelector('.dialog-body');
+  frame=requestAnimationFrame(()=>{
+   if(!dialog.open||choice!==active)return;
+   const bounds=body.getBoundingClientRect(),target=choice.getBoundingClientRect();
+   if(target.bottom>bounds.bottom-4)body.scrollTop+=target.bottom-bounds.bottom+4;
+   else if(target.top<bounds.top+4)body.scrollTop+=target.top-bounds.top-4;
+  });
+ };
+ const menus=new MutationObserver(update);
+ menus.observe(document.body,{childList:true});update();
+ return ()=>{menus.disconnect();cancelAnimationFrame(frame);tip?.remove();active?.classList.remove('guided-form-target');};
 }
 const card=(i,part='.card-body')=>`[data-card-id="${id(i)}"] ${part}`;
-export function targetSelector(run){const s=run.tutorialSession.step;return({1:'.enemy-hp',2:card(0),3:card(1),4:card(1),5:card(1),6:'.hand-cards',7:card(2,'.card-select'),8:'#discard-selected',9:card(6),10:card(6),11:'#attack-submit',13:'.enemy-hp',14:'.pile-discard',15:'[data-overlay=dictionary]' ,16:'.pile-button',17:'[data-overlay=dictionary]',18:'.rune-panel',19:'.turn-count',20:card([7,8,9][run.combat.sentenceSlots.length]??9),21:'.prepare-button',22:card(10),23:card(10,'.form-button'),24:card(10,'.form-button'),25:'#attack-submit',30:'.turn-count',31:'.enemy-hp'})[s]??'.score-stage';}
+export function targetSelector(run){
+ const s=run.tutorialSession.step;
+ if(s===24&&globalThis.document?.querySelector(runDialog))return runDialog+' '+thirdForm;
+ return({1:'.enemy-hp',2:card(0),3:card(1),4:card(1),5:card(1),6:'.hand-cards',7:card(2,'.card-select'),8:'#discard-selected',9:card(6),10:card(6),11:'#attack-submit',13:'.enemy-hp',14:'.pile-discard',15:'[data-overlay=dictionary]' ,16:'.pile-button',17:'[data-overlay=dictionary]',18:'.rune-panel',19:'.turn-count',20:card([7,8,9][run.combat.sentenceSlots.length]??9),21:'.prepare-button',22:card(10),23:card(10,'.form-button'),24:card(10,'.form-button'),25:'#attack-submit',30:'.turn-count',31:'.enemy-hp'})[s]??'.score-stage';}
 /** Position against live DOM geometry; listeners belong to this one rendered cue. */
 function placeCoach(root,bubble,selector,destination=null){
  const ring=el('div',{class:'guided-spotlight','aria-hidden':'true'}),arrow=el('div',{class:'guided-arrow','aria-hidden':'true',text:'➜'});root.append(ring,arrow);
  const drop=destination?el('div',{class:'guided-destination','aria-hidden':'true'}):null;if(drop)root.append(drop);
  let frame=0;
- function place(){const viewport=window.visualViewport;
+ function place(){
+ if(bubble.hidden||!bubble.isConnected)return;
+ const viewport=window.visualViewport;
  const vx=viewport?.offsetLeft??0,vy=viewport?.offsetTop??0,vw=viewport?.width??innerWidth,vh=viewport?.height??innerHeight;
  const candidatesForCue=[...root.querySelectorAll(selector)];
  // Only navigate the existing hand pager; never reorder or grant a tutorial card.
@@ -33,30 +76,57 @@ function placeCoach(root,bubble,selector,destination=null){
   for(let i=0;i<24&&Number(zone.dataset.page)!==targetPage;i++){const label=Number(zone.dataset.page)<targetPage?'다음 손패 페이지':'이전 손패 페이지',button=zone.closest('.hand-section')?.querySelector(`[aria-label="${label}"]`);if(!button||button.disabled)break;button.click();}}
  const visible=n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0&&r.right>vx&&r.left<vx+vw&&r.bottom>vy&&r.top<vy+vh;};
  const target=candidatesForCue.find(visible),b=target?.getBoundingClientRect();bubble.toggleAttribute('data-target-missing',!target);ring.hidden=!target;arrow.hidden=!target;if(b)Object.assign(ring.style,{left:`${b.left-4}px`,top:`${b.top-4}px`,width:`${b.width+8}px`,height:`${b.height+8}px`});
-  if(drop){drop.hidden=false;const zone=root.querySelector('.combat-sentence'),cards=[...zone.querySelectorAll('.word-card')],at=cards[destination.index],z=(at??zone).getBoundingClientRect();Object.assign(drop.style,{left:`${at?z.left-3:z.right-14}px`,top:`${z.top+8}px`,height:`${Math.max(44,z.height-16)}px`});}
+  if(drop){
+   const cards=[...root.querySelectorAll('.combat-sentence .word-card')];
+   const prev=cards[destination.index-1]?.getBoundingClientRect(),next=cards[destination.index]?.getBoundingClientRect(),z=next??prev;
+   if(z){
+    const gap=prev&&next?(prev.right+next.left)/2:next?next.left-5:prev.right+5;
+    Object.assign(drop.style,{left:`${gap-1}px`,top:`${z.top+4}px`,height:`${z.height-8}px`});
+   }
+  }
   // Protect the entire empty drop surface and hand dock, not just existing cards.
-  const protectedRects=[...root.querySelectorAll('.combat-sentence,.hand-section,#attack-submit,#discard-selected,.prepare-button,.game-header button')].filter(visible).map(n=>n.getBoundingClientRect());if(b)protectedRects.push(b);
+  const protectedRects=[...root.querySelectorAll('.combat-sentence,.hand-section,#attack-submit,#discard-selected,#clear-sentence,.prepare-button,.game-header button,.practice-header')].filter(visible).map(n=>n.getBoundingClientRect());if(b)protectedRects.push(b);
   const header=root.querySelector('.game-header')?.getBoundingClientRect(),stage=root.querySelector('.enemy-area')?.getBoundingClientRect();
   // #app already pays native safe-area insets once. Intersect its real box with
   // the visual viewport so fixed coach controls cannot drift into a notch.
   const host=root.getBoundingClientRect();
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n)),left=Math.max(vx,host.left)+8,right=Math.min(vx+vw,host.right)-8,top=Math.max(vy,host.top)+4,bottom=Math.min(vy+vh,host.bottom)-4;
-  const preferredTop=Math.max(top,header?.bottom??stage?.top??top)+3;
-  const candidates=[];
-  for(const w of [...new Set([Math.min(920,right-left),Math.min(660,right-left),Math.min(480,right-left)])]){
-   bubble.style.width=`${w}px`;const h=bubble.getBoundingClientRect().height;
-   const xs=[left,left+(right-left-w)/2,right-w,...protectedRects.flatMap(r=>[r.left-w-6,r.right+6])];
-   const ys=[preferredTop,top,...protectedRects.flatMap(r=>[r.top-h-6,r.bottom+6])];
-   for(const x0 of xs)for(const y0 of ys){const x=clamp(x0,left,right-w),y=clamp(y0,top,bottom-h);
+  // Choose a nearby safe slot from the actual controls and speaker card.
+  // The coach never covers the hand, sentence/drop lane, menu, or attack rail.
+  const x0=b?b.left+b.width/2:(left+right)/2,y0=b?b.top+b.height/2:stage?.top??top;
+  const menus=[...root.querySelectorAll('.battle-guide-actions,.status-nav,.rune-title,.enemy-hp')].filter(visible).map(n=>n.getBoundingClientRect());
+  const points=[header,...protectedRects,...menus].filter(Boolean);
+  const widths=[...new Set([360,488,600].map(width=>Math.min(width,right-left,vw-24)))];
+  let best;
+  for(const width of widths){
+   bubble.style.width=width+'px';
+   const {width:w,height:h}=bubble.getBoundingClientRect();
+   const xs=[left,right-w,x0-w/2,...points.flatMap(r=>[r.left-w-7,r.right+7])];
+   const ys=[top,bottom-h,y0-h/2,...points.flatMap(r=>[r.top-h-7,r.bottom+7])];
+   for(const a of xs)for(const c of ys){
+    const x=clamp(a,left,right-w),y=clamp(c,top,bottom-h);
     const area=r=>Math.max(0,Math.min(x+w,r.right)-Math.max(x,r.left))*Math.max(0,Math.min(y+h,r.bottom)-Math.max(y,r.top));
-    candidates.push({x,y,w,h,overlap:protectedRects.reduce((sum,r)=>sum+area(r),0),distance:Math.abs(y-preferredTop)*5+Math.abs(x+w/2-(vx+vw/2))*.1+(920-w)*.01});
+    const overlap=protectedRects.reduce((sum,r)=>sum+area(r),0);
+    const cost=Math.hypot(x+w/2-x0,y+h/2-y0)+h*.55+w*.14+menus.reduce((sum,r)=>sum+area(r)*.08,0);
+    if(!best||overlap<best.overlap||overlap===best.overlap&&cost<best.cost)best={x,y,w,h,overlap,cost};
    }
   }
-  candidates.sort((a,c)=>a.overlap-c.overlap||a.distance-c.distance);const p=candidates[0];
-  Object.assign(bubble.style,{left:`${p.x}px`,top:`${p.y}px`,width:`${p.w}px`});bubble.dataset.positioned='true';bubble.dataset.safe=String(p.overlap===0);
-  if(b)Object.assign(arrow.style,{left:`${clamp(b.left-23,vx,vx+vw-24)}px`,top:`${clamp(b.top+b.height/2-12,vy,vy+vh-26)}px`});
+  Object.assign(bubble.style,{left:best.x+'px',top:best.y+'px',width:best.w+'px'});
+  bubble.dataset.positioned='true';bubble.dataset.safe=String(!best.overlap);
+  if(b){
+   // Point in from the free edge. Never paint the pointer over an adjacent word.
+   const sides=[
+    [b.right+6,y0-12,'←'],[b.left-30,y0-12,'→'],[x0-12,b.top-30,'↓'],[x0-12,b.bottom+6,'↑']
+   ];
+   const neighbours=[...root.querySelectorAll('.word-card,button')].filter(visible).map(n=>n.getBoundingClientRect());
+   const side=sides.find(([x,y])=>x>=left&&x+24<=right&&y>=top&&y+24<=bottom&&
+    !neighbours.some(r=>x<r.right&&x+24>r.left&&y<r.bottom&&y+24>r.top));
+   arrow.hidden=!side;
+   if(side){arrow.textContent=side[2];Object.assign(arrow.style,{left:side[0]+'px',top:side[1]+'px'});}
+  }
  }
- const update=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(place);};place();const observer=new ResizeObserver(update);observer.observe(root);observer.observe(bubble);const hand=root.querySelector('.hand-cards'),mutation=new MutationObserver(update);if(hand)mutation.observe(hand,{subtree:true,attributes:true,attributeFilter:['hidden','data-page']});window.addEventListener('resize',update);window.addEventListener('scroll',update,true);window.addEventListener('orientationchange',update);document.addEventListener('atlas:viewport',update);window.visualViewport?.addEventListener('resize',update);window.visualViewport?.addEventListener('scroll',update);
+ const update=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(place);};
+ place();const observer=new ResizeObserver(update);observer.observe(root);observer.observe(bubble);const hand=root.querySelector('.hand-cards'),mutation=new MutationObserver(update);mutation.observe(bubble,{attributes:true,attributeFilter:['hidden']});if(hand)mutation.observe(hand,{subtree:true,attributes:true,attributeFilter:['hidden','data-page']});window.addEventListener('resize',update);window.addEventListener('scroll',update,true);window.addEventListener('orientationchange',update);document.addEventListener('atlas:viewport',update);window.visualViewport?.addEventListener('resize',update);window.visualViewport?.addEventListener('scroll',update);
  return()=>{cancelAnimationFrame(frame);observer.disconnect();mutation.disconnect();window.removeEventListener('resize',update);window.removeEventListener('scroll',update,true);window.removeEventListener('orientationchange',update);document.removeEventListener('atlas:viewport',update);window.visualViewport?.removeEventListener('resize',update);window.visualViewport?.removeEventListener('scroll',update);ring.remove();arrow.remove();drop?.remove();};
 }
 export function attachGuidedCoach(root,run,command,{onInterrupt}={}){
@@ -67,11 +137,20 @@ export function attachGuidedCoach(root,run,command,{onInterrupt}={}){
  if(s===10)actions.append(button('I를 맨 앞으로 이동',()=>send({type:'REORDER_SENTENCE',cardId:id(6),index:0}),'secondary',{id:'guided-move'}));
  if(s===22)actions.append(button('run을 he 뒤에 삽입',()=>send({type:'ADD_CARD',cardId:id(10),index:1}),'secondary',{id:'guided-insert'}));
  const title=isCombatFirst(run)?(s===1?'전투 연습':s===13?'첫 공격 결과':s===31?'연습 완료':s<=10?'카드 조합과 버리기':s<=20?'문장 공격':s<=24?'턴 넘기기와 형태 선택':'두 번째 공격'):`조작 튜토리얼 · ${s} / 32`;
- const text=GUIDED_TEXT[s]??'공격 결과를 확인하세요.';
+ const copy=cueCopy(s===24?23:s);
 
  if(onInterrupt)actions.append(interruptMenu(onInterrupt));
- const bubble=el('aside',{class:'guided-coach guided-compact','aria-live':'polite',dataset:{tutorialStep:String(s)}},el('div',{class:'guided-copy'},el('strong',{text:title}),s===13?correction():el('p',{text})),actions);
- root.append(bubble);const clean=placeCoach(root,bubble,targetSelector(run),[3,10,22].includes(s)?{index:s===10?0:1}:null);return()=>{clean();bubble.remove();};
+ const bubble=el('aside',{class:'guided-coach guided-compact','aria-live':'polite',dataset:{tutorialStep:String(s)}},el('div',{class:'guided-copy'},el('strong',{text:title}),copy),actions);
+ root.append(bubble);
+ const clean=placeCoach(root,bubble,s===24?card(10,'.form-button'):targetSelector(run),[3,10,22].includes(s)?{index:s===10?0:1}:null);
+ const form=s===24?guideThirdForm(bubble):null;
+ // Keep alternative buttons reachable by keyboard, and make them more
+ // conspicuous if repeated drops leave the same lesson active.
+ const source=[10,22].includes(s)&&root.querySelector(targetSelector(run));
+ let attempts=0;
+ function retry(){if(++attempts>=2)bubble.classList.add('guided-retry');}
+ if(source)source.addEventListener('pointerdown',retry);
+ return()=>{if(source)source.removeEventListener('pointerdown',retry);form?.();clean();bubble.remove();};
 }
 export function showScoreGate(root,gate,{confirm,onInterrupt,signal}){
  return new Promise((resolve,reject)=>{let disposed=false;
