@@ -57,6 +57,7 @@ import './ui/studentGuides.css';
 import './ui/servicePicker.css';
 import {resourceRuneCues} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
+import {usesShopBeforeEntry} from './game/shopFlow.js';
 import {createFirstPreparationGate,firstPreparationContext} from './ui/firstPreparation.js';
 import {installInputGuard} from './ui/inputGuard.js';
 import { renderLobby } from './ui/lobby.js';
@@ -225,8 +226,12 @@ async function runCommand(command){
   if(result.noRender)return result;
   const after=controller.getState();
   void persistRunResult(before,after);
-  for(const stageId of ['stage.03','stage.05'])if(!before.entryGrants?.[stageId]&&after.entryGrants?.[stageId]){
-    const words=after.entryGrants[stageId].cardDefIds.map(id=>registry.lexemeById[registry.cardById[id]?.lexemeId]?.lemma??id);
+  if(after.status==='STAGE_INTRO'&&['CHOOSE_STAGE4_CONNECTOR','CHOOSE_STAGE8_WORD'].includes(command.type))firstPreparation.open(controller,after);
+  const grantStages=usesShopBeforeEntry(after)?['stage.02','stage.03','stage.04','stage.05','stage.08']:['stage.03','stage.05'];
+  for(const stageId of grantStages)if(!before.entryGrants?.[stageId]&&after.entryGrants?.[stageId]){
+    const granted=after.entryGrants[stageId].cardInstanceIds;
+    const words=granted.map(id=>after.cardInstances[id].cardDefId).map(id=>registry.lexemeById[registry.cardById[id]?.lexemeId]?.lemma??id);
+    if(stageId==='stage.08'&&!words.length)continue;
     toast(words.length?'입장 준비 · '+words.join(' · ')+' 획득':'입장 준비 · 필요한 재료를 이미 보유하고 있습니다.');
   }
   if(result.operationEffect){await presentOperationResult(before,result.operationEffect);return result;}

@@ -8,7 +8,7 @@ import {snapshotFromText,analyzeSentence} from '../src/engine/grammar/index.js';
 import {resolveAttack} from '../src/engine/stage.js';
 import {getEncounter,stageForRun} from '../src/data/stages.js';
 import {cardModel,cardDisplayScore,polishPreview} from '../src/ui/models.js';
-import {createShop,useShopService,grantStage2Entry} from '../src/game/shop.js';
+import {createShop,useShopService} from '../src/game/shop.js';
 import {resolveReward} from '../src/game/rewards.js';
 import {cardKind,canPolish} from '../src/data/cardCatalog.js';
 import {assignedCorridor,assignPiles,checked} from './helpers/corridor-state.js';
@@ -84,7 +84,7 @@ test('0.18.1 actual controller submit, immutable history and best record keep po
 });
 
 test('0.18.1 shop/reward/display use actual 20→35→55; cost 8, once-only, RNG and OPERATION +1 stay unchanged',()=>{
- const run=start().getState();run.progress={stageId:'stage.02',roundIndex:0,battleNumber:4};run.status='SHOP';run.economy.gold=100;grantStage2Entry(run);createShop(run);
+ const run=start().getState();run.progress={stageId:'stage.02',roundIndex:0,battleNumber:4};run.status='STAGE_INTRO';run.milestoneIds=['STAGE1_CLEAR'];run.economy.gold=100;createShop(run);run.status='SHOP';assert.equal(run.entryGrants['stage.02'],undefined);
  const id=run.activeCardIds.find(id=>cardKind(run.cardInstances[id],run.version)==='WORD'),card=run.cardInstances[id];card.polishLevel=1;
  const model=cardModel(card,null,run.version,run.wordPolishPolicy);assert.equal(cardDisplayScore(model),20);assert.equal(polishPreview(model),'카드 점수 20 → 35');
  const rng=structuredClone(run.rng),gold=run.economy.gold,r=useShopService(run,run.shop.shopId,'POLISH',{targetCardInstanceId:id});

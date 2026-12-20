@@ -5,7 +5,7 @@ import {validateClauseThreadsRun} from '../game/clauseThreadsState.js';
 import {validateCommaTool} from '../game/commaTool.js';
 import {formatSentence} from '../punctuation.js';
 import {CLAUSE014_VERSIONS,VOCABULARY019_VERSIONS,POLISH0121_VERSIONS} from '../contracts.js';
-import {isPreparedShopIntro} from '../game/shopFlow.js';
+import {isPreparedShopIntro,shopBeforeGrant} from '../game/shopFlow.js';
 import {validateFinaleRun} from '../game/finaleState.js';
 import {hasFinaleCampaign} from '../data/campaignFeatures.js';
 import {FINALE_VERSIONS,LEARNING012_VERSIONS} from '../contracts.js';
@@ -176,7 +176,7 @@ export function validateRunState(run,registry) {
   if(waterways){if(progress.stageId==='stage.08'&&(!['STAGE1_CLEAR','STAGE2_CLEAR','STAGE3_CLEAR','STAGE4_CLEAR','STAGE5_CLEAR','STAGE6_CLEAR','STAGE7_CLEAR'].every(id=>run.milestoneIds.includes(id))||![...WATERWAYS_PACKS,WATERWAYS_REWARD_PACK].every(id=>run.eligibility.runOwnUnlocks.includes(id))))fail('수로도시 이전 완료·해금 누락');if(run.milestoneIds.includes('STAGE8_CLEAR')&&(!(library&&progress.battleNumber>37)&&(progress.battleNumber!==37||run.combat?.enemyState.hp!==0||!['REWARD','CONTENT_COMPLETE',...(library?['STAGE_CLEAR']:[])].includes(run.status))))fail('수로도시 완료 기록 오류');if(run.status==='CONTENT_COMPLETE'&&!run.milestoneIds.includes('STAGE8_CLEAR'))fail('수로도시 완료 누락');}
   validateFinaleRun(run);
   validateCorridorEntry(run);
-  if(corridor){if(progress.stageId==='stage.10'&&(!Array.from({length:9},(_,i)=>`STAGE${i+1}_CLEAR`).every(id=>run.milestoneIds.includes(id))||run.status!=='STAGE_INTRO'&&!run.eligibility.runOwnUnlocks.includes(CORRIDOR_PACK)))fail('회랑 이전 완료·해금 누락');if(run.milestoneIds.includes('STAGE10_CLEAR')&&!(finale&&progress.battleNumber>47)&&(progress.battleNumber!==47||run.combat?.enemyState.hp!==0||!['REWARD','CONTENT_COMPLETE',...(finale?['STAGE_CLEAR']:[])].includes(run.status)))fail('회랑 완료 기록 오류');if(run.status==='CONTENT_COMPLETE'&&!run.milestoneIds.includes('STAGE10_CLEAR'))fail('회랑 완료 누락');}
+  if(corridor){if(progress.stageId==='stage.10'&&(!Array.from({length:9},(_,i)=>`STAGE${i+1}_CLEAR`).every(id=>run.milestoneIds.includes(id))||run.status!=='STAGE_INTRO'&&!shopBeforeGrant(run)&&!run.eligibility.runOwnUnlocks.includes(CORRIDOR_PACK)))fail('회랑 이전 완료·해금 누락');if(run.milestoneIds.includes('STAGE10_CLEAR')&&!(finale&&progress.battleNumber>47)&&(progress.battleNumber!==47||run.combat?.enemyState.hp!==0||!['REWARD','CONTENT_COMPLETE',...(finale?['STAGE_CLEAR']:[])].includes(run.status)))fail('회랑 완료 기록 오류');if(run.status==='CONTENT_COMPLETE'&&!run.milestoneIds.includes('STAGE10_CLEAR'))fail('회랑 완료 누락');}
   if(library){if(progress.stageId==='stage.09'&&(!Array.from({length:8},(_,i)=>`STAGE${i+1}_CLEAR`).every(id=>run.milestoneIds.includes(id))||run.status!=='STAGE_INTRO'&&!run.eligibility.runOwnUnlocks.includes(LIBRARY_REWARD_PACK)))fail('대서고 이전 완료·해금 누락');if(run.milestoneIds.includes('STAGE9_CLEAR')&&(!(corridor&&progress.battleNumber>42)&&(progress.battleNumber!==42||run.combat?.enemyState.hp!==0||!['REWARD','CONTENT_COMPLETE',...(corridor?['STAGE_CLEAR']:[])].includes(run.status))))fail('대서고 완료 기록 오류');if(run.status==='CONTENT_COMPLETE'&&!run.milestoneIds.includes('STAGE9_CLEAR'))fail('대서고 완료 누락');}
   validateLibraryTurnEnds(run);
   validateWaterwaysEntry(run);validateRelativeSealReceipt(run);
@@ -250,7 +250,7 @@ export function validateRunState(run,registry) {
   if(currentCampaign){
     record(run.entryGrants,'입장 지급');
     if(Object.keys(run.entryGrants).some(id=>!['stage.02',...(time?['stage.03']:[]),...(sky?['stage.04']:[]),...(desert?['stage.05']:[]),...(snow?['stage.06']:[]),...(waterways?['stage.08']:[]),...(corridor?['stage.10']:[]),...(finale?['stage.final']:[])].includes(id)))fail('지원하지 않는 입장 지급입니다.');
-    const snowGrant=run.entryGrants['stage.06'];if(snowGrant&&(!snow||snowGrant.entryGrantId!==run.runId+':stage.06.entryGrant'||snowGrant.applied!==true||snowGrant.cardInstanceIds?.length!==0||snowGrant.cardDefIds?.length!==0))fail('설원 입장 정보 오류');if(snow&&progress.stageId==='stage.06'&&run.status!=='STAGE_INTRO'&&!snowGrant)fail('설원 입장 정보 없음');
+    const snowGrant=run.entryGrants['stage.06'];if(snowGrant&&(!snow||snowGrant.entryGrantId!==run.runId+':stage.06.entryGrant'||snowGrant.applied!==true||snowGrant.cardInstanceIds?.length!==0||snowGrant.cardDefIds?.length!==0))fail('설원 입장 정보 오류');if(snow&&progress.stageId==='stage.06'&&run.status!=='STAGE_INTRO'&&!shopBeforeGrant(run)&&!snowGrant)fail('설원 입장 정보 없음');
     const desertGrant=run.entryGrants['stage.05'];
     if(desertGrant){
       if(!desert||desertGrant.entryGrantId!==run.runId+':stage.05.entryGrant'||desertGrant.applied!==true)fail('사막 입장 지급 기록이 잘못되었습니다.');ids(desertGrant.cardInstanceIds,'사막 지급 사본');ids(desertGrant.cardDefIds,'사막 지급 종류');
@@ -265,7 +265,7 @@ export function validateRunState(run,registry) {
       const selected=skyGrant.selectedConnectorCardDefId;const expectedOrder=hasPolishCampaign(run)?[...(selected?[selected]:[]),'card.think','card.that']:['card.and','card.because','card.think','card.that'];if(hasPolishCampaign(run)&&(skyGrant.entryVersion!=='0.6.1'||selected!==null&&!STAGE4_CONNECTOR_CHOICES.includes(selected)||selected&&skyGrant.cardDefIds[0]!==selected))fail('연결어 지급 정책 오류');if(skyGrant.cardDefIds.length>(hasPolishCampaign(run)?3:4)||skyGrant.cardInstanceIds.length!==skyGrant.cardDefIds.length||skyGrant.cardDefIds.some((id,i)=>!expectedOrder.includes(id)||i>0&&expectedOrder.indexOf(id)<=expectedOrder.indexOf(skyGrant.cardDefIds[i-1])))fail('하늘섬 지급 종류가 잘못되었습니다.');
       for(const [i,id]of skyGrant.cardInstanceIds.entries())if(id!==`entry.${run.runId}.stage.04.card.${i}`||run.cardInstances[id]&&run.cardInstances[id].cardDefId!==skyGrant.cardDefIds[i])fail('하늘섬 지급 사본이 잘못되었습니다.');
     }
-    if(sky&&progress.stageId==='stage.04'&&run.status!=='STAGE_INTRO'&&!skyGrant)fail('하늘섬 지급 기록이 없습니다.');
+    if(sky&&progress.stageId==='stage.04'&&run.status!=='STAGE_INTRO'&&!shopBeforeGrant(run)&&!skyGrant)fail('하늘섬 지급 기록이 없습니다.');
     if(hasPolishCampaign(run)){
       const choice=run.entryChoice;
       if(choice){
@@ -273,6 +273,7 @@ export function validateRunState(run,registry) {
         if(choice.pending===true){if(run.status!=='STAGE_INTRO'||progress.stageId!=='stage.04'||run.combat!==null||skyGrant||run.shop?.closed===false||JSON.stringify(choice)!==JSON.stringify(getStage4EntryChoice(run)))fail('연결어 대기 상태 오류');}
         else if(choice.pending!==false||!skyGrant||choice.selectedCardDefId!==skyGrant.selectedConnectorCardDefId||!STAGE4_CONNECTOR_CHOICES.includes(choice.selectedCardDefId))fail('연결어 확정 기록 오류');
       }
+      if(!choice&&isPreparedShopIntro(run)&&shopBeforeGrant(run)&&getStage4EntryChoice(run))fail('연결어 선택 대기 기록 없음');
       if(skyGrant?.selectedConnectorCardDefId&&!choice)fail('연결어 선택 기록 없음');
     }else if(run.entryChoice!==undefined)fail('이전 원정의 새 연결어 선택 정보');
 
@@ -295,7 +296,7 @@ export function validateRunState(run,registry) {
       if(!binding||grant.connectorCardDefId!==`card.${binding.dativePreposition}`)fail('지원하지 않는 입장 경로입니다.');
     }
     if(time&&progress.stageId==='stage.03'&&(!run.milestoneIds.includes('STAGE1_CLEAR')||!run.milestoneIds.includes('STAGE2_CLEAR')))fail('시간의 협곡 이전 지역 완료 기록이 없습니다.');
-    if(progress.stageId==='stage.02'&&run.status!=='STAGE_INTRO'&&!grant)fail('입장 지급 기록이 없습니다.');
+    if(progress.stageId==='stage.02'&&run.status!=='STAGE_INTRO'&&!shopBeforeGrant(run)&&!grant)fail('입장 지급 기록이 없습니다.');
     if(sky){validateSkyShops(run);}else if(run.shop){
       const shop=record(run.shop,'상점');
       if(shop.shopId!==`shop.${run.runId}.stage.02`||shop.stageId!=='stage.02'||shop.shopVersion!=='0.2.0'||typeof shop.closed!=='boolean'||!grant)fail('상점 정보가 잘못되었습니다.');

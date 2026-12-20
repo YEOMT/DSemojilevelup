@@ -55,8 +55,8 @@ test('0.19 reward/shop candidates are mode-independent and excluded supply canno
   const ids=eligibleRewardCards(s).map(c=>c.id).sort();if(reference)assert.deepEqual(ids,reference);reference=ids;
   for(const excluded of [...SUPPLY_EXCLUDED_019,'card.look','card.room'])assert.ok(!ids.includes(excluded));
   for(const card of modern.cards.filter(c=>!old.cardById[c.id]))assert.ok(ids.includes(card.id),'Every new word has a normal reward/shop candidate: '+card.id);
-  s.status='SHOP';s.progress={stageId:'stage.02',roundIndex:0,battleNumber:4,contentBoundary:null};grantStage2Entry(s);s.economy.gold=100;
-  const before=structuredClone(s.rng);createShop(s);assert.deepEqual(s.rng.deck,before.deck);assert.deepEqual(s.rng.reward,before.reward);
+  s.status='STAGE_INTRO';s.progress={stageId:'stage.02',roundIndex:0,battleNumber:4,contentBoundary:null};s.milestoneIds=['STAGE1_CLEAR'];s.economy.gold=100;
+  const before=structuredClone(s.rng);createShop(s);s.status='SHOP';assert.equal(s.entryGrants['stage.02'],undefined);assert.deepEqual(s.rng.deck,before.deck);assert.deepEqual(s.rng.reward,before.reward);
   assert.ok(s.shop.inventory.filter(i=>i.kind==='CARD').every(i=>!SUPPLY_EXCLUDED_019.includes(i.cardDefId)));
   const item=s.shop.inventory.find(i=>i.kind==='CARD');const gold=s.economy.gold;assert.equal(buyShopItem(s,s.shop.shopId,item.itemId).ok,true);assert.equal(s.economy.gold,gold-item.price);
   const once=structuredClone(s);assert.equal(buyShopItem(s,s.shop.shopId,item.itemId).ok,false);assert.deepEqual(s,once);

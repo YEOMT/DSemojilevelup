@@ -11,7 +11,7 @@ import './panorama.css';
 import {soundButton} from './soundControls.js';
 import {sceneBackdrop,warmSceneImages} from '../services/sceneAssets.js';
 import {enemyDisplayName,enemyEnglishName,stageDisplayName} from './displayText.js';
-import {usesPostBossShop} from '../game/shopFlow.js';
+import {usesPostBossShop,isPreparedShopIntro} from '../game/shopFlow.js';
 import {introViewport} from './viewport.js';
 import {runeNotice} from './runes.js';
 import {WATERWAYS_HINT} from '../data/stage8.js';
@@ -63,7 +63,7 @@ export function renderIntro(root, state, { saveState=state, onStart, onLobby, on
     view=modal(cityChoice?'입장 카드 선택':'입장 연결어 선택',content,{wide:true,actions:button('취소',()=>view.close(),'secondary')});
     view.dialog.classList.add('entry-choice-dialog');
   };
-  const preparing=usesPostBossShop(state)&&!!(choice||cityChoice);
+  const preparing=usesPostBossShop(state)&&!isPreparedShopIntro(state)&&!!(choice||cityChoice);
   const placeId=resolvePresentationRegion(state),place=stageForRun({...state,progress:{...state.progress,stageId:placeId}});
   const canSave=canSaveRun(saveState);
   root.replaceChildren(nav({onLobby,onDictionary,onSaves:!canSave&&onSaves,saveLabel:'불러오기'}),el('main',{class:preparing?'shop-page harbor-page shop-entry-preparation':'intro-page'},

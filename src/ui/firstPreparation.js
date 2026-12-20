@@ -4,7 +4,7 @@ import {roundsForRun} from '../data/stages.js';
 
 /** Read-only eligibility. ENTER_STAGE may open a shop; never speculate by dispatching it. */
 export function firstPreparationContext(run){
- if(!usesPostBossShop(run)||run.status!=='STAGE_INTRO'||run.progress.roundIndex!==0||isGuided(run)||run.tutorialAbandoned)return null;
+ if(!usesPostBossShop(run)||run.status!=='STAGE_INTRO'||run.progress.roundIndex!==0||run.entryChoice?.pending||run.waterwaysEntryChoice?.pending||isGuided(run)||run.tutorialAbandoned)return null;
  const stage=run.progress.stageId;
  if(!isPreparedShopIntro(run)&&stage!=='stage.01'&&!['stage.03','stage.05','stage.07','stage.09'].includes(stage))return null;
  const encounter=roundsForRun(run)[0];
