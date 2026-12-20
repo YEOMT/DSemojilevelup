@@ -1,3 +1,5 @@
+import {usesShopBeforeEntry,SHOP_BOUNDARIES} from './shopFlow.js';
+import {CORRIDOR_PACK} from '../data/corridorPolicy.js';
 import {vocabularySupplyAllowed} from '../data/vocabularyPolicy.js';
 import {wordCardScore} from '../data/wordPolishPolicy.js';
 import {hasFinaleCampaign} from '../data/campaignFeatures.js';
@@ -82,15 +84,27 @@ export function grantStage2Entry(run) {
   return grant;
 }
 
+// Stage 10's stock includes its pack before the actual unlock on entry.
+// Keep the persisted eligibility and entry receipt untouched during shopping.
+function stockContext(run) {
+  if (!usesShopBeforeEntry(run) || run.progress.stageId !== 'stage.10') return run;
+  const eligibility = run.eligibility;
+  return {...run, eligibility:{...eligibility, runOwnUnlocks:[...new Set([...eligibility.runOwnUnlocks, CORRIDOR_PACK])]}};
+}
+
 /** Generates only once and consumes only the shop stream. Prices never depend on player gold. */
 export function createShop(run) {
   requireShopContext(run);const stageId=run.progress.stageId,second=['stage.04','stage.06','stage.08','stage.10','stage.final'].includes(stageId);
-  if (!run.entryGrants?.[stageId]?.applied) throw new TypeError('Entry preparation must precede the shop');
   const shopId = `shop.${run.runId}.${stageId}`;
   if (run.shop?.shopId === shopId) return run.shop;
+  if (usesShopBeforeEntry(run)) {
+    if (run.status !== 'STAGE_INTRO' || run.progress.roundIndex !== 0 || run.entryGrants[stageId] ||
+        !run.milestoneIds.includes(SHOP_BOUNDARIES[stageId])) throw new TypeError('Shop requires a cleared boss before entry');
+  } else if (!run.entryGrants?.[stageId]?.applied) throw new TypeError('Entry preparation must precede the shop');
+  const stock = stockContext(run);
   if (run.shop) {if(!second||run.shop.stageId!==(stageId==='stage.final'?'stage.10':stageId==='stage.10'?'stage.08':stageId==='stage.08'?'stage.06':stageId==='stage.06'?'stage.04':'stage.02')||!run.shop.closed||(run.shopHistory??[]).some(s=>s.shopId===run.shop.shopId))throw new TypeError('Another shop already exists');run.shopHistory=[...(run.shopHistory??[]),structuredClone(run.shop)];}
   const inventory = [], trace = [], stream = run.rng.shop;
-  const runePool = eligibleRunes(run,{source:'SHOP'});
+  const runePool = eligibleRunes(stock,{source:'SHOP'});
   for (let slot = 0; slot < (second?2:SHOP_BALANCE.runeSlots); slot++) {
     const pool = runePool.filter(rune => !inventory.some(item => item.runeId === rune.id));
     if (!pool.length) { trace.push({ kind: 'NO_ELIGIBLE_RUNE', slot }); break; }
@@ -102,10 +116,10 @@ export function createShop(run) {
     inventory.push({ itemId: `${shopId}.rune.${slot}`, kind: 'RUNE', runeId: definition.id, rarity,
       price: SHOP_BALANCE.runePrices[rarity], purchased: false, ownedLevel, offeredLevel: ownedLevel + 1 });
   }
-  const cardPool = orderById(eligibleRewardCards(run).filter(card=>card.shopEligible!==false));
+  const cardPool = orderById(eligibleRewardCards(stock).filter(card=>card.shopEligible!==false));
   for (let slot = 0; slot < (second?3:SHOP_BALANCE.cardSlots); slot++) {
     if(hasPolishCampaign(run)&&slot===(second?2:SHOP_BALANCE.cardSlots-1)){
-      const operation=selectDedicatedOperation(run,stream,trace);
+      const operation=selectDedicatedOperation(stock,stream,trace);
       inventory.push({itemId:`${shopId}.card.${slot}`,kind:'CARD',cardDefId:operation.id,rarity:operation.rarity,price:SHOP_BALANCE.cardPrices[operation.rarity],purchased:false,role:'DEDICATED_OPERATION'});
       continue;
     }
@@ -113,7 +127,7 @@ export function createShop(run) {
     const rarity = weightedPick(stream, Object.fromEntries(Object.entries(SHOP_BALANCE.cardRarityWeights).filter(([key]) => pool.some(card => card.rarity === key))));
     const sameRarity = pool.filter(card => card.rarity === rarity);
     const role = slot === 0 ? 'LOCAL_SYNTAX_RELEVANT' : 'IMPLEMENTED_POOL_WILDCARD';
-    let candidates = slot === 0 ? sameRarity.filter(card => isStageRelevantCard(run, card)) : sameRarity;
+    let candidates = slot === 0 ? sameRarity.filter(card => isStageRelevantCard(stock, card)) : sameRarity;
     if (!candidates.length) { candidates = sameRarity; trace.push({ kind: 'SAME_RARITY_ROLE_FALLBACK', role, rarity }); }
     const operation=hasPolishCampaign(run)?null:selectOperation(run,rarity,role,new Set(inventory.map(x=>x.cardDefId)),stream,trace);
     const cardDefId = operation?.id??weightedPick(stream, Object.fromEntries(candidates.map(card => [card.id, cardWeight(card)])));
@@ -158,7 +172,7 @@ export function buyShopItem(run, shopId, itemId, { replaceRuneInstanceId = null 
     return { ok: true, message: `${definition.cardKind==='OPERATION'?'운영':'단어'} 카드 한 장을 구매했습니다.` };
   }
   if (item.kind !== 'RUNE') return fail('알 수 없는 상품입니다.');
-  const definition = eligibleRunes(run,{source:'SHOP'}).find(rune => rune.id === item.runeId);
+  const definition = eligibleRunes(stockContext(run),{source:'SHOP'}).find(rune => rune.id === item.runeId);
   if (!definition) return fail('현재 구매할 수 없는 룬입니다.');
   const same = equipped(run).find(rune => rune.runeId === item.runeId);
   if ((same?.level ?? 0) !== item.ownedLevel || same?.level >= RUNE_MAX_LEVEL) return fail('공개된 룬 레벨과 현재 상태가 다릅니다.');

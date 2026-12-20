@@ -30,6 +30,6 @@ export function impactProfile(receipt,options={}){
   particles:hit&&!quiet?Math.min(particles,short?12:mobile?24:48):0,layers:hit?layers:1,
   color:hit?scoreHeatVisual(power).color:grammar?'#ff956d':'#a9c8df',
   duckGain:hit?(power>=5000?.6:power>=2000?.7:power>=1000?.8:1):1,
-  settle:hit?(receipt.killed?450:300):180,
+  settle:hit?(receipt.killed?680:300):180,
  });
 }

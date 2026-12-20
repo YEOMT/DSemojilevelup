@@ -1,6 +1,7 @@
 /** Safe small DOM helpers; all dynamic labels use textContent. */
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
+  if(tag==='img')node.draggable=false;
   for (const [key, value] of Object.entries(props)) {
     if (value == null || value === false) continue;
     if (key === 'class') node.className = value;

@@ -59,7 +59,10 @@ try{
   await p.mouse.up();return id;
  }
  const board=await p.locator('.combat-sentence').boundingBox(),row=await p.locator(card).first().boundingBox();
- const old=await ids(),added=await drag([board.x+board.width-1,row.y+20],card+':last-child.drop-after');
+ // 0.24: the right gutter belongs to its row. Only the final row appends.
+ const old=await ids(),lastRow=await p.locator(card).last().boundingBox();
+ assert.ok(lastRow.y>row.y);
+ const added=await drag([board.x+board.width-1,lastRow.y+20],card+':last-child.drop-after');
  assert.deepEqual(await ids(),[...old,added]);
  const a=await p.locator(card).first().boundingBox(),b=await p.locator(card).nth(1).boundingBox();
  const atGap=await drag([(a.x+a.width+b.x)/2,a.y+20],'.drop-before');

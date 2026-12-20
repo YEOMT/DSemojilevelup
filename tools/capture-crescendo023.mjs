@@ -31,7 +31,9 @@ export async function setup(input){
   const c=new RunController({profile:{...newProfile('Atlas'),guidedTutorialCompletedVersion:'0.2.1'}});
   const seed='crescendo.1';
   checked(c,{type:'NEW_RUN',config:{seed}});
-  if(input.crystals){
+  if(input.arrange){
+    await window.arrangeAttack(c,input,assignSentence);
+  }else if(input.crystals){
     // Matched renderer fixtures. Only the initial crystal count differs.
     const {placeAssigned}=await import('/tests/helpers/snow-state.js');
     const s=c.getState();
@@ -182,14 +184,22 @@ export async function setup(input){
   }
 }
 
-export async function record(){
+export async function record({sfxOnly=false}={}){
   // Mix only the existing game buses, without opening any system audio inputs.
   const bus=audio.context.createMediaStreamDestination();
-  audio.master.connect(bus);audio.bgmBus.connect(bus);
+  audio.master.connect(bus);
+  // A disconnected master has no input between short cues. Feed silent PCM
+  // only into the test recorder to preserve those gaps on its own clock.
+  const silence=sfxOnly?audio.context.createConstantSource():null;
+  if(silence){silence.offset.value=0;silence.connect(bus);silence.start();}
+  else audio.bgmBus.connect(bus);
   const chunks=[],recorder=new MediaRecorder(bus.stream,{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:128000});
   recorder.ondataavailable=e=>chunks.push(e.data);
   window.finishRecording=async()=>{
     await new Promise(resolve=>{recorder.onstop=resolve;recorder.stop();});
+    if(silence){silence.stop();silence.disconnect();}
+    else audio.bgmBus.disconnect(bus);
+    audio.master.disconnect(bus);
     bus.stream.getTracks().forEach(t=>t.stop());
     const blob=new Blob(chunks,{type:recorder.mimeType});
     const pcm=await audio.context.decodeAudioData(await blob.arrayBuffer());
@@ -205,13 +215,13 @@ export async function record(){
   recorder.start();return now;
 }
 
-export async function captureFrames(page){
+export async function captureFrames(page,options={}){
   const cdp=await page.context().newCDPSession(page),frames=[];
   cdp.on('Page.screencastFrame',({data,metadata,sessionId})=>{
     void cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
     frames.push([metadata.timestamp*1000,Buffer.from(data,'base64')]);
   });
-  await cdp.send('Page.startScreencast',{format:'jpeg',quality:94});
+  await cdp.send('Page.startScreencast',{format:'jpeg',quality:94,...options});
   return async()=>{
     await cdp.send('Page.stopScreencast');
     return frames;

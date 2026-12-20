@@ -2,7 +2,7 @@
  * Surface-compatible forms win inside a chain. Only an independent finite `read`
  * uses the explicit past/present choice to disambiguate its temporal family.
  */
-export function verbPhrases(tokens,start,end,{finite=true,tick=()=>{},polish061=false,ember=false,inversionSubject=null,waterways=false,corridor=false}={}) {
+export function verbPhrases(tokens,start,end,{finite=true,tick=()=>{},polish061=false,ember=false,inversionSubject=null,waterways=false,corridor=false,polished=false}={}) {
  const out=[],token=i=>tokens[i],forms=i=>token(i)?.forms??[];
  const matches=(i,required)=>forms(i).some(f=>required==='BASE'?f.surface.toLowerCase()===token(i).lex.lemma.toLowerCase():f.grammaticalFeatures.tense===required);
  const finiteForm=i=>{
@@ -24,7 +24,12 @@ export function verbPhrases(tokens,start,end,{finite=true,tick=()=>{},polish061=
    futureMarker:auxiliaries.some(a=>a.role==='WILL')?'WILL':null,
    ...(corridor?{modal:['will','would','can','could'].includes(token(start).surface)?token(start).surface:null}:{}),
    chainWellFormed:!nextIssues.length&&!(finite&&token(start).lex.lemma==='be'&&token(start).surface==='be')});
-  const aux=waterways&&inversionSubject&&first&&t.lex.lemma==='do'?['DO',1,'BASE',null]:(t.lex.lemma==='will'||corridor&&t.lex.lemma==='can')&&first&&finite&&rank<1?[!corridor||t.surface==='will'?'WILL':'MODAL',1,'BASE',null]
+  // Obligation carries tense on HAVE but has no perfect aspect. The real TO
+  // marker is part of the verb phrase, not an extra infinitive bonus.
+  if(polished&&t.lex.lemma==='have'&&rank<2&&token(i+1)?.surface.toLowerCase()==='to'&&!(first&&inversionSubject)){
+   visit(i+2,2,'BASE',[...auxiliaries,{index:i,role:'HAVE_TO',markerIndex:i+1}],aspects,nextIssues,[...verbIndices,i],adverbIndices);
+  }
+  const aux=waterways&&(inversionSubject||polished&&finite)&&first&&t.lex.lemma==='do'?['DO',polished?2:1,'BASE',null]:(t.lex.lemma==='will'||corridor&&t.lex.lemma==='can')&&first&&finite&&rank<1?[!corridor||t.surface==='will'?'WILL':'MODAL',1,'BASE',null]
    :t.lex.lemma==='have'&&rank<2?['PERFECT',2,'PAST_PARTICIPLE','PERFECT']
    :t.lex.lemma==='be'&&rank<3?['PROGRESSIVE',3,'PRESENT_PARTICIPLE','PROGRESSIVE']:null;
   for(const choice of [aux,...(ember&&t.lex.lemma==='be'&&rank<4?[['PASSIVE',4,'PAST_PARTICIPLE',null]]:[])].filter(Boolean)){

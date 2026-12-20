@@ -91,9 +91,9 @@ export function impactVoicePlan({power=0,tier=0,layers=1,kind='hit',actualHpLoss
   // The first transient stays clear; energy comes from spectrum and duration,
   // not unbounded amplitude. The whole four-layer plan peaks at 0.22 pre-bus.
   return [
-    {frequency:260+level*12,endRatio:.35,wave:'triangle',duration:.11+level*.01,delay:0,gain:.115},
+    {frequency:230-level*14,endRatio:.38,wave:'triangle',duration:.12+level*.014,attack:.003,delay:0,gain:.115},
     {frequency:520+level*20,endRatio:.35,wave:'triangle',duration:.22,delay:.008,gain:.05},
-    {frequency:145,endRatio:.5,wave:'triangle',duration:.24,delay:0,gain:.037},
+    {frequency:112,endRatio:.48,wave:'triangle',duration:.24,delay:0,gain:.037},
     {frequency:780,endRatio:.68,wave:'sine',duration:.38,delay:.025,gain:.018},
   ].slice(0,count);
 }

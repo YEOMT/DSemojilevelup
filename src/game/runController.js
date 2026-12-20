@@ -3,7 +3,7 @@ import {WORD_RARITY_POLICY} from '../data/wordPolishPolicy.js';
 import {PLAY_FEEDBACK_POLICY} from '../data/playFeedbackPolicy.js';
 import {clauseThreadReceipt} from './clauseThreadsState.js';
 import {hasCommaPolicy,initializeCommaTool,reconcileComma} from './commaTool.js';
-import {SHOP_FLOW_POLICY, usesPostBossShop, isPreparedShopIntro} from './shopFlow.js';
+import {SHOP_BEFORE_ENTRY_POLICY, SHOP_BOUNDARIES, usesShopBeforeEntry, usesPostBossShop, isPreparedShopIntro} from './shopFlow.js';
 import {prepareFinaleBattle,issueActiveFinaleFrost,beginNextFinaleTurn,settleSurfaceTurnEnd,recordFinaleAttack} from './finaleState.js';
 import {createFinaleDustSupply,limitFinaleOpeningDust} from './finaleCards.js';
 import {buildClearRecord,isRecordEligibleRun,rulesetForRun} from '../services/clearLeaderboard.js';
@@ -143,8 +143,36 @@ export class RunController {
   _advanceStage(next){
     next.progress=next.progress.stageId==='stage.10'?{stageId:'stage.final',roundIndex:0,battleNumber:48,contentBoundary:null}:next.progress.stageId==='stage.09'?{stageId:'stage.10',roundIndex:0,battleNumber:43,contentBoundary:null}:next.progress.stageId==='stage.08'?{stageId:'stage.09',roundIndex:0,battleNumber:38,contentBoundary:null}:next.progress.stageId==='stage.07'?{stageId:'stage.08',roundIndex:0,battleNumber:33,contentBoundary:null}:next.progress.stageId==='stage.06'?{stageId:'stage.07',roundIndex:0,battleNumber:28,contentBoundary:null}:next.progress.stageId==='stage.05'?{stageId:'stage.06',roundIndex:0,battleNumber:23,contentBoundary:null}:next.progress.stageId==='stage.01'?{stageId:'stage.02',roundIndex:0,battleNumber:4,contentBoundary:null}:next.progress.stageId==='stage.02'?{stageId:'stage.03',roundIndex:0,battleNumber:8,contentBoundary:null}:next.progress.stageId==='stage.04'?{stageId:'stage.05',roundIndex:0,battleNumber:18,contentBoundary:null}:{stageId:'stage.04',roundIndex:0,battleNumber:13,contentBoundary:null};next.combat=null;next.reward=null;next.status='STAGE_INTRO';this.undo=[];
   }
+  _openShop(next){
+    next.shop=createShop(next);
+    if(next.progress.stageId==='stage.final')next.finale.shopReceipt={shopId:next.shop.shopId};
+    next.status='SHOP';
+  }
   _prepareEntry(next){
-    if(next.progress.stageId==='stage.final'){next.entryGrants['stage.final']??={entryGrantId:`${next.runId}:stage.final.entry`,applied:true,cardInstanceIds:[],cardDefIds:[]};next.shop=createShop(next);next.finale.shopReceipt={shopId:next.shop.shopId};next.status='SHOP';}else if(next.progress.stageId==='stage.10'){prepareCorridorEntry(next);next.shop=createShop(next);next.status='SHOP';}else if(next.progress.stageId==='stage.09'){next.eligibility.runOwnUnlocks=[...new Set([...next.eligibility.runOwnUnlocks,LIBRARY_REWARD_PACK])];this._beginBattle(next);}else if(next.progress.stageId==='stage.08'){next.waterwaysEntryChoice=next.waterwaysEntryChoice??waterwaysEntryOffer(next);}else if(next.progress.stageId==='stage.07'){this._beginBattle(next);}else if(next.progress.stageId==='stage.03'){grantStage3Entry(next);this._beginBattle(next);}else if(next.progress.stageId==='stage.05'){grantStage5Entry(next);this._beginBattle(next);}else {if(next.progress.stageId==='stage.06')grantStage6Entry(next);else if(next.progress.stageId==='stage.04'){const choice=getStage4EntryChoice(next);if(choice){next.entryChoice=next.entryChoice??choice;}else grantStage4Entry(next);}else grantStage2Entry(next);if(!next.entryChoice?.pending){next.shop=createShop(next);next.status='SHOP';}}
+    switch(next.progress.stageId){
+      case 'stage.03': grantStage3Entry(next);return this._beginBattle(next);
+      case 'stage.05': grantStage5Entry(next);return this._beginBattle(next);
+      case 'stage.07': return this._beginBattle(next);
+      case 'stage.09':
+        next.eligibility.runOwnUnlocks=[...new Set([...next.eligibility.runOwnUnlocks,LIBRARY_REWARD_PACK])];
+        return this._beginBattle(next);
+      case 'stage.02': grantStage2Entry(next);break;
+      case 'stage.04': {
+        const choice=getStage4EntryChoice(next);
+        if(choice){next.entryChoice??=choice;return;}
+        grantStage4Entry(next);break;
+      }
+      case 'stage.06': grantStage6Entry(next);break;
+      case 'stage.08':
+        if(!next.entryGrants['stage.08']?.applied){next.waterwaysEntryChoice??=waterwaysEntryOffer(next);return;}
+        break;
+      case 'stage.10': prepareCorridorEntry(next);break;
+      case 'stage.final':
+        next.entryGrants['stage.final']??={entryGrantId:`${next.runId}:stage.final.entry`,applied:true,cardInstanceIds:[],cardDefIds:[]};
+        break;
+    }
+    if(usesShopBeforeEntry(next))this._beginBattle(next);
+    else this._openShop(next);
   }
   _afterReward(next){
     if(next.progress.roundIndex===stageForRun(next).rounds.length-1){
@@ -152,7 +180,11 @@ export class RunController {
       else {next.status='CONTENT_COMPLETE';next.progress.contentBoundary=next.progress.stageId==='stage.10'?'STAGE10_END':next.progress.stageId==='stage.09'?'STAGE9_END':next.progress.stageId==='stage.08'?'STAGE8_END':next.progress.stageId==='stage.07'?'STAGE7_END':next.progress.stageId==='stage.06'?'STAGE6_END':next.progress.stageId==='stage.05'?'STAGE5_END':next.progress.stageId==='stage.04'?'STAGE4_END':next.progress.stageId==='stage.03'?'STAGE3_END':next.progress.stageId==='stage.02'?'STAGE2_END':'STAGE1_END';}
     }
     else next.status='BETWEEN_BATTLES';
-    if(next.status==='STAGE_CLEAR'&&usesPostBossShop(next)&&['stage.01','stage.03','stage.05','stage.07','stage.09','stage.10'].includes(next.progress.stageId)){this._advanceStage(next);this._prepareEntry(next);}
+    if(next.status==='STAGE_CLEAR'&&usesPostBossShop(next)&&['stage.01','stage.03','stage.05','stage.07','stage.09','stage.10'].includes(next.progress.stageId)){
+      this._advanceStage(next);
+      if(usesShopBeforeEntry(next))this._openShop(next);
+      else this._prepareEntry(next);
+    }
   }
   /** @param {{type:string}} command Explicit user command; invalid commands are no-ops. */
   dispatch(command){
@@ -167,7 +199,7 @@ export class RunController {
         const config={character:'traveler',vocabularyMode:'BEGINNER',difficulty:1,seed:String(Date.now()),...command.config};
         if(config.character!=='traveler'||config.difficulty!==1||!VOCABULARY_MODES.includes(config.vocabularyMode))return fail('지원하지 않는 원정 설정입니다.');
         config.seed=String(config.seed??Date.now()).slice(0,100);const profile=(hasDesertCampaign(VERSIONS.game)?reviewDesertUnlocks:reviewTimeUnlocks)(command.profile??this.profile);const deck=generateStarterDeck({...config,version:VERSIONS.generator});
-        const next={version:VERSIONS.game,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,contentVersions:clone(VERSIONS),contentManifest:{causativeBarePolicy:true,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,id:VERSIONS.game==='0.14.0'?'campaign.0.14.0':VERSIONS.game==='0.12.1'?'campaign.0.12.1':VERSIONS.game==='0.12.0'?'campaign.0.12':hasFinaleCampaign(VERSIONS.game)?'campaign.0.11':hasCorridorCampaign(VERSIONS.game)?'campaign.0.10':hasLibraryCampaign(VERSIONS.game)?'campaign.0.9':hasWaterwaysCampaign(VERSIONS.game)?'campaign.0.8':hasEmberCampaign(VERSIONS.game)?'campaign.0.7':hasPolishCampaign(VERSIONS.game)?'campaign.0.6.1':hasSnowCampaign(VERSIONS.game)?'campaign.0.6':hasDesertCampaign(VERSIONS.game)?'campaign.0.5':'campaign.0.4',stageIds:['stage.01','stage.02','stage.03','stage.04',...(hasDesertCampaign(VERSIONS.game)?['stage.05']:[]),...(hasSnowCampaign(VERSIONS.game)?['stage.06']:[]),...(hasEmberCampaign(VERSIONS.game)?['stage.07']:[]),...(hasWaterwaysCampaign(VERSIONS.game)?['stage.08']:[]),...(hasLibraryCampaign(VERSIONS.game)?['stage.09']:[]),...(hasCorridorCampaign(VERSIONS.game)?['stage.10']:[]),...(hasFinaleCampaign(VERSIONS.game)?['stage.final']:[])],cardDefIds:campaignCards({version:VERSIONS.game,vocabularyPolicy:VOCABULARY_POLICY}).filter(c=>c.runtimeReady).map(c=>c.id),runeIds:runesForVersion(VERSIONS.game).filter(r=>r.runtimeReady).map(r=>r.id)},revision:0,runId:freshRunId(),status:'STAGE_INTRO',config:{...config,shopFlowPolicy:SHOP_FLOW_POLICY,contentProfile:hasFinaleCampaign(VERSIONS.game)?'STAGE1_TO_STAGE10_FINAL50':hasCorridorCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9_STAGE10':hasLibraryCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9':hasWaterwaysCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8':hasEmberCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7':hasSnowCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6':hasDesertCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5':'STAGE1_STAGE2_STAGE3_STAGE4'},progress:{stageId:'stage.01',roundIndex:0,battleNumber:1,contentBoundary:null},activeCardIds:deck.activeCardIds,cardInstances:deck.cardInstances,vocabulary:deck.vocabulary,generationTrace:deck.generationTrace,openingFrames:[],runes:{orderedInstanceIds:[],instances:{},slotLimit:3},economy:{gold:0,paidRemovalCount:0},combat:null,reward:null,shop:null,shopHistory:[],entryGrants:{},milestoneIds:[],rng:deck.rng,eligibility:{runStartUnlockBaseline:[...new Set([...runesForVersion(VERSIONS.game).filter(r=>r.id!=='rune.svoo').map(r=>r.id),...(profile.unlocks??[])])],runOwnUnlocks:[]},tutorial:createTutorial(profile),stats:{attacks:0,preparations:0,exchanges:0,bestAttack:0,totalActualDamage:0,grammarUseCounts:{},lastAttack:null,history:[]},settlementIds:[],appliedCommandIds:[]};
+        const next={version:VERSIONS.game,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,contentVersions:clone(VERSIONS),contentManifest:{languagePolish024:true,causativeBarePolicy:true,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,id:VERSIONS.game==='0.14.0'?'campaign.0.14.0':VERSIONS.game==='0.12.1'?'campaign.0.12.1':VERSIONS.game==='0.12.0'?'campaign.0.12':hasFinaleCampaign(VERSIONS.game)?'campaign.0.11':hasCorridorCampaign(VERSIONS.game)?'campaign.0.10':hasLibraryCampaign(VERSIONS.game)?'campaign.0.9':hasWaterwaysCampaign(VERSIONS.game)?'campaign.0.8':hasEmberCampaign(VERSIONS.game)?'campaign.0.7':hasPolishCampaign(VERSIONS.game)?'campaign.0.6.1':hasSnowCampaign(VERSIONS.game)?'campaign.0.6':hasDesertCampaign(VERSIONS.game)?'campaign.0.5':'campaign.0.4',stageIds:['stage.01','stage.02','stage.03','stage.04',...(hasDesertCampaign(VERSIONS.game)?['stage.05']:[]),...(hasSnowCampaign(VERSIONS.game)?['stage.06']:[]),...(hasEmberCampaign(VERSIONS.game)?['stage.07']:[]),...(hasWaterwaysCampaign(VERSIONS.game)?['stage.08']:[]),...(hasLibraryCampaign(VERSIONS.game)?['stage.09']:[]),...(hasCorridorCampaign(VERSIONS.game)?['stage.10']:[]),...(hasFinaleCampaign(VERSIONS.game)?['stage.final']:[])],cardDefIds:campaignCards({version:VERSIONS.game,vocabularyPolicy:VOCABULARY_POLICY}).filter(c=>c.runtimeReady).map(c=>c.id),runeIds:runesForVersion(VERSIONS.game).filter(r=>r.runtimeReady).map(r=>r.id)},revision:0,runId:freshRunId(),status:'STAGE_INTRO',config:{...config,shopFlowPolicy:SHOP_BEFORE_ENTRY_POLICY,contentProfile:hasFinaleCampaign(VERSIONS.game)?'STAGE1_TO_STAGE10_FINAL50':hasCorridorCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9_STAGE10':hasLibraryCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9':hasWaterwaysCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8':hasEmberCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7':hasSnowCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6':hasDesertCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5':'STAGE1_STAGE2_STAGE3_STAGE4'},progress:{stageId:'stage.01',roundIndex:0,battleNumber:1,contentBoundary:null},activeCardIds:deck.activeCardIds,cardInstances:deck.cardInstances,vocabulary:deck.vocabulary,generationTrace:deck.generationTrace,openingFrames:[],runes:{orderedInstanceIds:[],instances:{},slotLimit:3},economy:{gold:0,paidRemovalCount:0},combat:null,reward:null,shop:null,shopHistory:[],entryGrants:{},milestoneIds:[],rng:deck.rng,eligibility:{runStartUnlockBaseline:[...new Set([...runesForVersion(VERSIONS.game).filter(r=>r.id!=='rune.svoo').map(r=>r.id),...(profile.unlocks??[])])],runOwnUnlocks:[]},tutorial:createTutorial(profile),stats:{attacks:0,preparations:0,exchanges:0,bestAttack:0,totalActualDamage:0,grammarUseCounts:{},lastAttack:null,history:[]},settlementIds:[],appliedCommandIds:[]};
         if(hasFinaleCampaign(next))next.finale={version:'0.11.0',bossPolicyVersion:'0.11.0',phaseClearReceipts:[],runeContributions:{},bestAttackSnapshot:null};
         next.tutorial.visible=false;
         if(profile.guidedTutorialCompletedVersion!==GUIDED_VERSION&&profile.guidedTutorialSkippedVersion!==GUIDED_VERSION)installTutorial(next);
@@ -223,17 +255,24 @@ export class RunController {
       }
       else if(type==='ENTER_STAGE'){
         if(!isCurrentCampaign(next)||next.status!=='STAGE_INTRO'||!['stage.02',...(['0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(next.version)?['stage.03']:[]),...(hasSkyCampaign(next)?['stage.04']:[]),...(hasDesertCampaign(next)?['stage.05']:[]),...(hasSnowCampaign(next)?['stage.06']:[]),...(hasEmberCampaign(next)?['stage.07']:[]),...(hasWaterwaysCampaign(next)?['stage.08']:[]),...(hasLibraryCampaign(next)?['stage.09']:[]),...(hasCorridorCampaign(next)?['stage.10']:[]),...(hasFinaleCampaign(next)?['stage.final']:[])].includes(next.progress.stageId))return fail('지역 입장 준비 상태가 아닙니다.');
-        if(isPreparedShopIntro(next))this._beginBattle(next);else this._prepareEntry(next);
+        if(usesShopBeforeEntry(next)&&SHOP_BOUNDARIES[next.progress.stageId]){
+          if(!isPreparedShopIntro(next))return fail('상점을 먼저 이용하세요.');
+          if(next.entryChoice?.pending||next.waterwaysEntryChoice?.pending)return fail('입장 카드를 먼저 선택하세요.');
+        }
+        if(isPreparedShopIntro(next)&&!usesShopBeforeEntry(next))this._beginBattle(next);
+        else this._prepareEntry(next);
       }
       else if(type==='CHOOSE_STAGE8_WORD'){
         const choice=next.waterwaysEntryChoice,expected=waterwaysEntryOffer(next);
         if(!choice?.pending||!expected||JSON.stringify(choice)!==JSON.stringify(expected)||next.status!=='STAGE_INTRO'||command.offerId!==choice.offerId||command.expectedRevision!==current.revision||!command.commandId||!choice.choices.includes(command.choice)||command.choice==='NONE'&&choice.needsNoneConfirmation&&command.confirmNone!==true)return fail('현재 수로도시 입장 선택을 확인하세요.');
-        grantWaterwaysEntry(next,command.choice);next.shop=createShop(next);next.status='SHOP';clearSubmitUndo=true;
+        grantWaterwaysEntry(next,command.choice);if(!usesShopBeforeEntry(next))this._openShop(next);
+        clearSubmitUndo=true;
       }
       else if(type==='CHOOSE_STAGE4_CONNECTOR'){
         const choice=next.entryChoice,expected=getStage4EntryChoice(next);
         if(!hasPolishCampaign(next)||next.status!=='STAGE_INTRO'||next.progress.stageId!=='stage.04'||!choice?.pending||!expected||JSON.stringify(choice)!==JSON.stringify(expected)||command.choiceId!==choice.choiceId||command.entryId!==choice.entryId||command.expectedRevision!==current.revision||typeof command.commandId!=='string'||!command.commandId||!choice.cardDefIds.includes(command.cardDefId))return fail('현재 연결어 선택 요청을 확인하세요.');
-        grantStage4Entry(next,{connectorCardDefId:command.cardDefId});next.entryChoice={...choice,pending:false,selectedCardDefId:command.cardDefId};next.shop=createShop(next);next.status='SHOP';clearSubmitUndo=true;
+        grantStage4Entry(next,{connectorCardDefId:command.cardDefId});next.entryChoice={...choice,pending:false,selectedCardDefId:command.cardDefId};if(!usesShopBeforeEntry(next))this._openShop(next);
+        clearSubmitUndo=true;
       }
       else if(type==='SHOP_BUY'||type==='SHOP_SERVICE'||type==='LEAVE_SHOP'){
         if(next.status!=='SHOP'||next.combat!==null)return fail('진행 중인 상점이 없습니다.');
@@ -241,7 +280,18 @@ export class RunController {
         else if(type==='SHOP_SERVICE')result=useShopService(next,command.shopId,command.serviceKind,{targetCardInstanceId:command.targetCardInstanceId,confirmRemoval:command.confirmRemoval});
         else result=closeShop(next,command.shopId);
         if(!result.ok)return result;
-        if(type==='LEAVE_SHOP'){if(usesPostBossShop(next))next.status='STAGE_INTRO';else this._beginBattle(next);}
+        if(type==='LEAVE_SHOP'){
+          if(!usesPostBossShop(next))this._beginBattle(next);
+          else {
+            next.status='STAGE_INTRO';
+            // The choice depends on the final active deck after buying and removing cards.
+            if(usesShopBeforeEntry(next)){
+              const connector=getStage4EntryChoice(next);
+              if(connector)next.entryChoice=connector;
+              if(next.progress.stageId==='stage.08')next.waterwaysEntryChoice=waterwaysEntryOffer(next);
+            }
+          }
+        }
       }
       else if(type==='NEXT_BATTLE'){if(next.status!=='BETWEEN_BATTLES')return fail('보상을 먼저 선택하세요.');next.progress.roundIndex++;next.progress.battleNumber++;this._beginBattle(next);}
       else if(type==='SKIP_GUIDE'){if(next.tutorial.tutorialVersion!=='0.1.1'){next.tutorial.visible=false;profileEvents.push({type:'GUIDE_SEEN'});}}
@@ -309,6 +359,8 @@ export class RunController {
           if(nc.phase!=='EDIT'||!nc.sentenceSlots.length)return fail('문장 카드를 먼저 놓아 주세요.');if(next.tutorial.visible&&next.tutorial.tutorialVersion==='0.1.1'&&!next.tutorial.actions.explained)return fail('첫 공격 전에 점수 흐름을 확인하세요.',{needsTutorialExplanation:true});this.busy=true;
           const snapshot=createSentenceSnapshot(nc.sentenceSlots,next.cardInstances,{sentenceId:`${next.runId}.${next.progress.battleNumber}.${nc.actionSequence+1}`,languageVersion:registryForVersion(next).languagePolicyVersion??registryForVersion(next).version,punctuation:nc.punctuation});
           let analysis;try{analysis=this.analyzer(deepFreeze(clone(snapshot)),registryForVersion(next));}catch(e){analysis={status:'ENGINE_ERROR',messageKo:'판정 처리에 문제가 생겼습니다. 카드와 턴은 그대로입니다.',diagnostics:{errorId:'controller.analyzer',detail:e.message}};}
+          if(next.contentManifest?.languagePolish024&&analysis?.status==='UNSUPPORTED'&&analysis.messageKo)
+            return fail(analysis.messageKo+' 카드와 턴은 그대로입니다.',{analysis});
           if(!['VALID','VALID_WITH_ISSUES',...(['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(next.version)&&!isGuided(next)?['INVALID_CORE']:[])].includes(analysis?.status))return fail(['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(next.version)?'판정 처리에 문제가 생겼습니다. 카드와 턴은 그대로입니다.':analysis?.messageKo??'판정 처리에 문제가 생겼습니다.',{analysis});
           const attackId=`${next.runId}:battle.${next.progress.battleNumber}:attack.${nc.actionSequence+1}${isGuided(next)?':tutorial.'+next.tutorialSession.attempt:''}`;
           const cards=nc.sentenceSlots.map(s=>{const card=next.cardInstances[s.cardInstanceId],def=registryForVersion(next).cardById[card.cardDefId];return {...card,baseScore:def.baseScore,...(next.wordPolishPolicy===WORD_RARITY_POLICY?{rarity:def.rarity}:{}),displayCategory:def.displayCategory};});

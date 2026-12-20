@@ -1,3 +1,4 @@
+import {usesShopBeforeEntry,shopBeforeGrant} from './shopFlow.js';
 import {hasFinaleCampaign} from '../data/campaignFeatures.js';
 import {registryForVersion,createSentenceSnapshot} from '../data/language/index.js';
 import {analyzeSentence} from '../engine/grammar/index.js';
@@ -86,7 +87,7 @@ export function validateFinaleRun(run,{verifyWitnesses=true}={}){
  if(run.progress.stageId!=='stage.final'){if(f.phaseClearReceipts.length||f.phaseIndex!==undefined)fail('premature finale');return true;}
  if(!Array.from({length:10},(_,i)=>`STAGE${i+1}_CLEAR`).every(id=>run.milestoneIds.includes(id)))fail('missing prior milestones');
  const grant=run.entryGrants?.['stage.final'];if(grant&&(grant.entryGrantId!==`${run.runId}:stage.final.entry`||grant.applied!==true||grant.cardInstanceIds?.length!==0||grant.cardDefIds?.length!==0))fail('final entry');
- if(run.status!=='STAGE_INTRO'&&(!grant||f.shopReceipt?.shopId!==`shop.${run.runId}.stage.final`))fail('last shop');
+ if((run.status!=='STAGE_INTRO'||usesShopBeforeEntry(run))&&((!grant&&!shopBeforeGrant(run))||f.shopReceipt?.shopId!==`shop.${run.runId}.stage.final`))fail('last shop');
  const c=run.combat;if(!c){if(f.phaseClearReceipts.length)fail('missing phase');return true;}
  const index=run.progress.roundIndex,m=c.enemyState.bossMechanic;
  if(f.phaseIndex!==index||f.battleNumber!==48+index||m?.id!==['FINALE_SURFACE','FINALE_DEEP','FINALE_UNIVERSAL'][index]||m.policyVersion!=='finale.0.11.0')fail('phase');

@@ -1,5 +1,5 @@
 import {finishGuidedAttack,attachGuidedCoach,showScoreGate} from './guidedCoach.js';
-import {tutorialCommand,isGuided} from '../game/guidedTutorial.js';
+import {tutorialCommand,isGuided,isCombatFirst} from '../game/guidedTutorial.js';
 import {openDeck,openDictionary} from './overlays.js';
 import {el,button,modal,toast} from './dom.js';
 import {tutorialStep} from '../game/tutorial.js';
@@ -31,14 +31,14 @@ export function attachTutorial(root,state,command){const t=state.tutorial;if(!t?
 /** Ephemeral controller/profile. No persistence callback and no access to the live run. */
 export function openTutorialPractice(liveRoot){
  const practice=new RunController();practice.dispatch({type:'NEW_RUN',config:{seed:'practice.0.2.1'}});practice.dispatch({type:'START_BATTLE'});
- const board=el('div'),overlay=el('section',{class:'practice-overlay'},el('header',{class:'practice-header'},el('strong',{text:'조작 연습 · 원정/골드/기록에 반영되지 않습니다'}),button('연습 닫기',()=>interrupt('exit'),'secondary',{id:'close-practice'})),board);
+ const board=el('div',{class:'practice-board'}),overlay=el('section',{class:'practice-overlay'},el('header',{class:'practice-header'},el('strong',{text:'조작 연습 · 원정/골드/기록에 반영되지 않습니다'}),button('연습 닫기',()=>interrupt('exit'),'secondary',{id:'close-practice'})),board);
  let clean=()=>{},busy=false,abort=null,closed=false;
  function close(){closed=true;abort?.abort();clean();overlay.remove();liveRoot.inert=false;}
  function interrupt(mode){abort?.abort();if(mode==='exit'||mode==='skip'){close();return;}practice.dispatch(tutorialCommand(practice.getState(),{type:'TUTORIAL_RESTART',confirmed:true}));if(!busy)render();}
  function openOverlay(kind){const s=practice.getState();if(!['deck','draw','discard','dictionary'].includes(kind))return;const r=practice.dispatch(tutorialCommand(s,{type:'TUTORIAL_PANEL_OPEN',kind}));if(!r.ok)return;const view=kind==='dictionary'?openDictionary(s):openDeck(s,kind==='deck'?'all':kind),opened=practice.getState();view.dialog.addEventListener('close',()=>{practice.dispatch(tutorialCommand(opened,{type:'TUTORIAL_PANEL_CLOSE',kind}));render();},{once:true});}
  async function present(before,resolution){
   busy=true;clean();const view=renderCombat(board,before,{locked:true});clean=view.cleanup;view.beginPresentation();abort=new AbortController();const signal=abort.signal;
-  const result=await playAttack(resolution,createDOMPresentation(view.element),{guided:true,speed:1,signal,waitForGate:practice.getState().tutorialSession.attackCount===2?gate=>{const s=practice.getState();if(s.tutorialSession.completedSteps.includes(Number(gate.cueId.slice(1))))return;return showScoreGate(board,gate,{signal,onInterrupt:interrupt,confirm:()=>practice.dispatch({...tutorialCommand(s,{type:'TUTORIAL_GATE_ACK',attackId:gate.attackId}),cueId:gate.cueId}).ok});}:undefined});
+  const result=await playAttack(resolution,createDOMPresentation(view.element),{guided:true,speed:1,signal,waitForGate:!isCombatFirst(before)&&practice.getState().tutorialSession.attackCount===2?gate=>{const s=practice.getState();if(s.tutorialSession.completedSteps.includes(Number(gate.cueId.slice(1))))return;return showScoreGate(board,gate,{signal,onInterrupt:interrupt,confirm:()=>practice.dispatch({...tutorialCommand(s,{type:'TUTORIAL_GATE_ACK',attackId:gate.attackId}),cueId:gate.cueId}).ok});}:undefined});
   if(closed||signal!==abort?.signal)return;
   const done=await finishGuidedAttack(practice,before,resolution,result,{
    current:()=>!closed&&abort?.signal===signal,signal,interrupt,replay:()=>present(before,resolution)

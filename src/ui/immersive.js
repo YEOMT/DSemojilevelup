@@ -146,6 +146,7 @@ function label(node) {
   const active = !!fullscreenHost(document);
   const installed = appInstallState(window).standalone;
   const available = fullscreenCapability(document) && !restricted.has(document);
+  node.classList.toggle('standalone-hint',installed&&!active);
   node.textContent = active ? '전체화면 종료' : installed ? '앱 실행 중' : available ? '전체화면' : '화면 안내';
   node.setAttribute('aria-pressed', String(active));
   node.setAttribute('aria-label', active ? '전체화면 종료' : installed ? '홈 화면 앱 안내' : available ? '전체화면 전환' : '전체화면 안내');

@@ -42,7 +42,22 @@ try{
    let card=page.locator(`.hand-cards [data-card-id="${slot.cardInstanceId}"] .card-body`);
    if(!await card.isVisible())await page.getByRole('button',{name:'다음 손패 페이지',exact:true}).click();
    await card.click();
-   if(slot.selection){await page.locator(`.combat-sentence [data-card-id="${slot.cardInstanceId}"] .form-button`).click();await page.locator(`[data-form-id="${slot.selection}"],[data-form-aliases~="${slot.selection}"]`).first().click();}
+   if(slot.selection){
+    const change=page.locator(`.combat-sentence [data-card-id="${slot.cardInstanceId}"] .form-button`);
+    if(await change.count()){
+     await change.click();
+     await page.locator(`[data-form-id="${slot.selection}"],[data-form-aliases~="${slot.selection}"]`).first().click();
+    }else{
+     // Single-form words (e.g. by) have no form button. Verify the physical
+     // card's one available form instead of waiting for a nonexistent menu.
+     const forms=await page.evaluate(async id=>{
+      const {cardModel}=await import('/src/ui/models.js');
+      const s=q.c.getState(),slot=s.combat.sentenceSlots.find(t=>t.cardInstanceId===id);
+      return cardModel(s.cardInstances[id],slot.selection,s,s.wordPolishPolicy).forms.map(f=>f.id??f.formId);
+     },slot.cardInstanceId);
+     assert.deepEqual(forms,[slot.selection]);
+    }
+   }
   }
   if(commaGap){await page.locator('.comma-tool').click();await page.getByRole('button',{name:'위치 목록',exact:true}).click();await page.locator('.comma-gap-list button').nth(commaGap).click();}
   assert.equal(await page.locator('.combat-sentence .word-card').count(),slots.length);
@@ -62,7 +77,7 @@ try{
  assert.equal(boundary.battle,47);assert.equal(boundary.valid,true);
  await page.locator('#skip-reward').click();assert.equal(await page.evaluate(()=>q.c.getState().status),'SHOP');
  const shop=await page.evaluate(()=>{const s=q.c.getState();return{policy:s.config.shopFlowPolicy,stage:s.shop.stageId,id:s.shop.shopId,count:s.shopHistory.length+1,signature:JSON.stringify(s.shop),rng:JSON.stringify(s.rng)};});
- assert.equal(shop.policy,'BOSS_REWARD_FIRST_V1');assert.equal(shop.stage,'stage.final');assert.equal(shop.count,6);
+ assert.equal(shop.policy,'SHOP_BEFORE_ENTRY_V2');assert.equal(shop.stage,'stage.final');assert.equal(shop.count,6);
  await page.evaluate(()=>q.show());assert.deepEqual(await page.evaluate(()=>({signature:JSON.stringify(q.c.getState().shop),rng:JSON.stringify(q.c.getState().rng)})),{signature:shop.signature,rng:shop.rng});
  await page.locator('#leave-shop').click();await page.getByRole('button',{name:'다음 지역으로',exact:true}).click();assert.equal(await page.evaluate(()=>q.c.getState().status),'STAGE_INTRO');
  await page.locator('#enter-stage').click();assert.equal(await page.evaluate(()=>q.c.getState().status),'BATTLE');

@@ -12,9 +12,9 @@
 .combat-impact-trail{border-radius:50%;background:linear-gradient(transparent,var(--impact-color),#fff8dd,transparent);opacity:0}
 .combat-impact-core{border-radius:50%;background:radial-gradient(circle,#fffdf0 0 8%,color-mix(in srgb,var(--impact-color) 92%,#fff) 18%,color-mix(in srgb,var(--impact-color) 48%,transparent) 38%,transparent 69%);opacity:.84}
 .combat-impact-shield{border-radius:50%;border:2px solid #b6d4e3;background:radial-gradient(ellipse,transparent 48%,#89a7bb28 70%,transparent 73%);opacity:.7}
-.combat-impact-glint,.combat-impact-particle{border-radius:35%;background:var(--impact-color);box-shadow:0 0 3px color-mix(in srgb,var(--impact-color) 65%,transparent)}
+.combat-impact-particle{border-radius:35%;background:var(--impact-color);box-shadow:0 0 3px color-mix(in srgb,var(--impact-color) 65%,transparent)}
 .combat-impact-particle:nth-of-type(6n){background:#fff8da;border-radius:20%}
 .combat-impact-wave{border:1.5px solid var(--impact-color);border-radius:50%;box-shadow:inset 0 0 3px color-mix(in srgb,var(--impact-color) 35%,transparent);opacity:.8}
 .combat-impact-static{background:none;border:1px solid var(--impact-color);border-radius:50%;opacity:.45;box-shadow:none}
-.combat-impact-stage[data-static=true] :is(.combat-impact-energy,.combat-impact-trail,.combat-impact-particle,.combat-impact-glint,.combat-impact-wave){display:none}
-@media(prefers-reduced-motion:reduce){.combat-impact-stage :is(.combat-impact-energy,.combat-impact-trail,.combat-impact-particle,.combat-impact-glint,.combat-impact-wave){display:none}.combat-impact-stage .combat-impact-core{background:none;border:1px solid var(--impact-color);opacity:.4}}
+.combat-impact-stage[data-static=true] :is(.combat-impact-energy,.combat-impact-trail,.combat-impact-particle,.combat-impact-wave){display:none}
+@media(prefers-reduced-motion:reduce){.combat-impact-stage :is(.combat-impact-energy,.combat-impact-trail,.combat-impact-particle,.combat-impact-wave){display:none}.combat-impact-stage .combat-impact-core{background:none;border:1px solid var(--impact-color);opacity:.4}}

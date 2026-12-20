@@ -55,13 +55,14 @@ try{
    const score=view.onScore,fly=view.flyRune,power=view.powerCue,lunge=view.lunge;
    view.flyRune=(e,details)=>{
     phase='flight';
+    const beat=q.p.buildPresentationTimeline(r,{speed}).find(s=>s.flight?.runeEvent===e).duration;
     const n=count;fly(e,details);flights++;
     check(n===count,'early score cue');
     if(!options.effectsOff&&!options.reducedMotion){
      const flight=[...document.querySelectorAll('.rune-flight')].at(-1);
      check(flight?.getAnimations()[0]?.effect.getTiming().duration===Math.round(150/speed),'flight speed');
-     check(flight.getAnimations()[0].effect.getTiming().delay===Math.round(260/speed)-Math.round(150/speed),'lead in');
-     check(details.duration+details.delay===Math.round(260/speed),'flight and beat end together');
+     check(flight.getAnimations()[0].effect.getTiming().delay===beat-Math.round(150/speed),'lead in');
+     check(details.duration+details.delay===beat,'flight and beat end together');
     }
    };
    view.onScore=(e,ctx)=>{

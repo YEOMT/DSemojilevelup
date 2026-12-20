@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {RunController} from '../src/game/runController.js';
-import {SHOP_FLOW_POLICY} from '../src/game/shopFlow.js';
+import {SHOP_FLOW_POLICY,SHOP_BEFORE_ENTRY_POLICY} from '../src/game/shopFlow.js';
 import {bossReward,checked} from './helpers/shop-flow-state.js';
 
-const out=process.env.SB_FINAL_OUT||'.local-validation/v02321';
+const v2=process.env.SB_SHOP_V2==='1';
+const out=process.env.SB_FINAL_OUT||(v2?'.local-validation/v024/regions':'.local-validation/v02321');
 const reference=process.env.SB_REFERENCE_URL,base=process.env.SB_BASE_URL||'http://127.0.0.1:5173/';
 const browser=await chromium.launch(),rows=[];
 await mkdir(out,{recursive:true});
@@ -49,7 +50,7 @@ async function exercise(url,input,stage,before,legacy){
   const src=await loc('.scene-backdrop').evaluate(n=>n.style.backgroundImage);
   assert.ok(src.includes(match),src);
   shots.push([kind,await loc('main h1').first().innerText(),src.split('assets/').at(-1).split('"')[0]]);
-  if(!before&&!legacy){
+  if(!before&&!legacy&&(!v2||stage===3||stage===7)){
    await page.waitForTimeout(650);
    await page.evaluate(()=>{
     const notice=document.querySelector('#toast.visible'),header=document.querySelector('.topbar');
@@ -58,12 +59,12 @@ async function exercise(url,input,stage,before,legacy){
    await page.screenshot({path:out+'/'+kind+stage+'.jpg',quality:78});
   }
  };
- const reload=async selector=>{
+ const reload=async (selector,slot=2)=>{
   const pre=await state();
   await click(selector);
-  await button('슬롯 2 저장').click();
-  await expect(loc('dialog[open] [role=status]')).toContainText('슬롯 2에 저장했습니다');
-  await load(2);
+  await button(`슬롯 ${slot} 저장`).click();
+  await expect(loc('dialog[open] [role=status]')).toContainText(`슬롯 ${slot}에 저장했습니다`);
+  await load(slot);
   assert.deepEqual(await state(),pre,'save/reload changed the run');
  };
  try{
@@ -82,7 +83,7 @@ async function exercise(url,input,stage,before,legacy){
    assert.equal((await snap('legacy-shop')).shop.stageId,'stage.02');
    return {path,shots};
   }
-  if(stage===3||stage===7){
+  if(!v2&&(stage===3||stage===7)){
    await click('#enter-stage');await click(stage===3?'#choose-stage4-and':'#choose-stage8-who');
   }
   const hasShop=[1,3,5,7,9,10].includes(stage);
@@ -90,6 +91,13 @@ async function exercise(url,input,stage,before,legacy){
    await loc('#leave-shop').waitFor();
    const s=await snap('shop');assert.equal(s.status,'SHOP');assert.equal(s.combat,null);
    assert.equal(s.shop.stageId,s.progress.stageId);
+   if(v2){
+    assert.equal(s.entryGrants[s.shop.stageId],undefined);
+    assert.equal(s.entryChoice?.pending===true||s.waterwaysEntryChoice?.pending===true,false);
+    assert.equal(await loc('.entry-grant,.shop-entry-preparation').count(),0);
+    await click('#leave-shop');await button('취소').click();
+    assert.deepEqual(await state(),s);
+   }
    await image('shop','assets/shop/background.png');
    if(!before)await reload('#save-shop');
    await click('#leave-shop');await button('다음 지역으로').click();
@@ -101,8 +109,22 @@ async function exercise(url,input,stage,before,legacy){
   assert.equal(intro.progress.stageId,stage===10?'stage.final':'stage.'+dest);
   await image('intro','stage-'+dest+'/entry.png');
   if(!before&&!hasShop)await reload('.intro-footer .save-action');
-  await click('#enter-stage');await click('#first-battle-start');await loc('#attack-submit').waitFor();
+  if(v2&&hasShop)await reload('.intro-footer .save-action',3);
+  await click('#enter-stage');
+  if(v2&&(stage===3||stage===7)){
+   await button('취소').click();assert.deepEqual(await state(),intro);
+   await click('#enter-stage');
+   await click(stage===3?'#choose-stage4-and':'#choose-stage8-who');
+   const picked=await snap('choice');
+   assert.equal(picked.status,'STAGE_INTRO');assert.equal(picked.shop.closed,true);
+   assert.ok(picked.entryGrants[picked.progress.stageId].cardDefIds.includes(stage===3?'card.and':'card.who'));
+  }
+  await click('#first-battle-start');await loc('#attack-submit').waitFor();
   const s=await snap('battle');
+  if(v2&&hasShop){
+   assert.deepEqual(s.shop,intro.shop);assert.ok(s.entryGrants[s.progress.stageId].applied);
+   assert.deepEqual(s.economy,intro.economy);
+  }
   assert.equal(s.status,'BATTLE');assert.equal(s.progress.battleNumber,[0,4,8,13,18,23,28,33,38,43,48][stage]);
   assert.deepEqual(err,[]);
   return {path,shots};
@@ -113,7 +135,7 @@ try{
   const c=bossReward(n||1,n?RunController:undefined);
   if(!n)checked(c,{type:'SKIP_REWARD',offerId:c.getState().reward.offerId});
   const s=c.getState();
-  if(n)s.config.shopFlowPolicy=SHOP_FLOW_POLICY;
+  if(n)s.config.shopFlowPolicy=v2?SHOP_BEFORE_ENTRY_POLICY:SHOP_FLOW_POLICY;
   const input={s,owner:c.getProfile()};
   console.log('Starting',n,s.status,s.version);
   const prior=reference&&await exercise(reference,input,n,true,!n);

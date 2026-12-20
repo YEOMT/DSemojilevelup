@@ -1,13 +1,36 @@
 /* Input policy only. Preserve both-axis access to the existing narrow layout. */
-#app > *,dialog.app-dialog,dialog.orientation-gate{touch-action:pan-x pan-y}
-#app button,#app summary,.game-header,.enemy-area,
+#app,.practice-overlay,.toast,dialog.app-dialog,dialog.ending-overlay,dialog.orientation-gate,.fullscreen-help {
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+:is(#app,.practice-overlay,dialog,.fullscreen-help) :is(input,textarea,select,[contenteditable=true],[data-allow-copy],a:not(.brand-small)) {
+  user-select:text; -webkit-user-select:text; -webkit-touch-callout:default;
+}
+:is(#app,.practice-overlay,dialog,.fullscreen-help) :is(img,.brand-small) { -webkit-user-drag:none }
+#app > *,.practice-overlay,.practice-overlay button,dialog.app-dialog,dialog.orientation-gate,#app button,#app summary,.game-header,.enemy-area {touch-action:manipulation}
 .word-card[data-zone=hand] .card-body,.word-card[data-zone=sentence] .card-body,
 .rune-drag-handle{touch-action:none}
-.dialog-body,.shop-notice-content{touch-action:pan-y;overscroll-behavior:contain}
-dialog.app-dialog button,dialog.app-dialog .word-card .card-body{touch-action:pan-y}
+.dialog-body,.shop-notice-content{touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
+dialog.app-dialog button,dialog.app-dialog .word-card .card-body{touch-action:pan-y pinch-zoom}
 dialog.orientation-gate button{touch-action:none}
-input,textarea,select,[contenteditable=true]{touch-action:pan-x pan-y}
+input,textarea,select,[contenteditable=true]{touch-action:manipulation}
 input[type=range]{touch-action:pan-y}
 .word-card[data-zone=hand],.word-card[data-zone=sentence],.rune-drag-handle,
 .monster-image,.scene-backdrop{ -webkit-touch-callout:none;user-select:none }
 .drag-ghost,.drag-ghost *{pointer-events:none!important}
+
+.sentence-cards .word-card {
+  translate:var(--preview-shift,0px) 0;
+  transition:translate 125ms ease-out;
+}
+.sentence-cards .word-card:is(.drop-after,.drop-before)::before {
+  background:#93e4ff; width:3px; box-shadow:0 0 4px #329dff; top:1px; bottom:1px;
+  translate:calc(-1 * var(--preview-shift,0px)) 0;
+  pointer-events:none;
+}
+.sentence-cards .word-card.drop-replace::before {
+  content:""; background:none; border:3px solid #f3be50; box-shadow:inset 0 0 7px #d69032;
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  .sentence-cards .word-card { --preview-shift:0px!important; transition:none }
+}

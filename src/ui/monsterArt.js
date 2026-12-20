@@ -66,11 +66,16 @@ export function attachMonster(element,enemy,name,prepared,settings){
     const baseNormal=(normalArt.bounds[5]-normalArt.bounds[3])*Math.min(r.width/normalArt.bounds[0],r.height/normalArt.bounds[1])*normalArt.scale;
     const normalBody=Math.max(baseNormal,Math.min(baseNormal*1.5,stageRect.height*.78));
     const body=(bottom-top)*unit;
-    const desired=boss?normalBody*2/body:Math.max(art.scale,Math.min(art.scale*1.5,stageRect.height*.78/body));
-    // The one-row short-landscape board gave this stage extra height in 0.18.4.
-    // Limit only that combat layout; keep the ground line and preparation sizing.
+    const compact=portrait||landscape;
+    // Size the visible pair inside the actual stage. The two panel edges below
+    // remain hard limits, including asymmetric silhouettes and wide weapons.
+    const fraction=boss?(enemy.kind==='FINAL_BOSS'?.87:.82)
+      :Math.max(.52,Math.min(.71,.62*body*art.scale/baseNormal));
+    const desired=compact
+      ? (boss?normalBody*2/body:Math.max(art.scale,Math.min(art.scale*1.5,stageRect.height*.78/body)))
+      : stageRect.height*fraction/body;
     const shortLandscape=landscape&&doc.defaultView.matchMedia('(max-height:340px)').matches;
-    const bodyLimit=shortLandscape?stageRect.height*(boss ? .82 : .66):doc.documentElement.dataset.portable==='false'?(boss?436:340):Infinity;
+    const bodyLimit=shortLandscape?stageRect.height*(boss ? .82 : .66):Infinity;
     const scale=Math.max(0,Math.min(desired,
       bodyLimit/body,
       (portrait?r.width/2-8:center-l.right-8)/(r.width/2-x-left*unit),
@@ -128,7 +133,14 @@ export function attachMonster(element,enemy,name,prepared,settings){
     },
     recoil({profile,duration}){
       if(!alive||!pending)return;const p=pending;pending=null;
-      const finish=()=>{if(!alive||p.token!==epoch)return;animation?.cancel();animation=null;reaction.style.filter='';delete element.dataset.impactHold;motion.style.animationPlayState='';motion.style.opacity=p.killed?'0':'1';setState(p.bossStateAfter);pose=p.killed?'hit':'idle';show();};
+      const finish=()=>{
+        if(!alive||p.token!==epoch)return;
+        // Transfer the terminal opacity before releasing the reaction's fill.
+        motion.style.opacity=p.killed?'0':'1';
+        animation?.cancel();animation=null;reaction.style.filter='';
+        delete element.dataset.impactHold;motion.style.animationPlayState='';
+        setState(p.bossStateAfter);pose=p.killed?'hit':'idle';show();
+      };
       if(p.staticMotion){finish();return;}
       // Convert screen-space recoil to this scaled virtual canvas once.
       const scale=Number(motion.style.getPropertyValue('--monster-scale'))||1;
@@ -144,9 +156,24 @@ export function attachMonster(element,enemy,name,prepared,settings){
       const amount=Math.max(0,Math.min(1,(roomRight-expansion)/Math.max(1,profile.recoil+profile.shake),(roomLeft-expansion)/Math.max(1,profile.shake)));
       const x=profile.recoil*amount/scale,s=profile.shake*amount/scale;
       const flash=reaction.style.filter||'brightness(1)';reaction.style.filter='';
-      const frames=p.killed?[{opacity:1,transform:'translate(0,0)',filter:flash},{offset:.35,opacity:.8,transform:`translate(${x}px,0) scale(${1+c},${1-c})`,filter:'brightness(1)'},{opacity:0,transform:`translate(${x}px,0)`}]:
+      // One owner, one clock. Keep feet planted during compression, then let
+      // light follow the alpha silhouette as it dissolves into the last motes.
+      const compress=`translate(${x}px,0) scale(${1+c},${1-c})`;
+      const rim=`brightness(1.36) drop-shadow(0 0 ${Math.min(14,4/scale)}px #fff0c0)`;
+      const frames=p.killed?[
+        {opacity:1,transform:'translate(0,0)',filter:flash},
+        {offset:.12,opacity:1,transform:compress,filter:'brightness(1.05)'},
+        {offset:.26,opacity:1,transform:compress,filter:'brightness(1.05)'},
+        {offset:.47,opacity:.86,transform:'translate(0,0)',filter:rim},
+        {offset:.89,opacity:0,transform:'translate(0,0)',filter:rim},
+        {opacity:0,transform:'translate(0,0)',filter:rim}
+      ]:
        [{transform:'translate(0,0)',filter:flash},{offset:.18,transform:`translate(${x+s}px,0) scale(${1+c},${1-c})`,filter:'brightness(1)'},{offset:.4,transform:`translate(${-s}px,0)`},{offset:.65,transform:`translate(${s/2}px,0)`},{transform:'translate(0,0)',filter:'brightness(1)'}];
-      try{animation=reaction.animate(frames,{duration,easing:'ease-out',fill:'forwards'});animation.finished.then(finish,()=>{});}catch{finish();}
+      try{
+        animation=reaction.animate(frames,{duration,easing:p.killed?'linear':'ease-out',fill:'forwards'});
+        if(animation.startTime===null&&typeof doc.timeline?.currentTime==='number')animation.startTime=performance.now();
+        animation.finished.then(finish,()=>{});
+      }catch{finish();}
     },
     pause(paused){clock?.pause(paused);motion.style.animationPlayState=paused||element.dataset.impactHold==='true'?'paused':'';if(animation){if(paused)animation.pause();else animation.play();}},
     sync(state,killed,options){reset(killed,state,options);},reset,cleanup(){alive=false;epoch++;clearTimeout(timer);animation?.cancel();clock?.cleanup();pending=null;resize.disconnect();unbind.forEach(stop=>stop());views.delete(element);}};

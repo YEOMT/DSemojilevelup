@@ -147,3 +147,50 @@ body[data-stage-theme] #app .responsive-battle :is(.battle-target-guide button,.
 body[data-stage-theme] .service-picker .service-list [data-target-id][aria-pressed=true] {
   background:var(--stage-button-surface);border-color:var(--stage-highlight);color:var(--stage-highlight);
 }
+
+/* Shared by combat and the same scene's top-layer dialogs. Keep semantic
+   rarity, danger, POS, rune effects and scoring colours on their own tokens. */
+html body[data-stage-theme] {
+  --scene-title:color-mix(in srgb,var(--stage-accent) 35%,white);
+  --scene-text:color-mix(in srgb,var(--stage-accent) 16%,white);
+  --scene-bright:color-mix(in srgb,var(--stage-accent) 64%,white);
+  --scene-border:color-mix(in srgb,var(--stage-accent) 74%,white);
+  --scene-control:var(--scene-title);
+  --stage-muted:color-mix(in srgb,var(--stage-accent) 28%,#d0d9e0);
+  --stage-primary:linear-gradient(165deg,var(--scene-title),var(--stage-accent));
+  --stage-button-surface:linear-gradient(155deg,var(--stage-panel),var(--stage-base));
+  --stage-on-primary:#101822;
+  --battle-edge:var(--scene-border);
+}
+html body[data-stage-theme="stage.02"] {
+  --scene-title:#d8f4ff; --scene-text:#e4f1fa; --stage-muted:#b5cfdf;
+  --scene-bright:#8ee8eb; --scene-border:#85bed4; --scene-control:#d5f3ff;
+  --stage-primary:linear-gradient(155deg,#a0e5de,#91cff4);
+  --stage-on-primary:#143444;
+}
+html body[data-stage-theme="stage.04"] { --scene-title:#e3ddff; --scene-bright:#b7ecff }
+html[data-portable] body[data-stage-theme] {
+  & :is(.responsive-battle,.app-dialog,.sound-panel) {
+    --battle-edge:var(--scene-border);
+    color:var(--scene-text);
+    scrollbar-color:var(--scene-border) var(--stage-panel-inner);
+    & :focus-visible { outline-color:var(--scene-bright) }
+    & :is(.dialog-header h2,.dialog-header h3,.target-grammar-title) {color:var(--scene-title)}
+    & :is(.dialog-header,.dialog-actions) button:not(.danger,.primary) {color:var(--scene-control); border-color:var(--scene-border)}
+  }
+  & #app .game-shell.responsive-battle {
+    --battle-edge:color-mix(in srgb,var(--scene-border) 62%,var(--stage-panel));
+    & :is(.enemy-info,.enemy-tactics,.game-header,.portrait-info-band) {
+      background:linear-gradient(150deg,color-mix(in srgb,var(--stage-panel) 95%,transparent),color-mix(in srgb,var(--stage-base) 92%,transparent));
+    }
+    & :is(.brand-small,.stage-path,.stage-path .active,.stage-path h1,.enemy-info h2,.rune-title-action,.board-heading,.status-label,.pager-hand-title) {color:var(--scene-title)}
+    & :is(.region-bonus-rate,.turn-count,.resource-row strong,.enemy-hp,.pile-button strong) {color:var(--scene-bright)}
+    & :is(.region-bonus,.resource-row,.rune-effect,.hand-center>.card-pager) {color:var(--scene-text)}
+    & :is(.enemy-label,.board-placeholder,.rune-title>span,.sentence-count,.rune-slot.empty) {color:var(--stage-muted)}
+    & :is(.battle-target-guide button,.status-nav button,.exchange-row .pile-button,.hand-dictionary,.rune-order-toggle,.prepare-button,#clear-sentence,#discard-selected) {
+      background:var(--stage-button-surface); border-color:var(--scene-border); color:var(--scene-control);
+    }
+    & #discard-selected.discard-ready {border-color:var(--scene-bright);box-shadow:inset 0 0 0 1px var(--scene-bright)}
+    & #attack-submit { background:var(--stage-primary); color:var(--stage-on-primary); border-color:var(--scene-bright); box-shadow:inset 0 1px #fff9,0 2px 8px color-mix(in srgb,var(--stage-accent) 20%,transparent) }
+  }
+}

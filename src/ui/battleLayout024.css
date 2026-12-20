@@ -1,0 +1,138 @@
+/* Geometry is a function of available space, independent of input type. */
+.responsive-battle .game-header .standalone-hint { display:none }
+
+html[data-handheld=false] body[data-stage-theme] #app .game-shell.responsive-battle {
+  --field:calc(var(--viewport-height) - 32px - var(--inset-top) - var(--inset-bottom));
+  --middle-height:max(246px,var(--field)*.365);
+  --hand-height:max(146px,var(--field)*.24);
+  --action-height:clamp(40px,var(--field)*.058,64px);
+  --heading:clamp(22px,var(--field)*.032,38px);
+  --board-gap:clamp(4px,.6vh,9px);
+  --board-pad:3px;
+  --form-height:clamp(28px,3.6vh,44px);
+  --board-zone-height:calc(var(--middle-height) - var(--action-height) - var(--heading) - 16px);
+  --board-card-height:calc((var(--board-zone-height) - var(--board-gap) - 8px)/2);
+  --board-body:calc(var(--board-card-height) - var(--form-height) - 6px);
+  --play-card-width:clamp(50px,calc(5.65vw - 6px),106px);
+  --sentence-column-gap:4px;
+  --board-width:100%;
+  --hand-pager-height:clamp(32px,4.4vh,48px);
+  --hand-clearance:9px;
+  --hand-foot:clamp(36px,4.2vh,46px);
+  --stage-min:78px;
+  grid-template-rows:clamp(30px,4.6vh,58px) minmax(var(--stage-min),1fr) var(--middle-height) var(--hand-height);
+  gap:6px;
+  min-height:0;
+  padding:calc(7px + var(--inset-top)) max(12px,var(--inset-right)) var(--inset-bottom) max(12px,var(--inset-left));
+  min-width:0;
+  & .game-header { height:100%; min-height:0 }
+  & .combat-middle {grid-template-columns:14% minmax(0,1fr) 17%; gap:8px}
+  & .combat-sentence {width:100%; padding:var(--board-pad)}
+  & .stage-path h1 {font:inherit}
+  & .enemy-label {display:block}
+  & .enemy-info:has(.enemy-mechanics:not(:empty)) .enemy-label {display:none}
+  & .enemy-mechanics {font-size:clamp(12px,.88vw,16px)}
+  & .battle-guide-actions {order:-1}
+  & .battle-target-guide button {min-height:clamp(32px,4.4vh,44px)}
+  & .stage-path { font-size:clamp(16px,1.4vw,28px) }
+  & .enemy-area { grid-template-columns:25% 29% 25%; justify-content:center; gap:1%; padding-inline:0 }
+  & :is(.enemy-info,.enemy-tactics) { width:100%; max-width:none; translate:none; transform:none; align-self:center; margin:0; padding:clamp(5px,1vh,14px) 12px }
+  & .enemy-info h2 { font-size:clamp(19px,1.8vw,36px) }
+  & :is(.enemy-label,.battle-target-guide,.region-bonus-line,.battle-target-guide button) { font-size:clamp(13px,.96vw,18px) }
+  & :is(.enemy-hp,.region-bonus,.region-bonus-rate) { font-size:clamp(14px,1.16vw,22px) }
+  & .sentence-area { grid-template-columns:minmax(0,1fr); padding-block:3px; gap:4px; grid-template-rows:var(--heading) var(--board-zone-height) var(--action-height) }
+  & .score-stage { top:calc(8px + var(--heading) + var(--board-zone-height)/2) }
+  & .board-heading { height:100%; font-size:clamp(13px,1vw,19px) }
+  & #clear-sentence { font-size:clamp(12px,.95vw,17px); padding-inline:14px }
+  & .core-actions { height:100%; grid-template-columns:23% 30% 23%; gap:2% }
+  & .core-actions > button:is(.prepare-button,#attack-submit,#discard-selected) {
+    font-size:clamp(14px,1.15vw,22px); max-height:none;
+  }
+  & .core-actions #attack-submit { font-size:clamp(18px,1.35vw,24px) }
+  & .hand-section {
+    padding-inline:6px;
+    --hand-command-top:5px;
+    grid-template-columns:6% minmax(0,1fr) 6%; grid-template-rows:var(--hand-pager-height) minmax(0,1fr);
+    padding-block:var(--hand-command-top) var(--hand-clearance);
+    column-gap:6px; align-items:stretch;
+  }
+  & .hand-center { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:var(--hand-pager-height) minmax(0,1fr); height:100%; min-height:0; align-self:stretch }
+  & .hand-section .exchange-row { --discard-height:var(--hand-pager-height) }
+  & .hand-section :is(.card-pager,.pager-hand-title,.pile-button,.card-pager>span) { height:var(--hand-pager-height); font-size:clamp(13px,1vw,18px); line-height:1.2 }
+  & .card-pager > button { width:var(--hand-pager-height); height:100%; min-height:0 }
+  & .card-pager {align-items:center; margin:0}
+  & .card-pager > span {align-items:center; line-height:1}
+  & .card-pager .pager-hand-title {display:flex;align-items:center;margin:0}
+  & .card-pager button {line-height:1}
+  & .hand-cards .card-footline .card-metadata {line-height:1.05}
+  & .hand-cards .card-footer-detail {
+    position:relative; inset:auto; display:flex; align-items:center; padding:0;
+    width:auto; flex:1; min-width:0; height:100%;
+  }
+  & .hand-cards .card-footer-detail > span[aria-hidden] {position:absolute; right:0; top:2px; font-size:9px; line-height:1}
+  & .combat-sentence .form-button {font-size:clamp(11px,1vw,17px)}
+  @media(min-height:800px){
+    & .enemy-info:has(.enemy-mechanics:not(:empty)) .enemy-label {display:block}
+  }
+  & .comma-dock {justify-self:start}
+  & .hand-page-row { grid-template-columns:minmax(0,1fr); height:100%; min-height:0 }
+  & .hand-cards {
+    height:100%; min-height:0; padding:0;
+    gap:clamp(4px,calc(1.5vw - 12px),18px); align-items:center; justify-content:center;
+    --hand-card-height:min(216px,var(--hand-width-limit,150px)*1.35,var(--hand-height) - var(--hand-pager-height) - 26px);
+    --hand-body:calc(var(--hand-card-height) - var(--hand-foot) - 6px);
+  }
+  & .hand-cards > .word-card {
+    --card-w:calc(var(--hand-card-height)/1.35);
+    flex:0 0 var(--card-w); width:var(--card-w); min-width:var(--card-w); max-width:var(--card-w);
+    height:var(--hand-card-height); min-height:0;
+  }
+  & .hand-cards :is(.card-topline,.card-value,.card-footline,.rarity-label) { font-size:clamp(10px,min(.86vw,1.55vh),16px) }
+  & .combat-sentence :is(.card-topline,.card-value) { font-size:clamp(8px,min(.76vw,1.35vh),14px) }
+  & .hand-cards .card-select { width:var(--hand-foot); height:var(--hand-foot); min-height:0 }
+  & .hand-cards .card-footline {align-items:center}
+  & .status-panel {gap:3px}
+  & .resource-row {justify-content:space-between; padding:2px 0; min-height:0; gap:2px}
+  & .turn-count { font-size:clamp(30px,4.6vh,48px) }
+  & .resource-row { font-size:clamp(13px,min(1.2vw,2vh),22px) }
+  & .status-nav button { min-height:clamp(30px,4.4vh,48px); font-size:clamp(12px,.95vw,18px) }
+  & .rune-panel { gap:clamp(3px,.52vh,7px); padding:clamp(4px,.42vw,9px) }
+  & .rune-title { font-size:clamp(14px,1.1vw,20px) }
+  & .rune-slot { padding:2px 4px; min-height:clamp(43px,6.8vh,81px); align-content:center }
+  & .rune-slot:not(.empty) { position:relative; padding-left:clamp(46px,5.4vh,55px) }
+  & .rune-slot .rune-order-toggle { position:absolute; top:50%; left:4px; transform:translateY(-50%); min-width:38px; min-height:36px; gap:1px; padding:0 2px }
+  & .rune-slot .rune-info { padding:0; min-height:0; line-height:1.18; white-space:normal }
+  & .rune-level {font-size:clamp(10px,.8vw,15px)}
+  & .rune-slot .rune-name { font-size:clamp(12px,min(.98vw,1.8vh),18px) }
+  & .rune-effect { margin-top:2px; font-size:clamp(11px,min(.91vw,1.58vh),18px); line-height:1.2 }
+  & .rune-order-toggle { width:clamp(30px,4.3vh,44px); height:clamp(30px,4.3vh,44px); flex-basis:clamp(30px,4.3vh,44px) }
+  @media (max-height:750px) {
+    & .turn-count {font-size:28px}
+    & .resource-row {font-size:13px}
+    & .status-panel {padding-block:3px}
+    & .status-nav {gap:3px}
+    & .rune-panel:has(.rune-slot:nth-child(5)) .rune-effect {display:none}
+  }
+  & .rune-order-toggle img { width:clamp(18px,2.3vh,26px); height:auto }
+}
+@media(min-width:600px) and (min-height:900px) {
+  html[data-portrait=true] body[data-stage-theme] #app .game-shell.responsive-battle {
+    --portrait-card-height:clamp(80px,8.8vh,116px);
+    --hand-card-height:clamp(100px,11.8vh,158px);
+    --hand-nav:44px;
+    & .game-header {min-height:44px}
+    & .game-header :is(button,.stage-path,.stage-path h1), & .board-heading, & .battle-target-guide button {font-size:15px}
+    & .hand-cards .card-body {height:calc(var(--hand-card-height) - 39px)}
+    & .hand-cards .card-footline {height:33px}
+    & .hand-cards .card-select {height:34px; width:36px; min-height:0}
+    & .hand-cards :is(.card-topline,.card-value) {font-size:13px}
+    & .combat-sentence .card-body {height:calc(100% - 38px)}
+    & .combat-sentence .form-button {height:38px; width:calc(100% - 36px); font-size:15px}
+    & .combat-sentence .card-edit-button {height:38px; width:36px}
+    & .portrait-info-band {height:118px}
+    & .rune-panel {height:118px; max-height:118px; grid-template-rows:24px 86px}
+    & .rune-effect { display:block; font-size:11px; white-space:normal; line-height:1.18; word-break:keep-all }
+    & .rune-slot .rune-order-toggle {height:39px; flex-basis:39px}
+    & .core-actions {max-width:640px}
+  }
+}
