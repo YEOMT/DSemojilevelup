@@ -54,3 +54,33 @@ html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive
 }
 html[data-handheld=true][data-portrait=false] .responsive-battle .enemy-info:has(.boss-status-compact) .region-bonus-line .region-bonus {display:block}
 html[data-handheld=true][data-portrait=false] body[data-stage-theme] .responsive-battle .enemy-info:has(.boss-status-compact) .battle-guide-actions {flex:1 0 109px;gap:3px}
+
+/* Actual arena height after the browser bars, header and combat rows.
+   Reserve one full row for the two actions before fitting the live status. */
+html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .responsive-battle
+.enemy-area:is([data-guide-space=compact],[data-guide-space=minimal]) .enemy-info:has(.battle-guide-actions) {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) 24px;
+  padding:2px 4px!important; gap:1px; height:100%; align-items:center;
+  & .enemy-mechanics {min-width:0; max-height:100%; overflow-y:auto; scrollbar-width:thin}
+  & .battle-target-guide {
+    display:flex; flex-wrap:nowrap; width:100%; padding:0; border:0; gap:3px;
+    min-height:24px; align-self:end; grid-row:3;
+  }
+  & .battle-guide-actions {flex:1 0 108px; gap:3px}
+  & .battle-guide-actions button {min-width:0; height:24px; padding:0 1px; white-space:nowrap}
+  & .region-bonus-line {flex:0 1 96px; min-width:38px; padding:0 1px; text-align:center}
+  & .region-bonus {display:block; line-height:11px}
+}
+html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .responsive-battle
+.enemy-area[data-guide-space=minimal] .enemy-info:has(.battle-guide-actions) {
+  padding-block:0!important; gap:0;
+  & .enemy-vitals {row-gap:0}
+  & .enemy-vitals :is(h2,.enemy-hp) {line-height:13px; font-size:11px}
+  & .enemy-vitals > .hp-track {height:3px}
+  & .boss-status-compact {line-height:12px}
+  & .boss-eye {height:11px}
+}
+@media(max-width:680px) {
+  html[data-handheld=true][data-portrait=false] .enemy-area:is([data-guide-space=compact],[data-guide-space=minimal])
+  .enemy-info:has(.boss-guide-button) .region-bonus-condition {display:none}
+}

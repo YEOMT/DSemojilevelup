@@ -1,0 +1,8 @@
+input,tokens,before ms,after ms,before work,after work,before status,after status
+I want to try to read a book,8,6.996,7.297,77,77,VALID,VALID
+I want him to,4,0.506,0.529,19,19,INVALID_CORE,INVALID_CORE
+I know what he,4,0.521,0.586,15,17,INVALID_CORE,INVALID_CORE
+I watch her work,4,3.415,3.786,17,17,VALID,VALID
+I want to try to remember to read a book and I want to try to remember to read a book at school,23,41.012,53.128,2080,2080,VALID,VALID
+I know that you know that they know that,9,4.271,4.947,118,118,VALID,VALID
+work work work work work work work work work work work work work work work work work work work work work work work work,24,4.41,5.94,228,228,INVALID_CORE,INVALID_CORE

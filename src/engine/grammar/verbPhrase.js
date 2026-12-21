@@ -2,7 +2,7 @@
  * Surface-compatible forms win inside a chain. Only an independent finite `read`
  * uses the explicit past/present choice to disambiguate its temporal family.
  */
-export function verbPhrases(tokens,start,end,{finite=true,tick=()=>{},polish061=false,ember=false,inversionSubject=null,waterways=false,corridor=false,polished=false,classroom=false}={}) {
+export function verbPhrases(tokens,start,end,{finite=true,tick=()=>{},polish061=false,ember=false,inversionSubject=null,waterways=false,corridor=false,polished=false,classroom=false,linked=false}={}) {
  const out=[],token=i=>tokens[i],forms=i=>token(i)?.forms??[];
  const matches=(i,required)=>forms(i).some(f=>required==='BASE'?f.surface.toLowerCase()===token(i).lex.lemma.toLowerCase():f.grammaticalFeatures.tense===required);
  const finiteForm=i=>{
@@ -17,7 +17,7 @@ export function verbPhrases(tokens,start,end,{finite=true,tick=()=>{},polish061=
   const linkOk=first&&finite?true:matches(i,required);
   const previous=polish061?verbIndices.at(-1):i-1;
   const code=auxiliaries.at(-1)?.role==='GOING_TO'?'INFINITIVE_BASE_REQUIRED':'AUXILIARY_FORM_REQUIRED';
-  const nextIssues=linkOk||first?issues:[...issues,{code,indices:[previous,i],causeId:`${code}:${token(previous)?.cardInstanceId}:${t.cardInstanceId}`}];
+  const nextIssues=linkOk||first?issues:[...issues,{code,indices:[previous,i],...(linked?{required,role:auxiliaries.at(-1)?.role}:{}),causeId:`${code}:${token(previous)?.cardInstanceId}:${t.cardInstanceId}`}];
   // A lexical -ing / p.p. without its finite head cannot stand alone.
   if(t.lex.lemma!=='will'&&!(corridor&&t.lex.lemma==='can')&&!(inversionSubject&&first&&t.lex.lemma==='do'))out.push({start,end:inversionSubject&&first?inversionSubject.end:i+1,lexicalIndex:i,finiteIndex:finite?start:null,auxiliaries,aspects,issues:nextIssues,...(polish061?{verbIndices:[...verbIndices,i],interveningAdverbIndices:[...adverbIndices]}:{}),
    tenseFamily:finite?(token(start).lex.lemma==='will'&&(!corridor||token(start).surface==='will')?'FUTURE':corridor&&['would','can','could'].includes(token(start).surface)?null:finiteForm(start)?.grammaticalFeatures.tense==='PAST'?'PAST':'PRESENT'):null,

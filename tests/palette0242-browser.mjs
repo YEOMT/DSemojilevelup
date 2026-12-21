@@ -52,7 +52,34 @@ try{
   const {root}=await css.send('DOM.getDocument'),{nodeId}=await css.send('DOM.querySelector',{nodeId:root.nodeId,selector});
   for(const mode of ['normal','hover','focus-visible','active','restore']){
    await css.send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:['normal','restore'].includes(mode)?[]:[mode]});
-   await p.waitForTimeout(155);
+   try{
+    await btn.evaluate(async el=>{
+     const sample=()=>{
+      const c=getComputedStyle(el),r=el.getBoundingClientRect();
+      return JSON.stringify([c.color,c.background,c.boxShadow,c.outline,c.font,r.x,r.y,r.width,r.height]);
+     };
+     const stable=async()=>{
+      await document.fonts.ready;
+      let previous=sample(),frames=0;
+      while(frames<3){
+       await new Promise(requestAnimationFrame);
+       const current=sample();
+       const moving=el.getAnimations({subtree:true}).some(a=>
+        a.effect?.getComputedTiming().iterations!==Infinity&&(a.pending||a.playState==='running'));
+       frames=!moving&&current===previous?frames+1:0;
+       previous=current;
+      }
+     };
+     let timer;
+     try{await Promise.race([stable(),new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error(sample())),4000);
+     })]);}finally{clearTimeout(timer);}
+    });
+   }catch(error){
+    await p.screenshot({path:`palette-${id}-${mode}.png`});
+    console.error(id,mode,await appearance(btn,mode));
+    throw error;
+   }
    const r=await appearance(btn,mode);
    assert.equal(r.base,bg,JSON.stringify([id,r]));
    assert.ok(r.ink===r.fill&&r.face.length>=2,JSON.stringify([id,r]));

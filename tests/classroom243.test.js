@@ -25,6 +25,7 @@ function attack(text,{adverb=false,legacy=false}={}){
  checked(c,{type:'START_BATTLE'});
  const state=c.getState();
  assert.equal(state.contentManifest.languageClassroom243,true);
+ delete state.contentManifest.languageLink244; // Exercise the original, frozen 0.24.3 registry.
  if(legacy)delete state.contentManifest.languageClassroom243;
  const view=registryForVersion(state),snap=snapshot(text,adverb,view);
  assert.equal(view,legacy?previous:registry);

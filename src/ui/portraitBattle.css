@@ -163,3 +163,24 @@ html[data-portrait=true] #app .responsive-battle .enemy-info{
  & .golem-phase.active .hp-track{height:5px}
  & .golem-phase:not(.active) :is(.hp-track,.golem-phase-hp){display:none}
 }
+
+/* Use the full outer width, including both one-pixel side rails. At 320px
+   two separate buttons fit in the 48.2px card without overlapping the word. */
+@media (width < 600px), (height < 900px) {
+  html[data-portrait=true][data-handheld=true] body[data-stage-theme] #app .responsive-battle .hand-cards
+  .word-card.selectable-card[data-zone=hand] {
+    grid-template-rows:minmax(0,1fr) 24px;
+    & .card-body {height:100%; min-height:0; padding-block:1px 0}
+    & > .card-footline {
+      border-top:0; box-shadow:inset 0 1px #34291135;
+      margin-inline:-1px; width:calc(100% + 2px); padding:0;
+      min-height:24px; height:24px;
+      & :is(.card-footer-detail,.operation-use,.card-select) {min-width:24px; min-height:24px; height:24px; margin:0}
+      & .card-select {width:24px; padding:0}
+    }
+  }
+}
+
+/* A nested icon can attract a touch across the dividing line even when
+   elementFromPoint finds the checkbox. The button owns the whole label. */
+.hand-cards .card-footline .card-footer-detail * {pointer-events:none}

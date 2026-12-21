@@ -207,7 +207,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   enemyInfo.append(vitals,mechanics);
   const bonusSummary=regionBonusSummary(guide),hasBonus=!!bonusSummary;
   const bonusLine=hasBonus&&el('button',{type:'button',class:'region-bonus-line quiet',disabled:locked,onclick:()=>openTargetGrammar(state)},
-    el('span',{class:'region-bonus'},...bonusSummary.split(/(×[\d.]+)/).map(text=>/^×[\d.]+$/.test(text)?el('b',{class:'region-bonus-rate',text}):text)));
+    el('span',{class:'region-bonus'},...bonusSummary.split(/(×[\d.]+)/).map(text=>/^×[\d.]+$/.test(text)?el('b',{class:'region-bonus-rate',text}):el('span',{class:'region-bonus-condition',text}))));
   // The live mechanic indicators remain by HP; help opens without occupying layout space.
   tactics.replaceChildren(el('div',{class:'mobile-resources','aria-label':'전투 자원'},
     ...[['남은 턴',`${combat.turnsRemaining}/${rules.turnLimit}`],['버리기',`${combat.exchangesRemaining}회`],['골드',String(state.economy.gold)]].map(([label,value])=>el('div',{},el('span',{text:label}),el('strong',{text:value})))),
@@ -331,7 +331,13 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     }
     displayedSealKeys.set(root,keys);
   }
-  const stageGeometry=new ResizeObserver(()=>{const r=shell.querySelector('.enemy-area').getBoundingClientRect();shell.style.setProperty('--portrait-stage-bottom',`${r.bottom-shell.getBoundingClientRect().top}px`);});stageGeometry.observe(shell.querySelector('.enemy-area'));
+  const arena=shell.querySelector('.enemy-area');
+  const stageGeometry=new ResizeObserver(()=>{
+    const r=arena.getBoundingClientRect();
+    shell.style.setProperty('--portrait-stage-bottom',`${r.bottom-shell.getBoundingClientRect().top}px`);
+    arena.dataset.guideSpace=r.height<78?'minimal':r.height<112?'compact':'regular';
+  });
+  stageGeometry.observe(arena);
   cleanupBoard=observeBoard(sentence);
   if(portrait()&&retained)sentence.scrollTop=retained.boardScroll??0;
   cleanupDrag=bindCardDrag(shell,d=>{if(d.sourceZone==='hand'&&d.targetZone==='sentence'){if(d.mode==='SWAP'&&d.targetCardId)doCommand({type:'SWAP_CARDS',handCardId:d.cardId,sentenceCardId:d.targetCardId});else doCommand({type:'ADD_CARD',cardId:d.cardId,index:d.index});}else if(d.sourceZone==='sentence'&&d.targetZone==='hand'){if(d.mode==='SWAP'&&d.targetCardId)doCommand({type:'SWAP_CARDS',sentenceCardId:d.cardId,handCardId:d.targetCardId});else doCommand({type:'RETURN_CARD',cardId:d.cardId});}else if(d.sourceZone==='sentence'&&d.targetZone==='sentence'){doCommand({type:'REORDER_SENTENCE',cardId:d.cardId,index:d.index});}},{onTap:({cardId,zone})=>zone==='sentence'?doCommand({type:'RETURN_CARD',cardId}):doCommand({type:'ADD_CARD',cardId}),enabled:()=>!locked&&!exchangePending&&!commaTool.placing&&!discardMode,canDrop:d=>d.sourceZone==='hand'&&d.targetZone==='hand'?false:d.mode==='SWAP'?!guided&&d.targetCardId!==d.cardId&&!isTurnSealed(state,d.sourceZone==='hand'?d.cardId:d.targetCardId):d.sourceZone===d.targetZone?true:d.targetZone==='sentence'?combat.sentenceSlots.length<rules.sentenceLimit:combat.handIds.length<rules.handLimit});

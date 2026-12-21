@@ -607,7 +607,10 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       const label=event.sourceId==='stage.01'?(event.labelKo??event.phase).replace('기본 문형','1·2·3형식'):(effectLabel(event.labelKo)??event.phase);
       // Show only this committed effect; the full timeline remains in attack records.
       const feedback=scoreFeedback(event);
-      const detail=scoreFeedbackLabel(event,label);
+      const correction=feedback.kind==='grammar-loss'&&current?.analysis?.issues?.find(i=>
+        Number.isInteger(i.position)&&event.evidenceRefs?.includes(i.id));
+      // Keep the changing total readable. The record displays the same correction with its reason.
+      const detail=scoreFeedbackLabel(event,correction?correction.messageKo.split(' · ')[0]:label);
       text('label',detail,false);text('score',event.after,false);
       const score = find(root, 'score'); if (score) { score.title = `${event.before} → ${event.after}`; score.dataset.before = String(event.before); score.dataset.after = String(event.after); }
       overlay.score(event,cue,detail);
