@@ -1,5 +1,7 @@
 // Original supplied art: IDs and identity only; never a ruleset or effect table.
 export const RUNE_ART = Object.freeze({
+  "rune.taaffeite":Object.freeze({"nameKo":"타파이트 룬","rarity":"RARE","file":"assets/runes/rune.taaffeite.png"}),
+  "rune.malachite":Object.freeze({"nameKo":"공작석 룬","rarity":"UNCOMMON","file":"assets/runes/rune.malachite.png"}),
   "rune.short":Object.freeze({"nameKo": "호박 룬", "rarity": "COMMON", "file": "assets/runes/rune.short.png"}),
   "rune.sv":Object.freeze({"nameKo": "루비 룬", "rarity": "COMMON", "file": "assets/runes/rune.sv.png"}),
   "rune.svc":Object.freeze({"nameKo": "사파이어 룬", "rarity": "COMMON", "file": "assets/runes/rune.svc.png"}),

@@ -29,7 +29,7 @@ const current=fresh.getState().config.shopFlowPolicy;
 for(const [stage,battle] of [[1,4],[3,13],[5,23],[7,33],[9,43],[10,48]]){
  test(`v0.24 shop after boss ${stage}: frozen stock, buy/remove/skip, resume and enter #${battle} once`,()=>{
   assert.equal(current,SHOP_BEFORE_ENTRY_POLICY);
-  const c=bossReward(stage,RunController),s=c.getState(),reward={type:'SKIP_REWARD',offerId:s.reward.offerId};
+  const c=bossReward(stage,RunController,{legacy:true}),s=c.getState(),reward={type:'SKIP_REWARD',offerId:s.reward.offerId};
   let old=reload(c,{...s,config:{...s.config,shopFlowPolicy:SHOP_FLOW_POLICY}});
   checked(old,reward);
   if(stage===3||stage===7){

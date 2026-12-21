@@ -2,6 +2,7 @@ import {taskInstruction} from './bossGuideModel.js';
 import {runeArt} from './runeArt.js';
 import {bossImage} from './bossAssets.js';
 import {el,button,modal} from './dom.js';
+import {BETA_POLICY} from '../data/betaPolicy.js';
 import {runeForVersion,runesForVersion} from '../data/runes.js';
 import {comboEligibility} from '../engine/comboEligibility.js';
 import {runeDescription,runeCondition,runeValue} from './models.js';
@@ -23,7 +24,7 @@ function levels(rune,version){
 export function runeCatalogBody(run,unlocks=[]){
   const version=run?.version??'0.10.2';
   const owned=Object.values(run?.runes?.instances??{});
-  return el('div',{class:'dictionary-grid'},runesForVersion(version).map(r=>{
+  return el('div',{class:'dictionary-grid'},runesForVersion(run??{version,betaPolicy:BETA_POLICY}).map(r=>{
     const equipped=owned.find(instance=>instance.runeId===r.id);
     const status=equipped?`보유 · Lv.${equipped.level}`:run?.runes?'미보유':unlocks.includes(r.id)?'해금됨':null;
     return el('article',{class:'dictionary-entry rune-catalog-entry',dataset:{runeId:r.id,rarity:r.rarity}},
@@ -44,7 +45,7 @@ export function openEquippedRunes(run,{id,command,readonly=false,source}={}){
  const sealed=key=>mechanic?.sealedRuneInstanceId===key;
  const fromList=!id;
  const item=key=>run.runes.instances[key];
- const definition=key=>runeForVersion(item(key).runeId,version);
+ const definition=key=>runeForVersion(item(key).runeId,run);
  const back=button('목록',()=>list(id),'quiet rune-back');
  const front=button('앞으로 이동',()=>move(-1),'secondary rune-forward');
  const rear=button('뒤로 이동',()=>move(1),'secondary rune-backward');
@@ -122,7 +123,7 @@ export function openEquippedRunes(run,{id,command,readonly=false,source}={}){
 }
 
 export function runeView(instance,{index=0,total=1,onOrder,command,readonly=false,entry=false,version='0.3.0',run=null}={}){
- const rune=runeForVersion(instance.runeId,version);
+ const rune=runeForVersion(instance.runeId,run??version);
  const node=el('div',{class:'rune-slot',dataset:{runeId:rune.id,runeInstanceId:instance.instanceId,runeIndex:String(index),rarity:rune.rarity,level:String(instance.level)},style:`--rune-color:${rune.color}`});
  const info=e=>openEquippedRunes(run,{id:instance.instanceId,source:e.currentTarget,command,readonly});
  const orderToggle=button('',()=>{

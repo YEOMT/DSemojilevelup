@@ -1,0 +1,11 @@
+// Content identity is explicit. Campaign 0.9.0 and historical 0.14.0 saves never opt in.
+export const BETA_POLICY = 'beta090.v1';
+export const isBeta = value => value?.betaPolicy === BETA_POLICY;
+export function validateBetaPolicy(run) {
+  const m = run.contentManifest;
+  if (run.betaPolicy === undefined && m?.betaPolicy === undefined) return;
+  if (!isBeta(run) || !isBeta(m) || run.version !== '0.14.0' ||
+      run.vocabularyPolicy !== 'vocabulary.0.19.0' || run.wordPolishPolicy !== 'word-polish.0.18.5' ||
+      !['causativeBarePolicy','languagePolish024','languageClassroom243','languageLink244'].every(key => m[key] === true))
+    throw new TypeError('베타 원정 정책과 콘텐츠 목록이 다릅니다.');
+}

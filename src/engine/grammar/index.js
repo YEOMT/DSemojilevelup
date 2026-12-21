@@ -59,15 +59,17 @@ export function analyzeSentence(snapshot,languageRegistry=defaultRegistry,{histo
    const candidates=lex.formIds.map(id=>languageRegistry.formById[id]).filter(f=>f.surface.toLowerCase()===selection.surface.toLowerCase());
    const active=candidates.filter(f=>f.runtimeReady);
    const secondaryForms=(historicalReceipt?[]:def.secondaryLexemeIds??[]).flatMap(id=>languageRegistry.lexemeById[id].formIds.map(fid=>languageRegistry.formById[fid])).filter(f=>f.runtimeReady&&f.surface.toLowerCase()===selection.surface.toLowerCase());
-   const available=[...active,...secondaryForms];
+   // Only LIKE has visible POS locks. Other homographs still use contextual readings.
+   const locked=languageRegistry.betaPolicy && def.id==='card.like' && selection.id!=='form.like.auto';
+   const available=locked?[selection]:[...active,...secondaryForms];
    const verbUsage=languageRegistry.languagePolicyVersion&&available.map(f=>languageRegistry.lexemeById[f.lexemeId]).find(l=>l.pos==='VERB');
-   const usage=verbUsage||lex;
+   const usage=verbUsage||(locked?languageRegistry.lexemeById[selection.lexemeId]:lex);
    return {...token,lex:usage,sense:languageRegistry.senseById[usage.senseIds.find(id=>id.endsWith('.sense.basic'))??[...usage.senseIds].sort()[0]],senses:[...usage.senseIds].sort().map(id=>languageRegistry.senseById[id]).filter(Boolean),forms:available,surface:selection.surface,unsupported:available.length===0,unsupportedCapabilityId:selection.requiredCapabilityIds?.[0]};
   });
   if((snapshot.fixtureCapabilityId&&!(['0.8.0','0.9.0','0.10.0'].includes(languageRegistry.version)&&snapshot.fixtureCapabilityId==='cap.question'))||tokens.some(t=>t.unsupported))return {...result,status:'UNSUPPORTED',messageKo:'이 원정의 문법 범위에서는 아직 판정하지 않습니다.',diagnostics:{capabilityId:snapshot.fixtureCapabilityId??tokens.find(t=>t.unsupported)?.unsupportedCapabilityId??'cap.unregistered.lexeme'}};
   if(['0.8.0','0.9.0','0.10.0'].includes(languageRegistry.version)&&snapshot.fixtureMultipleSentences)return {...result,status:'INVALID_CORE',messageKo:'한 문장씩 제출하세요.'};
   const parsed=parseSupportedClause(tokens,languageRegistry,{historicalReceipt,punctuation});
-  result={...result,...parsed};
+  result={...result,...parsed,...(languageRegistry.betaPolicy?{betaPolicy:languageRegistry.betaPolicy}:{})};
   if(languageRegistry.languagePolicyVersion)result.languagePolicyVersion=languageRegistry.languagePolicyVersion;
   if(languageRegistry.adjectiveModifierPolicy&&!historicalReceipt)result.adjectiveModifierPolicy=languageRegistry.adjectiveModifierPolicy;
   if(['0.9.0','0.10.0'].includes(languageRegistry.version))result.grammarVersion=languageRegistry.version;

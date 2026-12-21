@@ -17,7 +17,7 @@ import {canPolish} from '../data/cardCatalog.js';
 import {runeView,bindRuneDrag,runeNotice} from './runes.js';
 import { el, button, modal, confirmDialog } from './dom.js';
 import { wordCard } from './cards.js';
-import { cardModel, operationText, runeUpgrade, runeDescription as describeRuneForUI } from './models.js';
+import { cardModel, operationText, operationPolishSummary, runeUpgrade, runeDescription as describeRuneForUI } from './models.js';
 import { runeForVersion } from '../data/runes.js';
 
 // This set controls only an entrance animation; the controller owns the persisted grant.
@@ -48,7 +48,7 @@ export function renderShop(root,state,{command,onDictionary,onRecords,onSaves,on
     view=modal('교체할 룬을 선택하세요',[
       el('p',{text:'교체할 룬을 고르세요.'}),
       el('div',{class:'reward-choices'},state.runes.orderedInstanceIds.map(id=>{
-        const rune=state.runes.instances[id],def=runeForVersion(rune.runeId,state.version);
+        const rune=state.runes.instances[id],def=runeForVersion(rune.runeId,state);
         return el('section',{class:'reward-choice',style:`--rune-color:${def.color}`},runeArt(def,{size:'offer'}),el('h3',{text:`${def.nameKo} Lv.${rune.level}`}),
           el('p',{text:runeDescription(def,rune.level)}),button('이 룬과 교체',()=>buy(item,{replaceRuneInstanceId:id}),'primary',{'aria-label':`${def.nameKo}와 교체`}));
       }))],{wide:true,actions:button('교체 취소',()=>view.close(),'secondary',{id:'cancel-shop-replacement'})});
@@ -63,7 +63,7 @@ export function renderShop(root,state,{command,onDictionary,onRecords,onSaves,on
   const inventory=shop.inventory.map(item=>{
     let detail;
     if(item.kind==='RUNE'){
-      const def=runeForVersion(item.runeId,state.version),owned=state.runes.orderedInstanceIds.map(id=>state.runes.instances[id]).find(r=>r.runeId===item.runeId);
+      const def=runeForVersion(item.runeId,state),owned=state.runes.orderedInstanceIds.map(id=>state.runes.instances[id]).find(r=>r.runeId===item.runeId);
       const level=owned?.level??0,nextLevel=Math.min(3,level+1);
       detail=[runeArt(def,{size:'offer'}),el('h2',{text:def.nameKo}),
         el('strong',{text:item.purchased?'구매 완료 · Lv.'+item.offeredLevel:level?'룬 강화':'새 룬 · Lv.1'}),
@@ -82,10 +82,11 @@ export function renderShop(root,state,{command,onDictionary,onRecords,onSaves,on
     return el('article',{class:'shop-item panel',dataset:{itemId:item.itemId,itemKind:item.kind,purchased:String(item.purchased)}},
       el('div',{class:'shop-art'},art),...description,
       gold<item.price&&!item.purchased&&el('strong',{class:'shop-price',text:`가격 ${item.price} 골드`}),
-      button(item.purchased?'구매 완료':gold<item.price?'골드 부족':`구매 · ${item.price} 골드`,()=>buy(item),'primary',{disabled:item.purchased||gold<item.price,'aria-label':`${item.kind==='RUNE'?runeForVersion(item.runeId,state.version).nameKo:cardModel({instanceId:'preview',cardDefId:item.cardDefId},null,state,state.wordPolishPolicy).surface} 구매`}));
+      button(item.purchased?'구매 완료':gold<item.price?'골드 부족':`구매 · ${item.price} 골드`,()=>buy(item),'primary',{disabled:item.purchased||gold<item.price,'aria-label':`${item.kind==='RUNE'?runeForVersion(item.runeId,state).nameKo:cardModel({instanceId:'preview',cardDefId:item.cardDefId},null,state,state.wordPolishPolicy).surface} 구매`}));
   });
+  const polishSummary=operationPolishSummary(state);
   const services=Object.entries(shop.services).map(([kind,entry])=>el('article',{class:'shop-service panel',dataset:{serviceKind:kind}},
-    el('div',{},el('h2',{text:kind==='POLISH'?'카드 연마':'카드 제거'}),el('p',{text:kind==='POLISH'?(['0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(state.version)?'단어 최대 +3 · 영구 운영 최대 +1':'카드 최대 +3'):'카드 한 장을 덱에서 뺍니다.'}),
+    el('div',{},el('h2',{text:kind==='POLISH'?'카드 연마':'카드 제거'}),el('p',{text:kind==='POLISH'?(polishSummary?'단어 최대 +3 · '+polishSummary:'카드 최대 +3'):'카드 한 장을 덱에서 뺍니다.'}),
       el('strong',{text:entry.used?'사용 완료 · 상점당 1회':gold<entry.price?`${entry.price} 골드 · 상점당 1회`:'상점당 1회'})),
     button(entry.used?'사용 완료':gold<entry.price?'골드 부족':`${kind==='POLISH'?'연마':'제거'} · ${entry.price} 골드`,()=>targets(kind),'secondary',{disabled:entry.used||gold<entry.price,'aria-label':`${kind==='POLISH'?'연마':'제거'} 대상 선택`})));
   const animateGrant=grant&&!displayedGrants.has(grant.entryGrantId);

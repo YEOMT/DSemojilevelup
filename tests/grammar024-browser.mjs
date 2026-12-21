@@ -19,10 +19,10 @@ try{
  await boot(p);
  for(const sample of samples)for(const legacy of [true,false]){
   const key=sample.id+'-'+(legacy?'before':'after');
-  await p.evaluate(({words,legacy})=>{
+  await p.evaluate(async({words,legacy})=>{
    q.reset();
    const s=q.c.getState();
-   if(legacy)delete s.contentManifest.languagePolish024;
+   if(legacy){(await import('/tests/helpers/pre-beta.js')).freezePreBeta(s);delete s.contentManifest.languagePolish024;}
    const ids=words.map((word,i)=>{
     const instanceId='word.'+i;
     s.cardInstances[instanceId]={instanceId,cardDefId:'card.'+word,polishLevel:0,specialEffectId:null};

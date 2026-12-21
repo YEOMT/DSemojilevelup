@@ -1,3 +1,7 @@
+import {deriveCombatRules} from '../engine/runes.js';
+import {combatBalanceForVersion as baseCombat} from '../data/balance.js';
+import {victoryGold} from '../game/turnResources.js';
+import {isBeta,validateBetaPolicy} from '../data/betaPolicy.js';
 import {APP_VERSION} from '../appVersion.js';
 import {validateVocabularyPolicy,hasVocabulary019} from '../data/vocabularyPolicy.js';
 import {validateWordPolishPolicy} from '../data/wordPolishPolicy.js';
@@ -41,7 +45,8 @@ import {learningRecord,reviewProfileLearning} from '../engine/learningRecords.js
 import { clone, requireInteger, assertSerializable,POLISH_VERSIONS,EMBER_VERSIONS,WATERWAYS_VERSIONS,PATCH081_VERSIONS,LIBRARY_VERSIONS,CORRIDOR_VERSIONS,PATCH0101_VERSIONS,RECOVERY_VERSIONS } from '../contracts.js';
 import { assertRng } from '../game/rng.js';
 import { runeForVersion,runesForVersion, RUNE_SLOT_LIMIT } from '../data/runes.js';
-import {registryForVersion} from '../data/language/index.js';
+import {registryForVersion,makeToken} from '../data/language/index.js';
+import {analyzeSentence as verifyAnalysis} from '../engine/grammar/index.js';
 import {stageForRun,getEncounter,isCurrentCampaign} from '../data/stages.js';
 
 export const SAVE_VERSION = '0.14.0';
@@ -117,6 +122,26 @@ export function canSaveRun(run) {
   return run.status==='BATTLE'&&run.combat?.phase==='EDIT'&&((!run.combat.battleDirty&&run.combat.turnIndex===1)||(['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)&&!run.combat.sentenceSlots.length&&!run.combat.pendingAttackId));
 }
 /** Defense in depth on persisted plain data; never repairs unknown content. */
+// Only replay grammar evidence in new receipts. No scoring, mutation or historic migration.
+function verifyBetaReceipts(run,registry){
+ if(!run.betaPolicy)return;
+ for(const r of [...run.stats?.history??[],run.stats?.lastAttack]){
+  if(!r?.accepted)continue;
+  if(r.analysis?.betaPolicy!==run.betaPolicy)throw Error('공격 문법 정책이 다릅니다.');
+  const snapshot=r.sentenceSnapshot;
+  if(!snapshot.orderedTokens.some(t=>t.cardDefId==='card.like'))continue;
+  snapshot.orderedTokens.forEach((t,i)=>{
+   const input=makeToken(t.cardInstanceId,t.cardDefId,t.selectionId,i,registry);
+   if(t.surface!==input.surface||t.lexemeId!==input.lexemeId||t.position!==i||
+      (run.cardInstances[t.cardInstanceId]&&run.cardInstances[t.cardInstanceId].cardDefId!==t.cardDefId))
+     throw Error('겸용 카드의 입력이 일치하지 않습니다.');
+  });
+  const check=verifyAnalysis(snapshot,registry);
+  for(const key of ['inputFingerprint','status','mainFrameId','resolvedTokenRoles','issues','grammarHits']){
+   if(JSON.stringify(check[key])!==JSON.stringify(r.analysis[key]))throw Error('겸용 카드의 분석이 일치하지 않습니다.');
+  }
+ }
+}
 export function validateRunState(run,registry) {
   assertSerializable(run);
   const fail=message=>{throw Error(message);};
@@ -125,9 +150,9 @@ export function validateRunState(run,registry) {
   record(run,'저장');
   if(!registry?.cardById||!registry?.formById)fail('단어 데이터가 준비되지 않았습니다.');
   if(!supportedVersion(run.version))fail('지원하지 않는 저장 버전입니다.');
-  validateVocabularyPolicy(run);validateWordPolishPolicy(run);validatePlayFeedbackPolicy(run);registry=registryForVersion(run);validateTutorial(run);validateCommaTool(run);
+  validateBetaPolicy(run);validateVocabularyPolicy(run);validateWordPolishPolicy(run);validatePlayFeedbackPolicy(run);registry=registryForVersion(run);verifyBetaReceipts(run,registry);validateTutorial(run);validateCommaTool(run);
   const finale=hasFinaleCampaign(run),corridor=hasCorridorCampaign(run),library=hasLibraryCampaign(run),waterways=hasWaterwaysCampaign(run),ember=hasEmberCampaign(run),snow=hasSnowCampaign(run),desert=hasDesertCampaign(run),sky=hasSkyCampaign(run),currentCampaign=isCurrentCampaign(run),time=hasTimeCampaign(run);
-  const runeInScope=id=>Boolean(runeForVersion(id,run.version)?.runtimeReady)&&(!currentCampaign||run.contentManifest?.runeIds?.includes(id))&&(['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)||id!=='rune.svoo'||currentCampaign&&[...(run.eligibility?.runStartUnlockBaseline??[]),...(run.eligibility?.runOwnUnlocks??[])].includes(id));
+  const runeInScope=id=>Boolean(runeForVersion(id,run)?.runtimeReady)&&(!currentCampaign||run.contentManifest?.runeIds?.includes(id))&&(['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)||id!=='rune.svoo'||currentCampaign&&[...(run.eligibility?.runStartUnlockBaseline??[]),...(run.eligibility?.runOwnUnlocks??[])].includes(id));
   if(typeof run.runId!=='string'||!run.runId||run.runId.length>200)fail('원정 ID가 없습니다.');
   if(!['STAGE_INTRO','BATTLE','REWARD','BETWEEN_BATTLES','CONTENT_COMPLETE','DEFEAT',...(currentCampaign?['STAGE_CLEAR','SHOP']:[])].includes(run.status))fail('잘못된 원정 상태입니다.');
   requireInteger(run.revision,'revision');requireInteger(run.economy?.gold,'gold');
@@ -154,11 +179,11 @@ export function validateRunState(run,registry) {
     ids(manifest.cardDefIds,'콘텐츠 카드');ids(manifest.runeIds,'콘텐츠 룬');ids(manifest.stageIds,'콘텐츠 지역');
     if(hasPolishCampaign(run)){
       const sameIds=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
-      if(!sameIds(manifest.cardDefIds,campaignCards(run).filter(c=>c.runtimeReady).map(c=>c.id))||!sameIds(manifest.runeIds,runesForVersion(run.version).filter(r=>r.runtimeReady).map(r=>r.id)))fail('0.6.1 콘텐츠 목록이 불완전합니다.');
+      if(!sameIds(manifest.cardDefIds,campaignCards(run).filter(c=>c.runtimeReady).map(c=>c.id))||!sameIds(manifest.runeIds,runesForVersion(run).filter(r=>r.runtimeReady).map(r=>r.id)))fail('0.6.1 콘텐츠 목록이 불완전합니다.');
       const versions=record(run.contentVersions,'정책 버전');
       if(Object.entries(hasVocabulary019(run)?VOCABULARY019_VERSIONS:run.version==='0.14.0'?CLAUSE014_VERSIONS:run.version==='0.12.1'?POLISH0121_VERSIONS:run.version==='0.12.0'?LEARNING012_VERSIONS:finale?FINALE_VERSIONS:run.version==='0.10.2'?RECOVERY_VERSIONS:run.version==='0.10.1'?PATCH0101_VERSIONS:corridor?CORRIDOR_VERSIONS:library?LIBRARY_VERSIONS:run.version==='0.8.1'?PATCH081_VERSIONS:waterways?WATERWAYS_VERSIONS:ember?EMBER_VERSIONS:POLISH_VERSIONS).some(([key,value])=>versions[key]!==value))fail('0.6.1 정책 버전이 일치하지 않습니다.');
     }
-    if(manifest.stageIds.join('|')!==(finale?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07|stage.08|stage.09|stage.10|stage.final':corridor?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07|stage.08|stage.09|stage.10':library?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07|stage.08|stage.09':waterways?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07|stage.08':ember?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07':snow?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06':desert?'stage.01|stage.02|stage.03|stage.04|stage.05':sky?'stage.01|stage.02|stage.03|stage.04':time?'stage.01|stage.02|stage.03':'stage.01|stage.02')||manifest.cardDefIds.some(id=>!cardDefinition(id,run)?.runtimeReady)||manifest.runeIds.some(id=>!runeForVersion(id,run.version)?.runtimeReady))fail('없는 콘텐츠가 포함되어 있습니다.');
+    if(manifest.stageIds.join('|')!==(finale?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07|stage.08|stage.09|stage.10|stage.final':corridor?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07|stage.08|stage.09|stage.10':library?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07|stage.08|stage.09':waterways?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07|stage.08':ember?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06|stage.07':snow?'stage.01|stage.02|stage.03|stage.04|stage.05|stage.06':desert?'stage.01|stage.02|stage.03|stage.04|stage.05':sky?'stage.01|stage.02|stage.03|stage.04':time?'stage.01|stage.02|stage.03':'stage.01|stage.02')||manifest.cardDefIds.some(id=>!cardDefinition(id,run)?.runtimeReady)||manifest.runeIds.some(id=>!runeForVersion(id,run)?.runtimeReady))fail('없는 콘텐츠가 포함되어 있습니다.');
     requireInteger(run.economy.paidRemovalCount,'paidRemovalCount');
     ids(run.milestoneIds,'지역 사건');
     if(run.milestoneIds.some(id=>!['STAGE1_CLEAR',...(time?['STAGE2_CLEAR','STAGE3_CLEAR']:[]),...(desert?['STAGE4_CLEAR','STAGE5_CLEAR']:[]),...(snow?['STAGE6_CLEAR']:[]),...(ember?['STAGE7_CLEAR']:[]),...(waterways?['STAGE8_CLEAR']:[]),...(library?['STAGE9_CLEAR']:[]),...(corridor?['STAGE10_CLEAR']:[])].includes(id)))fail('지원하지 않는 지역 사건입니다.');
@@ -197,7 +222,7 @@ export function validateRunState(run,registry) {
   const seenRunes=new Set();
   for(const id of runes.orderedInstanceIds){
     const r=runes.instances[id];
-    if(!r||r.instanceId!==id||!runeForVersion(r.runeId,run.version)?.runtimeReady||seenRunes.has(r.runeId))fail('미지원·중복 룬입니다.');
+    if(!r||r.instanceId!==id||!runeForVersion(r.runeId,run)?.runtimeReady||seenRunes.has(r.runeId))fail('미지원·중복 룬입니다.');
     if(!['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)&&r.runeId==='rune.svoo'&&(!currentCampaign||![...(run.eligibility?.runStartUnlockBaseline??[]),...(run.eligibility?.runOwnUnlocks??[])].includes('rune.svoo')))fail('원정에서 해금되지 않은 룬입니다.');
     if(currentCampaign&&!run.contentManifest.runeIds.includes(r.runeId))fail('원정 콘텐츠 범위 밖의 룬입니다.');
     seenRunes.add(r.runeId);requireInteger(r.level,'runeLevel',1,3);
@@ -207,6 +232,25 @@ export function validateRunState(run,registry) {
     if(!['EDIT','EXCHANGE_SELECT','RESOLVING','PRESENTING','OPERATION_PRESENTING','VICTORY','DEFEAT','TURN_START'].includes(c.phase))fail('잘못된 전투 단계입니다.');
     const rules=record(c.rulesSnapshot,'전투 규칙');
     const allowed={initialHand:[6,8,9,10],handLimit:[10,12,13,14],turnDraw:[3],discardActions:run.tutorialSession&&run.tutorialSession.endReason!=='SKIPPED'&&progress.battleNumber===1?[1]:[4,5,6,7],turnLimit:[6],sentenceLimit:[['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)?24:16]};
+    if(isBeta(run)){
+      const drawn=rules.turnDraw-3,extra=rules.taaffeiteExtraTurns??0,gold=rules.taaffeiteVictoryGold??0;
+      if(![0,1,2,3].includes(drawn)||![0,1,2].includes(extra)||![0,1].includes(gold)||
+         !extra&&gold||extra===2&&!gold)fail('룬 자원 수치가 잘못되었습니다.');
+      allowed.turnDraw=[3+drawn];allowed.turnLimit=[6+extra];
+      // Between battles a reward can upgrade or replace a previously equipped rune.
+      if(!c.settled){
+        const expected=deriveCombatRules(baseCombat(run.version),run.config.character,run.config.difficulty,
+          runes.orderedInstanceIds.map(id=>runes.instances[id]),{version:run.version,policy:run,slotLimit:runes.slotLimit});
+        for(const key of ['turnLimit','turnDraw','taaffeiteVictoryGold','taaffeiteExtraTurns'])
+          if(rules[key]!==expected[key])fail('장착 룬과 전투 규칙이 다릅니다.');
+      }
+      if(c.victorySummary){
+        const id=run.runId+':'+progress.battleNumber+':VICTORY';
+        const expected=victoryGold(run.version,c.enemyState.kind,rules,c.turnsRemaining,id);
+        if(!run.settlementIds.includes(id)||Object.entries(expected).some(([k,v])=>c.victorySummary[k]!==v))
+          fail('승리 골드 정산 기록이 다릅니다.');
+      }
+    }
     for(const [key,values] of Object.entries(allowed))if(!values.includes(rules[key]))fail(`지원하지 않는 전투 규칙: ${key}`);
     if(rules.initialHand>rules.handLimit)fail('초기 손패 한도가 잘못되었습니다.');
     requireInteger(c.turnsRemaining,'turnsRemaining',0,rules.turnLimit);
@@ -306,7 +350,7 @@ export function validateRunState(run,registry) {
       ids(shop.inventory.map(item=>item.itemId),'상점 상품');
       if(shop.inventory.filter(item=>item.kind==='CARD').length!==2||shop.inventory.filter(item=>item.kind==='RUNE').length!==1)fail('상점 상품 종류가 잘못되었습니다.');
       for(const [index,item] of shop.inventory.entries()){
-        const def=item.kind==='CARD'?cardDefinition(item.cardDefId,run):runeForVersion(item.runeId,run.version);
+        const def=item.kind==='CARD'?cardDefinition(item.cardDefId,run):runeForVersion(item.runeId,run);
         const prices=item.kind==='CARD'?{COMMON:6,UNCOMMON:10,RARE:14}:{COMMON:18,UNCOMMON:24,RARE:32};
         if(!def?.runtimeReady||def.rarity!==item.rarity||item.price!==prices[item.rarity]||typeof item.purchased!=='boolean')fail('상점 상품이나 가격이 잘못되었습니다.');
         if(item.itemId!==`${shop.shopId}.${index===0?'rune.0':`card.${index-1}`}`||(index===0)!==(item.kind==='RUNE'))fail('상점 상품 ID가 잘못되었습니다.');
@@ -337,7 +381,7 @@ export function validateRunState(run,registry) {
       let content;
       if(mixed){
         if(choice.kind==='CARD'){const def=cardDefinition(choice.cardDefId,run);if(!def?.runtimeReady||def.rarity!==choice.rarity)fail('미지원 카드 보상입니다.');content=choice.cardDefId;}
-        else if(choice.kind==='RUNE'){const def=runeForVersion(choice.runeId,run.version);if(!runeInScope(choice.runeId)||def.rarity!==choice.rarity)fail('미지원 룬 보상입니다.');requireInteger(choice.ownedLevel,'ownedLevel',0,2);if(choice.offeredLevel!==choice.ownedLevel+1)fail('룬 보상 레벨이 잘못되었습니다.');content=choice.runeId;}
+        else if(choice.kind==='RUNE'){const def=runeForVersion(choice.runeId,run);if(!runeInScope(choice.runeId)||def.rarity!==choice.rarity)fail('미지원 룬 보상입니다.');requireInteger(choice.ownedLevel,'ownedLevel',0,2);if(choice.offeredLevel!==choice.ownedLevel+1)fail('룬 보상 레벨이 잘못되었습니다.');content=choice.runeId;}
         else if(choice.kind==='SERVICE'){if(!['POLISH','REMOVE'].includes(choice.serviceKind))fail('미지원 서비스입니다.');ids(choice.targetCardIds,'서비스 대상');if(!choice.targetCardIds.length)fail('서비스 대상이 없습니다.');if(!offer.resolved&&choice.targetCardIds.some(id=>!run.activeCardIds.includes(id)||(choice.serviceKind==='POLISH'&&!canPolish(run.cardInstances[id],run))))fail('서비스 대상이 잘못되었습니다.');content=choice.serviceKind;}
         else fail('미지원 보상 종류입니다.');
       }

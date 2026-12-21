@@ -5,23 +5,37 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from '@playwright/test';
 import {boot,settle} from './helpers/battle024.js';
 import {pairs,choose} from './helpers/grammar0244.js';
-const out='.local-validation/v0244/record';
+const beta=process.argv.includes('--beta'),desktop=process.argv.includes('--pc');
+const checks=[
+ ['He is like me','He is like','preposition'],
+ ['I like music','He like music','present'],
+ ['I like games like this','I like he'],
+ ['I have a friend like you','I have a friend like he'],
+ ['Who do you go to school with','Who do you go to school with him'],
+ ['She feels like reading','I feel like to go']
+];
+const out=beta?'.local-validation/beta09/'+(desktop?'pc':'phone'):'.local-validation/v0244/record';
 await mkdir(out,{recursive:true});
 const b=await chromium.launch({args:['--proxy-server=direct://','--proxy-bypass-list=*']});
-const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+const p=await b.newPage({viewport:desktop?{width:1366,height:768}:{width:390,height:844},hasTouch:true,isMobile:!desktop});
 p.setDefaultTimeout(12000);
 const errors=[],results=[];
 p.on('pageerror',e=>errors.push(e.message));
 // Same word twice means two physical cards. Never inject sentence slots.
-const samples=process.argv.slice(2);
+const samples=beta?checks.map((_,i)=>i):process.argv.slice(2);
 if(!samples.length)samples.push('A033','A076','A094','A098','A105','A114','A120','A119','A104','A137');
 try {
  await boot(p);
  for(const id of samples)for(const mode of ['invalid','valid']){
-  const pair=pairs.find(t=>t.id===id),key=id+'-'+mode,text=pair[mode].replace(/[?.]$/,'');
+  const pair=beta?{valid:checks[id][0],invalid:checks[id][1]}:pairs.find(t=>t.id===id),key=id+'-'+mode,text=pair[mode].replace(/[?.]$/,'');
   const {snapshot,analysis}=choose(text);
   const forms=snapshot.orderedTokens.map(t=>t.selectionId);
-  console.log(key,text);
+  if(beta){
+    assert.equal(analysis.status==='VALID',mode==='valid',text);
+    if(mode==='valid'&&pair.valid.includes(' like ')&&checks[id][2])
+     forms[forms.indexOf('form.like.auto')]='form.like.'+checks[id][2];
+   }
+   console.log(key,text);
   await p.evaluate(words=>{
    q.reset();
    const s=q.c.getState();
@@ -44,7 +58,7 @@ try {
    }
   }
   await settle(p);
-  if(['A033-valid','A119-valid'].includes(key))await p.screenshot({path:out+'/'+key+'-cards.png'});
+  if((beta&&key==='2-valid')||['A033-valid','A119-valid'].includes(key))await p.screenshot({path:out+'/'+key+'-cards.png'});
   await p.locator('#attack-submit').tap();
   await p.waitForFunction(()=>q.resolution&&!q.presenting,null,{timeout:30000});
   const r=await p.evaluate(()=>{
@@ -63,14 +77,19 @@ try {
    assert.equal(r.issue,null);assert.ok(r.power>0&&r.damage>0);
    assert.equal(await p.evaluate(()=>q.poses.length),1);
   }else{
-   assert.equal(r.issue,analysis.issues[0].messageKo);
+   if(beta){
+    assert.ok(r.issue&&r.cards.some(ids=>ids.length),JSON.stringify(r));
+    assert.ok(r.accuracy<=1);
+   }else{
+    assert.equal(r.issue,analysis.issues[0].messageKo);
    assert.ok(r.liveCorrection?.includes(r.issue.split(' · ')[0]),JSON.stringify(r));
    assert.equal(r.accuracy,r.status==='INVALID_CORE'?0:1);
    assert.deepEqual(r.cards,[['word.'+pair.index]]);
+   }
   }
   results.push({key,...r});
-  await p.getByRole('button',{name:'메뉴',exact:true}).tap();
-  await p.locator('.battle-menu').getByRole('button',{name:'기록',exact:true}).tap();
+  if(!await p.locator('.status-nav').isVisible())await p.getByRole('button',{name:'메뉴',exact:true}).tap();
+  await p.locator('.battle-menu:visible,.status-nav:visible').getByRole('button',{name:'기록',exact:true}).tap();
   const dialog=p.locator('dialog[open]').filter({has:p.locator('details.dictionary-entry')});
   await dialog.waitFor();await settle(p);
   const entry=dialog.locator('details.dictionary-entry').first();
@@ -83,7 +102,7 @@ try {
   }
   await settle(p);
   const words=(await dialog.innerText()).toLowerCase().replace(/\s+/g,' ');
-  if(['A033-invalid','A076-invalid','A119-invalid'].includes(key))await p.screenshot({path:out+'/'+key+'.png'});
+  if((beta&&key==='4-invalid')||['A033-invalid','A076-invalid','A119-invalid'].includes(key))await p.screenshot({path:out+'/'+key+'.png'});
   assert.ok(words.includes(text.toLowerCase()),words.slice(0,200));
   await dialog.locator('.dialog-header button').tap();
   if(await p.locator('dialog[open] .battle-menu').count())await p.locator('dialog[open] .dialog-header button').tap();

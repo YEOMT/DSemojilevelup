@@ -19,7 +19,7 @@ const feature = (form, name) => form.grammaticalFeatures?.[name];
 const getFrames = row => row.lexeme.frameIds || [];
 
 function cardRows(ids, instances, language = registry) {
-  return ids.filter(id=>cardKind(instances[id],language.languagePolicyVersion??language.version)==='WORD').map(id => {
+  return ids.filter(id=>language.cardById[instances[id].cardDefId]).map(id => {
     const card = instances[id];
     if (!card) throw new Error(`Unknown card instance: ${id}`);
     const lexeme = language.lexemeById[language.cardById[card.cardDefId]?.lexemeId];
@@ -90,7 +90,7 @@ export function findPlayableSentences(availableIds, cardInstances, options = {})
     if (seen.has(key)) return null;
     seen.add(key);
     checks += 1;
-    const snapshot = createSentenceSnapshot(slots, cardInstances, { sentenceId: `witness.${checks}`, languageVersion:language.languagePolicyVersion??language.version });
+    const snapshot = createSentenceSnapshot(slots, cardInstances, { sentenceId: `witness.${checks}`, registry:language, languageVersion:language.languagePolicyVersion??language.version });
     const analysis = analyzeSentence(snapshot, language);
     if (analysis.status !== 'VALID' || (expectedFrame && analysis.mainFrameId !== expectedFrame)) return null;
     return { frameId: analysis.mainFrameId, slots, snapshot, analysis, text: snapshot.orderedTokens.map(t => t.surface).join(' ') };
@@ -310,7 +310,7 @@ export function createBattlePiles({ activeCardIds, cardInstances, stream, initia
   assertStream(stream);
   const startCursor = stream.cursor;
   const randomizedIds = shuffle(stream, activeCardIds);
-  const searchIds = focusFrame || tutorial ? [...randomizedIds.filter(id=>cardKind(cardInstances[id],language.languagePolicyVersion??language.version)==='WORD'&&lexemeForCard(cardInstances[id],language).pos==='PRONOUN'),...randomizedIds.filter(id=>cardKind(cardInstances[id],language.languagePolicyVersion??language.version)!=='WORD'||lexemeForCard(cardInstances[id],language).pos!=='PRONOUN')] : randomizedIds;
+  const searchIds = focusFrame || tutorial ? [...randomizedIds.filter(id=>language.cardById[cardInstances[id].cardDefId]&&lexemeForCard(cardInstances[id],language).pos==='PRONOUN'),...randomizedIds.filter(id=>!language.cardById[cardInstances[id].cardDefId]||lexemeForCard(cardInstances[id],language).pos!=='PRONOUN')] : randomizedIds;
   const witnesses = findPlayableSentences(searchIds, cardInstances, { perFrame: 4, maxCards: initialHand, maxChecks: 768, registry: language });
   const availableFrames = BASIC_FRAMES.filter(frame => witnesses.some(w => w.frameId === frame));
   let candidates = availableFrames.filter(frame => !previousOpeningFrames.includes(frame));
@@ -334,7 +334,7 @@ export function createBattlePiles({ activeCardIds, cardInstances, stream, initia
   const inHand = new Set(handIds);
   const piles = { drawIds: randomizedIds.filter(id => !inHand.has(id)), handIds, sentenceSlots: [], discardIds: [] };
   assertCardConservation(activeCardIds, piles, cardInstances);
-  return { ...piles, openingTrace: { policy: 'SEEDED_WITNESS_SUBSET_THEN_RANDOM_FILL', generatorVersion:GENERATOR_VERSION, startCursor, endCursor: stream.cursor, guaranteed: Boolean(witness), frameId: frame, witnessSlots: witness?.slots || [], beWitnessSlots:beWitness?.slots??[], focusFrame, reason: witness ? null : 'NO_SUPPORTED_PATH_IN_CURRENT_DECK' } };
+  return { ...piles, openingTrace: { ...(language.betaPolicy?{shuffleOrder:randomizedIds}:{}), policy: 'SEEDED_WITNESS_SUBSET_THEN_RANDOM_FILL', generatorVersion:GENERATOR_VERSION, startCursor, endCursor: stream.cursor, guaranteed: Boolean(witness), frameId: frame, witnessSlots: witness?.slots || [], beWitnessSlots:beWitness?.slots??[], focusFrame, reason: witness ? null : 'NO_SUPPORTED_PATH_IN_CURRENT_DECK' } };
 }
 
 /** Draw into a proposed state clone. Excess requested cards are not recorded as future credit. */

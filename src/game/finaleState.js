@@ -26,7 +26,7 @@ export function prepareFinaleBattle(run,enemy){
   f.fixedTaskPlan=structuredClone(plan);f.taskSearch=pool.search;
   return plan.dustCount;
  }
- const targets=chooseRuneSealTargets(f.runeContributions,equipped(run),{version:run.version}),plan=createDeepTaskPlan(pool,targets,run.rng.encounter);
+ const targets=chooseRuneSealTargets(f.runeContributions,equipped(run),{version:run.version,policy:run}),plan=createDeepTaskPlan(pool,targets,run.rng.encounter);
  Object.assign(m,{orderedSealTargets:targets,taskPlan:plan.tasks,completedRuneSeals:0,sealedRuneInstanceId:targets[0]?.instanceId??null,activeTask:plan.tasks[0]??null,pendingNextRuneSeal:false,appliedAttackIds:[],releaseReceipts:[]});
  f.orderedSealTargets=structuredClone(targets);f.deepTaskPlan=structuredClone(plan);return null;
 }
@@ -68,7 +68,7 @@ function validateTask(run,task){
  const available=new Map();for(const id of run.activeCardIds){const def=run.cardInstances[id].cardDefId;available.set(def,(available.get(def)??0)+1);}
  const deficits=[];for(const def of task.witnessCardDefIds){const n=available.get(def)??0;if(n)available.set(def,n-1);else deficits.push(def);}
  if(!same(deficits,task.supportCardDefId?[task.supportCardDefId]:[]))fail('witness permanent deficit');
- const registry=registryForVersion(run),snapshot=createSentenceSnapshot(task.witnessSlots,cards,{languageVersion:registry.languagePolicyVersion??registry.version,punctuation:task.witnessPunctuation??[]}),analysis=analyzeSentence(snapshot,registry);
+ const registry=registryForVersion(run),snapshot=createSentenceSnapshot(task.witnessSlots,cards,{registry,languageVersion:registry.languagePolicyVersion??registry.version,punctuation:task.witnessPunctuation??[]}),analysis=analyzeSentence(snapshot,registry);
  if(analysis.status!=='VALID'||!matchFinaleTask(task,analysis,{comboEligibility:comboEligibility(run),submittedCards:snapshot.orderedTokens}))fail('unsupported task');
 }
 
@@ -108,7 +108,7 @@ export function validateFinaleRun(run,{verifyWitnesses=true}={}){
  }else if(index===1){
   if(!same(m.orderedSealTargets,f.orderedSealTargets)||m.orderedSealTargets?.length>2||new Set(m.orderedSealTargets.map(r=>r.instanceId)).size!==m.orderedSealTargets.length||!same(m.taskPlan,f.deepTaskPlan?.tasks)||m.taskPlan.length!==m.orderedSealTargets.length||!Number.isInteger(m.completedRuneSeals)||m.completedRuneSeals<0||m.completedRuneSeals>m.taskPlan.length||m.releaseReceipts?.length!==m.completedRuneSeals)fail('deep sequence');
   if(verifyWitnesses)m.taskPlan.forEach(t=>validateTask(run,t));
-  if(!same(m.orderedSealTargets,chooseRuneSealTargets(f.runeContributions,equipped(run),{version:run.version})))fail('rune target contribution');
+  if(!same(m.orderedSealTargets,chooseRuneSealTargets(f.runeContributions,equipped(run),{version:run.version,policy:run})))fail('rune target contribution');
   for(const [i,r]of m.releaseReceipts.entries()){const a=run.stats.history.find(a=>a.attackId===r.attackId);if(r.runeInstanceId!==m.orderedSealTargets[i].instanceId||!a?.deepRelease?.unsealedNow)fail('rune release reference');}
   if(!c.settled&&run.status!=='DEFEAT'){const active=m.completedRuneSeals<m.taskPlan.length&&!m.pendingNextRuneSeal;if(m.sealedRuneInstanceId!==(active?m.orderedSealTargets[m.completedRuneSeals].instanceId:null)||!same(m.activeTask,active?m.taskPlan[m.completedRuneSeals]:null))fail('active rune seal');}
  }else if(m.layersRemaining!==undefined||m.sealedRuneInstanceId!==undefined||c.temporaryCardIds?.length)fail('interference in Universal');

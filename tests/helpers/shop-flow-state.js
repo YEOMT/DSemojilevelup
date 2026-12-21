@@ -1,3 +1,4 @@
+import {freezePreBeta} from './pre-beta.js';
 import {assignPiles,assignSentence} from './waterways-state.js';
 import {RunController} from './legacy-0121-controller.js';
 import {newProfile} from '../../src/services/localStore.js';
@@ -10,10 +11,10 @@ export function chooseEntry(c,city='NONE'){
  if(s.waterwaysEntryChoice?.pending)checked(c,{type:'CHOOSE_STAGE8_WORD',offerId:s.waterwaysEntryChoice.offerId,choice:city,confirmNone:true,expectedRevision:s.revision,commandId:'qa.entry.'+s.revision});
 }
 /** Synthetic transition fixture: assigns boss victory, not an attack or natural play result. */
-export function bossReward(stage,Controller=RunController){
+export function bossReward(stage,Controller=RunController,{legacy=false}={}){
  const c=new Controller({profile:{...newProfile('Shop flow QA'),guidedTutorialCompletedVersion:'0.2.1'}});
  checked(c,{type:'NEW_RUN',config:{seed:'shop.flow.focused'}});
- let s=c.getState();delete s.config.shopFlowPolicy;c._state=s;
+ let s=c.getState();if(legacy)freezePreBeta(s);delete s.config.shopFlowPolicy;c._state=s;
  for(let n=1;n<=stage;n++){
   if(n===1)checked(c,{type:'START_BATTLE'});
   else{checked(c,{type:'NEXT_STAGE'});checked(c,{type:'ENTER_STAGE'});chooseEntry(c);if(c.getState().status==='SHOP')checked(c,{type:'LEAVE_SHOP',shopId:c.getState().shop.shopId});}

@@ -5,9 +5,9 @@ import {RUNE_FX_PROFILES,RUNE_MOTIFS,runeFxProfile,isRuneScoreEvent,runeEventKey
 import {releasedRuneForAttack,runeFxBudget,equippedRuneNode} from '../src/ui/runeFX.js';
 import {actualRuneEvents,runeWitnesses} from './helpers/rune-fx-witnesses.js';
 import {AudioManager,runeVoicePlan} from '../src/services/audio.js';
-test('rune FX: current 22 IDs, resource separation, all signatures and rarity/level styling',()=>{
- const defs=runesForVersion('0.14.0');assert.deepEqual(Object.keys(RUNE_FX_PROFILES).sort(),defs.map(r=>r.id).sort());
- assert.equal(new Set(Object.values(RUNE_FX_PROFILES).map(r=>r.motif)).size,22);
+test('rune FX: current 24 IDs, resource separation, all signatures and rarity/level styling',()=>{
+ const defs=runesForVersion({version:'0.14.0',betaPolicy:'beta090.v1'});assert.deepEqual(Object.keys(RUNE_FX_PROFILES).sort(),defs.map(r=>r.id).sort());
+ assert.equal(new Set(Object.values(RUNE_FX_PROFILES).map(r=>r.motif)).size,24);
  for(const d of defs){const p=RUNE_FX_PROFILES[d.id];assert.ok(RUNE_MOTIFS[p.motif]);assert.equal(p.resource,d.group==='UTILITY');const levels=[1,2,3].map(runeLevel=>runeFxProfile(d.id,{runeRarity:d.rarity,runeLevel}));assert.ok(levels[0].weight<levels[1].weight&&levels[1].weight<levels[2].weight);}
  assert.equal(runeFxProfile('unknown'),null);
 });

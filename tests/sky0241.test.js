@@ -63,7 +63,9 @@ test('0241 only selected, consumed, distinct finite predicates count',()=>{
 });
 
 test('0241 S19 → S07 → S19 across save boundaries and duplicate submissions',()=>{
- let c=skyBattle();
+ const beta=skyBattle();
+ assert.equal(submit(beta,cases[18][3]).r.finalPower,81);
+ let c=skyBattle(4,true);
  for(const [n,active,bonus,power] of [[19,true,false,76],[7,false,true,256],[19,false,false,153]]){
   const {r,ids}=submit(c,cases[n-1][3]);
   assert.equal(r.finalPower,power);

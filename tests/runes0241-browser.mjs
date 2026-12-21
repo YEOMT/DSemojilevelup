@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {boot,settle} from './helpers/battle024.js';
 
-const dir='.local-validation/v0241';
+const dir=process.env.SB_RUNE_OUT||'.local-validation/v0241';
 await mkdir(dir,{recursive:true});
 const b=await chromium.launch();
 const errors=[];
@@ -12,15 +12,15 @@ async function player(touch,record=false){
  const p=await b.newPage({viewport,hasTouch:touch,isMobile:touch,recordVideo:record?{dir,size:viewport}:undefined});
  p.setDefaultTimeout(7000);p.on('pageerror',e=>errors.push(e.message));await boot(p);return p;
 }
-async function assign(p,text,slots=4){
- await p.evaluate(async({text,slots})=>{
+async function assign(p,text,slots=4,legacy=false){
+ await p.evaluate(async({text,slots,legacy})=>{
   const {skyBattle,reload}=await import('/tests/helpers/sky0241.js');q.reload=reload;
-  q.c=skyBattle();const s=q.c.getState();
+  q.c=skyBattle(4,legacy);const s=q.c.getState();
   const ids=['svo','short','perfectSentence','svoo'].slice(0,slots);
   s.runes.instances=Object.fromEntries(ids.map((key,i)=>['qa.'+key,{runeId:'rune.'+key,instanceId:'qa.'+key,level:i===3?3:1}]));
   s.runes.orderedInstanceIds=Object.keys(s.runes.instances);
   q.c._state=s;q.f.assignSentence(q.c,text);q.show();
- },{text,slots});await settle(p);
+ },{text,slots,legacy});await settle(p);
 }
 const shot=(p,name)=>p.screenshot({path:dir+'/'+name+'.jpg',quality:90});
 async function attack(p,expected,signal){
@@ -96,8 +96,11 @@ try{
  await expect(phone.locator('.reader-effect')).toBeInViewport();await phone.keyboard.press('Escape');
  await phone.close();
  const pc=await player(false);
- await assign(pc,'I like that book',0);
- for(const [i,text,active,power]of [[1,null,true,76],[2,'I like the book he wrote',false,256],[3,'I like that book',false,153]]){
+ // Keep the original 76/256/153 with the historical policy. Like now
+ // contributes 15 instead of 10 in beta. Test the exact new timeline too.
+ for(const legacy of [true,false]){
+ await assign(pc,'I like that book',0,legacy);
+ for(const [i,text,active,power]of legacy?[[1,null,true,76],[2,'I like the book he wrote',false,256],[3,'I like that book',false,153]]:[[1,null,true,81],[2,'I like the book he wrote',false,270],[3,'I like that book',false,162]]){
   if(text)await pc.evaluate(t=>{q.f.assignSentence(q.c,t);q.show();},text);
   const response=await attack(pc,i,i===1?'피해를 절반':i===2?'보호막이 깨졌어요':null);assert.equal(response.power,power);assert.equal(response.after,active);
   await pc.evaluate(async()=>{const {openRecentAttack}=await import('/src/ui/overlays.js');openRecentAttack(q.c.getState(),q.c.getProfile());});
@@ -109,17 +112,18 @@ try{
   }
   await pc.keyboard.press('Escape');
  }
- await assign(pc,'I like that book',0);
+ await assign(pc,'I like that book',0,legacy);
  await pc.evaluate(()=>{q.effectsOff=true;document.body.classList.add('effects-off')});
  for(const [i,label] of [[1,'연결 보호막이 피해를 절반으로 줄였어요.'],[2,'두 절이 이어져 보호막이 깨졌어요!']]){
   if(i===2)await pc.evaluate(()=>{q.f.assignSentence(q.c,'I like the book he wrote');q.show();});
   const response=await attack(pc,i);
-  assert.equal(response.power,i===1?76:256);
+  assert.equal(response.power,legacy?(i===1?76:256):(i===1?81:270));
   const labels=await pc.evaluate(()=>q.events.map(e=>e.label));
-  const displayed=i===1?'🛡 153 → 76 · '+label+' · −77':label;
+  const displayed=i===1?(legacy?'🛡 153 → 76 · '+label+' · −77':'🛡 162 → 81 · '+label+' · −81'):label;
   assert.equal(labels.filter(text=>text===displayed).length,1,JSON.stringify(labels));
  }
  await pc.evaluate(()=>{q.effectsOff=false;document.body.classList.remove('effects-off')});
+ }
  await pc.locator('.rune-title-action').click();await expect(pc.locator('dialog[open]')).toContainText('아직 장착한 룬이 없습니다.');await pc.keyboard.press('Escape');
  await assign(pc,'I run',1);await pc.locator('.rune-info').first().click();
  await expect(pc.locator('.rune-forward')).toBeDisabled();await expect(pc.locator('.rune-backward')).toBeDisabled();

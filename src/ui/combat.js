@@ -24,6 +24,7 @@ import {sealExplanation as TURN_HAND_SEAL_HINT} from './displayText.js';
 
 import {isTurnSealed} from '../game/turnHandSeal.js';
 import {SKY_SHIELD_HINT} from '../data/stage4.js';
+import {pickOperation} from './operationPicker.js';
 import {operationAvailability} from '../game/operations.js';
 import {runeView,bindRuneDrag,openEquippedRunes} from './runes.js';
 export {runeView} from './runes.js';
@@ -77,7 +78,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const hand=el('div',{class:'hand-cards',dataset:{cardZone:'hand'}});
   function doCommand(cmd){
     const punctuation=cmd.type==='SET_COMMA'||cmd.type==='REMOVE_COMMA';
-    if(!locked&&(cmd.type==='EXCHANGE'||(!exchangePending&&(!discardMode||(punctuation&&!explicitDiscard)))))
+    if(!locked&&(cmd.type==='EXCHANGE'||state.betaPolicy&&!explicitDiscard&&['OPEN_OPERATION','USE_OPERATION','CANCEL_OPERATION'].includes(cmd.type)||(!exchangePending&&(!discardMode||(punctuation&&!explicitDiscard)))))
       return command(tutorialCommand(state,cmd));
   }
   async function openForm(id,{editor=false}={}){
@@ -96,6 +97,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     const request={type:'USE_OPERATION',sourceCardId:id,expectedRevision:state.revision,battleId:enemy.id,commandId:`operation.ui.${state.runId}.${state.revision}.${++operationCommandSerial}`};
     if(model.operation.selectionMode!=='DIRECT'){await doCommand(request);return;}
     const opened=await doCommand({type:'OPEN_OPERATION',sourceCardId:id});if(!opened?.ok)return;
+    if(state.betaPolicy)return pickOperation({state,model,opened,request,command:doCommand});
     let view,confirmed=false;view=modal(model.surface+' · 뽑을 카드 선택',[el('p',{text:'단어 이름순입니다. 뽑을 순서는 표시하지 않습니다. 취소하면 카드를 사용하지 않습니다.'}),el('div',{class:'operation-target-list'},opened.candidates.map(candidate=>{const candidateModel=cardModel(state.cardInstances[candidate.cardInstanceId],null,state,state.wordPolishPolicy);const targetButton=button('',async()=>{const result=await doCommand({...request,...opened.operationRequest,targetCardId:candidate.cardInstanceId});if(result?.ok){confirmed=true;view.close();}},'secondary operation-target'+(candidateModel.temporary?' frost-target':''),{dataset:{targetId:candidate.cardInstanceId},'aria-label':candidate.name+' · 연마 +'+candidate.polishLevel});targetButton.append(wordCard(candidateModel,{readonly:true,compact:true}),el('span',{text:'선택'}));return targetButton;})),button('탐색 취소',()=>view.close(),'quiet')],{onClose:()=>{if(!confirmed)doCommand({type:'CANCEL_OPERATION'});}});
   }
   const confirmExchange=button('',async()=>{
@@ -118,8 +120,8 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const toggleSelection=id=>{if(locked||exchangePending||combat.exchangesRemaining===0||!combat.handIds.includes(id))return;if(guided){doCommand({type:'TUTORIAL_SELECT',cardId:id});return;}selected.has(id)?selected.delete(id):selected.add(id);discardMode=selected.size>0;renderHand();};
   // In explicit mobile discard mode body/use taps select physical cards only.
   // Their normal word/operation actions remain unchanged outside that mode.
-  hand.addEventListener('click',e=>{if(!discardMode||locked||exchangePending)return;const card=e.target.closest('.word-card[data-card-kind]');if(card&&e.target.closest('.card-body,.operation-use')){e.preventDefault();e.stopPropagation();toggleSelection(card.dataset.cardId);}},true);
-  hand.addEventListener('keydown',e=>{if(!['Enter',' '].includes(e.key)||!discardMode||locked||exchangePending)return;const card=e.target.closest('.word-card[data-card-kind]');if(card&&e.target.closest('.card-body,.operation-use')){e.preventDefault();e.stopPropagation();if(!e.repeat)toggleSelection(card.dataset.cardId);}},true);
+  hand.addEventListener('click',e=>{if(!discardMode||locked||exchangePending)return;const card=e.target.closest('.word-card[data-card-kind]');if(card&&e.target.closest(state.betaPolicy&&!explicitDiscard?'.card-body':'.card-body,.operation-use')){e.preventDefault();e.stopPropagation();toggleSelection(card.dataset.cardId);}},true);
+  hand.addEventListener('keydown',e=>{if(!['Enter',' '].includes(e.key)||!discardMode||locked||exchangePending)return;const card=e.target.closest('.word-card[data-card-kind]');if(card&&e.target.closest(state.betaPolicy&&!explicitDiscard?'.card-body':'.card-body,.operation-use')){e.preventDefault();e.stopPropagation();if(!e.repeat)toggleSelection(card.dataset.cardId);}},true);
   function renderHand(){
     const selecting=discardMode;
     if(!selecting)explicitDiscard=false;
@@ -128,7 +130,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
     const focusedId=focus?.closest('.word-card')?.dataset.cardId;
     const focusedPart=['card-select','card-body','card-info','operation-use'].find(cls=>focus?.classList.contains(cls));
     hand.classList.toggle('expanded-hand',combat.handIds.length>10);
-    hand.replaceChildren(...combat.handIds.map(id=>wordCard(cardModel(state.cardInstances[id],handSelection(id),state,state.wordPolishPolicy),{zone:'hand',sealed:isTurnSealed(state,id),selected:selected.has(id),readonly:locked||exchangePending,onSelect:()=>toggleSelection(id),onActivate:()=>selecting?toggleSelection(id):doCommand({type:'ADD_CARD',cardId:id}),onUse:()=>selecting?toggleSelection(id):useCard(id),useDisabled:!selecting&&!operationAvailability(state,id).ok,useCount:operationAvailability(state,id).actualDrawCount})));
+    hand.replaceChildren(...combat.handIds.map(id=>wordCard(cardModel(state.cardInstances[id],handSelection(id),state,state.wordPolishPolicy),{zone:'hand',sealed:isTurnSealed(state,id),selected:selected.has(id),readonly:locked||exchangePending,onSelect:()=>toggleSelection(id),onActivate:()=>selecting?toggleSelection(id):doCommand({type:'ADD_CARD',cardId:id}),onUse:()=>selecting&&(!state.betaPolicy||explicitDiscard)?toggleSelection(id):useCard(id),useDisabled:(!selecting||state.betaPolicy&&!explicitDiscard)&&!operationAvailability(state,id).ok,useReason:operationAvailability(state,id).message,useCount:operationAvailability(state,id).actualDrawCount})));
     if(combat.exchangesRemaining===0)hand.querySelectorAll('.card-select').forEach(n=>{n.disabled=true;});
     tip.hidden=!selecting||selected.size>0;
     confirmExchange.textContent=selected.size?`${selected.size}장 버리기`:selecting?'버리기 취소':'카드 버리기';

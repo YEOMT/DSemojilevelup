@@ -23,7 +23,14 @@ export const FINALE_SEQUENCE_KEY='finale:sequence';
 export function buildBestAttackSnapshot({run,resolution,actionSequence=run?.revision,rulesetId=rulesetForRun(run),allowQA=false}){
   const qa=allowQA&&['0.11.0','0.12.0','0.12.1','0.14.0'].includes(run?.version)&&(run.config?.qaFixture===true||run.qaFixture===true)&&!run.tutorialSession?.active&&!run.config?.practice&&!run.config?.sandbox;
   if((!isRecordEligibleRun(run)&&!qa)||!resolution?.accepted||resolution.visualBasis?.synthetic||!['VALID','VALID_WITH_ISSUES'].includes(resolution.status??resolution.analysis?.status)||resolution.finalPower<=0)return null;
-  const submittedTokens=resolution.sentenceSnapshot.orderedTokens.map((token,position)=>({cardDefId:token.cardDefId,lexemeId:token.lexemeId,selectedFormId:token.selectionId??token.selectedFormId,surface:token.surface,position}));
+  const submittedTokens=resolution.sentenceSnapshot.orderedTokens.map((token,position)=>{
+    const input={cardDefId:token.cardDefId,lexemeId:token.lexemeId,selectedFormId:token.selectionId??token.selectedFormId,surface:token.surface,position};
+    if(run.betaPolicy&&token.cardDefId==='card.like'){
+      const role=resolution.analysis.resolvedTokenRoles.find(r=>r.cardInstanceId===token.cardInstanceId);
+      if(role?.selectedLexemeId)Object.assign(input,{cardInstanceId:token.cardInstanceId,resolvedRole:role.role,resolvedLexemeId:role.selectedLexemeId});
+    }
+    return input;
+  });
   const snapshot={rulesetId,...(run.vocabularyPolicy?{vocabularyPolicy:run.vocabularyPolicy}:{}),campaignVersion:run.version,languageVersion:resolution.versions?.language??resolution.sentenceSnapshot.languageVersion,scorePolicyVersion:resolution.versions?.balance??run.versions?.balance??run.version,runId:run.runId,attackId:resolution.attackId,battleNumber:run.progress.battleNumber,stageId:run.progress.stageId,
     ...(resolution.phaseId?{phaseId:resolution.phaseId}:{}),finalPower:resolution.finalPower,actualHpLoss:resolution.actualHpLoss,overkill:resolution.overkill,
     ...(resolution.preventedDamage!==undefined?{preventedBySeal:resolution.preventedDamage}:{}),...(qa?{qaFixture:true}:{}),submittedTokens,...(run.version==='0.14.0'?{punctuation:clone(resolution.sentenceSnapshot.punctuation??[])}:{}),sentenceText:formatSentence(resolution.sentenceSnapshot),recordedActionSequence:actionSequence};
@@ -45,7 +52,15 @@ export function validateBestAttackSnapshot(snapshot){
   requireInteger(snapshot.finalPower,'finalPower',1);requireInteger(snapshot.actualHpLoss,'actualHpLoss',0,snapshot.finalPower);requireInteger(snapshot.overkill,'overkill',0,snapshot.finalPower);
   if(snapshot.preventedBySeal!==undefined)requireInteger(snapshot.preventedBySeal,'preventedBySeal',0,snapshot.finalPower);
   if(!Array.isArray(snapshot.submittedTokens)||snapshot.submittedTokens.length<1||snapshot.submittedTokens.length>24)throw Error('제출 카드 기록이 잘못되었습니다.');
-  snapshot.submittedTokens.forEach((token,index)=>{fields(token,['cardDefId','lexemeId','selectedFormId','surface','position'],'제출 카드');for(const field of ['cardDefId','lexemeId','selectedFormId'])requireId(token[field],field);text(token.surface,'surface',100);if(token.position!==index)throw Error('제출 카드 순서가 잘못되었습니다.');});
+  snapshot.submittedTokens.forEach((token,index)=>{const detail=token?.cardDefId==='card.like'&&token.cardInstanceId!==undefined;
+    fields(token,['cardDefId','lexemeId','selectedFormId','surface','position',...(detail?['cardInstanceId','resolvedRole','resolvedLexemeId']:[])],'제출 카드');
+    if(detail){
+      requireId(token.cardInstanceId,'cardInstanceId');requireId(token.resolvedRole,'resolvedRole');
+      const prep=token.resolvedLexemeId==='lex.like.preposition';
+      if(!prep&&token.resolvedLexemeId!=='lex.like.verb'||token.selectedFormId!=='form.like.auto'&&prep!==(token.selectedFormId==='form.like.preposition')||
+         snapshot.submittedTokens.slice(0,index).some(t=>t.cardInstanceId===token.cardInstanceId))throw Error('겸용 카드의 기록이 잘못되었습니다.');
+    }
+    for(const field of ['cardDefId','lexemeId','selectedFormId'])requireId(token[field],field);text(token.surface,'surface',100);if(token.position!==index)throw Error('제출 카드 순서가 잘못되었습니다.');});
   if(snapshot.campaignVersion==='0.14.0'){if(![CLAUSE_RULESET_ID,PLAY_FEEDBACK_RULESET].includes(snapshot.rulesetId)||snapshot.languageVersion!==(snapshot.vocabularyPolicy===VOCABULARY_POLICY?'0.19.0':'0.14.0'))throw Error('새 원정의 기록 정책이 다릅니다.');validatePunctuation(snapshot.punctuation,snapshot.submittedTokens.length);}else if(snapshot.punctuation!==undefined||[CLAUSE_RULESET_ID,PLAY_FEEDBACK_RULESET].includes(snapshot.rulesetId))throw Error('구원정 기록의 문장부호 정책이 다릅니다.');
   text(snapshot.sentenceText,'sentenceText',2425);if(snapshot.sentenceText!==formatSentence(snapshot))throw Error('점수와 실제 제출 문장이 일치하지 않습니다.');
   return true;

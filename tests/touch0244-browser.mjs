@@ -67,7 +67,11 @@ try{
    assert.ok(await use.isEnabled(),await use.getAttribute('title'));
    await tap(use,edge);
    await settle(p);
-   if(await p.locator('dialog[open] .operation-target').count()){
+   if(await p.locator('dialog[open].operation-picker').count()){
+    const target=p.locator('.beta-target[data-target-id]').first(),id=await target.getAttribute('data-target-id');
+    await target.tap();await p.locator('.beta-confirm').tap();
+    assert.deepEqual((await state()).operationHistory[0].targetCardIds,[id]);
+   }else if(await p.locator('dialog[open] .operation-target').count()){
     const id=(await p.locator('.operation-target').evaluateAll(a=>a.map(n=>n.dataset.targetId)))[0];
     await p.locator('.operation-target[data-target-id="'+id+'"]').tap();
    }

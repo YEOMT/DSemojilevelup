@@ -1,0 +1,29 @@
+dialog.app-dialog.operation-picker[open] {
+  width: min(660px, calc(100% - 18px));
+  max-height: min(84vh, calc(100dvh - 14px - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.operation-picker .dialog-header, .operation-picker .dialog-footer { flex: none; }
+.operation-picker .dialog-header h2 { font-size: clamp(14px, 3.4vw, 19px); }
+.operation-picker .dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 8px; }
+.beta-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(165px,100%),1fr)); gap: 6px; }
+.operation-picker button.beta-target {
+  display: grid; grid-template-columns: auto 1fr 1em; align-items: center; gap: 4px;
+  min-height: 44px; padding: 6px; font-size: 15px; touch-action: pan-y;
+}
+.beta-target small { font-size: 11px; opacity: .85; }
+.operation-picker .beta-target[aria-pressed=true] { border-color: #ffe49d; color: #fff1c4; background: #184d48; }
+.operation-picker .dialog-footer.flow-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; }
+.operation-picker .dialog-footer button { flex: 1 0 auto; min-height: 44px; padding: 5px 9px; }
+.operation-picker .dialog-footer button[hidden] { display: none; }
+.operation-picker .beta-summary { flex: 1 0 100%; text-align: center; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+@media (max-height: 420px) {
+  .operation-picker .dialog-header { padding-block: 3px; }
+  .operation-picker .beta-summary { flex: 1 1 150px; }
+}
+
+dialog.app-dialog.operation-settling[open] {opacity: 0}
+dialog.operation-settling > * {pointer-events: none}
+dialog.operation-settling::backdrop {background: transparent; backdrop-filter: none}

@@ -1,3 +1,4 @@
+import {isBeta} from '../data/betaPolicy.js';
 import {hasFinaleCampaign,hasEmberCampaign,hasSkyCampaign,hasPolishCampaign} from '../data/campaignFeatures.js';
 import {cardDefinition,maxPolish} from '../data/cardCatalog.js';
 import {assertStream} from './rng.js';
@@ -42,7 +43,7 @@ function validatePolishedHistory(run){
   if(e.operationVersion!==(hasEmberCampaign(run)?'0.7.0':'0.6.1')||e.versions?.operation!==e.operationVersion||e.versions?.game!==run.version||e.effectId!==`${run.runId}:battle.${run.progress.battleNumber}:operation.${i+1}`||e.operationSequence!==i+1||e.runId!==run.runId||e.battleId!==c.enemyState.id||def?.cardKind!=='OPERATION'||!ss)fail();
   if(typeof e.commandId!=='string'||!e.commandId||commands.has(e.commandId)||!run.appliedCommandIds.includes(e.commandId)||!Number.isSafeInteger(e.expectedRevision)||e.expectedRevision<0||e.expectedRevision>=run.revision)fail();
   commands.add(e.commandId);
-  const spec=operationSpec(e.cardDefId,ss.polishLevel,ss.lifetime,run.version);
+  const spec=operationSpec(e.cardDefId,ss.polishLevel,ss.lifetime,run);
   if(!spec||e.operationType!==spec.type||e.requestedCount!==spec.requestedCount||e.sourcePile!==spec.sourcePile||e.filterId!==spec.filterId||e.selectionMode!==spec.selectionMode||e.postUseDestination!==spec.afterUseDestination||ss.afterUseDestination!==spec.afterUseDestination)fail();
   if(uses.has(e.sourceCardId)&&(spec.afterUseDestination!=='DISCARD'||!equal(uses.get(e.sourceCardId),ss)))fail();
   const keys=['handIds','drawIds','discardIds','exhaustedIds','shatteredTemporaryIds'];
@@ -71,7 +72,18 @@ function validatePolishedHistory(run){
   }
   const source=e.cardSnapshots[e.sourceCardId];if(!source||source.cardDefId!==e.cardDefId||source.polishLevel!==ss.polishLevel||operationLifetime(source)!==ss.lifetime)fail();
   const proposed=structuredClone(e.before),stream=structuredClone(e.before.rng);
-  const drawn=resolveOperationMovement(proposed,e.cardSnapshots,run,spec,e.sourceCardId,e.targetCardId,c.rulesSnapshot.handLimit,stream);
+  if(isBeta(run)){
+   const direct=spec.selectionMode==='DIRECT';
+   if(!isBeta(e)||!list(e.targetCardIds)||!equal(e.targetCardIds,direct?e.drawnCardIds:[])||
+      e.targetCardId!==(direct&&e.actualDrawCount===1?e.drawnCardIds[0]:null)||
+      (spec.extraCost?typeof e.costCardId!=='string':e.costCardId!==null)||
+      !Number.isInteger(e.turnIndex)||e.turnIndex<1||e.turnIndex>c.turnIndex||
+      (i&&(e.turnIndex<c.operationHistory[i-1].turnIndex||e.expectedRevision<=c.operationHistory[i-1].expectedRevision)))fail();
+   const boss=c.enemyState.bossMechanic;
+   if(e.costCardId&&(boss?.history?.[e.turnIndex-1]?.selectedCardId===e.costCardId||
+      boss?.cardSealHistory?.[e.turnIndex-1]?.selectedCardIds?.includes(e.costCardId)))fail();
+  }else if(e.betaPolicy!==undefined||e.costCardId!==undefined||e.targetCardIds!==undefined)fail();
+  const drawn=resolveOperationMovement(proposed,e.cardSnapshots,run,spec,e.sourceCardId,isBeta(run)?e.targetCardIds:e.targetCardId,c.rulesSnapshot.handLimit,stream,e.costCardId);
   if(!equal(drawn,e.drawnCardIds)||!equal(operationPileSnapshot(proposed,stream),e.after))fail();
   if(spec.selectionMode!=='DIRECT'&&e.targetCardId!==null)fail();
   if(spec.afterUseDestination==='EXHAUSTED')exhausted.push(e.sourceCardId);

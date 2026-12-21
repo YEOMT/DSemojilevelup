@@ -1,3 +1,4 @@
+import {freezePreBeta} from './helpers/pre-beta.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -130,7 +131,7 @@ function physical(text,rune,legacy=false,useAdverb=true){
  checked(c,{type:'START_BATTLE'});
  const s=c.getState();
  assert.equal(s.contentManifest.languagePolish024,true);
- if(legacy)delete s.contentManifest.languagePolish024;
+ if(legacy){freezePreBeta(s);delete s.contentManifest.languagePolish024;}
  const view=registryForVersion(s);
  let snap=snapshotFromText(text,{registry:view});
  if(useAdverb&&text.includes('better'))snap=adverbReading(snap);
