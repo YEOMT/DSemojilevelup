@@ -20,6 +20,11 @@ export function correction(tokens,registry,issue,indices,context={}){
    :formFor(f=>f.tense==='PRESENT'&&(third?f.person===3:f.number==='NON_3_SINGULAR'));
   return point(target,`이 절의 주어 ${subject}에 맞는 ${past?'과거':'현재'}형을 써요.`);
  }
+ case 'GERUND_REQUIRED':{
+  const ing=forms.find(f=>f.grammaticalFeatures.tense==='PRESENT_PARTICIPLE')?.surface;
+  if(!registry.betaPolicy||!ing||head?.surface!=='to')return issue;
+  return {...issue,position:indices[0],messageKo:`${span(indices[0],i+1)} → ${ing} · 전치사 뒤에는 동명사를 써요.`};
+ }
  case 'PRONOUN_CASE':{
   const subject=context.role==='SUBJECT';
   const target=forms.find(f=>f.allowedRoleCandidates.includes(subject?'NP_SUBJECT':'NP_OBJECT'))?.surface;

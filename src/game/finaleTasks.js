@@ -78,7 +78,7 @@ export function buildFinaleTaskPool(activeCardIds,cardInstances,{registry=regist
  function accept(slots,known=null,punctuation=[]){
   if(slots.length>24||new Set(slots.map(s=>s.cardInstanceId)).size!==slots.length||slots.filter(s=>support.has(s.cardInstanceId)).length>1)return null;
   const key=slots.map(s=>s.cardInstanceId+':'+s.selection.formId).join('|')+(punctuation.length?JSON.stringify(punctuation):'');if(seen.has(key)||pool.search.checks>=phaseLimit)return null;seen.add(key);pool.search.checks++;
-  const snapshot=known?.snapshot??createSentenceSnapshot(slots,instances,{sentenceId:`finale.witness.${pool.search.checks}`,languageVersion:registry.languagePolicyVersion??registry.version,punctuation});
+  const snapshot=known?.snapshot??createSentenceSnapshot(slots,instances,{sentenceId:`finale.witness.${pool.search.checks}`,registry,languageVersion:registry.languagePolicyVersion??registry.version,punctuation});
   const analysis=known?.analysis??analyzeSentence(snapshot,registry);if(analysis.status!=='VALID')return null;
   const missing=slots.find(s=>support.has(s.cardInstanceId)),supportCardDefId=missing?instances[missing.cardInstanceId].cardDefId:null;
   for(const task of candidates){

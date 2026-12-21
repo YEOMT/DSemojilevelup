@@ -24,8 +24,9 @@ export function finaleStatusText(bossState,run){
   return '';
 }
 
+import {versionLabel} from '../appVersion.js';
 export function versionNote(version){
-  return version?el('small',{class:'device-version',text:'v'+version}):null;
+  return version?el('small',{class:'device-version',text:versionLabel(version)}):null;
 }
 function recordRow(record,rank,appVersion=null){
   const best=record.bestAttackSnapshot;

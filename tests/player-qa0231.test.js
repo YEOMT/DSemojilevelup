@@ -1,3 +1,4 @@
+import {freezePreBeta} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {RunController} from '../src/game/runController.js';
@@ -62,9 +63,10 @@ test('current campaign distinguishes taught structures, local issues and parser 
 
 // Same assigned encounter and Topaz for each submission. Never counted as a natural run.
 test('harbor guard: separate validity, combo, actual rune, region and shield evidence', () => {
-  const submit = text => {
+  const submit = (text,beta=false) => {
     const c = newGame();
     const state = c.getState();
+    if(!beta)freezePreBeta(state);
     state.combat = null;
     state.progress = {stageId: 'stage.02', roundIndex: 3, battleNumber: 7, contentBoundary: null};
     state.config.qaFixture = true;
@@ -95,6 +97,9 @@ test('harbor guard: separate validity, combo, actual rune, region and shield evi
     assert.equal(r.bossStateAfter.active, frame === 'frame.svo');
     assert.equal(r.actualHpLoss, expected.at(-1)[1]);
   }
+  const beta = submit('I give a book to you.',true);
+  assert.equal(beta.scoreTimeline.find(e=>e.phase==='MAIN_FRAME').after,207); // rare to
+  assert.equal(beta.bossStateAfter.active,true);
   const invalid = submit('I give.');
   assert.equal(invalid.status, 'INVALID_CORE');
   assert.equal(invalid.actualHpLoss, 0);

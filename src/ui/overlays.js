@@ -1,3 +1,4 @@
+import {BETA_POLICY} from '../data/betaPolicy.js';
 import {effectLabel} from './displayText.js';
 import {dativeExamples} from '../data/battleLearningGuide.js';
 import {runeCatalogBody} from './runes.js';
@@ -9,7 +10,7 @@ import './records.css';
 import {formatSentence} from '../punctuation.js';
 import {cardPager} from './viewport.js';
 import {fullscreenButton,linkSettings} from './immersive.js';
-import {APP_VERSION} from '../appVersion.js';
+import {APP_VERSION,versionLabel} from '../appVersion.js';
 import {CORRIDOR_GRAMMAR_DISPLAY,CLAUSE_GRAMMAR_DISPLAY} from '../data/grammarDisplay.js';
 import {NOMINAL_GUIDE,NOMINAL_CATALOG} from '../data/grammarGuideData.js';
 import {SNOW_GRAMMAR_DISPLAY as GRAMMAR_DISPLAY,EMBER_GRAMMAR_DISPLAY,WATERWAYS_GRAMMAR_DISPLAY} from '../data/grammarDisplay.js';
@@ -20,7 +21,7 @@ import {learningRecord,reviewProfileLearning,studentStatus,displayLearningRecord
 import {GRAMMAR_GUIDE,ROLE_GUIDE,DATIVE_GUIDE,LOCATION_GUIDE,TIME_ROLE_LABELS,formMeaning,verbUsage,ING_FORM_GUIDE,nonfiniteUsageNotes,nonfiniteLabel} from '../data/grammarGuideData.js';
 import { el, button, modal, toast } from './dom.js';
 import { wordCard, POS_LABELS } from './cards.js';
-import { cardModel, operationText } from './models.js';
+import { cardModel, operationText, operationPolishSummary } from './models.js';
 import { registry, registryForVersion, grammarTags } from '../data/language/index.js';
 import { canSaveRun, profileRecordsForVersion } from '../services/localStore.js';
 
@@ -186,7 +187,7 @@ function submittedAttack(record){
     el('small',{class:'record-metadata',text:'위력 '+number(record.finalPower)+' · 실제 피해 '+number(record.actualHpLoss)})),learningBlock(record));
 }
 
-const currentRules={version:VERSIONS.game,playFeedbackPolicy:PLAY_FEEDBACK_POLICY};
+const currentRules={version:VERSIONS.game,betaPolicy:BETA_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY};
 function recordData(player,state){
   const selected=profileRecordsForVersion(player??{},state.version,state.playFeedbackPolicy);
   // educationalReview on the root profile describes pre-0.14 examples only.
@@ -283,7 +284,7 @@ export function openSettings(settings = {}, onChange, onGuide) {
     el('section',{class:'settings-group'},el('h3',{text:'소리'}),volumeRow('bgmVolume','배경음악','배경음악 음량'),volumeRow('sfxVolume','효과음','효과음 음량'),toggle('muted','음소거')),
     el('section',{class:'settings-group'},el('h3',{text:'화면·연출'}),el('div',{class:'settings-row'},el('span',{text:'화면'}),fullscreenButton()),el('label',{class:'settings-row'},el('span',{text:'연출 속도'}),speed),toggle('effectsOff','효과 감소'),small('공격·피격 표시는 유지됩니다.'),globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches&&small('기기의 동작 줄이기를 적용 중입니다.')));
   view=modal('설정',[groups,el('div',{class:'settings-footer'},onGuide&&button('튜토리얼 다시 보기',()=>{view.close();onGuide();},'secondary'),links,
-    el('div',{class:'game-info',text:`게임 정보 · Syntax Atlas v${APP_VERSION}`}))],{size:'settings'});return view;
+    el('div',{class:'game-info',text:`게임 정보 · Syntax Atlas ${versionLabel(APP_VERSION)}`}))],{size:'settings'});return view;
 }
 
 /** Three manual slots, transaction completion before success, and validated load through caller. */
@@ -400,6 +401,7 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
 }
 
 function operationSection(state){
+ const polishSummary=operationPolishSummary(state);
  const models=(state?.activeCardIds??[]).map(id=>cardModel(state.cardInstances[id],null,state,state.wordPolishPolicy)).filter(m=>m.cardKind==='OPERATION');
- if(!models.length)return null;return el('section',{class:'operation-deck-section'},el('h3',{text:'운영 카드 · 단어 사전과 별도'}),small(['0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(state.version)?'손패의 사용 버튼으로 사용합니다. 턴·버리기 횟수를 소모하지 않습니다. 영구 운영은 최대 +1이며 카드에 표시한 획득 수와 사용 후 이동을 따릅니다.':'손패의 사용 버튼으로 사용합니다. 턴·버리기 횟수를 소모하지 않으며 다음 전투에 돌아옵니다. 운영 카드는 연마할 수 없습니다.'),el('div',{class:'deck-grid'},models.map(m=>el('div',{},wordCard(m,{readonly:true}),small(zoneOf(state,m.id))))));
+ if(!models.length)return null;return el('section',{class:'operation-deck-section'},el('h3',{text:'운영 카드 · 단어 사전과 별도'}),small(polishSummary?'손패의 사용 버튼으로 사용합니다. 턴·버리기 횟수를 소모하지 않습니다. '+polishSummary+'.':'손패의 사용 버튼으로 사용합니다. 턴·버리기 횟수를 소모하지 않으며 다음 전투에 돌아옵니다. 운영 카드는 연마할 수 없습니다.'),el('div',{class:'deck-grid'},models.map(m=>el('div',{},wordCard(m,{readonly:true}),small(zoneOf(state,m.id))))));
 }

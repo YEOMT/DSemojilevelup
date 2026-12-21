@@ -118,6 +118,56 @@ try{
       assert.equal((await state()).progress.battleNumber,2);
       assert.deepEqual(errors,[]);
       console.log('PASS classroom drag, third reward, reload, next',width,height);
+      if(process.argv.includes('--through-shop')){
+        // Only read the real hand for suggestions. All play goes through touch input.
+        for(const n of [2,3]){
+          await loc('#attack-submit').waitFor();
+          for(let i=1;i<=6;i++){
+            const s=await state(),b=s.combat;
+            if(s.status!=='BATTLE')break;
+            const route=await page.evaluate(async()=>{
+             const s=__SB_DEV__.getState();
+             const {findPlayableSentences}=await import('/src/game/deck.js');
+             const {registryForVersion}=await import('/src/data/language/index.js');
+             const rows=findPlayableSentences(s.combat.handIds,s.cardInstances,{registry:registryForVersion(s),includeModifiers:true,perFrame:5,maxChecks:600});
+             const r=rows.sort((a,b)=>b.slots.length-a.slots.length)[0];
+             return r?{text:r.text,slots:r.slots}:null;
+            });
+            console.log(n,i,b.enemyState.hp,route?.text);
+            if(!route){await tap('.prepare-button:visible');await expect(loc('.prepare-button:visible')).toBeEnabled();continue;}
+            for(const {cardInstanceId:id,selection:sel} of route.slots){
+              const q=' [data-card-id="'+id+'"]';
+              if(!await loc('.hand-cards'+q).isVisible()){
+                await loc('.hand-section button[aria-label$="손패 페이지"]:enabled').first().tap();
+              }
+              await loc('.hand-cards'+q+' .card-body').tap();
+              const slot=(await state()).combat.sentenceSlots.at(-1);
+              const btn=loc('.combat-sentence'+q+' .form-button');
+              if(slot.selection!==sel.formId&&await btn.count()){
+                await btn.tap();await loc('dialog[open] [data-form-id="'+sel.formId+'"]').tap();
+              }
+            }
+            await tap('#attack-submit');
+            await page.waitForFunction(()=>__SB_DEV__.getState().pendingResolution==null&&
+              (!!document.querySelector('#skip-reward')||!!document.querySelector('.prepare-button:enabled')||!!document.querySelector('.result-page')),null,{timeout:25000});
+            await loc('.presentation-locked').waitFor({state:'detached'});
+            if((await state()).status==='REWARD')break;
+          }
+          await loc('#skip-reward').waitFor();await shot('real-victory-'+n);
+          if(n===2){
+            await loc('.reward-choice[data-rune-id] button').first().tap();
+            await tap('#next-battle');
+          }else{
+            await tap('#skip-reward');await loc('#leave-shop').waitFor();
+            await expect(loc('[data-service-kind="POLISH"]')).toContainText('선택·교환·되찾기 최대 +2');
+            await tap('[data-service-kind="POLISH"] button');
+            await loc('dialog[open] [data-target-id]').first().tap();await tap('#confirm-card-service');
+            await page.waitForFunction(()=>__SB_DEV__.getState().shop?.services.POLISH.used);
+            await resume();assert.equal((await state()).shop.services.POLISH.used,true);
+            console.log('PASS actual first region, polish, exact reload');
+          }
+        }
+      }
     }else{
       for(let i=6;i>0;i--){
         await tap('.prepare-button');if(i===1)await button('턴 넘기기').last().tap();

@@ -1,5 +1,5 @@
 import {resolvePresentationRegion} from '../services/presentationRegion.js';
-const themedVersions=new Set(['0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0']);
+const themedVersions=new Set(['0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0']);
 const phases=['surface','deep','universal'];
 /** Read-only scene identity. A shop keeps its departure region; preparation
  * previews the next phase without starting a battle or consuming any RNG. */

@@ -1,3 +1,4 @@
+import {freezePreBeta} from './pre-beta.js';
 import {RunController} from '../../src/game/runController.js';
 import {newProfile,validateRunState} from '../../src/services/localStore.js';
 import {registryForVersion} from '../../src/data/language/index.js';
@@ -9,10 +10,11 @@ import {checked,assignSentence} from './waterways-state.js';
 
 // Assign only the route and inventory. Production generates the encounter,
 // resolves each card snapshot, then validates the actual save on reload.
-export function skyBattle(roundIndex=4){
+export function skyBattle(roundIndex=4,legacy=false){
  const c=new RunController({profile:{...newProfile('Sky'),guidedTutorialCompletedVersion:'0.2.1',firstRuneIntroSeen:true}});
  checked(c,{type:'NEW_RUN',config:{seed:'sky.241'}});
  const s=c.getState();
+ if(legacy)freezePreBeta(s);
  s.milestoneIds=['STAGE1_CLEAR','STAGE2_CLEAR','STAGE3_CLEAR'];
  s.eligibility.runOwnUnlocks=['pack.svoo','rune.svoo','rune.humanSubject',...TIME_PACKS,'pack.clauseLink'];
  s.runes.slotLimit=4;

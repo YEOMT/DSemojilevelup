@@ -323,6 +323,7 @@ async function runCommand(command){
   if(result.cardMovement){
     const epoch=++presentationEpoch,owner=controller;presenting=true;presentationAbort=new AbortController();
     selected.clear();showCombat(after,{locked:true});
+    playDrawBonus(after,result.bonusDrawIds);
     try{await presentCardMovement(root,result.cardMovement,movementBefore,{signal:presentationAbort.signal,speed:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});}
     finally{if(epoch===presentationEpoch&&owner===controller){presentationAbort=null;presenting=false;render();}}
     if(result.turnEndReceipt?.actualHeal)toast('턴 종료 회복 +'+result.turnEndReceipt.actualHeal);
@@ -333,12 +334,38 @@ async function runCommand(command){
   }else{if(['EXCHANGE','PREPARE','NEXT_BATTLE','START_BATTLE'].includes(command.type))selected.clear();else for(const id of selected)if(!controller.getState().combat?.handIds.includes(id))selected.delete(id);render();if(result.turnEndReceipt){const r=result.turnEndReceipt;toast(r.actualHeal?`${r.bossId==='FINALE_SURFACE'?'서피스 스트럭처':'꿈의 도서관장'} 회복 +${r.actualHeal}`:`${r.bossId==='FINALE_SURFACE'?'서피스 스트럭처':'꿈의 도서관장'} 회복 0 · 최대 체력`);}}
   if(result.commaUnlockedNow)announceComma(root);
   const cues=resourceRuneCues(before,after,command.type);
-  if(cues.length&&combatView){
-    const element=combatView.element,visible=selectors=>[...element.querySelectorAll(selectors)].find(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0;});
-    const finish=cues.map(cue=>playResourceRune(element,{...cue,anchor:visible(cue.property==='discardActions'?'.mobile-resources>div:nth-child(2) strong,.resource-row strong':'.card-pager')},{...settings(),audio,battleKey:`${after.runId}:${after.combat.enemyState.id}`,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}));
-    const prior=combatView.cleanup;combatView.cleanup=(...args)=>{finish.forEach(dispose=>dispose());prior(...args);};
+  if(combatView&&after.status==='BATTLE'&&before.status!=='BATTLE'){
+    const element=combatView.element;
+    for(const cue of cues){
+      const anchor=visibleResource(element,cue.property==='turnLimit'?'.mobile-resources>div:first-child strong,.turn-count':
+        cue.property==='discardActions'?'.mobile-resources>div:nth-child(2) strong,.resource-row strong':'.card-pager');
+      const anchors=cue.property==='turnLimit'?Array.from({length:after.combat.rulesSnapshot.taaffeiteExtraTurns},
+        (_,i)=>visibleResource(element,'.turn-pips i:nth-child('+(cue.value-i)+')')??anchor).reverse():undefined;
+      resourceEffect(element,{...cue,anchor,anchors});
+    }
+    if(!settings().effectsOff&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      for(const row of after.combat.openingTrace?.operations??[])if(row.guaranteed)
+        handAnchor(element,row.id)?.animate([{boxShadow:'0 0 14px #ffe29a',filter:'brightness(1.4)'},{filter:'brightness(1)'}],{duration:450/settings().speed});
+    }
   }
   return result;
+}
+function visibleResource(element,selector){
+ return [...element.querySelectorAll(selector)].find(n=>n.offsetWidth&&n.offsetHeight);
+}
+function handAnchor(element,id){
+ return [...element.querySelectorAll('.hand-cards [data-card-id]')].find(n=>n.dataset.cardId===id&&n.offsetWidth);
+}
+function resourceEffect(element,event){
+ const dispose=playResourceRune(element,event,{...settings(),audio,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+ const prior=cleanup;cleanup=()=>{dispose();prior();};
+}
+function playDrawBonus(state,ids){
+ if(!ids?.length||!combatView)return;
+ const element=combatView.element;
+ const rune=Object.values(state.runes.instances).find(r=>r.runeId==='rune.malachite');
+ const counter=visibleResource(element,'.card-pager,.hand-heading');
+ if(rune)resourceEffect(element,{...rune,rarity:'UNCOMMON',property:'draw',anchors:ids.map(id=>handAnchor(element,id)??counter)});
 }
 function showCombat(state,{locked=false}={}){
  const previous=combatOwner===controller&&combatView?.matches(state)?combatView:null;
@@ -350,8 +377,8 @@ function showCombat(state,{locked=false}={}){
 async function presentOperationResult(before,effect){
  presenting=true;showCombat(before,{locked:true});
  const source=[...root.querySelectorAll('[data-card-id]')].find(n=>n.dataset.cardId===effect.sourceCardId);
- try{await presentOperation(effect,{sourceElement:source,audio,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,showAfter:()=>{showCombat(controller.getState(),{locked:true});return combatView.element;}});}
- finally{controller.dispatch({type:'FINISH_OPERATION',effectId:effect.effectId});selected.clear();presenting=false;render();}
+ try{await presentOperation(effect,{sourceElement:source,audio,before:captureCardMovement(root),speed:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,showAfter:()=>{showCombat(controller.getState(),{locked:true});return combatView.element;}});}
+ finally{controller.dispatch({type:'FINISH_OPERATION',effectId:effect.effectId});for(const id of selected)if(!effect.after?.handIds.includes(id))selected.delete(id);presenting=false;render();}
 }
 async function interruptTutorial(mode){
  const state=controller.getState();if(!isGuided(state))return;
@@ -388,18 +415,24 @@ async function presentResolution(before,resolution){
   releaseSkip();
  }
  if(epoch!==presentationEpoch||owner!==controller)return;
+ let finish;
  if(guided){
   const done=await finishGuidedAttack(owner,before,resolution,outcome,{
    current:()=>epoch===presentationEpoch&&owner===controller,signal,
    interrupt:interruptTutorial,replay:()=>presentResolution(before,resolution)
   });
   if(!done||epoch!==presentationEpoch||owner!==controller)return;
- }else controller.dispatch({type:'FINISH_PRESENTATION',attackId:resolution.attackId});
+ }else finish=controller.dispatch({type:'FINISH_PRESENTATION',attackId:resolution.attackId});
  presentationAbort=null;
  const settled=controller.getState(),persisted=await persistRunResult(before,settled);
  if(epoch!==presentationEpoch||owner!==controller)return;
  presenting=false;if(persisted&&finalClear(settled)&&showEnding(settled))return;
  render();
+ playDrawBonus(settled,finish?.bonusDrawIds);
+ if(settled.combat?.victorySummary?.taaffeiteVictoryGold){
+  const rune=Object.values(settled.runes.instances).find(r=>r.runeId==='rune.taaffeite');
+  if(rune)resourceEffect(root,{...rune,property:'victory',rarity:'RARE',anchor:visibleResource(document,'.victory-summary')});
+ }
 }
 function leaveToLobby(){
  if(presenting)return;

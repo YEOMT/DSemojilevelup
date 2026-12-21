@@ -1,0 +1,25 @@
+{
+  "source": "SyntaxAtlas_v0.9_Beta_Codex.zip",
+  "files": [
+    {
+      "id": "rune.taaffeite",
+      "nameKo": "타파이트 룬",
+      "rarity": "RARE",
+      "file": "assets/runes/rune.taaffeite.png",
+      "width": 120,
+      "height": 120,
+      "mode": "RGBA",
+      "sha256": "f81b83bbc2cd12188ba6d2376d4eb209b0b8b4b3d3c16f33a7f0fee0083eca1e"
+    },
+    {
+      "id": "rune.malachite",
+      "nameKo": "공작석 룬",
+      "rarity": "UNCOMMON",
+      "file": "assets/runes/rune.malachite.png",
+      "width": 120,
+      "height": 120,
+      "mode": "RGBA",
+      "sha256": "821f29fb7847f18fc96a0f0c5698bb737409cdb6742249037acbde5c26cd78c2"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {freezePreBeta} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {RunController} from '../src/game/runController.js';
@@ -26,7 +27,7 @@ function submit(n,text,{legacy=false,locked=false,permanent=false}={}) {
 
  const s=structuredClone(initial),i=starts.findLastIndex(x=>n>=x)
  s.progress={stageId:'stage.'+String(i+1).padStart(2,'0'),roundIndex:n-starts[i],battleNumber:n,contentBoundary:null}
- if(legacy)delete s.contentManifest.causativeBarePolicy;
+ if(legacy){freezePreBeta(s);delete s.contentManifest.causativeBarePolicy;}
  if(locked)s.eligibility.runOwnUnlocks=[];
  const snap=snapshotFromText(text,{registry:registryForVersion(s)})
  assert(snap.orderedTokens.every(t=>!!t.cardDefId),'Unknown example word')

@@ -52,11 +52,11 @@ export function deepReleasedPower(postRuneScore,release){return release?.unseale
 /** Leave-one-out calculation replays only the pure rune step, in identical slot order. */
 export function measureRuneContributions(analysis,scoring,equippedRunes,cards,options={}){
  if(!['VALID','VALID_WITH_ISSUES'].includes(analysis?.status)||scoring.preRuneScore<=0)return {};
- const version=options.version??'0.10.2',runes=validateEquippedRunes(equippedRunes,{version}),all=applyRunes(analysis,scoring,runes,cards,{...options,version}).postRuneScore;
+ const version=options.version??'0.10.2',policy=analysis.betaPolicy?analysis:version,runes=validateEquippedRunes(equippedRunes,{version,policy}),all=applyRunes(analysis,scoring,runes,cards,{...options,version}).postRuneScore;
  const contributions={};
- for(const r of runes){const d=runeForVersion(r.runeId,version);if(!['ADD_SCORE','MULTIPLY_SCORE'].includes(d.operation)||d.group==='UTILITY')continue;const without=applyRunes(analysis,scoring,runes.filter(x=>x.instanceId!==r.instanceId),cards,{...options,version}).postRuneScore;contributions[r.instanceId]=Math.max(0,all-without);}
+ for(const r of runes){const d=runeForVersion(r.runeId,policy);if(!['ADD_SCORE','MULTIPLY_SCORE'].includes(d.operation)||d.group==='UTILITY')continue;const without=applyRunes(analysis,scoring,runes.filter(x=>x.instanceId!==r.instanceId),cards,{...options,version}).postRuneScore;contributions[r.instanceId]=Math.max(0,all-without);}
  return contributions;
 }
-export function chooseRuneSealTargets(contributions,equippedRunes,{version='0.10.2'}={}){
- return validateEquippedRunes(equippedRunes,{version}).filter(r=>{const d=runeForVersion(r.runeId,version);return ['ADD_SCORE','MULTIPLY_SCORE'].includes(d.operation)&&d.group!=='UTILITY'&&(contributions[r.instanceId]??0)>0;}).sort((a,b)=>(contributions[b.instanceId]-contributions[a.instanceId])||b.level-a.level||(a.runeId<b.runeId?-1:a.runeId>b.runeId?1:0)).slice(0,2);
+export function chooseRuneSealTargets(contributions,equippedRunes,{version='0.10.2',policy=version}={}){
+ return validateEquippedRunes(equippedRunes,{version,policy}).filter(r=>{const d=runeForVersion(r.runeId,policy);return ['ADD_SCORE','MULTIPLY_SCORE'].includes(d.operation)&&d.group!=='UTILITY'&&(contributions[r.instanceId]??0)>0;}).sort((a,b)=>(contributions[b.instanceId]-contributions[a.instanceId])||b.level-a.level||(a.runeId<b.runeId?-1:a.runeId>b.runeId?1:0)).slice(0,2);
 }

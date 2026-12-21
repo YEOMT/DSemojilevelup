@@ -161,7 +161,7 @@ export function createRewardOffer(run,profile){
   let firstRuneIntro=false;
   if(battleNumber===2){
     const selected=selectRuneCandidates(run,profile,offerId);firstRuneIntro=selected.firstRuneIntro;
-    for(const entry of selected.choices){selectedRunes.add(entry.runeId);choices.push(runeChoice(runeForVersion(entry.runeId,run.version),entry.role));}
+    for(const entry of selected.choices){selectedRunes.add(entry.runeId);choices.push(runeChoice(runeForVersion(entry.runeId,run),entry.role));}
     while(choices.length<3){const pool=eligibleRunes(run).filter(r=>!selectedRunes.has(r.id));if(!pool.length){if(!['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version))throw Error('Rune introduction requires three valid runes');trace.push({kind:'INTRO_POOL_EXHAUSTED'});break;}const r=chooseRune(run,pool,trace);selectedRunes.add(r.id);choices.push(runeChoice(r,'UNLOCKED_IMPLEMENTED_ALL'));trace.push({kind:'INTRO_ELIGIBILITY_FALLBACK',runeId:r.id});}
   }else{
     const intro=battleNumber===1&&run.tutorial?.isIntroRun;
@@ -184,7 +184,7 @@ export function createRewardOffer(run,profile){
       if(CARD_TYPES.has(type)){
         const picked=selectCardCandidates(run,type,offerId,trace,{selected:selectedCards,roles:[REWARD_BALANCE.roleSlots[index]],allowOperation:!(hasPolishCampaign(run)&&intro)})[0];
         if(!picked)throw Error('Reward data requires three unique valid choices');
-        choices.push({kind:'CARD',rarity:type.slice(5),cardDefId:picked.cardDefId,role:picked.role});
+        choices.push({kind:'CARD',rarity:cardDefinition(picked.cardDefId,run).rarity,cardDefId:picked.cardDefId,role:picked.role});
       }else if(type==='RUNE'){
         const r=chooseRune(run,runePool,trace);selectedRunes.add(r.id);choices.push(runeChoice(r,'UNLOCKED_IMPLEMENTED_ALL'));
       }else{
@@ -257,7 +257,7 @@ export function resolveReward(run, offerId, choiceId, { replaceRuneInstanceId = 
       if (!canPolish(card,run)) return fail('연마할 수 없는 카드입니다.');
       const beforeLevel=card.polishLevel;card.polishLevel += 1;
       markResolved(run, choiceId, { kind: 'POLISH', cardInstanceId: card.instanceId, polishLevel: card.polishLevel });
-      return { ok: true, message: `카드를 연마 +${card.polishLevel}로 강화했습니다.`,rewardEffect:{kind:'POLISH',cardInstanceId:card.instanceId,cardDefId:card.cardDefId,beforeLevel,afterLevel:card.polishLevel,...(isOperation(card,run)?{cardKind:'OPERATION',beforeOperation:operationSpec(card.cardDefId,beforeLevel,'PERMANENT',run.version),afterOperation:operationSpec(card.cardDefId,card.polishLevel,'PERMANENT',run.version)}:{beforeScore:wordCardScore(cardDefinition(card,run),beforeLevel,run.wordPolishPolicy),afterScore:wordCardScore(cardDefinition(card,run),card.polishLevel,run.wordPolishPolicy)})} };
+      return { ok: true, message: `카드를 연마 +${card.polishLevel}로 강화했습니다.`,rewardEffect:{kind:'POLISH',cardInstanceId:card.instanceId,cardDefId:card.cardDefId,beforeLevel,afterLevel:card.polishLevel,...(isOperation(card,run)?{cardKind:'OPERATION',beforeOperation:operationSpec(card.cardDefId,beforeLevel,'PERMANENT',run),afterOperation:operationSpec(card.cardDefId,card.polishLevel,'PERMANENT',run)}:{beforeScore:wordCardScore(cardDefinition(card,run),beforeLevel,run.wordPolishPolicy),afterScore:wordCardScore(cardDefinition(card,run),card.polishLevel,run.wordPolishPolicy)})} };
     }
     const warning = getRemovalWarning(run, targetId);
     if (warning && !confirmRemoval) return fail(warning, { needsConfirmation: true });
@@ -271,7 +271,7 @@ export function resolveReward(run, offerId, choiceId, { replaceRuneInstanceId = 
     return { ok: true, message: '선택한 카드 한 장을 덱에서 제거했습니다.' };
   }
   if (type === 'RUNE') {
-    const definition = runeForVersion(choice.runeId,run.version);
+    const definition = runeForVersion(choice.runeId,run);
     if (!definition?.runtimeReady || !eligibleRuneDefinitions(run).some(rune => rune.id === choice.runeId)
       || run.contentManifest?.runeIds && !run.contentManifest.runeIds.includes(choice.runeId)) return fail('이번 원정에서 지원하거나 해금한 룬이 아닙니다.');
     const same = equipped(run).find((entry) => entry.runeId === choice.runeId);

@@ -5,12 +5,12 @@ import { safeInteger, addSafe, scoreEvent } from './numeric.js';
 import { attackableAnalysis, normalizedHits, mainFrameHit, validateCardScoringSnapshot } from './scoring.js';
 
 /** An ordered, validated copy: reading a rune never mutates its instance or grants a resource. */
-export function validateEquippedRunes(equippedRunes = [], {version=null,slotLimit=['0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?4:RUNE_SLOT_LIMIT}={}) {
+export function validateEquippedRunes(equippedRunes = [], {version=null,policy=version,slotLimit=['0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?4:RUNE_SLOT_LIMIT}={}) {
   if (!Array.isArray(equippedRunes) || equippedRunes.length > slotLimit) throw new RangeError('Rune slot limit exceeded');
   const seen = new Set();
   return equippedRunes.map((rune, index) => {
     const runeId = rune.runeId ?? rune.id;
-    if (!runeForVersion(runeId,version)?.runtimeReady || seen.has(runeId)) throw new TypeError(`Inactive or duplicate equipped rune: ${runeId}`);
+    if (!runeForVersion(runeId,policy)?.runtimeReady || seen.has(runeId)) throw new TypeError(`Inactive or duplicate equipped rune: ${runeId}`);
     seen.add(runeId);
     const level = safeInteger(rune.level ?? 1, 'rune level', { min: 1 });
     if (level > RUNE_MAX_LEVEL) throw new RangeError('Maximum rune level is 3');
@@ -23,13 +23,17 @@ export function validateEquippedRunes(equippedRunes = [], {version=null,slotLimi
  * Reordering a rune later has no effect on that saved snapshot.
  * @param {object} base @param {string|object} character @param {number} difficulty @param {object[]} equippedRunes
  */
-export function deriveCombatRules(base = COMBAT_BALANCE, character = 'traveler', difficulty = 1, equippedRunes = [], {version=null,slotLimit}={}) {
+export function deriveCombatRules(base = COMBAT_BALANCE, character = 'traveler', difficulty = 1, equippedRunes = [], {version=null,policy=version,slotLimit}={}) {
   if ((typeof character === 'object' ? character?.id : character) !== 'traveler' || difficulty !== 1) throw new RangeError('Only traveler / difficulty 1 is implemented');
   const rules = { ...base };
   for (const key of ['initialHand', 'handLimit', 'turnDraw', 'discardActions', 'turnLimit', 'sentenceLimit']) safeInteger(rules[key], key, { min: 0 });
-  for (const rune of validateEquippedRunes(equippedRunes,{version,slotLimit})) {
-    const definition = runeForVersion(rune.runeId,version);
-    const property = { ADD_INITIAL_HAND: 'initialHand', ADD_HAND_LIMIT: 'handLimit', ADD_DISCARD_ACTIONS: 'discardActions' }[definition.operation];
+  for (const rune of validateEquippedRunes(equippedRunes,{version,policy,slotLimit})) {
+    const definition = runeForVersion(rune.runeId,policy);
+    const property = { ADD_TURN_LIMIT:'turnLimit', ADD_TURN_DRAW:'turnDraw', ADD_INITIAL_HAND: 'initialHand', ADD_HAND_LIMIT: 'handLimit', ADD_DISCARD_ACTIONS: 'discardActions' }[definition.operation];
+    if (property==='turnLimit'){
+      rules.taaffeiteExtraTurns=definition.levelValues[rune.level-1];
+      rules.taaffeiteVictoryGold=rune.level>=2?1:0;
+    }
     if (property) rules[property] = addSafe(rules[property], definition.levelValues[rune.level - 1]);
   }
   // Opening-hand expansion is still subject to the resulting hand limit.
@@ -40,7 +44,8 @@ export function deriveCombatRules(base = COMBAT_BALANCE, character = 'traveler',
 /** Apply attack runes strictly in their stored slot order. Utility runes never fire here. */
 export function applyRunes(analysis, scoreResult, equippedRunes, cards, { attackId = 'attack.sandbox',version=analysis.grammarVersion,runeEvidence={} } = {}) {
   if (!attackableAnalysis(analysis)) throw new TypeError('Unsupported analysis cannot trigger runes');
-  const runeSnapshot = validateEquippedRunes(equippedRunes,{version});
+  const policy=analysis.betaPolicy?analysis:version;
+  const runeSnapshot = validateEquippedRunes(equippedRunes,{version,policy});
   const scoringCards = validateCardScoringSnapshot(cards,scoreBalanceForVersion(version));
   const contributionIds = new Set(scoreResult.contributingCardIds);
   const frameHit = mainFrameHit(analysis);
@@ -56,7 +61,7 @@ export function applyRunes(analysis, scoreResult, equippedRunes, cards, { attack
     runeEvents.push(event); score = event.after;
   };
   for (const rune of runeSnapshot) {
-    const definition = runeForVersion(rune.runeId,version);
+    const definition = runeForVersion(rune.runeId,policy);
     const value = definition.levelValues[rune.level - 1];
     if (definition.group === 'UTILITY') continue;
     if(definition.introducedVersion==='0.10.1'){const evidence=runeEvidence[rune.runeId];if(evidence?.eligible)emit(rune,definition,value,evidence.cardIds,evidence.evidenceRefs);continue;}

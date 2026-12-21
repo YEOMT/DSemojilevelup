@@ -1,3 +1,4 @@
+import {freezePreBeta} from './helpers/pre-beta.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WORD_POLISH_POLICY as POLICY,wordCardScore,wordPolishBonus,validateWordPolishPolicy} from '../src/data/wordPolishPolicy.js';
@@ -20,7 +21,7 @@ const registry=registryForVersion('0.14.0');
 const profile={...newProfile('Polish policy QA'),guidedTutorialCompletedVersion:'0.2.1'};
 // Retain the historical 0.18.1 save contract after NEW_RUN moves to 0.18.5.
 // NEW_RUN selection itself is covered by rarity0185.test.js.
-function start(){const c=new RunController({profile});checked(c,{type:'NEW_RUN',config:{seed:'polish0181'}});const s=c.getState();s.wordPolishPolicy=POLICY;s.contentManifest.wordPolishPolicy=POLICY;c._state=s;return c;}
+function start(){const c=new RunController({profile});checked(c,{type:'NEW_RUN',config:{seed:'polish0181'}});const s=freezePreBeta(c.getState());s.wordPolishPolicy=POLICY;s.contentManifest.wordPolishPolicy=POLICY;c._state=s;return c;}
 /** Text selects forms only; parser/scoring consume separately identified physical copies. */
 function physical(text,level=0){
  const expected=snapshotFromText(text,{registry});

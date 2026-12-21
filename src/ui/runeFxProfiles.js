@@ -1,6 +1,7 @@
 import {runeFeel} from '../engine/comboFeel.js';
 /** Presentation palette/motifs only. Rarity and level come from the frozen event. */
 const entries=[
+ ['taaffeite','#dc9dff','hourglass','arc','resource'],['malachite','#72ffc1','draw','fan','resource'],
  ['short','#d8a54f','square','gather','gem'],['sv','#eb5a72','line','straight','gem'],
  ['svc','#6ca6ff','triangle','arc','gem'],['svo','#50d5a3','arrow','straight','gem'],
  ['perfectSentence','#d8f6ff','check','halo','glass'],['adverbs','#7bcd9d','wind','wave','air'],
@@ -20,6 +21,7 @@ export function runeFxProfile(id,{runeRarity='COMMON',runeLevel=1}={}){
  return {...p,rarity,level,weight:runeFeel(rarity,level),frame:rarity==='RARE'?'#efd18b':rarity==='UNCOMMON'?'#e3edf6':'#c9baa0'};
 }
 export const RUNE_MOTIFS=Object.freeze({
+ hourglass:'M7 4H25L9 27H23L7 4Z M6 28H26',draw:'M7 8H25V27H7Z M10 4H22 M16 12V22 M11 17L16 22L21 17',
  square:'M5 5H27V27H5Z M10 10H22V22H10Z',line:'M4 16H28 M4 12V20 M28 12V20',triangle:'M4 24L16 5L28 24Z M4 24H28',arrow:'M3 16H28 M19 7L28 16L19 25',
  check:'M5 17L12 24L27 8 M3 3H29V29H3Z',wind:'M3 10Q17 1 28 10 M3 17Q17 8 28 17 M3 24Q17 15 28 24',spark:'M16 2L19 12L29 16L19 20L16 30L13 20L3 16L13 12Z',
  cards:'M3 8L12 4L20 24L11 28Z M12 4H23V27H12 M23 5L30 9L23 28',expand:'M3 16H29 M9 10L3 16L9 22 M23 10L29 16L23 22',spiral:'M16 16Q23 8 25 18Q25 29 12 26Q1 21 8 9Q16 -1 28 8',

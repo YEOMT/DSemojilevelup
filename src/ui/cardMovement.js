@@ -23,7 +23,7 @@ export async function presentCardMovement(root,receipt,before,{signal,speed=1,ef
   if(cancelled||!from||!to)return;
   const clone=node?.cloneNode(true)??doc.createElement('div');
   if(!node){clone.className='transfer-card-back';clone.textContent='◆';}
-  clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));clone.removeAttribute('id');clone.removeAttribute('hidden');clone.classList.remove('transfer-awaiting');
+  clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));clone.removeAttribute('id');clone.removeAttribute('data-card-id');clone.removeAttribute('hidden');clone.classList.remove('transfer-awaiting');
   clone.classList.add('transfer-copy');clone.setAttribute('aria-hidden','true');clone.inert=true;
   const a=center(from),b=center(to),origin=layer.getBoundingClientRect();
   Object.assign(clone.style,{left:`${a.x-origin.left-from.width/2}px`,top:`${a.y-origin.top-from.height/2}px`,width:`${from.width}px`,height:`${from.height}px`});layer.append(clone);
@@ -39,7 +39,7 @@ export async function presentCardMovement(root,receipt,before,{signal,speed=1,ef
    if(event.type==='DISCARD')await Promise.all(event.ids.map(id=>{const item=before.cards.get(id);return fly(item?.node,item?.rect??hand,discard,duration);}));
    if(event.type==='RESHUFFLE')await fly(null,discard,draw,duration);
    if(event.type==='DRAW'){
-    await Promise.all(event.ids.map(id=>{const target=arrivals.get(id);const r=target?rect(target):hand;return fly(target,draw,r,duration);}));
+    await Promise.all(event.ids.map(id=>{const target=arrivals.get(id);const r=target?rect(target):hand;return fly(target,event.fromDiscard?discard:draw,r,duration);}));
     for(const id of event.ids){const n=arrivals.get(id);n?.classList.remove('transfer-awaiting');hidden.delete(n);}
    }
   }

@@ -26,6 +26,7 @@ import {createFrostSupply,ensureFrostVisibility,addFrostSupportToHand,shatterSub
 import {grantStage5Entry,DESERT_PACKS} from './wishDesert.js';
 import {applyTurnHandSeal,isTurnSealed} from './turnHandSeal.js';
 import {TURN_HAND_SEAL_BLOCK} from '../data/stage5.js';
+import {BETA_POLICY,isBeta} from '../data/betaPolicy.js';
 import {grantStage4Entry,getStage4EntryChoice,CLAUSE_LINK_PACK} from './skyIslands.js';
 import {campaignCards} from '../data/cardCatalog.js';
 import {operationAvailability,searchCandidates,useOperation} from './operations.js';
@@ -41,7 +42,9 @@ import {resolveAttack} from '../engine/stage.js';
 import {comboEligibility} from '../engine/comboEligibility.js';
 import {deriveCombatRules} from '../engine/runes.js';
 import {getEncounter,stageForRun,isCurrentCampaign} from '../data/stages.js';
-import {combatBalanceForVersion,ECONOMY} from '../data/balance.js';
+import {guaranteeOperations} from './openingOperations.js';
+import {victoryGold,drawNextTurn} from './turnResources.js';
+import {combatBalanceForVersion} from '../data/balance.js';
 import {runesForVersion} from '../data/runes.js';
 import {generateStarterDeck,createBattlePiles,drawCards,exchangeCards,discardSentence,VOCABULARY_MODES} from './deck.js';
 import {assertRunInvariants} from './invariants.js';
@@ -68,7 +71,7 @@ export class RunController {
   _commit(next){assertRunInvariants(next,registry);this._state=next;}
   restoreRun(state){if(this.busy||this.operationRequest||['PRESENTING','OPERATION_PRESENTING'].includes(this._state?.combat?.phase))return fail('공격 연출 후 불러올 수 있습니다.');try{validateRunState(state,registry);if(!canSaveRun(state))return fail('안전 지점 저장이 아닙니다.');this._commit(clone(state));this.undo=[];this.returnedForms.clear();return {ok:true};}catch(e){return fail(e.message);}}
   _beginBattle(next){
-    const rules=clone(deriveCombatRules(combatBalanceForVersion(next.version),next.config.character,next.config.difficulty,next.runes.orderedInstanceIds.map(id=>next.runes.instances[id]),{version:next.version,slotLimit:next.runes.slotLimit}));
+    const rules=clone(deriveCombatRules(combatBalanceForVersion(next.version),next.config.character,next.config.difficulty,next.runes.orderedInstanceIds.map(id=>next.runes.instances[id]),{version:next.version,policy:next,slotLimit:next.runes.slotLimit}));
     const firstBattle=next.progress.battleNumber===1;
     if(isGuided(next))rules.discardActions=1;
     if(hasCommaPolicy(next)){for(const [battle,pack]of [[43,'pack.participial.active'],[44,'pack.participial.passive']])if(next.progress.battleNumber>=battle&&!next.eligibility.runOwnUnlocks.includes(pack))next.eligibility.runOwnUnlocks.push(pack);}
@@ -86,6 +89,7 @@ export class RunController {
     if(city)ensureWaterwaysFrostVisibility(piles,city);
     if(library)ensureLibraryFrostVisibility(piles,library);
     if(corridor)ensureCorridorFrostVisibility(piles,corridor);
+    if(!isGuided(next))guaranteeOperations(next,piles);
     if(!isGuided(next))next.openingFrames.push(piles.openingTrace.frameId);
     next.combat={...piles,...(supply??{}),...(dust??{}),...(city??{}),...(library??{}),...(corridor??{}),...(finaleSupply??{}),rulesSnapshot:clone(rules),phase:'EDIT',battleDirty:false,turnIndex:1,turnsRemaining:rules.turnLimit,exchangesRemaining:rules.discardActions,enemyState:{...enemy,maxHp:enemy.hp},actionSequence:0,settled:false,pendingAttackId:null};
     initializeCommaTool(next);
@@ -94,13 +98,11 @@ export class RunController {
     if(hasSkyCampaign(next))Object.assign(next.combat,{exhaustedIds:[],operationSequence:0,operationHistory:[],pendingOperationId:null});
     next.status='BATTLE';next.reward=null;issueActiveFinaleFrost(next);applyTurnHandSeal(next);
   }
-  _advanceTurn(next,movements=null){const c=next.combat;c.phase='EDIT';c.turnIndex++;beginNextFinaleTurn(next);drawCards(c,c.rulesSnapshot.turnDraw,c.rulesSnapshot.handLimit,isGuided(next)?next.tutorialSession.drawStream:next.rng.deck,movements);applyTurnHandSeal(next);}
+  _advanceTurn(next,movements=null){const c=next.combat;c.phase='EDIT';c.turnIndex++;beginNextFinaleTurn(next);const draw=drawNextTurn(c,next.version,isGuided(next)?next.tutorialSession.drawStream:next.rng.deck,movements);applyTurnHandSeal(next);return draw.bonus;}
   _settleVictory(next){
     const c=next.combat;const settlementId=`${next.runId}:${next.progress.battleNumber}:VICTORY`;
     if(!next.settlementIds.includes(settlementId)){
-      const baseGold=c.enemyState.kind==='REGIONAL_BOSS'?ECONOMY.regionalBossKillGold:ECONOMY.normalKillGold;
-      const turnBonusGold=next.version==='0.1.0'?0:Math.max(0,c.turnsRemaining)*ECONOMY.turnBonusPerRemainingTurn;
-      c.victorySummary={settlementId,baseGold,turnsRemaining:c.turnsRemaining,turnBonusGold,totalGold:baseGold+turnBonusGold};
+      c.victorySummary=victoryGold(next.version,c.enemyState.kind,c.rulesSnapshot,c.turnsRemaining,settlementId);
       next.economy.gold+=c.victorySummary.totalGold;next.settlementIds.push(settlementId);
     }
     if(hasFinaleCampaign(next)&&next.progress.stageId==='stage.final'){
@@ -199,7 +201,8 @@ export class RunController {
         const config={character:'traveler',vocabularyMode:'BEGINNER',difficulty:1,seed:String(Date.now()),...command.config};
         if(config.character!=='traveler'||config.difficulty!==1||!VOCABULARY_MODES.includes(config.vocabularyMode))return fail('지원하지 않는 원정 설정입니다.');
         config.seed=String(config.seed??Date.now()).slice(0,100);const profile=(hasDesertCampaign(VERSIONS.game)?reviewDesertUnlocks:reviewTimeUnlocks)(command.profile??this.profile);const deck=generateStarterDeck({...config,version:VERSIONS.generator});
-        const next={version:VERSIONS.game,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,contentVersions:clone(VERSIONS),contentManifest:{languageLink244:true,languageClassroom243:true,languagePolish024:true,causativeBarePolicy:true,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,id:VERSIONS.game==='0.14.0'?'campaign.0.14.0':VERSIONS.game==='0.12.1'?'campaign.0.12.1':VERSIONS.game==='0.12.0'?'campaign.0.12':hasFinaleCampaign(VERSIONS.game)?'campaign.0.11':hasCorridorCampaign(VERSIONS.game)?'campaign.0.10':hasLibraryCampaign(VERSIONS.game)?'campaign.0.9':hasWaterwaysCampaign(VERSIONS.game)?'campaign.0.8':hasEmberCampaign(VERSIONS.game)?'campaign.0.7':hasPolishCampaign(VERSIONS.game)?'campaign.0.6.1':hasSnowCampaign(VERSIONS.game)?'campaign.0.6':hasDesertCampaign(VERSIONS.game)?'campaign.0.5':'campaign.0.4',stageIds:['stage.01','stage.02','stage.03','stage.04',...(hasDesertCampaign(VERSIONS.game)?['stage.05']:[]),...(hasSnowCampaign(VERSIONS.game)?['stage.06']:[]),...(hasEmberCampaign(VERSIONS.game)?['stage.07']:[]),...(hasWaterwaysCampaign(VERSIONS.game)?['stage.08']:[]),...(hasLibraryCampaign(VERSIONS.game)?['stage.09']:[]),...(hasCorridorCampaign(VERSIONS.game)?['stage.10']:[]),...(hasFinaleCampaign(VERSIONS.game)?['stage.final']:[])],cardDefIds:campaignCards({version:VERSIONS.game,vocabularyPolicy:VOCABULARY_POLICY}).filter(c=>c.runtimeReady).map(c=>c.id),runeIds:runesForVersion(VERSIONS.game).filter(r=>r.runtimeReady).map(r=>r.id)},revision:0,runId:freshRunId(),status:'STAGE_INTRO',config:{...config,shopFlowPolicy:SHOP_BEFORE_ENTRY_POLICY,contentProfile:hasFinaleCampaign(VERSIONS.game)?'STAGE1_TO_STAGE10_FINAL50':hasCorridorCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9_STAGE10':hasLibraryCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9':hasWaterwaysCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8':hasEmberCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7':hasSnowCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6':hasDesertCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5':'STAGE1_STAGE2_STAGE3_STAGE4'},progress:{stageId:'stage.01',roundIndex:0,battleNumber:1,contentBoundary:null},activeCardIds:deck.activeCardIds,cardInstances:deck.cardInstances,vocabulary:deck.vocabulary,generationTrace:deck.generationTrace,openingFrames:[],runes:{orderedInstanceIds:[],instances:{},slotLimit:3},economy:{gold:0,paidRemovalCount:0},combat:null,reward:null,shop:null,shopHistory:[],entryGrants:{},milestoneIds:[],rng:deck.rng,eligibility:{runStartUnlockBaseline:[...new Set([...runesForVersion(VERSIONS.game).filter(r=>r.id!=='rune.svoo').map(r=>r.id),...(profile.unlocks??[])])],runOwnUnlocks:[]},tutorial:createTutorial(profile),stats:{attacks:0,preparations:0,exchanges:0,bestAttack:0,totalActualDamage:0,grammarUseCounts:{},lastAttack:null,history:[]},settlementIds:[],appliedCommandIds:[]};
+        const content={version:VERSIONS.game,betaPolicy:BETA_POLICY,vocabularyPolicy:VOCABULARY_POLICY};
+        const next={...content,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,contentVersions:clone(VERSIONS),contentManifest:{betaPolicy:BETA_POLICY,languageLink244:true,languageClassroom243:true,languagePolish024:true,causativeBarePolicy:true,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,id:VERSIONS.game==='0.14.0'?'campaign.0.14.0':VERSIONS.game==='0.12.1'?'campaign.0.12.1':VERSIONS.game==='0.12.0'?'campaign.0.12':hasFinaleCampaign(VERSIONS.game)?'campaign.0.11':hasCorridorCampaign(VERSIONS.game)?'campaign.0.10':hasLibraryCampaign(VERSIONS.game)?'campaign.0.9':hasWaterwaysCampaign(VERSIONS.game)?'campaign.0.8':hasEmberCampaign(VERSIONS.game)?'campaign.0.7':hasPolishCampaign(VERSIONS.game)?'campaign.0.6.1':hasSnowCampaign(VERSIONS.game)?'campaign.0.6':hasDesertCampaign(VERSIONS.game)?'campaign.0.5':'campaign.0.4',stageIds:['stage.01','stage.02','stage.03','stage.04',...(hasDesertCampaign(VERSIONS.game)?['stage.05']:[]),...(hasSnowCampaign(VERSIONS.game)?['stage.06']:[]),...(hasEmberCampaign(VERSIONS.game)?['stage.07']:[]),...(hasWaterwaysCampaign(VERSIONS.game)?['stage.08']:[]),...(hasLibraryCampaign(VERSIONS.game)?['stage.09']:[]),...(hasCorridorCampaign(VERSIONS.game)?['stage.10']:[]),...(hasFinaleCampaign(VERSIONS.game)?['stage.final']:[])],cardDefIds:campaignCards(content).filter(c=>c.runtimeReady).map(c=>c.id),runeIds:runesForVersion(content).filter(r=>r.runtimeReady).map(r=>r.id)},revision:0,runId:freshRunId(),status:'STAGE_INTRO',config:{...config,shopFlowPolicy:SHOP_BEFORE_ENTRY_POLICY,contentProfile:hasFinaleCampaign(VERSIONS.game)?'STAGE1_TO_STAGE10_FINAL50':hasCorridorCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9_STAGE10':hasLibraryCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9':hasWaterwaysCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8':hasEmberCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7':hasSnowCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6':hasDesertCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5':'STAGE1_STAGE2_STAGE3_STAGE4'},progress:{stageId:'stage.01',roundIndex:0,battleNumber:1,contentBoundary:null},activeCardIds:deck.activeCardIds,cardInstances:deck.cardInstances,vocabulary:deck.vocabulary,generationTrace:deck.generationTrace,openingFrames:[],runes:{orderedInstanceIds:[],instances:{},slotLimit:3},economy:{gold:0,paidRemovalCount:0},combat:null,reward:null,shop:null,shopHistory:[],entryGrants:{},milestoneIds:[],rng:deck.rng,eligibility:{runStartUnlockBaseline:[...new Set([...runesForVersion(content).filter(r=>r.id!=='rune.svoo').map(r=>r.id),...(profile.unlocks??[])])],runOwnUnlocks:[]},tutorial:createTutorial(profile),stats:{attacks:0,preparations:0,exchanges:0,bestAttack:0,totalActualDamage:0,grammarUseCounts:{},lastAttack:null,history:[]},settlementIds:[],appliedCommandIds:[]};
         if(hasFinaleCampaign(next))next.finale={version:'0.11.0',bossPolicyVersion:'0.11.0',phaseClearReceipts:[],runeContributions:{},bestAttackSnapshot:null};
         next.tutorial.visible=false;
         if(profile.guidedTutorialCompletedVersion!==GUIDED_VERSION&&profile.guidedTutorialSkippedVersion!==GUIDED_VERSION)installTutorial(next);
@@ -213,7 +216,7 @@ export class RunController {
     if(command.battleId&&command.battleId!==c?.enemyState.id)return fail('이전 전투의 요청을 취소했습니다.');
     const type=command.type;
     if(type==='CANCEL_OPERATION'){this.operationRequest=null;return {ok:true,noRender:true};}
-    if(type==='OPEN_OPERATION'){const a=operationAvailability(current,command.sourceCardId);if(!a.ok)return a;if(a.operationType!=='SEARCH')return fail('탐색 카드가 아닙니다.');this.operationRequest={sourceCardId:command.sourceCardId,expectedRevision:current.revision,battleId:c.enemyState.id};return {ok:true,noRender:true,operationRequest:clone(this.operationRequest),candidates:searchCandidates(current)};}
+    if(type==='OPEN_OPERATION'){const a=operationAvailability(current,command.sourceCardId);if(!a.ok)return a;if(a.operationType!=='SEARCH'&&a.spec?.selectionMode!=='DIRECT')return fail('탐색 카드가 아닙니다.');this.operationRequest={sourceCardId:command.sourceCardId,expectedRevision:current.revision,battleId:c.enemyState.id};return {ok:true,noRender:true,operationRequest:clone(this.operationRequest),candidates:searchCandidates(current,a.spec),costs:a.costs,actualCount:a.actualDrawCount};}
     if(c?.phase==='OPERATION_PRESENTING'&&type!=='FINISH_OPERATION')return fail('운영 카드 연출 중입니다.');
     if(!guidedAllowed(current,command))return fail('현재 튜토리얼 안내에 표시된 행동을 해 주세요.');
     if(c?.phase==='PRESENTING'&&!['FINISH_PRESENTATION','TUTORIAL_GATE_ACK','TUTORIAL_RESTART','TUTORIAL_EXIT','SKIP_TUTORIAL'].includes(type))return fail('공격 연출 중입니다.');
@@ -308,7 +311,7 @@ export class RunController {
         if(isGuided(next)&&nc.enemyState.hp===0){nc.phase='EDIT';}
         else if(nc.enemyState.hp===0){const milestone=this._settleVictory(next);if(milestone)profileEvents.push(milestone);if(next.reward?.firstRuneIntro)profileEvents.push({type:'FIRST_RUNE_SHOWN'});}
         else if(nc.turnsRemaining===0){next.status='DEFEAT';nc.phase='DEFEAT';cleanupTemporaryCards(next);}
-        else this._advanceTurn(next);
+        else result.bonusDrawIds=this._advanceTurn(next);
       }
       else if(type==='REORDER_RUNES'){
         if(!['BATTLE','BETWEEN_BATTLES','REWARD','CONTENT_COMPLETE','STAGE_CLEAR','SHOP'].includes(next.status)||next.status==='BATTLE'&&nc.phase!=='EDIT')return fail('지금은 룬 순서를 바꿀 수 없습니다.');
@@ -340,13 +343,23 @@ export class RunController {
           nc.handIds.push(...returnedSlots.map(s=>s.cardInstanceId));
           result.returnedIds=returnedSlots.map(s=>s.cardInstanceId);
         }else if(type==='RETURN_CARD'){
-          const at=nc.sentenceSlots.findIndex(s=>s.cardInstanceId===command.cardId);if(at<0)return fail('문장 카드를 선택하세요.');if(nc.handIds.length>=nc.rulesSnapshot.handLimit)return fail('손패가 가득 찼습니다. 손패 카드를 조합대로 옮기거나 맞교환하세요.');nc.sentenceSlots.splice(at,1);nc.handIds.push(command.cardId);
+          const at=nc.sentenceSlots.findIndex(s=>s.cardInstanceId===command.cardId);if(at<0)return fail('문장 카드를 선택하세요.');if(nc.handIds.length>=nc.rulesSnapshot.handLimit)return fail('손패가 가득 찼습니다. 손패 카드를 조합대로 옮기거나 맞교환하세요.');
+          const [returned]=nc.sentenceSlots.splice(at,1);
+          // An explicit role must survive editing the sentence order. Ordinary
+          // inflections retain the existing reset-on-single-return behavior.
+          if(isBeta(next)&&next.cardInstances[command.cardId].cardDefId==='card.like')returnedSlots.push(returned);
+          nc.handIds.push(command.cardId);
         }else if(type==='REORDER_SENTENCE'){
           const at=nc.sentenceSlots.findIndex(s=>s.cardInstanceId===command.cardId);if(at<0||!Number.isInteger(command.index)||command.index<0||command.index>nc.sentenceSlots.length)return fail('이동 위치를 확인하세요.');const [slot]=nc.sentenceSlots.splice(at,1);nc.sentenceSlots.splice(Math.min(command.index,nc.sentenceSlots.length),0,slot);
         }else if(type==='SET_FORM'){
           const slot=nc.sentenceSlots.find(s=>s.cardInstanceId===command.cardId);if(!slot||!formsForCard(next.cardInstances[command.cardId],{registry:registryForVersion(next)}).some(f=>f.id===command.formId))return fail('지원하는 카드 형태를 선택하세요.');slot.selection={formId:command.formId};next.tutorial.step=Math.max(next.tutorial.step,2);
         }else if(type==='SWAP_CARDS'){
-          const hi=nc.handIds.indexOf(command.handCardId),si=nc.sentenceSlots.findIndex(s=>s.cardInstanceId===command.sentenceCardId);if(hi<0||si<0)return fail('손패와 문장 카드 하나씩을 선택하세요.');nc.handIds[hi]=command.sentenceCardId;nc.sentenceSlots[si]={cardInstanceId:command.handCardId,selection:null};if(nc.punctuation?.comma?.afterCardInstanceId===command.sentenceCardId)nc.punctuation.comma.afterCardInstanceId=command.handCardId;
+          const hi=nc.handIds.indexOf(command.handCardId),si=nc.sentenceSlots.findIndex(s=>s.cardInstanceId===command.sentenceCardId);if(hi<0||si<0)return fail('손패와 문장 카드 하나씩을 선택하세요.');
+          if(isBeta(next)&&next.cardInstances[command.sentenceCardId].cardDefId==='card.like')returnedSlots.push(nc.sentenceSlots[si]);
+          const selection=isBeta(next)&&next.cardInstances[command.handCardId].cardDefId==='card.like'?this.getHandSelection(command.handCardId):null;
+          nc.handIds[hi]=command.sentenceCardId;
+          nc.sentenceSlots[si]={cardInstanceId:command.handCardId,selection};
+          if(nc.punctuation?.comma?.afterCardInstanceId===command.sentenceCardId)nc.punctuation.comma.afterCardInstanceId=command.handCardId;
         }else if(type==='UNDO'){
           const prev=this.undo.at(-1);if(!prev)return fail('되돌릴 편집이 없습니다.');nc.handIds=clone(prev.handIds);nc.sentenceSlots=clone(prev.sentenceSlots);if(hasCommaPolicy(next))nc.punctuation=clone(prev.punctuation);undoCandidate=null;
         }else if(type==='SET_EXCHANGE_MODE'){
@@ -354,10 +367,10 @@ export class RunController {
         }else if(type==='EXCHANGE'){
           const ex=exchangeCards(nc,command.cardIds,nc.rulesSnapshot.handLimit,isGuided(next)?next.tutorialSession.drawStream:next.rng.deck,movements);if(!ex.ok)return fail('교환할 손패를 1장 이상 선택하세요.');nc.phase='EDIT';nc.battleDirty=true;next.stats.exchanges++;next.tutorial.step=Math.max(next.tutorial.step,4);result.drawnIds=ex.drawnIds;clearSubmitUndo=true;
         }else if(type==='PREPARE'){
-          if(nc.phase!=='EDIT')return fail('교환 선택을 먼저 끝내세요.');if(nc.turnsRemaining===1&&!command.confirmed)return fail('이대로 넘기면 패배합니다.',{needsConfirmation:true});if(nc.punctuation)nc.punctuation.comma=null;nc.turnsRemaining--;nc.battleDirty=true;nc.actionSequence++;next.stats.preparations++;if(nc.libraryTurnEnds){const receipt=resolveLibraryTurnEnd({runId:next.runId,battleId:nc.enemyState.id,turnIndex:nc.turnIndex,actionId:`${next.runId}:battle.${next.progress.battleNumber}:prepare.${nc.actionSequence}`,actionType:'PREPARE',hpBefore:nc.enemyState.hp,hpAfterAttack:nc.enemyState.hp});nc.libraryTurnEnds.push(receipt);nc.enemyState.hp=receipt.hpAfterTurnEnd;result.turnEndReceipt=clone(receipt);}const finalTurn=settleSurfaceTurnEnd(next,`${next.runId}:battle.${next.progress.battleNumber}:prepare.${nc.actionSequence}`);if(finalTurn)result.turnEndReceipt=finalTurn;clearSubmitUndo=true;if(nc.turnsRemaining===0){next.status='DEFEAT';nc.phase='DEFEAT';cleanupTemporaryCards(next);}else this._advanceTurn(next,movements);
+          if(nc.phase!=='EDIT')return fail('교환 선택을 먼저 끝내세요.');if(nc.turnsRemaining===1&&!command.confirmed)return fail('이대로 넘기면 패배합니다.',{needsConfirmation:true});if(nc.punctuation)nc.punctuation.comma=null;nc.turnsRemaining--;nc.battleDirty=true;nc.actionSequence++;next.stats.preparations++;if(nc.libraryTurnEnds){const receipt=resolveLibraryTurnEnd({runId:next.runId,battleId:nc.enemyState.id,turnIndex:nc.turnIndex,actionId:`${next.runId}:battle.${next.progress.battleNumber}:prepare.${nc.actionSequence}`,actionType:'PREPARE',hpBefore:nc.enemyState.hp,hpAfterAttack:nc.enemyState.hp});nc.libraryTurnEnds.push(receipt);nc.enemyState.hp=receipt.hpAfterTurnEnd;result.turnEndReceipt=clone(receipt);}const finalTurn=settleSurfaceTurnEnd(next,`${next.runId}:battle.${next.progress.battleNumber}:prepare.${nc.actionSequence}`);if(finalTurn)result.turnEndReceipt=finalTurn;clearSubmitUndo=true;if(nc.turnsRemaining===0){next.status='DEFEAT';nc.phase='DEFEAT';cleanupTemporaryCards(next);}else result.bonusDrawIds=this._advanceTurn(next,movements);
         }else if(type==='SUBMIT'){
           if(nc.phase!=='EDIT'||!nc.sentenceSlots.length)return fail('문장 카드를 먼저 놓아 주세요.');if(next.tutorial.visible&&next.tutorial.tutorialVersion==='0.1.1'&&!next.tutorial.actions.explained)return fail('첫 공격 전에 점수 흐름을 확인하세요.',{needsTutorialExplanation:true});this.busy=true;
-          const snapshot=createSentenceSnapshot(nc.sentenceSlots,next.cardInstances,{sentenceId:`${next.runId}.${next.progress.battleNumber}.${nc.actionSequence+1}`,languageVersion:registryForVersion(next).languagePolicyVersion??registryForVersion(next).version,punctuation:nc.punctuation});
+          const snapshot=createSentenceSnapshot(nc.sentenceSlots,next.cardInstances,{sentenceId:`${next.runId}.${next.progress.battleNumber}.${nc.actionSequence+1}`,registry:registryForVersion(next),languageVersion:registryForVersion(next).languagePolicyVersion??registryForVersion(next).version,punctuation:nc.punctuation});
           let analysis;try{analysis=this.analyzer(deepFreeze(clone(snapshot)),registryForVersion(next));}catch(e){analysis={status:'ENGINE_ERROR',messageKo:'판정 처리에 문제가 생겼습니다. 카드와 턴은 그대로입니다.',diagnostics:{errorId:'controller.analyzer',detail:e.message}};}
           if(next.contentManifest?.languagePolish024&&analysis?.status==='UNSUPPORTED'&&analysis.messageKo)
             return fail(analysis.messageKo+' 카드와 턴은 그대로입니다.',{analysis});
@@ -390,6 +403,7 @@ export class RunController {
       if(clearSubmitUndo){this.undo=[];this.returnedForms.clear();}else if(undoCandidate)this.undo.push(undoCandidate);else if(type==='UNDO')this.undo.pop();
       for(const slot of returnedSlots)this.returnedForms.set(slot.cardInstanceId,clone(slot.selection));
       if(type==='ADD_CARD')this.returnedForms.delete(command.cardId);
+      if(type==='SWAP_CARDS'&&isBeta(next))this.returnedForms.delete(command.handCardId);
       this.profile=proposedProfile;for(const event of profileEvents){try{this.onProfileEvent(clone(event),clone(this.profile));}catch(error){console.warn('Profile persistence callback',error);}}return result;
     }catch(error){console.error('RunController command failed',type,error);return fail('처리 중 문제가 생겼습니다. 이전 상태를 유지합니다.',{analysis:{status:'ENGINE_ERROR',diagnostics:{errorId:`controller.${type}`,detail:error.message}}});}
     finally{this.busy=false;}

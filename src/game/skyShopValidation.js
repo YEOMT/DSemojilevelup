@@ -30,7 +30,7 @@ export function validateSkyShops(run){
   if(!Array.isArray(shop.inventory)||shop.inventory.length!==runes+cards||new Set(shop.inventory.map(x=>x.itemId)).size!==shop.inventory.length)fail();
   let operationCount=0;const content=new Set();
   for(const [i,item]of shop.inventory.entries()){
-   const kind=i<runes?'RUNE':'CARD',slot=i<runes?i:i-runes,def=kind==='CARD'?cardDefinition(item.cardDefId,run):runeForVersion(item.runeId,run.version),id=item.cardDefId??item.runeId;
+   const kind=i<runes?'RUNE':'CARD',slot=i<runes?i:i-runes,def=kind==='CARD'?cardDefinition(item.cardDefId,run):runeForVersion(item.runeId,run),id=item.cardDefId??item.runeId;
    if(item.kind!==kind||item.itemId!==`${shop.shopId}.${kind.toLowerCase()}.${slot}`||!def?.runtimeReady||def.rarity!==item.rarity||typeof item.purchased!=='boolean'||content.has(id))fail();content.add(id);
    if(!run.contentManifest[kind==='CARD'?'cardDefIds':'runeIds'].includes(id))fail();
    if(item.price!==(kind==='CARD'?{COMMON:6,UNCOMMON:10,RARE:14}:{COMMON:18,UNCOMMON:24,RARE:32})[item.rarity])fail();

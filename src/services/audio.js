@@ -15,8 +15,15 @@ const TYPES = Object.freeze({
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 /** Display-only voicing. One bounded chord follows one committed rune cue. */
-export function runeVoicePlan({rarity='COMMON',level=1,kind='multiply',sound='gem',step=0}={}){
+export function runeVoicePlan({rarity='COMMON',level=1,kind='multiply',sound='gem',step=0,motif,count=1,victory=false,speed=1}={}){
   const note=[0,2,4,7,9][Math.max(0,Math.floor(step))%5],pitch=Math.pow(2,note/12),l=clamp(Number(level)||1,1,3);
+  if(kind==='resource'&&['hourglass','draw'].includes(motif)){
+    const bell=motif==='hourglass';
+    return (bell?(victory?[1,1.5,2]:[1,1.5]):[1,1.25,1.5].slice(0,count)).map((ratio,i)=>({
+      frequency:(bell?880:530)*ratio*pitch,wave:'sine',duration:bell?.27:.13,
+      delay:i*(bell?.055:.075)/speed,gain:.068/(1+i*.45)
+    }));
+  }
   const base=(kind==='release'?740:kind==='resource'?680:kind==='add'?560:sound==='deep'?220:sound==='metal'?480:620)*pitch;
   const ratios=rarity==='RARE'?[.5,1,2.5]:rarity==='UNCOMMON'?[1,1.5]:[1];
   return ratios.map((ratio,i)=>({frequency:base*ratio,wave:sound==='metal'?'triangle':'sine',duration:kind==='add'?.14:kind==='resource'?.16:kind==='release'?.32:.20+(i===0&&rarity==='RARE'?.08:0),delay:i*.012,gain:(.075+.006*(l-1))/ratios.length,endRatio:kind==='add'?1.02:kind==='release'?1.5:1.12}));

@@ -1,3 +1,4 @@
+import {freezePreBeta} from './pre-beta.js';
 import {RunController as Polish0121Controller} from './legacy-0121-controller.js';
 import {RunController as LatestController} from '../../src/game/runController.js';
 import {RunController as LearningController} from './legacy-012-controller.js';
@@ -19,8 +20,13 @@ import {grantStage6Entry,SNOW_PACKS,SNOW_REWARD_PACK} from '../../src/game/mirro
 import {EMBER_PACKS} from '../../src/data/stage7.js';
 export function checked(c,command){const r=c.dispatch(command);if(!r.ok)throw Error(command.type+': '+r.message);return r;}
 /** Explicit assigned-state fixture; never claimed as campaign play. Entry/shop routines are real. */
-export function assignedWaterways({round=0,seed='waterways.assigned',opening=0,entry=false,choice='WHO',earlierRemovals=false,ownedWords=[],version='0.8.1'}={}){
- const Controller=version==='0.14.0'?LatestController:version==='0.12.1'?Polish0121Controller:version==='0.12.0'?LearningController:version==='0.11.0'?CurrentController:version==='0.10.2'?RecoveryController:version==='0.10.1'?PolishController:version==='0.10.0'?CorridorController:version==='0.9.0'?LibraryController:RunController;const c=new Controller({profile:{...newProfile('Waterways assigned QA'),guidedTutorialCompletedVersion:'0.2.1'}});checked(c,{type:'NEW_RUN',config:{seed}});const s=c.getState();delete s.wordPolishPolicy;delete s.contentManifest.wordPolishPolicy;delete s.playFeedbackPolicy;delete s.contentManifest.playFeedbackPolicy;delete s.config.shopFlowPolicy; // This assigned fixture retains the pre-patch entry/shop sequence.
+export function assignedWaterways({round=0,seed='waterways.assigned',opening=0,entry=false,choice='WHO',earlierRemovals=false,ownedWords=[],version='0.8.1',legacy=false}={}){
+ const Controller=version==='0.14.0'?LatestController:version==='0.12.1'?Polish0121Controller:version==='0.12.0'?LearningController:version==='0.11.0'?CurrentController:version==='0.10.2'?RecoveryController:version==='0.10.1'?PolishController:version==='0.10.0'?CorridorController:version==='0.9.0'?LibraryController:RunController;const c=new Controller({profile:{...newProfile('Waterways assigned QA'),guidedTutorialCompletedVersion:'0.2.1'}});checked(c,{type:'NEW_RUN',config:{seed}});const s=c.getState();if(legacy||!s.betaPolicy){
+  if(s.betaPolicy)freezePreBeta(s);
+  delete s.wordPolishPolicy;delete s.contentManifest.wordPolishPolicy;
+  delete s.playFeedbackPolicy;delete s.contentManifest.playFeedbackPolicy;
+ }
+ delete s.config.shopFlowPolicy; // This assigned fixture retains the pre-patch entry/shop sequence.
  s.runId='qa.waterways.'+seed;s.economy.gold=100;s.runes.slotLimit=4;
  s.milestoneIds=['STAGE1_CLEAR','STAGE2_CLEAR','STAGE3_CLEAR','STAGE4_CLEAR','STAGE5_CLEAR','STAGE6_CLEAR','STAGE7_CLEAR'];s.eligibility.runOwnUnlocks=['pack.svoo','rune.svoo','pack.clauseLink',...TIME_PACKS,...DESERT_PACKS,...SNOW_PACKS,SNOW_REWARD_PACK,...EMBER_PACKS,...WATERWAYS_PACKS,WATERWAYS_REWARD_PACK];
  for(const [stage,battle]of [[2,4],[3,8],[4,13],[5,18],[6,23]]){
