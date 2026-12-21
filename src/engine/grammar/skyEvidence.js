@@ -33,6 +33,13 @@ export function skyEvidence(best,{tokens,registry,candidateCount,workUnits,limit
  const argumentNode=(p,role)=>p?(sourceNodes.get(p)??nodes.find(n=>n.grammaticalRole===(role??p.npRole)&&n.headCardId===at(p.head)&&n.cardIds.length===p.end-p.start)?.id??null):null;
  for(const [c,source]of clauseSources){c.subjectNodeId=source.mood==='IMPERATIVE'?null:argumentNode(source.subject);c.objectNodeId=source.frameId==='frame.svo'?argumentNode(source.complement,'OBJECT'):desert&&source.frameId==='frame.svoc'?argumentNode(source.complement?.object):null;c.indirectObjectNodeId=argumentNode(source.complement?.indirectObject);c.directObjectNodeId=argumentNode(source.complement?.directObject);if(desert){c.subjectComplementNodeId=source.frameId.startsWith('frame.svc')?argumentNode(source.complement):null;c.objectComplementNodeId=source.frameId==='frame.svoc'?argumentNode(source.complement?.complement):null;const finite=n=>n.verbPhrase?.finiteIndex!=null||registry.languagePolish024&&n.kind==='VP_COORDINATION'&&n.children.some(finite);
    c.finite=source.chunks.some(finite);}}
+ if(registry.languageLink244)for(const [clause,source] of clauseSources){
+  // The moved object belongs to the child, even when its card is in the
+  // parent question. A zero-length GAP has no physical node of its own.
+  if(source.complement?.kind==='GAP'&&source.complement.gapRole==='OBJECT'){
+   clause.objectNodeId=nodes.find(n=>n.headCardId===at(source.complement.antecedentHead)&&n.grammaticalRole==='OBJECT')?.id??clause.objectNodeId;
+  }
+ }
  if(!main)throw Error('Missing primary clause evidence');
  const rawHits=best.tree.hits??[],uniqueHits=[...new Map(rawHits.map(h=>[h.evidenceKey,h])).values()];
  const validity=cardIds=>issues.some(i=>i.cardIds.some(id=>cardIds.includes(id)))?'RECOVERED':'VALID';

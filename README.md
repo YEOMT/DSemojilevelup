@@ -1,4 +1,4 @@
-앱 **0.24.3** · [교실용 공유·진행 복구·카드 검증](docs/V0243_REPORT.md) · [문법 검증](docs/V0243_GRAMMAR.md) · [변경 내역](CHANGELOG.md)
+앱 **0.24.4** · [문법 연결과 모바일 조작 검증](docs/V0244_REPORT.md) · [이전 교실 검증](docs/V0243_REPORT.md) · [변경 내역](CHANGELOG.md)
 
 > 앱 **0.24.0** · [문장 판정과 전투 경험 검증](docs/V024_REPORT.md)
 

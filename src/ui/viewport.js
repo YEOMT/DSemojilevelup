@@ -44,10 +44,36 @@ export function landscapeHandCapacity(width,gap=4,minCardWidth=0){return Math.ma
 export function cardPager(zone,{label,title,selected=()=>0,pageSize=14,memory={page:0}}={}){
  let metrics;
  const nav=document.createElement('div');nav.className='card-pager';
- const prev=button('‹',()=>{document.dispatchEvent(new Event('atlas:cancel-drag'));memory.page--;update(true);},'quiet',{'aria-label':'이전 손패 페이지'}),next=button('›',()=>{document.dispatchEvent(new Event('atlas:cancel-drag'));memory.page++;update(true);},'quiet',{'aria-label':'다음 손패 페이지'});
+ const turn=step=>{
+  if((step<0?prev:next).disabled)return;
+  document.dispatchEvent(new Event('atlas:cancel-drag'));
+  memory.page+=step;
+  update(true);
+ };
+ const prev=button('‹',()=>turn(-1),'quiet',{'aria-label':'이전 손패 페이지'});
+ const next=button('›',()=>turn(1),'quiet',{'aria-label':'다음 손패 페이지'});
  const status=document.createElement('span');status.setAttribute('aria-live','polite');
  const row=document.createElement('div');row.className='hand-page-row';zone.before(row);row.append(zone);
  nav.append(prev,status,next);row.before(nav);
+ // Swipe the title strip only. Card bodies retain drag/drop and the arrows
+ // retain native tap and keyboard activation, even on mixed page sizes.
+ let swipe;
+ const cancelSwipe=()=>{swipe=null;};
+ nav.style.touchAction='pan-y';
+ nav.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||!e.isPrimary||e.target.closest('button'))return;
+  swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+  nav.setPointerCapture(e.pointerId);
+ });
+ nav.addEventListener('pointerup',e=>{
+  if(swipe?.id!==e.pointerId)return;
+  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  cancelSwipe();
+  if(Math.abs(dx)>=32&&Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0?1:-1);
+ });
+ nav.addEventListener('pointercancel',cancelSwipe);
+ nav.addEventListener('lostpointercapture',cancelSwipe);
+ document.addEventListener('atlas:cancel-drag',cancelSwipe);
  const update=(navigate=false)=>{
   const portrait=document.documentElement.dataset.portrait==='true';
   const landscape=!portrait&&document.documentElement.dataset.handheld==='true';
@@ -58,26 +84,71 @@ export function cardPager(zone,{label,title,selected=()=>0,pageSize=14,memory={p
   // A hidden card's computed width may be an unresolved calc(...), not pixels.
   // Measure a visible physical card; preserve valid geometry through zero-size layouts.
   const visible=cards.find(n=>!n.hidden);
-  let minCardWidth=0;
-  if(portrait||landscape){
-   metrics??=zone.ownerDocument.createElement('canvas').getContext('2d');
-   for(const node of cards){const word=node.querySelector('.card-word');if(!word)continue;const style=getComputedStyle(word);metrics.font=`${style.fontStyle} ${style.fontWeight} 12px ${style.fontFamily}`;const m=metrics.measureText(word.textContent),spacing=parseFloat(style.letterSpacing)||0;minCardWidth=Math.max(minCardWidth,(Math.max(m.width,(m.actualBoundingBoxLeft||0)+(m.actualBoundingBoxRight||0))+spacing*Math.max(0,word.textContent.length-1))*.8+8.5);}
-  }
-  // Six is independent of the board's five/six columns. Only a constrained
-  // viewport or an actual long word may use the specification's five-card fallback.
-  const portraitSize=portraitHandCapacity(zoneWidth,gap,minCardWidth);
-  const landscapeSize=landscapeHandCapacity(zoneWidth,gap,minCardWidth);
-  // A reserved ten-card row, independent of the last page's occupancy.
-  if(!portrait&&!landscape){
+  const mobile=portrait||landscape;
+  if(!mobile){
    const w=Math.max(74,(zoneWidth-gap*9)/10);
    (zone.closest('.hand-section')??zone).style.setProperty('--hand-width-limit',w+'px');
   }
-  const width=portrait?Math.max(1,(zoneWidth-gap*(portraitSize-1))/portraitSize):landscape?Math.max(1,(zoneWidth-gap*(landscapeSize-1))/landscapeSize):(valid(visible?.offsetWidth)?visible.getBoundingClientRect().width:(valid(memory.measuredCardWidth)?memory.measuredCardWidth:82));
+  const desktopWidth=valid(visible?.offsetWidth)?visible.getBoundingClientRect().width:(valid(memory.measuredCardWidth)?memory.measuredCardWidth:82);
+  const capacity=portrait?portraitHandCapacity(zoneWidth,gap):landscape?landscapeHandCapacity(zoneWidth,gap):
+   handPageWindow({count:cards.length,width:zoneWidth,cardWidth:desktopWidth,gap,pageSize:Math.min(pageSize,10)}).size;
+  // Include the two touch zones, card rails, word padding and the half-pixel
+  // allowance used by applyMeasuredWordFit at 12px and 80% horizontal scale.
+  const floor=portrait?48:60;
+  const widths=mobile?cards.map(node=>{
+   const word=node.querySelector('.card-word');
+   if(!word)return floor;
+   metrics??=zone.ownerDocument.createElement('canvas').getContext('2d');
+   const style=getComputedStyle(word);
+   metrics.font=`${style.fontStyle} ${style.fontWeight} 12px ${style.fontFamily}`;
+   const m=metrics.measureText(word.textContent),spacing=parseFloat(style.letterSpacing)||0;
+   const ink=Math.max(m.width,(m.actualBoundingBoxLeft||0)+(m.actualBoundingBoxRight||0))+spacing*Math.max(0,word.textContent.length-1);
+   return Math.max(floor,Math.ceil(ink*.8+(portrait?8.5:10.5)));
+  }):[];
+  // Only words in this window may reduce its capacity. Never stretch the last few cards.
+  const windows=[];
+  for(let first=0;first<cards.length||!windows.length;){
+   let size=capacity;
+   if(mobile){
+    let used=0;
+    for(let i=first;i<Math.min(cards.length,first+capacity);i++){
+     used+=widths[i]+(i===first?0:gap);
+     if(i>first&&used>zoneWidth){size=i-first;break;}
+    }
+   }
+   const end=Math.min(first+size,cards.length);
+   for(let i=first;i<end;i++)cards[i].dataset.handPage=String(windows.length);
+   windows.push({start:first,end,size});
+   first=end;
+  }
+  const anchor=navigate===true?null:cards.find(n=>n.dataset.cardId===memory.anchorId);
+  const pages=windows.length,page=anchor?Number(anchor.dataset.handPage):Math.max(0,Math.min(pages-1,memory.page||0));
+  const {size,start,end}=windows[page];
+  let width=desktopWidth;
+  if(mobile){
+   // Reserve the widest words first. The rest share the same width. An
+   // incomplete final page never expands to fill the entire hand strip.
+   const demand=widths.slice(start,end).sort((a,b)=>b-a);
+   let remaining=demand.length,space=zoneWidth-gap*(remaining-1);
+   width=(zoneWidth-gap*(size-1))/size;
+   for(const needed of demand){
+    if(remaining===1||needed<=space/remaining)break;
+    space-=needed;
+    remaining--;
+    width=Math.min(width,space/remaining);
+   }
+  }
   if(portrait)zone.style.setProperty('--portrait-hand-card-width',`${width}px`);else zone.style.removeProperty('--portrait-hand-card-width');
   if(landscape)zone.style.setProperty('--landscape-hand-card-width',`${width}px`);else zone.style.removeProperty('--landscape-hand-card-width');
-  memory.measuredZoneWidth=zoneWidth;memory.measuredCardWidth=width;
-  const {size,pages,page,start,end}=handPageForLayout({cardIds:cards.map(n=>n.dataset.cardId),memory,preserveAnchor:navigate!==true,width:zoneWidth,cardWidth:width,gap,pageSize:portrait?portraitSize:landscape?landscapeSize:Math.min(pageSize,10)});memory.page=page;memory.size=size;memory.anchorId=cards[start]?.dataset.cardId??null;
-  cards.forEach((n,i)=>{n.hidden=i<start||i>=end;n.dataset.absoluteIndex=String(i);});
+  Object.assign(memory,{measuredZoneWidth:zoneWidth,measuredCardWidth:width,page,size,anchorId:cards[start]?.dataset.cardId??null});
+  cards.forEach((n,i)=>{
+   n.hidden=i<start||i>=end;n.dataset.absoluteIndex=String(i);
+   const extra=mobile&&!n.hidden&&widths[i]>width;
+   for(const [active,name] of [[portrait,'--portrait-hand-card-width'],[landscape,'--landscape-hand-card-width']]){
+    if(extra&&active)n.style.setProperty(name,Math.min(zoneWidth,widths[i])+'px');
+    else n.style.removeProperty(name);
+   }
+  });
   zone.style.setProperty('--visible-cards',String(end-start||1));
   zone.dataset.page=String(page);zone.dataset.pageSize=String(size);
   status.replaceChildren();
@@ -88,10 +159,11 @@ export function cardPager(zone,{label,title,selected=()=>0,pageSize=14,memory={p
  // Paging reacts to committed renders and viewport changes, not animated content.
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(update):null;resize?.observe(zone);
  document.addEventListener('atlas:viewport',update);
+ document.fonts?.addEventListener('loadingdone',update);
  // During a retained battle render, the hand is still empty at mount.
  // renderHand calls update even for a genuinely empty hand. Don't erase the page anchor here.
  if(zone.childElementCount)update();
- return {update,memory,cleanup(){resize?.disconnect();document.removeEventListener('atlas:viewport',update);}};
+ return {update,memory,cleanup(){resize?.disconnect();document.removeEventListener('atlas:cancel-drag',cancelSwipe);document.removeEventListener('atlas:viewport',update);document.fonts?.removeEventListener('loadingdone',update);}};
 }
 
 /** Explicit small-screen shop pages; prices and inventory are never regenerated here. */

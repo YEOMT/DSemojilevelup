@@ -73,7 +73,7 @@ function placeCoach(root,bubble,selector,destination=null){
  const candidatesForCue=[...root.querySelectorAll(selector)];
  // Only navigate the existing hand pager; never reorder or grant a tutorial card.
  const paged=candidatesForCue.find(n=>n.closest('.hand-cards>.word-card[hidden]'));
- if(paged){const card=paged.closest('.word-card'),zone=card.parentElement,targetPage=Math.floor(Number(card.dataset.absoluteIndex)/Number(zone.dataset.pageSize));
+ if(paged){const card=paged.closest('.word-card'),zone=card.parentElement,targetPage=Number(card.dataset.handPage);
   for(let i=0;i<24&&Number(zone.dataset.page)!==targetPage;i++){const label=Number(zone.dataset.page)<targetPage?'다음 손패 페이지':'이전 손패 페이지',button=zone.closest('.hand-section')?.querySelector(`[aria-label="${label}"]`);if(!button||button.disabled)break;button.click();}}
  const visible=n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0&&r.right>vx&&r.left<vx+vw&&r.bottom>vy&&r.top<vy+vh;};
  const target=candidatesForCue.find(visible),b=target?.getBoundingClientRect();bubble.toggleAttribute('data-target-missing',!target);ring.hidden=!target;arrow.hidden=!target;if(b)Object.assign(ring.style,{left:`${b.left-4}px`,top:`${b.top-4}px`,width:`${b.width+8}px`,height:`${b.height+8}px`});

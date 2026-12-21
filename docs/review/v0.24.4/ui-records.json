@@ -1,0 +1,509 @@
+{
+  "results": [
+    {
+      "key": "A033-invalid",
+      "liveCorrection": "95 → 85 · 5번째 I → me · −10",
+      "status": "VALID_WITH_ISSUES",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.4"
+        ]
+      ],
+      "accuracy": 1,
+      "frame": "frame.svoc",
+      "forms": [
+        "form.what.base",
+        "form.do.present",
+        "form.you.subject",
+        "form.want.present",
+        "form.i.subject",
+        "form.to.base",
+        "form.do.present"
+      ],
+      "sentence": "what do you want I to do",
+      "power": 85,
+      "damage": 77,
+      "rune": false,
+      "issue": "5번째 I → me · want 뒤에는 목적격을 써요."
+    },
+    {
+      "key": "A033-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +48",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.svoc",
+      "forms": [
+        "form.what.base",
+        "form.do.present",
+        "form.you.subject",
+        "form.want.present",
+        "form.i.object",
+        "form.to.base",
+        "form.do.present"
+      ],
+      "sentence": "what do you want me to do",
+      "power": 125,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    },
+    {
+      "key": "A076-invalid",
+      "liveCorrection": "7번째 it → 삭제 · 앞에 나온 this book 부분이 read의 목적어예요. 뒤의 it 카드를 빼세요.",
+      "status": "INVALID_CORE",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.6"
+        ]
+      ],
+      "accuracy": 0,
+      "frame": null,
+      "forms": [
+        "form.this.base",
+        "form.book.singular",
+        "form.be.is",
+        "form.easy.base",
+        "form.to.base",
+        "form.read.present",
+        "form.it.subject"
+      ],
+      "sentence": "this book is easy to read it",
+      "power": 0,
+      "damage": 0,
+      "rune": false,
+      "issue": "7번째 it → 삭제 · 앞에 나온 this book 부분이 read의 목적어예요. 뒤의 it 카드를 빼세요."
+    },
+    {
+      "key": "A076-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +123",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.svc.adj",
+      "forms": [
+        "form.this.base",
+        "form.book.singular",
+        "form.be.is",
+        "form.easy.base",
+        "form.to.base",
+        "form.read.present"
+      ],
+      "sentence": "this book is easy to read",
+      "power": 200,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    },
+    {
+      "key": "A094-invalid",
+      "liveCorrection": "60 → 50 · 4번째 played → play · −10",
+      "status": "VALID_WITH_ISSUES",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.3"
+        ]
+      ],
+      "accuracy": 1,
+      "frame": "frame.sv",
+      "forms": [
+        "form.who.base",
+        "form.do.past",
+        "form.you.subject",
+        "form.play.past",
+        "form.with.base"
+      ],
+      "sentence": "who did you played with",
+      "power": 93,
+      "damage": 77,
+      "rune": false,
+      "issue": "4번째 played → play · did 뒤에는 동사원형을 써요."
+    },
+    {
+      "key": "A094-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +81",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.sv",
+      "forms": [
+        "form.who.base",
+        "form.do.past",
+        "form.you.subject",
+        "form.play.present",
+        "form.with.base"
+      ],
+      "sentence": "who did you play with",
+      "power": 158,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    },
+    {
+      "key": "A098-invalid",
+      "liveCorrection": "80 → 70 · 6번째 go → goes · −10",
+      "status": "VALID_WITH_ISSUES",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.5"
+        ]
+      ],
+      "accuracy": 1,
+      "frame": "frame.svo",
+      "forms": [
+        "form.i.subject",
+        "form.know.present",
+        "form.what.base",
+        "form.time.singular",
+        "form.he.subject",
+        "form.go.present",
+        "form.home.singular"
+      ],
+      "sentence": "I know what time he go home",
+      "power": 163,
+      "damage": 77,
+      "rune": false,
+      "issue": "6번째 go → goes · 이 절의 주어 he에 맞는 현재형을 써요."
+    },
+    {
+      "key": "A098-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +176",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.svo",
+      "forms": [
+        "form.i.subject",
+        "form.know.present",
+        "form.what.base",
+        "form.time.singular",
+        "form.he.subject",
+        "form.go.third",
+        "form.home.singular"
+      ],
+      "sentence": "I know what time he goes home",
+      "power": 253,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    },
+    {
+      "key": "A105-invalid",
+      "liveCorrection": "75 → 65 · 6번째 want → wants · −10",
+      "status": "VALID_WITH_ISSUES",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.5"
+        ]
+      ],
+      "accuracy": 1,
+      "frame": "frame.svo",
+      "forms": [
+        "form.what.base",
+        "form.do.present",
+        "form.you.subject",
+        "form.think.present",
+        "form.he.subject",
+        "form.want.present"
+      ],
+      "sentence": "what do you think he want",
+      "power": 146,
+      "damage": 77,
+      "rune": false,
+      "issue": "6번째 want → wants · 이 절의 주어 he에 맞는 현재형을 써요."
+    },
+    {
+      "key": "A105-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +159",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.svo",
+      "forms": [
+        "form.what.base",
+        "form.do.present",
+        "form.you.subject",
+        "form.think.present",
+        "form.he.subject",
+        "form.want.third"
+      ],
+      "sentence": "what do you think he wants",
+      "power": 236,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    },
+    {
+      "key": "A114-invalid",
+      "liveCorrection": "100 → 90 · 8번째 runs → 삭제 · −10",
+      "status": "VALID_WITH_ISSUES",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.7"
+        ]
+      ],
+      "accuracy": 1,
+      "frame": "frame.sv",
+      "forms": [
+        "form.i.subject",
+        "form.can.base",
+        "form.run.present",
+        "form.fast.comparative",
+        "form.than.base",
+        "form.he.subject",
+        "form.can.base",
+        "form.run.third"
+      ],
+      "sentence": "I can run faster than he can runs",
+      "power": 152,
+      "damage": 77,
+      "rune": false,
+      "issue": "8번째 runs → 삭제 · 비교하는 동작이 같으면 can까지만 써도 돼요. 반복하려면 동사원형 run 형태를 써요."
+    },
+    {
+      "key": "A114-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +124",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.sv",
+      "forms": [
+        "form.i.subject",
+        "form.can.base",
+        "form.run.present",
+        "form.fast.comparative",
+        "form.than.base",
+        "form.he.subject",
+        "form.can.base"
+      ],
+      "sentence": "I can run faster than he can",
+      "power": 201,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    },
+    {
+      "key": "A120-invalid",
+      "liveCorrection": "55 → 45 · 4번째 looks → look · −10",
+      "status": "VALID_WITH_ISSUES",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.3"
+        ]
+      ],
+      "accuracy": 1,
+      "frame": "frame.svc.np",
+      "forms": [
+        "form.what.base",
+        "form.do.third",
+        "form.she.subject",
+        "form.look.third",
+        "form.like.present"
+      ],
+      "sentence": "what does she looks like",
+      "power": 102,
+      "damage": 77,
+      "rune": false,
+      "issue": "4번째 looks → look · does 뒤에는 동사원형을 써요."
+    },
+    {
+      "key": "A120-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +105",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.svc.np",
+      "forms": [
+        "form.what.base",
+        "form.do.third",
+        "form.she.subject",
+        "form.look.present",
+        "form.like.present"
+      ],
+      "sentence": "what does she look like",
+      "power": 182,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    },
+    {
+      "key": "A119-invalid",
+      "liveCorrection": "65 → 55 · 4번째 is → be · −10",
+      "status": "VALID_WITH_ISSUES",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.3"
+        ]
+      ],
+      "accuracy": 1,
+      "frame": "frame.svc.np",
+      "forms": [
+        "form.what.base",
+        "form.will.base",
+        "form.it.subject",
+        "form.be.is",
+        "form.like.present"
+      ],
+      "sentence": "what will it is like",
+      "power": 122,
+      "damage": 77,
+      "rune": false,
+      "issue": "4번째 is → be · will 뒤에는 동사원형을 써요."
+    },
+    {
+      "key": "A119-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +125",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.svc.np",
+      "forms": [
+        "form.what.base",
+        "form.will.base",
+        "form.it.subject",
+        "form.be.base",
+        "form.like.present"
+      ],
+      "sentence": "what will it be like",
+      "power": 202,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    },
+    {
+      "key": "A104-invalid",
+      "liveCorrection": "70 → 60 · 6번째 he → him · −10",
+      "status": "VALID_WITH_ISSUES",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.5"
+        ]
+      ],
+      "accuracy": 1,
+      "frame": "frame.svo",
+      "forms": [
+        "form.what.base",
+        "form.do.present",
+        "form.you.subject",
+        "form.think.present",
+        "form.of.base",
+        "form.he.subject"
+      ],
+      "sentence": "what do you think of he",
+      "power": 147,
+      "damage": 77,
+      "rune": false,
+      "issue": "6번째 he → him · of 뒤에는 목적격을 써요."
+    },
+    {
+      "key": "A104-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +160",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.svo",
+      "forms": [
+        "form.what.base",
+        "form.do.present",
+        "form.you.subject",
+        "form.think.present",
+        "form.of.base",
+        "form.he.object"
+      ],
+      "sentence": "what do you think of him",
+      "power": 237,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    },
+    {
+      "key": "A137-invalid",
+      "liveCorrection": "90 → 80 · 5번째 she → her · −10",
+      "status": "VALID_WITH_ISSUES",
+      "turns": 5,
+      "count": 1,
+      "cards": [
+        [
+          "word.4"
+        ]
+      ],
+      "accuracy": 1,
+      "frame": "frame.svoc",
+      "forms": [
+        "form.what.base",
+        "form.do.present",
+        "form.you.subject",
+        "form.want.present",
+        "form.she.subject",
+        "form.to.base",
+        "form.read.present"
+      ],
+      "sentence": "what do you want she to read",
+      "power": 80,
+      "damage": 77,
+      "rune": false,
+      "issue": "5번째 she → her · want 뒤에는 목적격을 써요."
+    },
+    {
+      "key": "A137-valid",
+      "liveCorrection": "격파! · 77 피해 · 초과 피해 +43",
+      "status": "VALID",
+      "turns": 5,
+      "count": 1,
+      "cards": [],
+      "accuracy": 0,
+      "frame": "frame.svoc",
+      "forms": [
+        "form.what.base",
+        "form.do.present",
+        "form.you.subject",
+        "form.want.present",
+        "form.she.object",
+        "form.to.base",
+        "form.read.present"
+      ],
+      "sentence": "what do you want her to read",
+      "power": 120,
+      "damage": 77,
+      "rune": false,
+      "issue": null
+    }
+  ],
+  "errors": []
+}

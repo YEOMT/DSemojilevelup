@@ -1,0 +1,214 @@
+A001|Do the students have to read this book?|Does the students have to read this book?|1|Do|SUBJECT_VERB_AGREEMENT
+A002|Does your friend have to go home?|Does your friend has to go home?|4|have|AUXILIARY_FORM_REQUIRED
+A003|Did the teacher have to help you?|Did the teacher had to help you?|4|have|AUXILIARY_FORM_REQUIRED
+A004|Do you really have to go?|Do you really has to go?|4|have|AUXILIARY_FORM_REQUIRED
+A005|Does she always have to work?|Does she always has to work?|4|have|AUXILIARY_FORM_REQUIRED
+A006|What do I have to do?|What do I have to does?|6|do|AUXILIARY_FORM_REQUIRED
+A007|What does she have to write?|What does she has to write?|4|have|AUXILIARY_FORM_REQUIRED
+A008|Where do you have to go?|Where do you has to go?|4|have|AUXILIARY_FORM_REQUIRED
+A009|When did they have to go home?|When did they had to go home?|4|have|AUXILIARY_FORM_REQUIRED
+A010|Who has to answer the question?|Who has to answers the question?|4|answer|AUXILIARY_FORM_REQUIRED
+A011|Which book do I have to read?|Which book do I have to reads?|7|read|AUXILIARY_FORM_REQUIRED
+A012|Do you have to be careful?|Do you have to are careful?|5|be|AUXILIARY_FORM_REQUIRED
+A013|Will he have to work today?|Will he has to work today?|3|have|AUXILIARY_FORM_REQUIRED
+A014|She will have to help us|She will has to help us|3|have|AUXILIARY_FORM_REQUIRED
+A015|We have to go and help them|We have to goes and help them|4|go|AUXILIARY_FORM_REQUIRED
+A016|I know that he has to work|I know that he have to work|5|has|SUBJECT_VERB_AGREEMENT
+A017|I know what I have to do|I know what I has to do|5|have|SUBJECT_VERB_AGREEMENT
+A018|The students have had to work hard|The students has had to work hard|3|have|SUBJECT_VERB_AGREEMENT
+A019|My friend has had to go home|My friend has had to went home|6|go|AUXILIARY_FORM_REQUIRED
+A020|I have often had to help her|I have often had to helps her|6|help|AUXILIARY_FORM_REQUIRED
+A021|Has he had to work today?|Has he had to worked today?|5|work|AUXILIARY_FORM_REQUIRED
+A022|Have you had to do this today?|Have you had to does this today?|5|do|AUXILIARY_FORM_REQUIRED
+A023|Have they had to read this book?|Have they had to reads this book?|5|read|AUXILIARY_FORM_REQUIRED
+A024|She had had to go home|She had had to went home|5|go|AUXILIARY_FORM_REQUIRED
+A025|What does the teacher want to know?|What does the teacher wants to know?|5|want|AUXILIARY_FORM_REQUIRED
+A026|What do your friends want to do?|What do your friends want to does?|7|do|INFINITIVE_BASE_REQUIRED
+A027|What do you really want to do?|What do you really want to does?|7|do|INFINITIVE_BASE_REQUIRED
+A028|What do you need to do?|What do you need to does?|6|do|INFINITIVE_BASE_REQUIRED
+A029|What did he try to make?|What did he try to made?|6|make|INFINITIVE_BASE_REQUIRED
+A030|What do you plan to buy?|What do you plan to buys?|6|buy|INFINITIVE_BASE_REQUIRED
+A031|What do you want to give him?|What do you want to gives him?|6|give|INFINITIVE_BASE_REQUIRED
+A032|What does he want to give you?|What does he wants to give you?|4|want|AUXILIARY_FORM_REQUIRED
+A033|What do you want me to do?|What do you want I to do?|5|me|PRONOUN_CASE
+A034|Which book do you want to read?|Which book do you want to reads?|7|read|INFINITIVE_BASE_REQUIRED
+A035|Who do you want to help?|Who do you want to helps?|6|help|INFINITIVE_BASE_REQUIRED
+A036|Where does she want to live?|Where does she wants to live?|4|want|AUXILIARY_FORM_REQUIRED
+A037|I know which book he wants to read|I know which book he wants to reads|8|read|INFINITIVE_BASE_REQUIRED
+A038|I know what you need to do|I know what you need to does|7|do|INFINITIVE_BASE_REQUIRED
+A039|I know what she wants me to do|I know what she wants I to do|6|me|PRONOUN_CASE
+A040|I know what the students want to do|I know what the students wants to do|6|want|SUBJECT_VERB_AGREEMENT
+A041|She always does her best|She always do her best|3|does|SUBJECT_VERB_AGREEMENT
+A042|I did my best to help you|I did my best to helps you|6|help|INFINITIVE_BASE_REQUIRED
+A043|They will do their best to solve the problem|They will do their best to solves the problem|7|solve|INFINITIVE_BASE_REQUIRED
+A044|He tried his best to answer the question|He tried his best to answers the question|6|answer|INFINITIVE_BASE_REQUIRED
+A045|Do your best to help us|Do your best to helps us|5|help|INFINITIVE_BASE_REQUIRED
+A046|The children did very well|The children does very well|3|did|SUBJECT_VERB_AGREEMENT
+A047|He does really well at school|He do really well at school|2|does|SUBJECT_VERB_AGREEMENT
+A048|You can do better|You can does better|3|do|AUXILIARY_FORM_REQUIRED
+A049|She did better than I did|She did better than I does|6|did|SUBJECT_VERB_AGREEMENT
+A050|She has done her best|She has did her best|3|done|AUXILIARY_FORM_REQUIRED
+A051|Go and do your homework|Go and does your homework|3|do|AUXILIARY_FORM_REQUIRED
+A052|Read the book and answer the question|Read the book and answers the question|5|answer|AUXILIARY_FORM_REQUIRED
+A053|Be happy and smile|Be happy and smiles|4|smile|AUXILIARY_FORM_REQUIRED
+A054|Be kind and help your friends|Be kind and helps your friends|4|help|AUXILIARY_FORM_REQUIRED
+A055|Come and see me at school|Come and sees me at school|3|see|AUXILIARY_FORM_REQUIRED
+A056|Go home or help us|Go home or helps us|4|help|AUXILIARY_FORM_REQUIRED
+A057|Be kind to your friends and help them|Be kind to your friends and helps them|7|help|AUXILIARY_FORM_REQUIRED
+A058|Read and write stories|Read and writes stories|3|write|AUXILIARY_FORM_REQUIRED
+A059|Try to read and write stories|Try to reads and write stories|3|read|INFINITIVE_BASE_REQUIRED
+A060|She thinks that he is kind and that he is honest|She thinks that he is kind and that he are honest|10|is|SUBJECT_VERB_AGREEMENT
+A061|They know that I am happy and that you are tired|They know that I am happy and that you is tired|10|are|SUBJECT_VERB_AGREEMENT
+A062|I think that she likes music and that he likes books|I think that she likes music and that he like books|10|likes|SUBJECT_VERB_AGREEMENT
+A063|I know that he can run and that she can smile|I know that he can run and that she can smiles|11|smile|AUXILIARY_FORM_REQUIRED
+A064|I think that he is kind and she is honest|I think that he is kind and she are honest|9|is|SUBJECT_VERB_AGREEMENT
+A065|I think that the students read and write stories|I think that the students read and writes stories|8|write|SUBJECT_VERB_AGREEMENT
+A066|He knows that she reads and writes books|He knows that she reads and write books|7|writes|SUBJECT_VERB_AGREEMENT
+A067|I think that you can read and write stories|I think that you can read and writes stories|8|write|AUXILIARY_FORM_REQUIRED
+A068|The book is easy for the children to read|The book is easy for they to read|6|the children|PRONOUN_CASE
+A069|Books are hard to read|Books is hard to read|2|are|SUBJECT_VERB_AGREEMENT
+A070|The question was too difficult for me to answer|The question was too difficult for I to answer|7|me|PRONOUN_CASE
+A071|This game is really easy to play|This game is really easy to plays|7|play|INFINITIVE_BASE_REQUIRED
+A072|It is important for students to read books|It is important for students to reads books|7|read|INFINITIVE_BASE_REQUIRED
+A073|It is easy for me to read this book|It is easy for I to read this book|5|me|PRONOUN_CASE
+A074|It is kind of you to help me|It is kind of he to help me|5|you|PRONOUN_CASE
+A075|He is strong enough to help us|He is strong enough to helps us|6|help|INFINITIVE_BASE_REQUIRED
+A076|This book is easy to read|This book is easy to read it|7|삭제|DUPLICATE_OBJECT
+A077|What is your friend going to buy?|What is your friend going to buys?|7|buy|INFINITIVE_BASE_REQUIRED
+A078|What are the students going to do?|What are the students going to does?|7|do|INFINITIVE_BASE_REQUIRED
+A079|Which book are you going to read?|Which book are you going to reads?|7|read|INFINITIVE_BASE_REQUIRED
+A080|Where are you going to live?|Where are you going to lives?|6|live|INFINITIVE_BASE_REQUIRED
+A081|When are you going to go home?|When are you going to goes home?|6|go|INFINITIVE_BASE_REQUIRED
+A082|Who is going to help me?|Who is going to helps me?|5|help|INFINITIVE_BASE_REQUIRED
+A083|What are you going to give me?|What are you going to gives me?|6|give|INFINITIVE_BASE_REQUIRED
+A084|I know what he is going to do|I know what he is going to does|8|do|INFINITIVE_BASE_REQUIRED
+A085|I am going to have to work|I am going to have to works|7|work|AUXILIARY_FORM_REQUIRED
+A086|She is going to be a teacher|She is going to is a teacher|5|be|INFINITIVE_BASE_REQUIRED
+A087|What time does your friend go home?|What time does your friend goes home?|6|go|AUXILIARY_FORM_REQUIRED
+A088|What time did the students go to school?|What time did the students went to school?|6|go|AUXILIARY_FORM_REQUIRED
+A089|What time will you go home?|What time will you went home?|5|go|AUXILIARY_FORM_REQUIRED
+A090|What time is it?|What time are it?|3|is|SUBJECT_VERB_AGREEMENT
+A091|What time do you usually go home?|What time do you usually goes home?|6|go|AUXILIARY_FORM_REQUIRED
+A092|Who did your teacher give the book to?|Who did your teacher gave the book to?|5|give|AUXILIARY_FORM_REQUIRED
+A093|Who did she send the gift to?|Who did she sent the gift to?|4|send|AUXILIARY_FORM_REQUIRED
+A094|Who did you play with?|Who did you played with?|4|play|AUXILIARY_FORM_REQUIRED
+A095|What are you looking at?|What are you looks at?|4|looking|AUXILIARY_FORM_REQUIRED
+A096|What is he good at?|What are he good at?|2|is|SUBJECT_VERB_AGREEMENT
+A097|Which book did she give you?|Which book did she gave you?|5|give|AUXILIARY_FORM_REQUIRED
+A098|I know what time he goes home|I know what time he go home|6|goes|SUBJECT_VERB_AGREEMENT
+A099|What does your teacher think of this book?|What does your teacher thinks of this book?|5|think|AUXILIARY_FORM_REQUIRED
+A100|What do the children think of the game?|What do the children thinks of the game?|5|think|AUXILIARY_FORM_REQUIRED
+A101|What do you really think of the story?|What do you really thinks of the story?|5|think|AUXILIARY_FORM_REQUIRED
+A102|What did she think of it?|What did she thinks of it?|4|think|AUXILIARY_FORM_REQUIRED
+A103|What will you think of the game?|What will you thinks of the game?|4|think|AUXILIARY_FORM_REQUIRED
+A104|What do you think of him?|What do you think of he?|6|him|PRONOUN_CASE
+A105|What do you think he wants?|What do you think he want?|6|wants|SUBJECT_VERB_AGREEMENT
+A106|I know what you think of me|I know what you think of I|7|me|PRONOUN_CASE
+A107|I am younger than he is|I am younger than he are|6|is|SUBJECT_VERB_AGREEMENT
+A108|He is older than my friend|He are older than my friend|2|is|SUBJECT_VERB_AGREEMENT
+A109|My friend is stronger than I am|My friend is stronger than I is|7|am|SUBJECT_VERB_AGREEMENT
+A110|The students are better at music than I am|The students are better at music than I is|9|am|SUBJECT_VERB_AGREEMENT
+A111|She is better at music than me|She are better at music than me|2|is|SUBJECT_VERB_AGREEMENT
+A112|He runs faster than I do|He runs faster than I does|6|do|SUBJECT_VERB_AGREEMENT
+A113|She works harder than I do|She works harder than I does|6|do|SUBJECT_VERB_AGREEMENT
+A114|I can run faster than he can|I can run faster than he can runs|8|삭제|AUXILIARY_FORM_REQUIRED
+A115|He is as kind as she is|He is as kind as she are|7|is|SUBJECT_VERB_AGREEMENT
+A116|What is your friend like?|What are your friend like?|2|is|SUBJECT_VERB_AGREEMENT
+A117|What are the students like?|What is the students like?|2|are|SUBJECT_VERB_AGREEMENT
+A118|What was the game like?|What were the game like?|2|was|SUBJECT_VERB_AGREEMENT
+A119|What will it be like?|What will it is like?|4|be|AUXILIARY_FORM_REQUIRED
+A120|What does she look like?|What does she looks like?|4|look|AUXILIARY_FORM_REQUIRED
+A121|What does your teacher like?|What does your teacher likes?|5|like|AUXILIARY_FORM_REQUIRED
+A122|I know what he is like|I know what he are like|5|is|SUBJECT_VERB_AGREEMENT
+A123|It is time to do my homework|It is time to does my homework|5|do|INFINITIVE_BASE_REQUIRED
+A124|It is time for the students to go home|It is time for the students to goes home|8|go|INFINITIVE_BASE_REQUIRED
+A125|It is time for us to go to school|It is time for we to go to school|5|us|PRONOUN_CASE
+A126|Is it time to go?|Is it time to goes?|5|go|INFINITIVE_BASE_REQUIRED
+A127|Is it time for school?|Are it time for school?|1|Is|SUBJECT_VERB_AGREEMENT
+A128|It will be time to go home soon|It will be time to goes home soon|6|go|INFINITIVE_BASE_REQUIRED
+A129|It is time for me to do my best|It is time for I to do my best|5|me|PRONOUN_CASE
+A130|This problem is easy to solve|This problem is easy to solve it|7|삭제|DUPLICATE_OBJECT
+A131|This book is difficult to read|This book is difficult to read it|7|삭제|DUPLICATE_OBJECT
+A132|The question is hard to answer|The question is hard to answer it|7|삭제|DUPLICATE_OBJECT
+A133|The problem is easy for me to solve|The problem is easy for me to solve it|9|삭제|DUPLICATE_OBJECT
+A134|This game is easy to play|This game is easy to play it|7|삭제|DUPLICATE_OBJECT
+A135|What does he want us to make?|What does he want we to make?|5|us|PRONOUN_CASE
+A136|What do they want him to buy?|What do they want he to buy?|5|him|PRONOUN_CASE
+A137|What do you want her to read?|What do you want she to read?|5|her|PRONOUN_CASE
+A138|Who does he work with?|Who does he works with?|4|work|AUXILIARY_FORM_REQUIRED
+A139|Who do you live with?|Who do you lives with?|4|live|AUXILIARY_FORM_REQUIRED
+A140|What are they good at?|What is they good at?|2|are|SUBJECT_VERB_AGREEMENT
+A141|I know what time she goes to school|I know what time she go to school|6|goes|SUBJECT_VERB_AGREEMENT
+A142|I know what time it is|I know what time it are|6|is|SUBJECT_VERB_AGREEMENT
+A143|What do you think she likes?|What do you think she like?|6|likes|SUBJECT_VERB_AGREEMENT
+A144|What do you think I need?|What do you think I needs?|6|need|SUBJECT_VERB_AGREEMENT
+A145|She can run faster than I can|She can runs faster than I can|3|run|AUXILIARY_FORM_REQUIRED
+A146|They can work harder than we can|They can works harder than we can|3|work|AUXILIARY_FORM_REQUIRED
+A147|What do they look like?|What do they looks like?|4|look|AUXILIARY_FORM_REQUIRED
+A148|What did the teacher look like?|What did the teacher looks like?|5|look|AUXILIARY_FORM_REQUIRED
+A149|What will the game be like?|What will the game is like?|5|be|AUXILIARY_FORM_REQUIRED
+A150|I know what the game was like|I know what the game were like|6|was|SUBJECT_VERB_AGREEMENT
+B001|What does the teacher want us to write?|What does the teacher want we to write?|6|us|PRONOUN_CASE
+B002|What did he want them to do?|What did he want they to do?|5|them|PRONOUN_CASE
+B003|What do your friends want you to buy?|What do your friends want you to buys?|8|buy|INFINITIVE_BASE_REQUIRED
+B004|I know what the teacher wants him to make|I know what the teacher wants he to make|7|him|PRONOUN_CASE
+B005|She knows what they want me to bring|She knows what they want I to bring|6|me|PRONOUN_CASE
+B006|The story is easy to read|The story is easy to read it|7|삭제|DUPLICATE_OBJECT
+B007|This question is difficult to answer|This question is difficult to answer it|7|삭제|DUPLICATE_OBJECT
+B008|The game was easy for us to play|The game was easy for us to play it|9|삭제|DUPLICATE_OBJECT
+B009|This problem is hard for the students to solve|This problem is hard for the students to solve it|10|삭제|DUPLICATE_OBJECT
+B010|The questions are easy to answer|The questions are easy to answer them|7|삭제|DUPLICATE_OBJECT
+B011|Who did the students play with?|Who did the students played with?|5|play|AUXILIARY_FORM_REQUIRED
+B012|Who does your friend live with?|Who does your friend lives with?|5|live|AUXILIARY_FORM_REQUIRED
+B013|Who did he work with?|Who did he worked with?|4|work|AUXILIARY_FORM_REQUIRED
+B014|What is the teacher good at?|What are the teacher good at?|2|is|SUBJECT_VERB_AGREEMENT
+B015|What are your friends good at?|What is your friends good at?|2|are|SUBJECT_VERB_AGREEMENT
+B016|I know what time the teacher goes home|I know what time the teacher go home|7|goes|SUBJECT_VERB_AGREEMENT
+B017|She knows what time the students go to school|She knows what time the students goes to school|7|go|SUBJECT_VERB_AGREEMENT
+B018|They know what time he goes to work|They know what time he go to work|6|goes|SUBJECT_VERB_AGREEMENT
+B019|I know what time she goes to the park|I know what time she go to the park|6|goes|SUBJECT_VERB_AGREEMENT
+B020|We know what time he goes to school|We know what time he go to school|6|goes|SUBJECT_VERB_AGREEMENT
+B021|What do you think the teacher wants?|What do you think the teacher want?|7|wants|SUBJECT_VERB_AGREEMENT
+B022|What do they think she needs?|What do they think she need?|6|needs|SUBJECT_VERB_AGREEMENT
+B023|What does she think they want?|What does she think they wants?|6|want|SUBJECT_VERB_AGREEMENT
+B024|What do you think the students like?|What do you think the students likes?|7|like|SUBJECT_VERB_AGREEMENT
+B025|What does he think she wants?|What does he think she want?|6|wants|SUBJECT_VERB_AGREEMENT
+B026|He can run faster than they can|He can runs faster than they can|3|run|AUXILIARY_FORM_REQUIRED
+B027|My friend can run faster than I can|My friend can runs faster than I can|4|run|AUXILIARY_FORM_REQUIRED
+B028|I can work harder than you can|I can works harder than you can|3|work|AUXILIARY_FORM_REQUIRED
+B029|She can run faster than he can|She can run faster than he can runs|8|삭제|AUXILIARY_FORM_REQUIRED
+B030|We can work harder than they can|We can work harder than they can worked|8|삭제|AUXILIARY_FORM_REQUIRED
+B031|What does your friend look like?|What does your friend looks like?|5|look|AUXILIARY_FORM_REQUIRED
+B032|What did they look like?|What did they looked like?|4|look|AUXILIARY_FORM_REQUIRED
+B033|What do the children look like?|What do the children looks like?|5|look|AUXILIARY_FORM_REQUIRED
+B034|What does the school look like?|What does the school looks like?|5|look|AUXILIARY_FORM_REQUIRED
+B035|What did he look like?|What did he looks like?|4|look|AUXILIARY_FORM_REQUIRED
+B036|What will the new school be like?|What will the new school is like?|6|be|AUXILIARY_FORM_REQUIRED
+B037|What will they be like?|What will they are like?|4|be|AUXILIARY_FORM_REQUIRED
+B038|I know what your friend is like|I know what your friend are like|6|is|SUBJECT_VERB_AGREEMENT
+B039|She knows what the children are like|She knows what the children is like|6|are|SUBJECT_VERB_AGREEMENT
+B040|We know what the teacher was like|We know what the teacher were like|6|was|SUBJECT_VERB_AGREEMENT
+X01|What did your friends want her to read?|What did your friends wanted her to read?|5|want|AUXILIARY_FORM_REQUIRED
+X02|They know what I want him to buy|They know what I want he to buy|6|him|PRONOUN_CASE
+X03|What does the teacher want the children to do?|What does the teacher want the children to did?|9|do|INFINITIVE_BASE_REQUIRED
+X04|The stories were difficult for him to read|The stories were difficult for him to read them|9|삭제|DUPLICATE_OBJECT
+X05|My book was hard for her to read|My book was hard for her to read it|9|삭제|DUPLICATE_OBJECT
+X06|The new game is easy for me to play|The new game is easy for me to play it|10|삭제|DUPLICATE_OBJECT
+X07|What were the students good at?|What was the students good at?|2|were|SUBJECT_VERB_AGREEMENT
+X08|Who did my friend work with?|Who did my friend worked with?|5|work|AUXILIARY_FORM_REQUIRED
+X09|Who does the new teacher live with?|Who does the new teacher lives with?|6|live|AUXILIARY_FORM_REQUIRED
+X10|I know what time the children go home|I know what time the children goes home|7|go|SUBJECT_VERB_AGREEMENT
+X11|The students know what time my friend goes home|The students know what time my friend go home|8|goes|SUBJECT_VERB_AGREEMENT
+X12|He knows what time we go to school|He knows what time we goes to school|6|go|SUBJECT_VERB_AGREEMENT
+X13|What did the students think he wanted?|What did the students thought he wanted?|5|think|AUXILIARY_FORM_REQUIRED
+X14|What does my friend think the teacher needs?|What does my friend think the teacher need?|8|needs|SUBJECT_VERB_AGREEMENT
+X15|What do the children think my friends like?|What do the children think my friends likes?|8|like|SUBJECT_VERB_AGREEMENT
+X16|The students can run faster than she can|The students can ran faster than she can|4|run|AUXILIARY_FORM_REQUIRED
+X17|My friends can work harder than he can|My friends can works harder than he can|4|work|AUXILIARY_FORM_REQUIRED
+X18|Your teacher can run faster than we can|Your teacher can runs faster than we can|4|run|AUXILIARY_FORM_REQUIRED
+X19|What did her friends look like?|What did her friends looked like?|5|look|AUXILIARY_FORM_REQUIRED
+X20|What does my teacher look like?|What does my teacher looks like?|5|look|AUXILIARY_FORM_REQUIRED
+X21|What do the new students look like?|What do the new students looks like?|6|look|AUXILIARY_FORM_REQUIRED
+X22|What will the children be like?|What will the children are like?|5|be|AUXILIARY_FORM_REQUIRED
+X23|They know what my school is like|They know what my school are like|6|is|SUBJECT_VERB_AGREEMENT
+X24|My friend knows what the students were like|My friend knows what the students was like|7|were|SUBJECT_VERB_AGREEMENT
