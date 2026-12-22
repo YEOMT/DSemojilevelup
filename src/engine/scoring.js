@@ -4,7 +4,11 @@ import {completeWordStructure} from './punctuation.js';
 import {corridorScoreEvidence} from './grammar/corridorEvidence.js';
 import {CORRIDOR_LABELS} from '../data/corridorPolicy.js';
 import { SCORE_BALANCE, scoreBalanceForVersion } from '../data/balance.js';
-import { safeInteger, scoreEvent } from './numeric.js';
+import {creditBreakdown,accuracyEvent,hasStructure} from './clauseCredit.js';
+import {gradingRegistry} from '../data/language/index.js';
+import {analyzeSentence} from './grammar/index.js';
+import {scoreableAnalysis} from './comboEligibility.js';
+import { safeInteger, addSafe, multiplyFloor, scoreEvent } from './numeric.js';
 
 export const BALANCE_VERSION = 'balance.0.2.0';
 const ATTACKABLE = new Set(['VALID', 'VALID_WITH_ISSUES']);
@@ -52,7 +56,57 @@ export function mainFrameHit(analysis) {
  * @param {object[]} cards Submitted card-scoring snapshots
  * @param {{attackId?:string,balance?:object}} options
  */
-export function scoreAttack(analysis, cards, { attackId = 'attack.sandbox', balance = scoreBalanceForVersion(analysis.grammarVersion), eligibleAnalysis = analysis, wordPolishPolicy } = {}) {
+export function scoreAttack(analysis,cards,{attackId='attack.sandbox',balance=scoreBalanceForVersion(analysis.grammarVersion),eligibleAnalysis=analysis,wordPolishPolicy,sentenceSnapshot,comboEligibility}={}){
+  const options={attackId,balance,eligibleAnalysis,wordPolishPolicy};
+  const scoring=scoreBase(analysis,cards,options);
+  const credit=analysis.credit;
+  if(!credit)return scoring;
+
+  // Re-evaluate only complete original clauses, with exactly their own forms,
+  // polish, punctuation and unlocks. No second submission, RNG, rune or stage pass.
+  const memo=new Map();
+  function originalPower(ids) {
+    const subset=new Set(ids);
+    if(!ids.length||subset.size!==ids.length||!sentenceSnapshot)throw new Error('Invalid original clause');
+    const orderedTokens=sentenceSnapshot.orderedTokens.filter(t=>subset.has(t.cardInstanceId));
+    if(orderedTokens.length!==ids.length)throw new Error('Missing original clause card');
+    const key=orderedTokens.map(t=>t.position).join(',');
+    if(memo.has(key))return memo.get(key);
+    const punctuation=(sentenceSnapshot.punctuation??[])
+      .filter(p=>p.gapIndex>orderedTokens[0].position&&p.gapIndex<=orderedTokens.at(-1).position)
+      .map(p=>({...p,gapIndex:orderedTokens.filter(t=>t.position<p.gapIndex).length}));
+    const snapshot={...sentenceSnapshot,punctuation,orderedTokens:orderedTokens.map((t,position)=>({...t,position}))};
+    const original=analyzeSentence(snapshot,gradingRegistry,{skipCredit:true});
+    if(!completeWordStructure(original))return null;
+    const selected=cards.filter(c=>subset.has(c.instanceId??c.cardInstanceId));
+    const result=scoreBase(original,selected,{...options,eligibleAnalysis:scoreableAnalysis(original,comboEligibility),measureOnly:true});
+    memo.set(key,result.preRuneScore);
+    return result.preRuneScore;
+  }
+
+  let floor=0,base=scoring.preRuneScore;
+  if(credit.grade!=='FULL')for(const clause of credit.clauses){
+    if(clause.grade==='FULL'&&clause.floorCardIds?.length&&
+      !credit.clauses.some(child=>child.grade!=='FULL'&&child.cardIds.some(id=>clause.floorCardIds.includes(id))))
+      floor=Math.max(floor,originalPower(clause.floorCardIds)??0);
+  }
+  if(floor>base){
+    scoring.events.push(scoreEvent({attackId,index:scoring.events.length,before:base,
+      phase:'COMPLETE_BONUS',sourceType:'GRAMMAR',sourceId:'INDEPENDENT_CLAUSE_FLOOR',
+      labelKo:'완성한 절 보호',operation:'SET',operand:floor}));
+    base=floor;
+  }
+  const ceiling=credit.ceilingCardIds?.length?originalPower(credit.ceilingCardIds):null;
+  const cap=ceiling==null?base:Math.min(base,ceiling);
+  const detail=creditBreakdown(credit,scoring.contributingCardIds,base,{floor,cap});
+  if(detail.preRuneScore<base)scoring.events.push(scoreEvent({attackId,index:scoring.events.length,
+    before:base,...accuracyEvent(detail,analysis.issues)}));
+  return {...scoring,credit:detail,preRuneScore:detail.preRuneScore};
+}
+
+function scoreBase(analysis,cards,{attackId,balance,eligibleAnalysis,wordPolishPolicy,measureOnly=false}){
+  const partial=analysis.credit&&analysis.credit.grade!=='FULL';
+  const structured=partial&&hasStructure(analysis.credit);
   if (!attackableAnalysis(analysis)) throw new TypeError('Only supported, structurally valid analyses can score');
   validateWordPolishId(wordPolishPolicy);
   const scoringCards = validateCardScoringSnapshot(cards, balance, wordPolishPolicy);
@@ -61,28 +115,37 @@ export function scoreAttack(analysis, cards, { attackId = 'attack.sandbox', bala
   const frameId = analysis.mainFrameId ?? frameHit?.frameId;
   const eligibleFrame=mainFrameHit(eligibleAnalysis);
   const frameMultiplier = eligibleFrame?balance.mainFrameMultipliers[frameId === 'frame.beLocative' ? 'frame.sv' : frameId]:null;
-  if (!frameHit) throw new TypeError('An evidenced main frame is required');
+  if (!frameHit&&!partial) throw new TypeError('An evidenced main frame is required');
   if(analysis.grammarVersion==='0.10.0')eligibleAnalysis=corridorScoreEvidence(eligibleAnalysis);
-  const hits = normalizedHits(eligibleAnalysis);
-  const excluded = new Set(analysis.coverage?.unlicensedCardIds ?? analysis.excludedCardIds ?? []);
+  const hits = partial&&!structured ? [] : normalizedHits(eligibleAnalysis);
+  const excluded = new Set(analysis.credit?.excludedCardIds ?? analysis.coverage?.unlicensedCardIds ?? analysis.excludedCardIds ?? []);
   for (const id of excluded) if (!byId.has(id)) throw new TypeError(`Unknown excluded card ${id}`);
   for (const hit of hits) for (const id of hit.cardIds ?? []) if (!byId.has(id)) throw new TypeError(`Unknown grammar evidence card ${id}`);
   const events = [];
   let score = 0;
   const emit = (details) => {
+    if(measureOnly){
+      if(details.operation==='ADD')score=addSafe(score,details.operand);
+      else if(details.operation==='MULTIPLY')score=multiplyFloor(score,details.operand);
+      else throw new Error('Unsupported independent score operation');
+      return;
+    }
     const event = scoreEvent({ attackId, index: events.length, before: score, ...details });
     events.push(event); score = event.after;
   };
   const contribution = (card) => wordCardScore(card,card.polishLevel,wordPolishPolicy,balance.polishPerLevel);
-  for (const card of scoringCards) emit({ phase: 'CARD_BASE', sourceType: 'CARD', sourceId: card.instanceId,
+  for (const card of scoringCards) {
+    if(partial&&excluded.has(card.instanceId))continue;
+    emit({ phase: 'CARD_BASE', sourceType: 'CARD', sourceId: card.instanceId,
     labelKo: card.polishLevel ? `카드 점수 · 연마 +${card.polishLevel}` : '카드 점수', operation: 'ADD', operand: contribution(card),
     evidenceRefs: [card.instanceId], highlightCardIds: [card.instanceId],
     ...(wordPolishPolicy?{baseScore:wordBaseScore(card,wordPolishPolicy),polishLevel:card.polishLevel,polishBonus:wordPolishBonus(card.polishLevel,wordPolishPolicy),wordPolishPolicy}:{}) });
-  for (const id of excluded) emit({ phase: 'ACCURACY', sourceType: 'GRAMMAR', sourceId: 'UNLICENSED_CARD',
+  }
+  if(!partial)for (const id of excluded) emit({ phase: 'ACCURACY', sourceType: 'GRAMMAR', sourceId: 'UNLICENSED_CARD',
     labelKo: '수식 역할을 확인하세요 · 카드 기여 제외', operation: 'ADD', operand: -contribution(byId.get(id)),
     evidenceRefs: (analysis.issues ?? []).filter((issue) => issue.cardIds?.includes(id)).map((issue) => issue.id), highlightCardIds: [id] });
   const causes = new Set();
-  for (const issue of analysis.issues ?? []) {
+  if(!partial)for (const issue of analysis.issues ?? []) {
     const cause = issue.causeId ?? `${issue.code}:${[...(issue.cardIds ?? [])].sort().join(',')}`;
     if (causes.has(cause)) continue;
     causes.add(cause);
@@ -95,10 +158,13 @@ export function scoreAttack(analysis, cards, { attackId = 'attack.sandbox', bala
       operation: 'ADD', operand: -penalty, evidenceRefs: [issue.id], highlightCardIds: issue.cardIds ?? [] });
   }
   if (score < 0) emit({ phase: 'ACCURACY', sourceType: 'SYSTEM', sourceId: 'ZERO_FLOOR', labelKo: '기본 점수 최저 0', operation: 'CLAMP_ZERO', operand: 0 });
-  if (completeWordStructure(analysis) && !excluded.size) emit({ phase: 'COMPLETE_BONUS', sourceType: 'GRAMMAR',
+  if(structured)emit({phase:'COMPLETE_BONUS',sourceType:'GRAMMAR',sourceId:'STRUCTURE_BASE',
+    labelKo:'문장 구조 기준점',operation:'ADD',operand:balance.completeBonus,
+    evidenceRefs:frameHit?[frameHit.id]:[],highlightCardIds:scoringCards.map(c=>c.instanceId).filter(id=>!excluded.has(id))});
+  if (!partial&&completeWordStructure(analysis) && !excluded.size) emit({ phase: 'COMPLETE_BONUS', sourceType: 'GRAMMAR',
     sourceId: 'COMPLETE_SENTENCE', labelKo: '완전한 문장!', operation: 'ADD', operand: balance.completeBonus,
     evidenceRefs: [frameHit.id], highlightCardIds: scoringCards.map((card) => card.instanceId) });
-  if(frameMultiplier)emit({ phase: 'MAIN_FRAME', sourceType: 'GRAMMAR', sourceId: frameHit.tag, labelKo: ['0.5.0','0.6.0','0.6.1','0.7.0','0.8.0'].includes(analysis.grammarVersion)&&frameId==='frame.svoc'?`${FRAME_LABELS[frameId]} ×${frameMultiplier.num/frameMultiplier.den}`:['0.4.0','0.5.0','0.6.0','0.6.1','0.7.0','0.8.0'].includes(analysis.grammarVersion)&&analysis.clauses?.some(c=>c.parentClauseId===null&&c.role==='COORDINATE')?'첫 번째 절 · '+({'frame.sv':'1형식','frame.svc.adj':'2형식','frame.svc.np':'2형식','frame.svo':'3형식','frame.svoo':'4형식','frame.svoc':'5형식'})[frameId]:balance.completeBonus===30&&frameId==='frame.svoo'?'주절 · 4형식! ×2.2':FRAME_LABELS[frameId], operation: 'MULTIPLY',
+  if(frameMultiplier&&(!partial||structured))emit({ phase: 'MAIN_FRAME', sourceType: 'GRAMMAR', sourceId: frameHit.tag, labelKo: ['0.5.0','0.6.0','0.6.1','0.7.0','0.8.0'].includes(analysis.grammarVersion)&&frameId==='frame.svoc'?`${FRAME_LABELS[frameId]} ×${frameMultiplier.num/frameMultiplier.den}`:['0.4.0','0.5.0','0.6.0','0.6.1','0.7.0','0.8.0'].includes(analysis.grammarVersion)&&analysis.clauses?.some(c=>c.parentClauseId===null&&c.role==='COORDINATE')?'첫 번째 절 · '+({'frame.sv':'1형식','frame.svc.adj':'2형식','frame.svc.np':'2형식','frame.svo':'3형식','frame.svoo':'4형식','frame.svoc':'5형식'})[frameId]:balance.completeBonus===30&&frameId==='frame.svoo'?'주절 · 4형식! ×2.2':FRAME_LABELS[frameId], operation: 'MULTIPLY',
     operand: frameMultiplier, evidenceRefs: [frameHit.id], highlightCardIds: frameHit.cardIds ?? [] });
   for(const[tag,operand]of Object.entries(balance.temporalMultipliers??{})){
     const evidence=hits.filter(h=>h.tag===tag);if(!evidence.length)continue;

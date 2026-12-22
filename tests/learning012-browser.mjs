@@ -5,7 +5,7 @@ import {mountCombatQA} from './helpers/combat-ui-browser.js';
 const out=process.env.SB_LEARNING012_OUT||'.local-validation/v012/browser';await fs.mkdir(out,{recursive:true});
 const report={scope:'Registered physical cards + real controller/presentation. High-score display is explicitly a visual fixture, not natural campaign power.',checks:[],errors:[]};
 report.scoreAnchorPolicy='v0.18.1: number bottom-center anchors above the first board row; event values, damage and one-settlement assertions are unchanged.';
-report.expectationUpdates=['v0.14.2 hides /50 in play UI: assert the current region heading and actual next encounter name instead of 5 / 50 or 7 / 50.','Panorama preparation keeps boss details folded: open its real summary before checking the existing boss-rule visibility.'];
+report.expectationUpdates=['v0.14.2 hides /50 in play UI: assert the current region heading and actual next encounter name instead of 5 / 50 or 7 / 50.','The merged classroom guide uses a student instruction and separate grammar and boss dialogs. Check the current exact lesson, example roles and the real boss mechanism.'];
 const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1366,height:768}});page.on('pageerror',e=>report.errors.push(e.message));
 const pass=(name,data={})=>{report.checks.push({name,status:'PASS',...data});console.log('PASS',name);};
 const expectedNextName=index=>page.evaluate(async index=>{const {getEncounter}=await import('/src/data/stages.js'),{enemyDisplayName}=await import('/src/ui/displayText.js');return enemyDisplayName(getEncounter('stage.02',index,q.preview.version));},index);
@@ -49,7 +49,23 @@ try{
  await page.evaluate(()=>{q.reset();q.show();q.discardBefore=q.c.getState();q.discardId=q.discardBefore.combat.handIds[0];});await page.locator('.hand-cards .card-select').first().click();await page.locator('#discard-selected').click();
  const discarded=await page.evaluate(()=>{const s=q.c.getState();return{sameDeck:JSON.stringify(s.activeCardIds)===JSON.stringify(q.discardBefore.activeCardIds),discarded:s.combat.discardIds.includes(q.discardId),exchanges:s.combat.exchangesRemaining,expected:q.discardBefore.combat.exchangesRemaining-1,turns:s.combat.turnsRemaining,beforeTurns:q.discardBefore.combat.turnsRemaining};});assert.ok(discarded.sameDeck&&discarded.discarded);assert.equal(discarded.exchanges,discarded.expected);assert.equal(discarded.turns,discarded.beforeTurns);pass('be/new verb/dual form selection and actual discard preserve stage/card/turn rules');
  // Current copy policy hides the total; verify both the region and the actual next encounter.
- await page.evaluate(async()=>{q.view.cleanup();const {renderBetween}=await import('/src/ui/progression.js');const s=q.c.getState();s.progress={stageId:'stage.02',roundIndex:0,battleNumber:4};s.status='BETWEEN_BATTLES';q.previewBefore=JSON.stringify(s);q.preview=s;renderBetween(q.root,s,{onNext:()=>q.previewClicked=true});renderBetween(q.root,s,{onNext:()=>q.previewClicked=true});});await page.locator('.monster-preview img').evaluate(n=>n.decode());await expect(page.locator('.preparation-guide')).toContainText('목표 문법: 4형식');await expect(page.locator('.eyebrow')).toHaveText('전달의 항구 · 다음 전투');await expect(page.locator('.preparation-identity h1')).toHaveText(await expectedNextName(1));await page.screenshot({path:out+'/tablet-next-battle.png'});await page.locator('#next-battle').click();assert.equal(await page.evaluate(()=>q.previewClicked&&JSON.stringify(q.preview)===q.previewBefore),true);pass('read-only next-battle preview: correct encounter, idle, exact guidance, action');
- await page.evaluate(async()=>{const {renderBetween}=await import('/src/ui/progression.js');q.preview.progress={stageId:'stage.02',roundIndex:2,battleNumber:6};q.previewBefore=JSON.stringify(q.preview);renderBetween(q.root,q.preview,{});});await page.locator('.preparation-boss > summary').click();await expect(page.locator('.preparation-guide .boss-rule').first()).toBeVisible();await expect(page.locator('.eyebrow')).toHaveText('전달의 항구 · 다음 전투');await expect(page.locator('.preparation-identity h1')).toHaveText(await expectedNextName(3));assert.equal(await page.evaluate(()=>JSON.stringify(q.preview)===q.previewBefore),true);pass('boss preview: actual next boss, separate brief mechanic, no state advance');
+ await page.evaluate(async()=>{q.view.cleanup();const {renderBetween}=await import('/src/ui/progression.js');const s=q.c.getState();s.progress={stageId:'stage.02',roundIndex:0,battleNumber:4};s.status='BETWEEN_BATTLES';q.previewBefore=JSON.stringify(s);q.preview=s;renderBetween(q.root,s,{onNext:()=>q.previewClicked=true});renderBetween(q.root,s,{onNext:()=>q.previewClicked=true});});await page.locator('.monster-preview img').evaluate(n=>n.decode());
+ const guide=page.locator('.preparation-guide');
+ await expect(guide.locator('.preparation-target')).toHaveText('목표 문법');
+ await expect(guide.locator('.target-multiplier')).toHaveText('점수 보너스(1.25배)');
+ await expect(guide).toContainText('주절을 4형식으로 만드세요.');
+ await expect(guide).toContainText('I주어show동사you간접목적어a picture.직접목적어');
+ await guide.locator('.preparation-target').click();
+ await expect(page.locator('dialog[open] .student-lesson')).toContainText('주절을 4형식으로 만드세요.');
+ await page.locator('dialog[open] .dialog-header button').click();
+ await expect(page.locator('.eyebrow')).toHaveText('전달의 항구 · 다음 전투');await expect(page.locator('.preparation-identity h1')).toHaveText(await expectedNextName(1));await page.screenshot({path:out+'/tablet-next-battle.png'});await page.locator('#next-battle').click();assert.equal(await page.evaluate(()=>q.previewClicked&&JSON.stringify(q.preview)===q.previewBefore),true);pass('read-only next-battle preview: correct encounter, idle, exact guidance, action');
+ await page.evaluate(async()=>{const {renderBetween}=await import('/src/ui/progression.js');q.preview.progress={stageId:'stage.02',roundIndex:2,battleNumber:6};q.previewBefore=JSON.stringify(q.preview);renderBetween(q.root,q.preview,{});});
+ await expect(guide.locator('.preparation-boss')).toHaveText('보스 공략');
+ await guide.locator('.preparation-boss').click();
+ const rule=page.locator('dialog[open] .boss-guide[data-preview="true"] .boss-guide-mechanism');
+ await expect(rule).toBeVisible();
+ await expect(rule).toContainText('4형식');
+ await page.locator('dialog[open] .boss-guide-actions button').click();
+ await expect(page.locator('.eyebrow')).toHaveText('전달의 항구 · 다음 전투');await expect(page.locator('.preparation-identity h1')).toHaveText(await expectedNextName(3));assert.equal(await page.evaluate(()=>JSON.stringify(q.preview)===q.previewBefore),true);pass('boss preview: actual next boss, separate brief mechanic, no state advance');
  assert.deepEqual(report.errors,[]);report.status='PASS';
 }catch(e){report.status='FAIL';report.failure=e.stack;throw e;}finally{await fs.writeFile(out+'/result.json',JSON.stringify(report,null,2));await browser.close();}

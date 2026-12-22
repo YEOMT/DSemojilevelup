@@ -142,7 +142,7 @@ export function resolveAttack({ analysis, cards, equippedRunes = [], enemy, stag
   const cardScoringSnapshot = validateCardScoringSnapshot(cards,scoreBalanceForVersion(policyVersion),wordPolishPolicy);
   const eligibleAnalysis=scoreableAnalysis(analysis,comboEligibility);
   const version=policyVersion==='0.5.1'?'0.5.0':policyVersion??analysis.grammarVersion;
-  const scoring = scoreAttack(analysis, cardScoringSnapshot, { attackId, eligibleAnalysis,balance:scoreBalanceForVersion(version),wordPolishPolicy });
+  const scoring = scoreAttack(analysis, cardScoringSnapshot, { attackId, eligibleAnalysis,balance:scoreBalanceForVersion(version),wordPolishPolicy,sentenceSnapshot,comboEligibility });
   const runeEvidence=['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?buildRuneEvidence(analysis,comboEligibility):{};
   const deepRelease=enemy.bossMechanic?.id==='FINALE_DEEP'?evaluateDeepRelease(analysis,scoring.preRuneScore,enemy.bossMechanic,{attackId,comboEligibility,submittedCards:cardScoringSnapshot}):null;
   const effectiveRunes=deepRelease?equippedRunes.filter(r=>!deepRelease.effectiveDisabledRuneIds.includes(r.instanceId)):equippedRunes;
@@ -161,7 +161,7 @@ export function resolveAttack({ analysis, cards, equippedRunes = [], enemy, stag
     ...(['0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?{suppressedScoreEvidence:eligibleAnalysis.suppressedScoreEvidence??[],resistanceResult:encounter.resistanceResult,preResistancePower:encounter.preResistancePower,postResistancePower:encounter.postResistancePower,preventedByResistance:encounter.preventedByResistance,...(encounter.foresightResult?{foresightResult:encounter.foresightResult}:{})}:{}),
     zeroReason:encounter.relativeSealResult&&encounter.actualHpLoss===0&&encounter.finalPower>0?'BOSS_BLOCKED':encounter.finalPower===0?(encounter.bossEffects.length?'BOSS_BLOCKED':'ACCURACY_ZERO'):null,
     scoreTimeline: [...scoring.events, ...runeResult.runeEvents, ...punctuation.events, ...encounter.events],
-    preRuneScore: scoring.preRuneScore, postRuneScore: runeResult.postRuneScore,...(version==='0.14.0'?{postPunctuationScore:punctuation.postPunctuationScore}:{}),
+    ...(scoring.credit?{credit:scoring.credit}:{}),preRuneScore: scoring.preRuneScore, postRuneScore: runeResult.postRuneScore,...(version==='0.14.0'?{postPunctuationScore:punctuation.postPunctuationScore}:{}),
     postRegionScore: encounter.postRegionScore, preBossScore: encounter.preBossScore, bossEffects: encounter.bossEffects,
     bossStateBefore: encounter.bossStateBefore, bossStateAfter: encounter.bossStateAfter,
     ...(encounter.phaseId?{phaseId:encounter.phaseId,phaseBreak:encounter.phaseBreak,phaseExcess:encounter.phaseExcess}:{}),

@@ -9,7 +9,10 @@ import {matchFinaleTask} from '../src/game/finaleTasks.js';
 import {libraryTargetEvidence} from '../src/engine/libraryEvidence.js';
 import {battleLearningGuide} from '../src/data/battleLearningGuide.js';
 
-const run=skyBattle().getState(),registry=registryForVersion(run);
+// Retain the original zero-power control for the pre-credit campaign.
+const run=skyBattle().getState();
+delete run.gradingPolicy;delete run.contentManifest.gradingPolicy;
+const registry=registryForVersion(run);
 const stages=Array.from({length:11},(_,i)=>stageForRun({...run,progress:{stageId:i===10?'stage.final':'stage.'+String(i+1).padStart(2,'0')}}));
 const route=stages.flatMap(stage=>stage.rounds.map((r,i)=>[stage,i,r.battleNumber]));
 test('0241 active campaign objectives are tied to the actual encounters',()=>{

@@ -1,4 +1,5 @@
 import {registry as defaultRegistry,makeToken,createSentenceSnapshot} from '../../data/language/index.js';
+import {gradeSubmission} from './credit.js';
 import {parseSupportedClause} from './parser.js';
 export const GRAMMAR_VERSION='0.8.0';
 export const snapshotFromSlots=createSentenceSnapshot;
@@ -36,7 +37,7 @@ const emptyResult=(snapshot)=>({schemaVersion:1,grammarVersion:GRAMMAR_VERSION,i
  * @param {object} languageRegistry Immutable language database, never scoring/game data.
  * @returns {object} AnalysisResult
  */
-export function analyzeSentence(snapshot,languageRegistry=defaultRegistry,{historicalReceipt=false}={}) {
+export function analyzeSentence(snapshot,languageRegistry=defaultRegistry,{historicalReceipt=false,skipCredit=false}={}) {
  let result;
  try {
   if(!snapshot||!Array.isArray(snapshot.orderedTokens))throw new TypeError('Malformed SentenceSnapshot');
@@ -77,6 +78,10 @@ export function analyzeSentence(snapshot,languageRegistry=defaultRegistry,{histo
   if(languageRegistry.version==='0.8.0'&&!historicalReceipt)result.grammarPatchVersion='0.8.1';
   if(result.relativeClauses)for(const r of result.relativeClauses)r.rootSentenceId=snapshot.sentenceId;
   result.hits=result.grammarHits;result.excludedCardIds=result.coverage.unlicensedCardIds;
+  if(languageRegistry.gradingPolicy&&!skipCredit){
+   result=gradeSubmission(result,tokens,languageRegistry,punctuation);
+   result.hits=result.grammarHits;
+  }
   return result;
  } catch(error) {
   const base=result??emptyResult({orderedTokens:[]});

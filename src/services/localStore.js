@@ -46,6 +46,9 @@ import { clone, requireInteger, assertSerializable,POLISH_VERSIONS,EMBER_VERSION
 import { assertRng } from '../game/rng.js';
 import { runeForVersion,runesForVersion, RUNE_SLOT_LIMIT } from '../data/runes.js';
 import {registryForVersion,makeToken} from '../data/language/index.js';
+import {scoreAttack} from '../engine/scoring.js';
+import {scoreableAnalysis} from '../engine/comboEligibility.js';
+import {scoreBalanceForVersion} from '../data/balance.js';
 import {analyzeSentence as verifyAnalysis} from '../engine/grammar/index.js';
 import {stageForRun,getEncounter,isCurrentCampaign} from '../data/stages.js';
 
@@ -122,14 +125,41 @@ export function canSaveRun(run) {
   return run.status==='BATTLE'&&run.combat?.phase==='EDIT'&&((!run.combat.battleDirty&&run.combat.turnIndex===1)||(['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)&&!run.combat.sentenceSlots.length&&!run.combat.pendingAttackId));
 }
 /** Defense in depth on persisted plain data; never repairs unknown content. */
-// Only replay grammar evidence in new receipts. No scoring, mutation or historic migration.
+// Historical receipts keep their original rules. Recompute only the new
+// pre-rune projection, using the inventory and unlocks captured at submission.
+function verifyCredit(run,r,analysis,registry){
+ const mismatch=()=>{throw Error('저장된 공격의 부분 점수 근거가 일치하지 않습니다.');};
+ const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ if(!analysis.credit||analysis.credit.policy!==run.gradingPolicy||r.status!==analysis.status||
+    !equal(analysis.credit,r.analysis.credit)||!equal(analysis.coverage,r.analysis.coverage)||
+    !equal(analysis.clauses,r.analysis.clauses)||!equal(analysis.nodes,r.analysis.nodes)||
+    !equal(analysis.verbPhrases,r.analysis.verbPhrases)||!equal(analysis.excludedCardIds,r.analysis.excludedCardIds))mismatch();
+ const cards=r.cardScoringSnapshot,ts=r.sentenceSnapshot.orderedTokens;
+ if(r.wordPolishPolicy!==run.wordPolishPolicy||cards.length!==ts.length||
+   cards.some((c,i)=>c.cardDefId!==ts[i].cardDefId||c.instanceId!==ts[i].cardInstanceId||
+    c.baseScore!==registry.cardById[c.cardDefId].baseScore||c.rarity!==registry.cardById[c.cardDefId].rarity))mismatch();
+ if(r.status==='INVALID_CORE'){
+  if(r.credit||r.preRuneScore||r.finalPower||r.scoreTimeline.length)mismatch();
+  return;
+ }
+ const eligibleAnalysis=scoreableAnalysis(analysis,r.comboEligibility);
+ const score=scoreAttack(analysis,cards,{attackId:r.attackId,balance:scoreBalanceForVersion(run.version),eligibleAnalysis,
+  wordPolishPolicy:r.wordPolishPolicy,sentenceSnapshot:r.sentenceSnapshot,comboEligibility:r.comboEligibility});
+ if(!equal(score.credit,r.credit)||score.preRuneScore!==r.preRuneScore||
+    !equal(score.events,r.scoreTimeline.slice(0,score.events.length))||
+    !equal(eligibleAnalysis.grammarHits.map(h=>h.id),r.scoreableHitIds))mismatch();
+}
 function verifyBetaReceipts(run,registry){
  if(!run.betaPolicy)return;
- for(const r of [...run.stats?.history??[],run.stats?.lastAttack]){
+ const records=run.stats?.history??[];
+ if(run.gradingPolicy&&new Set(records.map(r=>r.attackId)).size!==records.length)throw Error('중복된 공격 기록입니다.');
+ for(const r of [...records,run.stats?.lastAttack]){
   if(!r?.accepted)continue;
   if(r.analysis?.betaPolicy!==run.betaPolicy)throw Error('공격 문법 정책이 다릅니다.');
   const snapshot=r.sentenceSnapshot;
-  if(!snapshot.orderedTokens.some(t=>t.cardDefId==='card.like'))continue;
+  if(snapshot.gradingPolicy!==run.gradingPolicy||r.analysis.credit?.policy!==run.gradingPolicy)
+   throw Error('공격의 부분 점수 정책이 다릅니다.');
+  if(!run.gradingPolicy&&!snapshot.orderedTokens.some(t=>t.cardDefId==='card.like'))continue;
   snapshot.orderedTokens.forEach((t,i)=>{
    const input=makeToken(t.cardInstanceId,t.cardDefId,t.selectionId,i,registry);
    if(t.surface!==input.surface||t.lexemeId!==input.lexemeId||t.position!==i||
@@ -137,6 +167,7 @@ function verifyBetaReceipts(run,registry){
      throw Error('겸용 카드의 입력이 일치하지 않습니다.');
   });
   const check=verifyAnalysis(snapshot,registry);
+  if(run.gradingPolicy)verifyCredit(run,r,check,registry);
   for(const key of ['inputFingerprint','status','mainFrameId','resolvedTokenRoles','issues','grammarHits']){
    if(JSON.stringify(check[key])!==JSON.stringify(r.analysis[key]))throw Error('겸용 카드의 분석이 일치하지 않습니다.');
   }

@@ -1,0 +1,51 @@
+/* A receipt never occupies a card slot or changes the combat grid. */
+#app .responsive-battle .combat-sentence .credit-board {
+  justify-items:center; gap:4px; padding:2px 6px; line-height:1.25;
+  font-size:clamp(11px,1.2vw,16px); color:var(--record-ink,#f7edd5)
+}
+#app .responsive-battle .credit-board .credit-review {
+  pointer-events:auto; touch-action:manipulation; padding:3px 14px;
+  min-height:clamp(32px,6vh,44px); font-size:inherit; line-height:1.2
+}
+.credit-result {margin-block:6px; min-width:0}
+.credit-result summary,.credit-panel summary {
+  cursor:pointer; min-height:36px; line-height:1.5; padding-block:7px;
+  color:var(--record-gold,#ffdc9d); overflow-wrap:anywhere; touch-action:pan-y
+}
+.credit-panel {
+  display:grid; gap:7px; text-align:left; min-width:0;
+  white-space:normal; overflow-wrap:anywhere; word-break:keep-all;
+  color:var(--record-ink,#fff5de); font-size:clamp(14px,1vw,17px); line-height:1.55
+}
+.credit-panel p,.credit-panel .learning-feedback {margin:0; padding:0; font-size:inherit;line-height:inherit}
+.credit-panel .credit-original,.credit-panel .credit-examples p {
+  font:600 1.15em/1.4 Georgia,serif; word-break:normal
+}
+.credit-panel .credit-original u {text-decoration:underline 2px #ff9761; text-underline-offset:3px}
+.credit-panel .credit-cause strong,.credit-panel .credit-missing {color:#ffb183}
+.credit-panel .credit-missing::before {content:"⌃";margin-inline:2px}
+.credit-panel .credit-examples {
+  margin-block:6px; border-left:2px solid var(--record-gold,#e4c588);
+  padding-inline:10px; color:var(--record-ink,#fff5de)
+}
+.credit-panel .credit-examples strong {font-size:.9em;color:var(--record-gold,#ffdc9d)}
+.credit-panel .credit-parts {list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.credit-panel .credit-parts li {
+  display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:baseline;
+  padding-top:6px; border-top:1px solid var(--record-line,#ffffff38)
+}
+.credit-parts strong {color:var(--record-gold,#ffdc9d)}
+.credit-panel .credit-before,.credit-panel .credit-damage {font-size:.93em; color:var(--record-sub,#f5edd7)}
+.credit-panel .credit-damage {font-weight:700}
+.combat-sentence [data-credit-clause] .card-word {text-decoration:underline 2px #54785b;text-underline-offset:3px}
+.combat-sentence .grammar-error .card-word {text-decoration:underline wavy #be4d29;text-underline-offset:2px}
+.combat-sentence .credit-gap {
+  position:absolute;inset-block:22% 12%;inset-inline-start:0;width:3px;
+  pointer-events:none;background:#ff9b59;box-shadow:0 0 0 1px #732f1d;
+  z-index:7;border-radius:6px
+}
+.combat-sentence .credit-gap[data-edge=end] {inset-inline-start:auto;inset-inline-end:0}
+.combat-sentence .credit-gap::before {
+  content:"";position:absolute;top:0;left:-4px;
+  border-top:8px solid #8b2f17;border-inline:6px solid transparent
+}

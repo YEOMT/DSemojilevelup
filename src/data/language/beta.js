@@ -2,6 +2,85 @@
 import {WORD_RARITY_BASES} from '../wordPolishPolicy.js';
 import {BETA_POLICY} from '../betaPolicy.js';
 
+// A proposition is an argument of a particular sense. In particular, the
+// recipient of show precedes the proposition, never a second direct object.
+const propositions = {
+  show:{recipient:true,example:'We showed them that the game was easy.'},
+  accept:{example:'We accept that he can help.'},
+  find:{example:'They found that it was hard.'},
+  see:{example:'We can see that he needs help.'},
+  dream:{example:'I dreamed that I could run.'},
+};
+// The card inventory contains what/who/where/when/which, but no how.
+const questions=['remember','discover','notice','find','teach'];
+const durationOrTransfer={
+  read:{dativePreposition:'to',audience:true},
+  take:{durationOnly:true}
+};
+export function installGradingLanguage(base) {
+  const verbEntries=base.lexemes.filter(l=>l.pos==='VERB');
+  const additions=new Map();
+  const accompaniments=[];
+  for(const lexeme of verbEntries){
+    const {lemma,senseIds}=lexeme;
+    const bindings=senseIds.flatMap(id=>base.senseById[id].frameBindings);
+    // An accompanying participant or instrument is a freely attached
+    // adjunct of an otherwise saturated active SV/SVO, not a substitute
+    // for a missing object. Copulas and auxiliaries alone do not qualify.
+    if(bindings.some(b=>b.runtimeReady&&['frame.sv','frame.svo'].includes(b.frameId)&&!b.interrogativeObject))
+      accompaniments.push(lemma);
+    if(propositions[lemma]||questions.includes(lemma)||durationOrTransfer[lemma]||bindings.some(b=>b.requiresThat)){
+      const basic=senseIds.find(id=>base.senseById[id].frameBindings.some(b=>b.runtimeReady&&b.frameId==='frame.svo'))??senseIds[0];
+      additions.set(basic,lemma);
+    }
+  }
+  const senses=base.senses.map(s=>{
+    const lemma=additions.get(s.id);
+    if(!lemma)return s;
+    const prop=propositions[lemma];
+    const frameBindings=s.frameBindings.map(b=>{
+      if(b.frameId==='frame.svoo'&&prop?.recipient)return {...b,recipientContent:true};
+      if(b.requiresThat)return {...b,requiresThat:false};
+      return b;
+    });
+    const add=(frameId,extra={})=>frameBindings.push({frameId,
+      requiredCapabilityIds:base.frameById[frameId].requiredCapabilityIds,runtimeReady:true,...extra});
+    if(prop)add('frame.svo.content');
+    if(questions.includes(lemma))add('frame.svo.wh');
+    if(lemma==='teach')add('frame.svoo.wh');
+    if(durationOrTransfer[lemma])add('frame.svoo',durationOrTransfer[lemma]);
+    return {...s,frameBindings};
+  });
+  const index=rows=>Object.fromEntries(rows.map(r=>[r.id,r]));
+  const senseById=index(senses);
+  const lexemes=base.lexemes.map(l=>{
+    if(l.lemma==='school')return {...l,usageNoteKo:'학교생활을 뜻할 때는 관사 없이 주어나 like·enjoy·finish의 목적어로 쓸 수 있어요. at/in/to school도 가능해요.'};
+    if(l.lemma==='today')return {...l,usageNoteKo:l.usageNoteKo+' 오늘이라는 날을 가리키는 주어로도 쓸 수 있어요.'};
+    if(l.lemma==='nice')return {...l,usageNoteKo:l.usageNoteKo+' 가주어 it과 함께 to부정사를 쓸 수 있어요.'};
+    if(l.pos!=='VERB')return l;
+    if(l.lemma==='go')return {...l,usageNoteKo:l.usageNoteKo+' go old school은 옛 방식으로 한다는 뜻이에요. 옛 학교에 갔다면 They went to the old school.'};
+    const prop=propositions[l.lemma];
+    if(!l.senseIds.some(id=>additions.has(id)))return l;
+    const frameIds=[...new Set([...l.frameIds,...l.senseIds.flatMap(id=>senseById[id].frameBindings.filter(b=>b.runtimeReady).map(b=>b.frameId))])];
+    let note=l.usageNoteKo;
+    if(prop)note+=' 목적어에 that절을 쓸 수 있어요.'+(prop.recipient?' 받는 사람 다음에도 쓸 수 있어요.':'')+' '+prop.example;
+    if(questions.includes(l.lemma))note+=' 의문사로 시작하는 간접 질문도 받을 수 있어요.';
+    if(l.lemma==='read')note='현재 지원: 1·3·4형식. 소리 내어 읽어 줄 때 I read her a story.';
+    if(l.lemma==='take')note='3형식으로 물건을 가져가거나 사진을 찍는다고 말해요. 걸리는 시간을 말할 때는 4형식도 써요. It takes me time to read.';
+    if(l.lemma==='teach')note+=' 받는 사람 뒤에도 쓸 수 있어요. She taught us what to read.';
+    return {...l,frameIds,usageNoteKo:note};
+  });
+  return {...base,gradingPolicy:'grading.091.v1',senses,senseById,lexemes,lexemeById:index(lexemes),
+    strandedAdjuncts:{...base.strandedAdjuncts,with:accompaniments},
+    goalMotionVerbs:['go','come','run'],
+    // School as an activity, distinct from an individual school building.
+    institutionalObjects:{school:['like','enjoy','finish']},
+    timeSubjects:['today'],
+    extrapositionPredicates:{...base.extrapositionPredicates,nice:['TO','FOR_TO','OF_TO']},
+    toComplementNouns:['answer','solution','attitude','gift','change','duty','help'],
+    audienceNouns:['family'],mannerExpressions:{go:[['old','school']]},ellipsisVerbs:['want','try','need']};
+}
+
 const grades = { 'card.make':'RARE', 'card.to':'RARE', 'card.like':'UNCOMMON',
   'card.know':'UNCOMMON', 'card.twice':'UNCOMMON' };
 export function betaLanguage(base, index) {

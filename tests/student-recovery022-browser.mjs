@@ -30,7 +30,7 @@ try{
  const click=async s=>page.locator(typeof s==='number'?card(s)+'.card-body':s).tap();
  async function step(n){await page.locator('[data-tutorial-step="'+n+'"][data-positioned=true]').waitFor();}
  async function playToFirst(){
-  for(const s of ['#start-run','#start-battle','#guided-confirm',0,1,1,1,card(2)+'.card-select','#discard-selected',6,'#guided-move'])await click(s);
+  for(const s of ['#start-run','#start-battle','#guided-confirm',0,1,2,0,card(0)+'.card-select','#discard-selected',6,'#guided-move'])await click(s);
  }
  async function stop(){
   await page.evaluate(()=>{window.stopAttack=true;});
@@ -60,12 +60,12 @@ try{
   assert.ok(ok,'one readable, reachable skip clear of header, gates and cards');
  }
  await launch();await playToFirst();
- const first=await stop();await expect(page.locator('dialog[open]')).toContainText('I am happy.');
+ const first=await stop();await expect(page.locator('dialog[open]')).toContainText('She likes music.');
  await tab();await page.setViewportSize({width:844,height:390});await page.setViewportSize({width:390,height:690});
  assert.deepEqual(await state(),first);
  await page.screenshot({path:out+'/recovery.png'});
  await page.getByRole('button',{name:'다시 재생',exact:true}).tap();
- await checkSkip();await step(13);await expect(live()).toHaveCount(0);assert.equal((await state()).combat.enemyState.hp,17);
+ await checkSkip();await step(13);await expect(live()).toHaveCount(0);assert.equal((await state()).combat.enemyState.hp,21);
  for(const s of ['#guided-confirm',7,8,9,'.prepare-button','#guided-insert',card(10)+'.form-button','[data-form-id="form.run.third"]'])await click(s);
  const second=await stop();await expect(page.locator('dialog[open]')).toContainText('He runs very fast.');
  assert.equal((await page.locator('dialog[open]').textContent()).match(/he runs very fast\./gi).length,1);
@@ -94,7 +94,7 @@ try{
  await click('#attack-submit');await checkSkip();
  await live().tap();await page.getByRole('button',{name:'취소',exact:true}).tap();
  await step(13);await expect(live()).toHaveCount(0);
- assert.equal((await state()).combat.enemyState.hp,17);
+ assert.equal((await state()).combat.enemyState.hp,21);
  for(const s of ['#guided-confirm',7,8,9,'.prepare-button','#guided-insert',card(10)+'.form-button','[data-form-id="form.run.third"]','#attack-submit'])await click(s);
  await checkSkip();await page.screenshot({path:out+'/guided-second.png'});
  await step(31);await expect(live()).toHaveCount(0);
@@ -117,6 +117,18 @@ try{
  assert.equal((await state()).combat.enemyState.hp,77);
  assert.equal((await state()).economy.gold,0);
  console.log('PASS live mobile skip restores battle without rewards');
+ await launch();await playToFirst();await step(11);
+ await click('.guided-menu');await click('#guided-skip');
+ await page.getByRole('button',{name:'건너뛰기',exact:true}).tap();
+ const skipped=await state();
+ assert.equal(skipped.tutorialSession.endReason,'SKIPPED');
+ assert.equal(skipped.combat.enemyState.hp,77);
+ assert.equal(skipped.economy.gold,0);
+ assert.deepEqual(skipped.combat.sentenceSlots,[]);
+ assert.equal(skipped.activeCardIds.length,28);
+ assert.ok(skipped.activeCardIds.every(id=>!id.startsWith('tutorial.')));
+ await expect(page.locator('.guided-coach,dialog[open]')).toHaveCount(0);
+ console.log('PASS stop via visible coach menu mid-lesson, no leaked cards or reward');
  assert.deepEqual(errors,[]);
 }catch(e){
  console.error(errors,await page?.locator('body').innerText().catch(()=>''));await page?.screenshot({path:out+'/recovery-failure.png'});throw e;

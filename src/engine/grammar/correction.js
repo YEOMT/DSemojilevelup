@@ -8,6 +8,7 @@ export function correction(tokens,registry,issue,indices,context={}){
  const formFor=test=>forms.find(f=>test(f.grammaticalFeatures))?.surface;
  const span=(from,to)=>tokens.slice(from,to).map(w=>w.surface).join(' ');
  const point=(form,reason)=>form?{...issue,cardIds:[t.cardInstanceId],position:i,
+  ...(registry.gradingPolicy&&issue.code==='SUBJECT_VERB_AGREEMENT'?{expected:form,subjectId:head.cardInstanceId}:{}),
   messageKo:`${i+1}번째 ${t.surface} → ${form} · ${reason}`}:issue;
  switch(issue.code){
  case 'SUBJECT_VERB_AGREEMENT':{
@@ -36,7 +37,15 @@ export function correction(tokens,registry,issue,indices,context={}){
   const tense=context.required;
   const aux=indices.length>1?head:previous;
   const label={PRESENT_PARTICIPLE:'현재분사',PAST_PARTICIPLE:'과거분사'}[tense];
-  if(label)return point(formFor(f=>f.tense===tense),`${aux.surface} 뒤에는 ${label}를 써요.`);
+  if(label){
+     const expected=formFor(f=>f.tense===tense);
+     const result=point(expected,`${aux.surface} 뒤에는 ${label}를 써요.`);
+     if(registry.gradingPolicy&&expected===t.surface){
+      return {...result,expected,requiredTense:tense,
+       messageKo:`${i+1}번째 ${t.surface} · 철자는 같아요. 형태에서 ${label}${tense==='PAST_PARTICIPLE'?'(p.p.)':''}를 선택하세요.`};
+     }
+     return result;
+    }
   if(context.ellipsis)return point('삭제',`비교하는 동작이 같으면 ${aux.surface}까지만 써도 돼요. 반복하려면 동사원형 ${t.lex.lemma} 형태를 써요.`);
   const governor=context.role==='HAVE_TO'?aux.surface+' to':aux.surface;
   return point(t.lex.lemma,`${governor} 뒤에는 동사원형을 써요.`);

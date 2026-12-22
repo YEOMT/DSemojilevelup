@@ -78,8 +78,8 @@ try{
       await send('touchEnd');
       await loc('.combat-sentence [data-card-id="tutorial.021.01"]').waitFor();
     }else await card(1);
-    for(const n of [1,1])await card(n);
-    await card(2,'.card-select');await tap('#discard-selected');
+    for(const n of [2,0])await card(n);
+    await card(0,'.card-select');await tap('#discard-selected');
     await card(6);await tap('#guided-move');await tap('#attack-submit');
     await loc('[data-tutorial-step="13"]').waitFor();await tap('#guided-confirm');
     for(const i of [7,8,9])await card(i);

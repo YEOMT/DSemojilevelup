@@ -1,3 +1,4 @@
+import {lastFeedback} from './creditFeedback.js';
 import {canSaveRun} from '../services/localStore.js';
 import {nextVisualSceneForRun} from '../services/scenePreloadPlan.js';
 import {chooseServiceCard} from './servicePicker.js';
@@ -187,6 +188,7 @@ export function renderResult(root, state, { onNew, onRetrySeed, onLoad, onSaves,
       el('h1',{text:'이번 원정은 여기까지'}),
       el('div',{class:'record-grid'},metric(Math.max(0,state.progress.battleNumber-1),'클리어 전투 수'),metric(state.stats.bestAttack,'최고 위력')),
       best?.sentenceText&&el('section',{},el('h2',{text:'최고의 문장'}),el('p',{text:best.sentenceText})),
+      lastFeedback(state,'result'),
       tip&&el('p',{class:'helper',text:tip}),
       el('div',{class:'reward-footer flow-actions'},
        onRetrySeed&&button('같은 시드로 재도전',onRetrySeed,'primary'),button('새 원정',onNew,'secondary',{id:'new-run-result'}),
@@ -245,6 +247,7 @@ export function renderReward(root,state,handlers={}){
     modal(offer.firstRuneIntro?'첫 룬을 선택하세요':'전투 승리 · 보상 하나를 선택하세요',[
       el('p',{class:'victory-summary',text:summary?'taaffeiteVictoryGold' in summary?
         `기본 +${summary.baseGold} · 남은 턴 +${summary.turnBonusGold} · 타파이트 +${summary.taaffeiteVictoryGold} · 획득 골드 +${summary.totalGold}`:`획득 골드 +${summary.totalGold}`:'승리 골드 정산 완료'}),
+      lastFeedback(state,'result'),
       hint&&el('p',{class:'helper recovery-tip',text:hint}),
       offer.firstRuneIntro&&el('p',{class:'helper',text:'수정은 완벽한 문장, 호박은 짧은 문장, 구리는 버리기 횟수를 돕습니다.'}),
       el('div',{class:'reward-choices mixed-rewards'},offer.choices.map(choice=>{

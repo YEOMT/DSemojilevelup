@@ -2,11 +2,12 @@
  * Surface-compatible forms win inside a chain. Only an independent finite `read`
  * uses the explicit past/present choice to disambiguate its temporal family.
  */
-export function verbPhrases(tokens,start,end,{finite=true,tick=()=>{},polish061=false,ember=false,inversionSubject=null,waterways=false,corridor=false,polished=false,classroom=false,linked=false}={}) {
+export function verbPhrases(tokens,start,end,{finite=true,tick=()=>{},polish061=false,ember=false,inversionSubject=null,waterways=false,corridor=false,polished=false,classroom=false,linked=false,preferPast=false}={}) {
  const out=[],token=i=>tokens[i],forms=i=>token(i)?.forms??[];
  const matches=(i,required)=>forms(i).some(f=>required==='BASE'?f.surface.toLowerCase()===token(i).lex.lemma.toLowerCase():f.grammaticalFeatures.tense===required);
  const finiteForm=i=>{
   const t=token(i),selected=forms(i).find(f=>f.id===t.selectionId);
+  if(preferPast&&i===start)return forms(i).find(f=>f.grammaticalFeatures.tense==='PAST');
   if(t.lex.lemma==='read'&&selected?.grammaticalFeatures.tense==='PAST')return selected;
   return forms(i).find(f=>['PRESENT','FUTURE','BASE',...(corridor?['MODAL']:[])].includes(f.grammaticalFeatures.tense))??forms(i).find(f=>f.grammaticalFeatures.tense==='PAST');
  };

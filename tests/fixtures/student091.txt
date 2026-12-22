@@ -1,0 +1,130 @@
+FULL|It is nice to meet you
+FULL|It was nice to see my friends
+FULL|It is nice of you to help me
+FULL|It is nice for us to play games
+FULL|School is important
+FULL|I like school because I can meet my friends
+FULL|Do you like school
+FULL|We enjoy school
+FULL|When I go home I do my homework
+FULL|Today is a good day
+FULL|Today I feel happy
+FULL|My best friend likes games
+FULL|My friends and I go to school
+FULL|My hobby is playing games
+FULL|I enjoy reading books and playing games
+FULL|I like to play games and read books
+FULL|She is good at reading books
+FULL|I think this is a good idea
+FULL|Where are you going
+FULL|Who do you play with
+FULL|Do you go to school with your friends
+FULL|I went to school and played games
+FULL|I help her do homework
+FULL|The book that I read is good
+FULL|She gave a gift to a friend
+FULL|We are in the park
+FULL|I like music and she does too
+FULL|He reads books and I do too
+FULL|My friend is happy and I am too
+FULL|I can play games and he can too
+FULL|He has finished a book and I have too
+FULL|I had had a book
+FULL|She is very very happy
+FULL|I really really like games
+FULL|I run with him and I play games with him
+FULL|A book is a book
+MINOR|This dogs is nice|1|This dog is nice
+MINOR|An honest students goes home|2|An honest student goes home
+MINOR|A cats runs|1|A cat runs
+MINOR|A dogs was in the park|1|A dog was in the park
+MINOR|An ideas is important|1|An idea is important
+MINOR|He is a honest teacher|2|He is an honest teacher
+MINOR|I have an big dog|2|I have a big dog
+MINOR|We read good book|3|We read a good book
+MINOR|I have honest friend|3|I have an honest friend
+MINOR|I have a books|3|I have a book
+MINOR|This cats is nice and a dogs runs|1,6|This cat is nice and a dog runs
+MINOR|I like book and he has dog|2,6|I like a book and he has a dog
+MINOR|I like music and he do too|5|I like music and he does too
+MINOR|I I like games|1|I like games
+MINOR|I am am happy|2|I am happy
+MINOR|I can can run|2|I can run
+MINOR|I play with with him|3|I play with him
+MINOR|She wants to to read books|3|She wants to read books
+MINOR|We like like games|2|We like games
+MINOR|I like him him|3|I like him
+MINOR|She plays games games|3|She plays games
+MINOR|She can to run|2|She can run
+MINOR|He will to play games|2|He will play games
+MINOR|He made me to smile|3|He made me smile
+MINOR|I like very games|2|I like games
+MINOR|I run quickly quickly quickly|3|I run quickly
+MINOR|She often often reads books|2|She often reads books
+MINOR|He always always always smiles|2|He always smiles
+MINOR|They go to school to school|4|They go to school
+MINOR|We play with him with him|4|We play with him
+MINOR|I read school|2|I read a school
+MINOR|She plays games and I play games games|7|She plays games and I play games
+MINOR|She goes school|2|She goes to school
+MINOR|He have a book|1|He has a book
+LOCAL|We playing games|1|We are playing games
+LOCAL|I going home|1|I am going home
+LOCAL|He reading a book|1|He is reading a book
+LOCAL|My friend playing games|2|My friend is playing games
+LOCAL|She in the park|1|She is in the park
+LOCAL|My friends at school|2|My friends are at school
+LOCAL|I at home|1|I am at home
+LOCAL|He sad and I like music|1|He is sad and I like music
+LOCAL|I like music and he sad|5|I like music and he is sad
+LOCAL|I happy because I have a dog|1|I am happy because I have a dog
+LOCAL|He happy and she nice|1,4|He is happy and she is nice
+LOCAL|I think that she happy|4|I think that she is happy
+LOCAL|She like music and he happy|1,5|She likes music and he is happy
+LOCAL|I music like|2|I like music
+LOCAL|She books reads|2|She reads books
+LOCAL|He a book reads|3|He reads a book
+LOCAL|She happy is|2|She is happy
+LOCAL|She go school|1,2|She goes to school
+LOCAL|He have a dogs|1,3|He has a dog
+LOCAL|She like new book|1,3|She likes a new book
+FRAGMENT|I student|1,1|I am a student
+FRAGMENT|She want play games|1,2|She wants to play games
+FRAGMENT|We like music and he is
+FRAGMENT|She plays games and he is a
+FRAGMENT|I want to run but he is
+ZERO|A teacher a student
+ZERO|The book the book
+ZERO|A dog the dog
+ZERO|My dog my dog
+ZERO|A dog with a cat
+ZERO|The book in the park
+ZERO|The happy happy dog
+ZERO|She she happy
+ZERO|Him her us
+ZERO|I I I
+ZERO|I I I run
+ZERO|They they they
+ZERO|We him her
+ZERO|I and you
+ZERO|A a a book
+ZERO|A the game
+ZERO|I like the the the book
+ZERO|Be be be
+ZERO|Can can can
+ZERO|Do do do
+ZERO|Run run run
+ZERO|To and to
+ZERO|We student school
+ZERO|Dog the happy
+ZERO|I very very
+ZERO|The to in the
+ZERO|A teacher and a student
+ZERO|Like like like
+ZERO|Me we a her
+ZERO|They at the
+ZERO|Am is are
+ZERO|I the the dog
+ZERO|Go to to to
+ZERO|I am a
+ZERO|We like music he

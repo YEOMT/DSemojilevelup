@@ -1,3 +1,4 @@
+import {hasStructure} from './clauseCredit.js';
 import {completeWordStructure} from './punctuation.js';
 import { COMBAT_BALANCE, scoreBalanceForVersion } from '../data/balance.js';
 import { runeForVersion, RUNE_MAX_LEVEL, RUNE_SLOT_LIMIT, RUNE_VERSION } from '../data/runes.js';
@@ -63,12 +64,12 @@ export function applyRunes(analysis, scoreResult, equippedRunes, cards, { attack
   for (const rune of runeSnapshot) {
     const definition = runeForVersion(rune.runeId,policy);
     const value = definition.levelValues[rune.level - 1];
-    if (definition.group === 'UTILITY') continue;
-    if(definition.introducedVersion==='0.10.1'){const evidence=runeEvidence[rune.runeId];if(evidence?.eligible)emit(rune,definition,value,evidence.cardIds,evidence.evidenceRefs);continue;}
+    if (definition.group === 'UTILITY'||!hasStructure(analysis.credit)) continue;
+    if(definition.introducedVersion==='0.10.1'){const evidence=runeEvidence[rune.runeId];if(evidence?.eligible&&(!analysis.credit||evidence.cardIds.every(id=>contributionIds.has(id))))emit(rune,definition,value,evidence.cardIds,evidence.evidenceRefs);continue;}
     const matchingFrame = { 'rune.sv': 'FRAME.SV', 'rune.svc': 'FRAME.SVC', 'rune.svo': 'FRAME.SVO', 'rune.svoo':'FRAME.SVOO' }[rune.runeId];
     if (matchingFrame && frameHit?.tag === matchingFrame) emit(rune, definition, value, frameHit.cardIds, [frameHit.id]);
     else if (rune.runeId === 'rune.short' && scoringCards.length <= 4) emit(rune, definition, value,
-      scoringCards.map((card) => card.instanceId), frameHit?[frameHit.id]:[]);
+      analysis.credit?[...contributionIds]:scoringCards.map((card) => card.instanceId), frameHit?[frameHit.id]:[]);
     else if(rune.runeId==='rune.longSentence'&&contributionIds.size>=5)emit(rune,definition,contributionIds.size>=10?value.long:value.short,[...contributionIds],analysis.grammarHits.map(h=>h.id));
     else if (rune.runeId === 'rune.perfectSentence' && completeWordStructure(analysis) && !scoreResult.excludedCardIds.length)
       emit(rune, definition, value, [...contributionIds], frameHit?[frameHit.id]:[]);

@@ -326,7 +326,12 @@ async function runCommand(command){
     playDrawBonus(after,result.bonusDrawIds);
     try{await presentCardMovement(root,result.cardMovement,movementBefore,{signal:presentationAbort.signal,speed:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});}
     finally{if(epoch===presentationEpoch&&owner===controller){presentationAbort=null;presenting=false;render();}}
-    if(result.turnEndReceipt?.actualHeal)toast('턴 종료 회복 +'+result.turnEndReceipt.actualHeal);
+    if(epoch===presentationEpoch&&owner===controller){
+      const notices=[];
+      if(command.type==='PREPARE'&&before.combat.punctuation?.comma)notices.push('쉼표가 회수됐어요. 필요하면 다시 놓으세요.');
+      if(result.turnEndReceipt?.actualHeal)notices.push('턴 종료 회복 +'+result.turnEndReceipt.actualHeal);
+      if(notices.length)toast(notices.join(' · '));
+    }
     return result;
   }
   if(result.resolution){

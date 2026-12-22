@@ -1,10 +1,17 @@
+import {skyShieldReleaseHits} from './skyShield.js';
+import {hasStructure} from './clauseCredit.js';
 import {eligibleGrammarAnalysis} from './comboEligibility.js';
 import {attackableAnalysis} from './scoring.js';
 
 /** Read-only eligibility before numeric replacement. No grammar tags are invented here. */
 export function buildRuneEvidence(analysis,eligibility){
  const eligible=eligibleGrammarAnalysis(analysis,eligibility),vps=analysis.verbPhrases??[];
- const hits=(eligible.grammarHits??[]).filter(h=>h.validity==='VALID');
+ // An unrelated agreement issue can mark the whole link RECOVERED.
+ // The independent sky predicate check still requires two actual finite verbs.
+ const links=analysis.credit&&analysis.status==='VALID_WITH_ISSUES'?skyShieldReleaseHits(analysis):[];
+ const hits=hasStructure(analysis.credit)?(eligible.grammarHits??[]).filter(h=>
+   h.validity==='VALID'||analysis.credit&&h.validity==='RECOVERED'&&
+    (h.tag==='FRAME.SVOC'||h.tag==='LINK.CLAUSE'&&links.some(link=>link.id===h.id))):[];
  const clean=vp=>vp?.chainWellFormed&&!(vp.issueIds??[]).length;
  const finite=vp=>clean(vp)&&vp.finiteCardId&&vp.temporalEvidenceEligible;
  const vpFor=h=>vps.find(v=>v.nodeId===h.scopeNodeId);

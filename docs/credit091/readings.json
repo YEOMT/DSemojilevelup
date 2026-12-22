@@ -1,0 +1,214 @@
+[
+  {
+    "id": "pair65-047",
+    "text": "I like books good",
+    "manual": [
+      "form.i.subject",
+      "form.like.auto",
+      "form.book.plural",
+      "form.good.base"
+    ],
+    "grade": "MINOR",
+    "defaults": [
+      "form.i.subject",
+      "form.like.auto",
+      "form.book.plural",
+      "form.good.base"
+    ],
+    "defaultGrade": "MINOR",
+    "examples": [
+      "I like good books."
+    ],
+    "roles": [
+      "SUBJECT",
+      "FINITE_VERB",
+      "OBJECT"
+    ]
+  },
+  {
+    "id": "pair65-048",
+    "text": "I have a friend good",
+    "manual": [
+      "form.i.subject",
+      "form.have.present",
+      "form.a.a",
+      "form.friend.singular",
+      "form.good.base"
+    ],
+    "grade": "MINOR",
+    "defaults": [
+      "form.i.subject",
+      "form.have.present",
+      "form.a.a",
+      "form.friend.singular",
+      "form.good.base"
+    ],
+    "defaultGrade": "MINOR",
+    "examples": [
+      "I have a good friend."
+    ],
+    "roles": [
+      "SUBJECT",
+      "FINITE_VERB",
+      "DETERMINER",
+      "OBJECT"
+    ]
+  },
+  {
+    "id": "pair65-051",
+    "text": "She has a book good",
+    "manual": [
+      "form.she.subject",
+      "form.have.third",
+      "form.a.a",
+      "form.book.singular",
+      "form.good.base"
+    ],
+    "grade": "MINOR",
+    "defaults": [
+      "form.she.subject",
+      "form.have.third",
+      "form.a.a",
+      "form.book.singular",
+      "form.good.base"
+    ],
+    "defaultGrade": "MINOR",
+    "examples": [
+      "She has a good book."
+    ],
+    "roles": [
+      "SUBJECT",
+      "FINITE_VERB",
+      "DETERMINER",
+      "OBJECT"
+    ]
+  },
+  {
+    "id": "pair65-052",
+    "text": "I see a dog happy",
+    "manual": [
+      "form.i.subject",
+      "form.see.present",
+      "form.a.a",
+      "form.dog.singular",
+      "form.happy.base"
+    ],
+    "grade": "MINOR",
+    "defaults": [
+      "form.i.subject",
+      "form.see.present",
+      "form.a.a",
+      "form.dog.singular",
+      "form.happy.base"
+    ],
+    "defaultGrade": "MINOR",
+    "examples": [
+      "I see a happy dog."
+    ],
+    "roles": [
+      "SUBJECT",
+      "FINITE_VERB",
+      "DETERMINER",
+      "OBJECT"
+    ]
+  },
+  {
+    "id": "core-026",
+    "text": "I have a book read",
+    "manual": [
+      "form.i.subject",
+      "form.have.present",
+      "form.a.a",
+      "form.book.singular",
+      "form.read.present"
+    ],
+    "grade": "FULL",
+    "defaults": [
+      "form.i.subject",
+      "form.have.present",
+      "form.a.a",
+      "form.book.singular",
+      "form.read.present"
+    ],
+    "defaultGrade": "FULL",
+    "examples": [],
+    "roles": [
+      "SUBJECT",
+      "FINITE_VERB",
+      "DETERMINER",
+      "OBJECT",
+      "NONFINITE_VERB"
+    ]
+  },
+  {
+    "id": "core-027",
+    "text": "I like music and I want to",
+    "manual": [
+      "form.i.subject",
+      "form.like.auto",
+      "form.music.singular",
+      "form.and.base",
+      "form.i.subject",
+      "form.want.present",
+      "form.to.base"
+    ],
+    "grade": "FULL",
+    "defaults": [
+      "form.i.subject",
+      "form.like.auto",
+      "form.music.singular",
+      "form.and.base",
+      "form.i.subject",
+      "form.want.present",
+      "form.to.base"
+    ],
+    "defaultGrade": "FULL",
+    "examples": [],
+    "roles": [
+      "SUBJECT",
+      "FINITE_VERB",
+      "OBJECT",
+      "CLAUSE_CONNECTOR",
+      "SUBJECT",
+      "FINITE_VERB",
+      "INFINITIVE_CONNECTOR"
+    ]
+  },
+  {
+    "id": "core-037",
+    "text": "I think that you show and feel purposes",
+    "manual": [
+      "form.i.subject",
+      "form.think.present",
+      "form.that.base",
+      "form.you.subject",
+      "form.show.present",
+      "form.and.base",
+      "form.feel.present",
+      "form.purpose.plural"
+    ],
+    "grade": "FULL",
+    "defaults": [
+      "form.i.subject",
+      "form.think.present",
+      "form.that.base",
+      "form.you.subject",
+      "form.show.present",
+      "form.and.base",
+      "form.feel.present",
+      "form.purpose.plural"
+    ],
+    "defaultGrade": "FULL",
+    "examples": [],
+    "roles": [
+      "SUBJECT",
+      "FINITE_VERB",
+      "CLAUSE_CONNECTOR",
+      "SUBJECT",
+      "FINITE_VERB",
+      "PHRASE_CONNECTOR",
+      "FINITE_VERB",
+      "OBJECT"
+    ]
+  }
+]

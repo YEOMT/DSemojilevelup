@@ -7,6 +7,7 @@ import {PLAY_FEEDBACK_POLICY} from '../data/playFeedbackPolicy.js';
 import {rulesetForRun} from '../services/clearLeaderboard.js';
 import {recordTabs,trackRecordBack} from './recordTabs.js';
 import './records.css';
+import {creditPanel} from './creditFeedback.js';
 import {formatSentence} from '../punctuation.js';
 import {cardPager} from './viewport.js';
 import {fullscreenButton,linkSettings} from './immersive.js';
@@ -85,6 +86,7 @@ export function openDictionary(state) {
       const forms=[...word.formIds,...(registry.languagePolicyVersion?others.flatMap(w=>w.formIds):[])].map(id=>registry.formById[id]).filter(f=>f?.runtimeReady);
       const tips={want:'want + to V / 목적어 + to V',need:'need + to V / 목적어 + to V; need + -ing는 ~될 필요가 있다는 뜻도 있습니다.',enjoy:'enjoy 뒤에는 동명사(-ing)를 씁니다.',finish:'finish 뒤에는 명사나 동명사(-ing)를 씁니다.',give:'give + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',show:'show + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',send:'send + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',make:'make + 간접목적어 + 직접목적어 / 직접목적어 + for + 대상',to:'명사구 앞 전치사 / 동사 원형 앞 부정사 표지',that:'지시 한정사·대명사 / 관계절·내용 목적어절 연결'};
       const notes=[...(others.length?(def.dualUsage?[def.dualUsage.description,...def.dualUsage.examples,...others.map(w=>w.usageNoteKo)]:['동사: 돕다 / 명사: 도움(셀 수 없는 명사)','I help you. / I need more help.','명사 도움은 기본형 help로 씁니다. 활용형은 기존 동사 용법을 따릅니다.']):[]),tips[word.lemma]??(word.pos==='VERB'&&!['will','can'].includes(word.lemma)&&!registry.languagePolicyVersion?null:word.usageNoteKo)].filter(Boolean);
+      if(registry.gradingPolicy&&tips[word.lemma]&&word.usageNoteKo)notes.push(word.usageNoteKo);
       if(word.pos==='NOUN')notes.push(({COUNT:'가산명사: 단수에는 한정사를 쓰고, 복수형도 사용할 수 있습니다.',MASS:'불가산명사: 이 게임의 뜻에서는 a/an과 복수형을 사용하지 않습니다.',BOTH:'가산·불가산 용법: 종류·개별 사례는 a/an 또는 복수형, 일반 개념·물질은 무관사 단수형을 사용할 수 있습니다.'})[senses[0]?.countability]);
       return el('article',{class:'dictionary-entry dictionary-word',dataset:{dictionaryMode:'dictionary'}},
         el('div',{class:`dictionary-word-heading pos-${word.pos}`},el('strong',{class:'word-heading',text:word.lemma}),el('strong',{class:'dictionary-gloss',text:word.glossKo||'뜻 확인 중'}),el('small',{class:'dictionary-pos',text:POS_LABELS[word.pos]??'단어'})),
@@ -103,6 +105,7 @@ function learningBlock(record,feedback){
  record=displayLearningRecord(record);
  if(!record)return small('이전 문장 기록이 없습니다.');
  return el('section',{class:'learning-evidence'},el('strong',{text:studentStatus(record)}),
+  record.credit&&creditPanel(record),
   ...(record.lexicalUses??[]).map(r=>el('p',{class:'lexical-use',text:(record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===r.cardInstanceId)?.surface??'')+' · '+POS_LABELS[r.selectedPos]})),
   el('div',{class:'grammar-badges'},...(record.scoreableTags??[]).filter(tag=>GRAMMAR_GUIDE[tag]).map(tag=>el('span',{class:'badge',text:GRAMMAR_GUIDE[tag].label}))),
   ...(record.clauses?.length?record.clauses.map(c=>el('section',{class:'clause-learning'+(c.parentClauseId?' nested-clause':''),style:'--clause-depth:'+Math.min(c.level,3)},el('strong',{text:(c.id===record.primaryScoringClauseId&&record.clauses.some(x=>x.role==='COORDINATE'&&!x.parentClauseId)?'첫 번째 절 · 계산 기준':CLAUSE_ROLES[c.role]??'절')}),el('p',{class:'player-sentence',text:c.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' ')}),...(record.roles??[]).filter(r=>r.clauseId===c.id&&ROLE_GUIDE[r.role]).map(r=>el('p',{text:r.text+' · '+ROLE_GUIDE[r.role].label})))):(record.roles??[]).filter(r=>ROLE_GUIDE[r.role]).map(r=>el('p',{text:r.text+' · '+ROLE_GUIDE[r.role].label,title:ROLE_GUIDE[r.role].description}))),
@@ -114,7 +117,7 @@ function learningBlock(record,feedback){
   ...(record.relativeClauses??[]).map(r=>el('p',{class:'relative-evidence',text:(record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===r.antecedentHeadCardId)?.surface??'')+' → '+r.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' ')+' · '+(RELATIVE_ROLE_LABELS[r.relativeRole]??'관계절')+(r.markerOmitted?' · 목적격 관계사 생략':'')+(r.ownIssueIds.length?' · 관계절 형태 확인':'')})),
   ...[...(record.questionClauses??[]),...(record.embeddedQuestions??[])].map(q=>el('p',{class:'question-evidence',text:q.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' ')+' · '+(q.kind.startsWith('EMBEDDED')?'간접의문절':'의문문')+' · '+(QUESTION_ROLE_LABELS[q.whRole]??'질문 구조')})),
   // Use the committed explanation. Never infer missing parts from old receipts.
-  ...(record.status==='INVALID_CORE'
+  ...(record.credit?[]:record.status==='INVALID_CORE'
     ? [el('p',{class:'learning-feedback',text:'피드백 · '+(feedback||'문장을 완성하지 못하면 데미지를 줄 수 없습니다. 주어와 동사의 위치를 다시 확인해 보세요.')})]
     : (record.issues??[]).filter(i=>i.messageKo).map(i=>el('p',{class:'learning-feedback',text:'피드백 · '+i.messageKo}))));
 }
@@ -314,6 +317,7 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
       const run=saved?.run;
       const info=el('div',{},el('strong',{text:'슬롯 '+slot+(saved?'':loaded?' · 비어 있음':' · 확인 중')}),
         saved && el('p',{text:saveSummary(run)}),
+        run&&!run.gradingPolicy&&small('이 원정은 시작할 때의 문법·채점 규칙을 유지합니다.'),
         saved && el('small',{text:date+' · 덱 '+(run?.activeCardIds?.length??'—')+'장 · '+(run?.economy?.gold??'—')+'골드'}));
       const save=state && button('저장하기',()=>{
         const write=()=>perform(async()=>{
@@ -344,7 +348,8 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
       const run=recent.run;
       const suffix=['SHOP','STAGE_CLEAR'].includes(run.status)?' · '+run.progress.battleNumber+'전':'';
       const info=el('div',{},el('strong',{text:'최근 진행'}),
-        el('p',{text:saveSummary(run)+suffix}),small(new Date(recent.savedAt).toLocaleString('ko-KR')));
+        el('p',{text:saveSummary(run)+suffix}),
+        !run.gradingPolicy&&small('이 원정은 시작할 때의 문법·채점 규칙을 유지합니다.'),small(new Date(recent.savedAt).toLocaleString('ko-KR')));
       const resume=button('이어하기',()=>perform(async()=>{
         await onLoad(run,owner,current,recent);
         view.close();

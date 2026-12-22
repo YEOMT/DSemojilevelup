@@ -33,9 +33,11 @@ const cases=[
  ['teach SVOC',[she,word('teach','third'),me,word('to','base'),word('read','present')],'frame.svoc','rune.svoc'],
 ];
 
-function assignedPhysical(spec,runeId){
+function assignedPhysical(spec,runeId,{legacy=false}={}){
  const c=new RunController({profile});checked(c,{type:'NEW_RUN',config:{seed:'v019.physical'}});checked(c,{type:'START_BATTLE'});
- const s=c.getState(),registry=registryForVersion(s),ids=[];
+ const s=c.getState();
+ if(legacy){delete s.gradingPolicy;delete s.contentManifest.gradingPolicy;}
+ const registry=registryForVersion(s),ids=[];
  assert.equal(s.vocabularyPolicy,'vocabulary.0.19.0');
  for(const [index,[cardDefId,formId]]of spec.entries()){
   assert.ok(formsForCard(cardDefId,{registry}).some(f=>f.id===formId),'Actual form is not offered: '+formId);
@@ -97,7 +99,7 @@ for(const [label,spec]of [
  ['expect requires to',[I,word('expect','present'),word('he','object'),word('come','present')]],
  ['invite requires to',[I,word('invite','present'),word('he','object'),word('play','present')]],
 ])test('0.19 invalid core is a single real zero-damage submission: '+label,()=>{
- const {c,ids,registry}=assignedPhysical(spec,'rune.svoc');
+ const {c,ids,registry}=assignedPhysical(spec,'rune.svoc',{legacy:true});
  for(const [i,cardId]of ids.entries()){checked(c,{type:'ADD_CARD',cardId});checked(c,{type:'SET_FORM',cardId,formId:spec[i][1]});}
  const before=c.getState(),r=checked(c,{type:'SUBMIT',commandId:'v019.invalid'}).resolution,after=c.getState();
  assert.equal(r.status,'INVALID_CORE');assert.equal(r.finalPower,0);assert.equal(r.actualHpLoss,0);assert.equal(after.combat.enemyState.hp,before.combat.enemyState.hp);

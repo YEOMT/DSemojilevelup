@@ -1,0 +1,600 @@
+{
+  "scope": "Local designated hands and IndexedDB snapshots. No live users, external writes or natural campaign claims.",
+  "notRun": [
+    "physical iOS and Android",
+    "installed mobile app",
+    "hardware audio"
+  ],
+  "investigation": [
+    "A live-reload interrupted one 430x932 attempt. Reruns used a local server with HMR disabled.",
+    "A missing-word marker was initially part of the original text. Moved to CSS and kept the exact sentence assertion.",
+    "Two 1366x768 WebKit lobby attempts exceeded 12 s. Standalone cold startup showed the same button in 10314 ms. WebKit rerun isolated each viewport in a fresh process and kept the original timeout.",
+    "Moved the live gap pointer below POS labels after inspecting the desktop screenshot. The offline check waits for the backdrop to load.",
+    "Restored the committed before and after values on live deductions after the learning012 check, verified the arrow and the actual delta and repeated browser checks."
+  ],
+  "extraChecks": [
+    "PASS legacy notice in old save only",
+    "PASS show 용법",
+    "PASS read 용법",
+    "PASS go 용법",
+    "PASS teach 용법"
+  ],
+  "checks": [
+    {
+      "command": "node tests/beta091-browser.mjs",
+      "exit": 0,
+      "results": [
+        {
+          "viewport": "chromium-320x568",
+          "text": "I happy",
+          "grade": "LOCAL",
+          "power": 35,
+          "damage": 35,
+          "remainingHP": 42,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 55 → 35 · be동사 누락 · −20"
+          ],
+          "cardHighlights": [
+            "case.1"
+          ],
+          "gapMarkers": [
+            "case.1-start"
+          ],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "chromium-360x800",
+          "text": "she run",
+          "grade": "MINOR",
+          "power": 65,
+          "damage": 65,
+          "remainingHP": 12,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 65 → 52 · 주어와 동사 · −13"
+          ],
+          "cardHighlights": [
+            "case.1"
+          ],
+          "gapMarkers": [],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "chromium-390x844",
+          "text": "I like books and she likes really games",
+          "grade": "MINOR",
+          "power": 232,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 207 → 186 · 부사 위치 · −21"
+          ],
+          "cardHighlights": [
+            "case.6"
+          ],
+          "gapMarkers": [
+            "case.5-start"
+          ],
+          "clauseHighlights": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "viewport": "chromium-430x932",
+          "text": "him they a she",
+          "grade": "ZERO",
+          "power": 0,
+          "damage": 0,
+          "remainingHP": 77,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [],
+          "cardHighlights": [],
+          "gapMarkers": [],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "chromium-568x320",
+          "text": "a dream makes really books",
+          "grade": "MINOR",
+          "power": 152,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 153 → 122 · 부사 위치 · −31"
+          ],
+          "cardHighlights": [
+            "case.3"
+          ],
+          "gapMarkers": [
+            "case.2-start"
+          ],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "chromium-667x375",
+          "text": "I want to play because he",
+          "grade": "FRAGMENT",
+          "power": 202,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [],
+          "cardHighlights": [],
+          "gapMarkers": [],
+          "clauseHighlights": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "viewport": "chromium-844x390",
+          "text": "I like books and she likes really games and he make a dream because I really want to play with my friend at school",
+          "grade": "MINOR",
+          "power": 697,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 601 → 558 · 문장 다듬기 · −43"
+          ],
+          "cardHighlights": [
+            "case.10",
+            "case.6"
+          ],
+          "gapMarkers": [
+            "case.5-start"
+          ],
+          "clauseHighlights": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          "viewport": "chromium-932x430",
+          "text": "she is happy and I likes books",
+          "grade": "MINOR",
+          "power": 206,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 184 → 165 · 주어와 동사 · −19"
+          ],
+          "cardHighlights": [
+            "case.5"
+          ],
+          "gapMarkers": [],
+          "clauseHighlights": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "viewport": "chromium-768x1024",
+          "text": "I happy",
+          "grade": "LOCAL",
+          "power": 35,
+          "damage": 35,
+          "remainingHP": 42,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 55 → 35 · be동사 누락 · −20"
+          ],
+          "cardHighlights": [
+            "case.1"
+          ],
+          "gapMarkers": [
+            "case.1-start"
+          ],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "chromium-1024x768",
+          "text": "she run",
+          "grade": "MINOR",
+          "power": 65,
+          "damage": 65,
+          "remainingHP": 12,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 65 → 52 · 주어와 동사 · −13"
+          ],
+          "cardHighlights": [
+            "case.1"
+          ],
+          "gapMarkers": [],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "chromium-820x1180",
+          "text": "I like books and she likes really games",
+          "grade": "MINOR",
+          "power": 232,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 207 → 186 · 부사 위치 · −21"
+          ],
+          "cardHighlights": [
+            "case.6"
+          ],
+          "gapMarkers": [
+            "case.5-start"
+          ],
+          "clauseHighlights": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "viewport": "chromium-1180x820",
+          "text": "him they a she",
+          "grade": "ZERO",
+          "power": 0,
+          "damage": 0,
+          "remainingHP": 77,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [],
+          "cardHighlights": [],
+          "gapMarkers": [],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "chromium-1280x720",
+          "text": "a dream makes really books",
+          "grade": "MINOR",
+          "power": 152,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 153 → 122 · 부사 위치 · −31"
+          ],
+          "cardHighlights": [
+            "case.3"
+          ],
+          "gapMarkers": [
+            "case.2-start"
+          ],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "chromium-1366x768",
+          "text": "I want to play because he",
+          "grade": "FRAGMENT",
+          "power": 202,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [],
+          "cardHighlights": [],
+          "gapMarkers": [],
+          "clauseHighlights": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "viewport": "chromium-1920x1080",
+          "text": "I like books and she likes really games and he make a dream because I really want to play with my friend at school",
+          "grade": "MINOR",
+          "power": 697,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 601 → 558 · 문장 다듬기 · −43"
+          ],
+          "cardHighlights": [
+            "case.10",
+            "case.6"
+          ],
+          "gapMarkers": [
+            "case.5-start"
+          ],
+          "clauseHighlights": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          "viewport": "chromium-2048x1280",
+          "text": "she is happy and I likes books",
+          "grade": "MINOR",
+          "power": 206,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 184 → 165 · 주어와 동사 · −19"
+          ],
+          "cardHighlights": [
+            "case.5"
+          ],
+          "gapMarkers": [],
+          "clauseHighlights": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "viewport": "webkit-1366x768",
+          "text": "I want to play because he",
+          "grade": "FRAGMENT",
+          "power": 202,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [],
+          "cardHighlights": [],
+          "gapMarkers": [],
+          "clauseHighlights": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "viewport": "webkit-320x568",
+          "text": "I happy",
+          "grade": "LOCAL",
+          "power": 35,
+          "damage": 35,
+          "remainingHP": 42,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 55 → 35 · be동사 누락 · −20"
+          ],
+          "cardHighlights": [
+            "case.1"
+          ],
+          "gapMarkers": [
+            "case.1-start"
+          ],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "webkit-568x320",
+          "text": "a dream makes really books",
+          "grade": "MINOR",
+          "power": 152,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 153 → 122 · 부사 위치 · −31"
+          ],
+          "cardHighlights": [
+            "case.3"
+          ],
+          "gapMarkers": [
+            "case.2-start"
+          ],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "webkit-1024x768",
+          "text": "she run",
+          "grade": "MINOR",
+          "power": 65,
+          "damage": 65,
+          "remainingHP": 12,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 65 → 52 · 주어와 동사 · −13"
+          ],
+          "cardHighlights": [
+            "case.1"
+          ],
+          "gapMarkers": [],
+          "clauseHighlights": []
+        }
+      ]
+    },
+    {
+      "command": "node tests/beta091-browser.mjs --webkit",
+      "exit": 0,
+      "results": [
+        {
+          "viewport": "webkit-1366x768",
+          "text": "I want to play because he",
+          "grade": "FRAGMENT",
+          "power": 202,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [],
+          "cardHighlights": [],
+          "gapMarkers": [],
+          "clauseHighlights": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "viewport": "webkit-320x568",
+          "text": "I happy",
+          "grade": "LOCAL",
+          "power": 35,
+          "damage": 35,
+          "remainingHP": 42,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 55 → 35 · be동사 누락 · −20"
+          ],
+          "cardHighlights": [
+            "case.1"
+          ],
+          "gapMarkers": [
+            "case.1-start"
+          ],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "webkit-568x320",
+          "text": "a dream makes really books",
+          "grade": "MINOR",
+          "power": 152,
+          "damage": 77,
+          "remainingHP": 0,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 153 → 122 · 부사 위치 · −31"
+          ],
+          "cardHighlights": [
+            "case.3"
+          ],
+          "gapMarkers": [
+            "case.2-start"
+          ],
+          "clauseHighlights": []
+        },
+        {
+          "viewport": "webkit-1024x768",
+          "text": "she run",
+          "grade": "MINOR",
+          "power": 65,
+          "damage": 65,
+          "remainingHP": 12,
+          "attacks": 1,
+          "turnsLeft": 5,
+          "lossLabels": [
+            "✎ 65 → 52 · 주어와 동사 · −13"
+          ],
+          "cardHighlights": [
+            "case.1"
+          ],
+          "gapMarkers": [],
+          "clauseHighlights": []
+        }
+      ]
+    },
+    {
+      "command": "node tests/beta091-browser.mjs --production",
+      "exit": 0,
+      "results": [
+        {
+          "viewport": "chromium-390x844",
+          "text": "A dream makes really books",
+          "grade": "MINOR",
+          "lossLabels": [
+            "✎ 153 → 122 · 부사 위치 · −31"
+          ],
+          "cardHighlights": [
+            "assigned.word.28.3"
+          ],
+          "gapMarkers": [
+            "assigned.word.28.2-start"
+          ],
+          "clauseHighlights": [],
+          "review": "a dream makes really books\n\n주어와 동사가 잘 맞아요.\n\n✎ 4번째 카드 · really를 makes 앞으로 옮겨 보세요.\n\n학습 예시\n\nA dream really makes books.\n\n문장\na dream makes books\n80% 인정\n\n룬 적용 전 153 → 122\n\n최종 위력 152 · 실제 피해 77 · 남은 HP 0"
+        },
+        {
+          "viewport": "chromium-568x320",
+          "text": "A dream makes really books",
+          "grade": "MINOR",
+          "lossLabels": [
+            "✎ 153 → 122 · 부사 위치 · −31"
+          ],
+          "cardHighlights": [
+            "assigned.word.28.3"
+          ],
+          "gapMarkers": [
+            "assigned.word.28.2-start"
+          ],
+          "clauseHighlights": [],
+          "review": "a dream makes really books\n\n주어와 동사가 잘 맞아요.\n\n✎ 4번째 카드 · really를 makes 앞으로 옮겨 보세요.\n\n학습 예시\n\nA dream really makes books.\n\n문장\na dream makes books\n80% 인정\n\n룬 적용 전 153 → 122\n\n최종 위력 152 · 실제 피해 77 · 남은 HP 0"
+        },
+        {
+          "viewport": "chromium-1024x768",
+          "text": "A dream makes really books",
+          "grade": "MINOR",
+          "lossLabels": [
+            "✎ 153 → 122 · 부사 위치 · −31"
+          ],
+          "cardHighlights": [
+            "assigned.word.28.3"
+          ],
+          "gapMarkers": [
+            "assigned.word.28.2-start"
+          ],
+          "clauseHighlights": [],
+          "review": "a dream makes really books\n\n주어와 동사가 잘 맞아요.\n\n✎ 4번째 카드 · really를 makes 앞으로 옮겨 보세요.\n\n학습 예시\n\nA dream really makes books.\n\n문장\na dream makes books\n80% 인정\n\n룬 적용 전 153 → 122\n\n최종 위력 152 · 실제 피해 77 · 남은 HP 0"
+        },
+        {
+          "viewport": "chromium-1366x768",
+          "text": "A dream makes really books",
+          "grade": "MINOR",
+          "lossLabels": [
+            "✎ 153 → 122 · 부사 위치 · −31"
+          ],
+          "cardHighlights": [
+            "assigned.word.28.3"
+          ],
+          "gapMarkers": [
+            "assigned.word.28.2-start"
+          ],
+          "clauseHighlights": [],
+          "review": "a dream makes really books\n\n주어와 동사가 잘 맞아요.\n\n✎ 4번째 카드 · really를 makes 앞으로 옮겨 보세요.\n\n학습 예시\n\nA dream really makes books.\n\n문장\na dream makes books\n80% 인정\n\n룬 적용 전 153 → 122\n\n최종 위력 152 · 실제 피해 77 · 남은 HP 0"
+        }
+      ]
+    },
+    {
+      "command": "node tests/beta090-production.mjs",
+      "exit": 0,
+      "results": [
+        {
+          "width": 1366,
+          "height": 768,
+          "summary": "기본 +2 · 남은 턴 +5 · 타파이트 +1 · 획득 골드 +8",
+          "reducedMotion": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "summary": "기본 +2 · 남은 턴 +5 · 타파이트 +1 · 획득 골드 +8",
+          "reducedMotion": true
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    "chromium-390x844-review.png",
+    "chromium-568x320-review.png",
+    "chromium-1024x768-victory.png",
+    "chromium-1366x768-deduction.png"
+  ]
+}
