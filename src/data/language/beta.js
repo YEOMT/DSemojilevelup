@@ -54,6 +54,9 @@ export function installGradingLanguage(base) {
   const index=rows=>Object.fromEntries(rows.map(r=>[r.id,r]));
   const senseById=index(senses);
   const lexemes=base.lexemes.map(l=>{
+    if(l.lemma==='school')return {...l,usageNoteKo:'학교생활을 뜻할 때는 관사 없이 주어나 like·enjoy·finish의 목적어로 쓸 수 있어요. at/in/to school도 가능해요.'};
+    if(l.lemma==='today')return {...l,usageNoteKo:l.usageNoteKo+' 오늘이라는 날을 가리키는 주어로도 쓸 수 있어요.'};
+    if(l.lemma==='nice')return {...l,usageNoteKo:l.usageNoteKo+' 가주어 it과 함께 to부정사를 쓸 수 있어요.'};
     if(l.pos!=='VERB')return l;
     if(l.lemma==='go')return {...l,usageNoteKo:l.usageNoteKo+' go old school은 옛 방식으로 한다는 뜻이에요. 옛 학교에 갔다면 They went to the old school.'};
     const prop=propositions[l.lemma];
@@ -70,6 +73,10 @@ export function installGradingLanguage(base) {
   return {...base,gradingPolicy:'grading.091.v1',senses,senseById,lexemes,lexemeById:index(lexemes),
     strandedAdjuncts:{...base.strandedAdjuncts,with:accompaniments},
     goalMotionVerbs:['go','come','run'],
+    // School as an activity, distinct from an individual school building.
+    institutionalObjects:{school:['like','enjoy','finish']},
+    timeSubjects:['today'],
+    extrapositionPredicates:{...base.extrapositionPredicates,nice:['TO','FOR_TO','OF_TO']},
     toComplementNouns:['answer','solution','attitude','gift','change','duty','help'],
     audienceNouns:['family'],mannerExpressions:{go:[['old','school']]},ellipsisVerbs:['want','try','need']};
 }

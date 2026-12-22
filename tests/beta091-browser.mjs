@@ -9,11 +9,17 @@ import {assignSentence} from './helpers/waterways-state.js';
 const production=process.argv.includes('--production');
 const url=process.env.BETA_PRODUCTION||'http://127.0.0.1:4173/SyntaxAtlas/';
 const webkitOnly=process.argv.includes('--webkit');
-const out='.local-validation/beta091/feedback'+(production?'-production':webkitOnly?'-webkit':'');
+const classroom=process.argv.includes('--classroom');
+const out='.local-validation/beta091/'+(classroom?'student-review':'feedback')+(production?'-production':webkitOnly?'-webkit':'');
 await mkdir(out,{recursive:true});
 const sizes=[[320,568],[360,800],[390,844],[430,932],[568,320],[667,375],[844,390],[932,430],
  [768,1024],[1024,768],[820,1180],[1180,820],[1280,720],[1366,768],[1920,1080],[2048,1280]];
-const samples=[
+const samples=classroom?[
+ ['I at school','LOCAL'],['I play with with him','MINOR'],
+ ['He sad and I like music','LOCAL'],['The book the book','ZERO'],
+ ['This dogs is nice','MINOR'],['I want to play because he','FRAGMENT'],
+ ['He can to run','MINOR'],['I reading books','LOCAL']
+]:[
  ['I happy','LOCAL'],['She run','MINOR'],
  ['I like books and she likes really games','MINOR'],['Him they a she','ZERO'],
  ['A dream makes really books','MINOR'],['I want to play because he','FRAGMENT'],
@@ -130,7 +136,8 @@ async function check(browser,name,index,storageState){
    await snap('deduction');
    await click(p.locator('.credit-result summary'));
    const entry=await checkPanel(p.locator('.credit-result .credit-panel'),grade,text);
-   assert.match(entry,/A dream really makes books\./i);
+   if(classroom)assert.match(entry,/This dog is nice\./i);
+   else assert.match(entry,/A dream really makes books\./i);
    const damage=p.locator('.credit-result .credit-damage');
    await damage.scrollIntoViewIfNeeded();
    assert.equal(await damage.evaluate(n=>document.elementFromPoint(n.getBoundingClientRect().left+5,n.getBoundingClientRect().top+4)===n),true);
@@ -195,7 +202,7 @@ async function batch(engine,indices){
 }
 if(production)await batch(chromium,[2,4,9,13]);
 else{
- if(!webkitOnly)await batch(chromium,sizes.map((_,i)=>i));
+ if(!webkitOnly)await batch(chromium,classroom?[0,2,3,4,6,9,13,15]:sizes.map((_,i)=>i));
  // Use fresh WebKit processes. Repeated device modes can retain decoded art.
  for(const i of [13,0,4,9])await batch(webkit,[i]);
 }

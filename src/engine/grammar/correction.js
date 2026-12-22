@@ -8,6 +8,7 @@ export function correction(tokens,registry,issue,indices,context={}){
  const formFor=test=>forms.find(f=>test(f.grammaticalFeatures))?.surface;
  const span=(from,to)=>tokens.slice(from,to).map(w=>w.surface).join(' ');
  const point=(form,reason)=>form?{...issue,cardIds:[t.cardInstanceId],position:i,
+  ...(registry.gradingPolicy&&issue.code==='SUBJECT_VERB_AGREEMENT'?{expected:form,subjectId:head.cardInstanceId}:{}),
   messageKo:`${i+1}번째 ${t.surface} → ${form} · ${reason}`}:issue;
  switch(issue.code){
  case 'SUBJECT_VERB_AGREEMENT':{

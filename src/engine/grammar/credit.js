@@ -62,7 +62,7 @@ function attribute(a,tokens,extra,removed){
   if(row.grade==='FULL'&&!row.parentId&&['MAIN','COORDINATE'].includes(row.role)){
    const clause=a.clauses.find(c=>c.id===row.id);
    const ids=nodes.get(clause?.nodeId)?.cardIds;
-   if(ids?.length&&ids.length<tokens.length&&ids.every(cid=>!removed.has(cid))&&
+   if(ids?.length&&ids.length<tokens.length&&ids.every(cid=>cid!=null&&!removed.has(cid))&&
       !a.issues.some(i=>i.cardIds.some(cid=>ids.includes(cid))))row.floorCardIds=ids;
   }
  }
@@ -102,23 +102,55 @@ function trials(tokens,registry,punctuation){
  return {parse,form,insert,attempts:()=>count,limited:()=>limited};
 }
 
+// One noun edit can resolve both number checks. Verify against the same
+// subject and finite head. Never collapse errors just because they co-occur.
+function nounFeedback(a,ts,trial){
+ const handled=new Set();
+ for(const issue of a.issues){
+  if(issue.code==='ARTICLE_FORM'){
+   const at=ts.findIndex(t=>id(t)===issue.cardIds[0]);
+   if(at<0)continue;
+   const expected=word(ts[at])==='a'?'an':'a';
+   Object.assign(issue,{position:at,cardIds:[id(ts[at])],expected,
+    messageKo:(at+1)+'번째 '+ts[at].surface+' → '+expected+' · 바로 뒤 단어의 첫소리에 맞춰 보세요.'});
+  }
+  if(issue.code!=='DETERMINER_NUMBER_AGREEMENT')continue;
+  const nounId=issue.cardIds.at(-1),at=ts.findIndex(t=>id(t)===nounId);
+  const noun=ts[at];
+  if(!pos(noun,'NOUN')||!noun.forms.some(f=>f.grammaticalFeatures.number==='PLURAL'))continue;
+  const singular=trial.form(noun.lex.lemma,at,noun);
+  if(!singular)continue;
+  const fixed=ts.slice();fixed[at]=singular;
+  const proof=trial.parse(fixed);
+  if(!complete(proof)||proof.mainFrameId!==a.mainFrameId)continue;
+  const agreement=a.issues.find(i=>i.code==='SUBJECT_VERB_AGREEMENT'&&i.subjectId===nounId);
+  const others=a.issues.filter(i=>i!==issue&&i!==agreement);
+  if(proof.issues.length!==others.length||!others.every(i=>proof.issues.some(p=>p.causeId===i.causeId)))continue;
+  if(agreement)handled.add(agreement);
+  Object.assign(issue,{cardIds:[nounId],position:at,expected:singular.surface,
+   messageKo:(at+1)+'번째 '+noun.surface+' → '+singular.surface+' · 앞의 한정사에 맞춰 단수로 써 보세요.'});
+ }
+ a.issues=a.issues.filter(i=>!handled.has(i));
+}
+
 // A corrected example has to pass the same parser without any recovery.
 function corrections(a,ts,trial){
  const edits=[];
  for(const issue of a.issues){
   if(issue.punctuation)continue;
   const t=ts[issue.position];if(!t)return [];
-  let expected=issue.messageKo.match(/→ ([a-zA-Z]+)/)?.[1]?.toLowerCase();
-  if(issue.code==='ARTICLE_FORM')expected=word(t)==='a'?'an':'a';
+  const expected=issue.expected??issue.messageKo.match(/→ ([a-zA-Z]+)/)?.[1]?.toLowerCase();
   if(issue.code==='DETERMINER_REQUIRED'){
-   const at=ts.indexOf(t);
+   const at=issue.phraseStart?ts.findIndex(w=>id(w)===issue.phraseStart):ts.indexOf(t);
+   if(at<0)continue;
    for(const article of ['a','an','the']){
     const candidate=trial.insert(at,article);
     if(!candidate)continue;
     const res=trial.parse(candidate);
-    if(complete(res)&&!res.issues.some(i=>['ARTICLE_FORM','DETERMINER_REQUIRED'].includes(i.code))){
+    if(complete(res)&&!res.issues.some(i=>['ARTICLE_FORM','DETERMINER_REQUIRED'].includes(i.code)&&
+       (i.cardIds.includes(id(t))||i.cardIds.includes(null)))){
      issue.gap=at;issue.expected=article;
-     issue.messageKo=t.surface+' 앞에 '+article+'를 넣어 보세요.';
+     issue.messageKo=ts[at].surface+' 앞에 '+article+(article==='an'?'을':'를')+' 넣어 보세요.';
      edits.push({at,add:candidate[at]});break;
     }
    }
@@ -153,6 +185,150 @@ function objectInfinitiveGap(ts,raw,trial){
   return {extra:{id:'clause.main',parentId:null,role:'MAIN',finiteCardId:head,members:ts.map(id),cardIds:[],causeIds:[]},
    issues:[mark('MISSING_INFINITIVE_TO',predicate,predicate.surface+' 앞에 to를 넣어 보세요.',
       {gap:i,anchorId:head,expected:'to',level:'LOCAL'})],examples:[sentence(fixed)]};
+ }
+}
+
+// Consecutive copies of the same adjunct cannot farm length, modifier or
+// polish bonuses. Keep licensed intensifiers and repetitions across clauses.
+function repeatedAdjuncts(ts,raw,trial){
+ const spans=new Map();
+ for(const h of raw.grammarHits){
+  const i=ts.findIndex(t=>id(t)===h.cardIds[0]);
+  if(i<0)continue;
+  if(h.tag==='PHRASE.PP'||h.tag==='MODIFIER.ADVERB'&&h.cardIds.length===1&&
+      !ts[i].senses.some(s=>s.adverbPolicy?.degree)){
+   if(h.cardIds.every((cid,k)=>ts[i+k]&&id(ts[i+k])===cid))spans.set(i,h.cardIds.length);
+  }
+ }
+ const removed=new Set(),issues=[];
+ for(const [i,n] of spans){
+  if(spans.get(i+n)!==n||removed.has(id(ts[i])))continue;
+  const duplicate=[];
+  for(let j=i+n;spans.get(j)===n;j+=n){
+   const span=ts.slice(j,j+n);
+   if(!span.every((t,k)=>word(ts[i+k])===word(t)))break;
+   duplicate.push(...span.map(id));
+  }
+  if(!duplicate.length)continue;
+  for(const cid of duplicate)removed.add(cid);
+  issues.push(mark('EXTRA_WORD',ts[i+n],'같은 꾸밈말이 이어져요. 한 번만 써 보세요.',
+    {cardIds:duplicate,anchorId:id(ts[i])}));
+ }
+ if(!removed.size)return;
+ const kept=ts.filter(t=>!removed.has(id(t))),base=trial.parse(kept);
+ if(complete(base)&&base.mainFrameId===raw.mainFrameId&&base.issues.length===raw.issues.length&&
+    base.issues.every(e=>raw.issues.some(r=>r.causeId===e.causeId)))
+  return {base,issues,removed:[...removed],ceiling:kept.map(id),examples:base.status==='VALID'?[sentence(kept)]:[]};
+}
+
+// Remove one identifiable extra card only when the rest already forms a
+// sentence. A second identical word can have a different role (e.g. had had).
+function intrusion(ts,raw,trial){
+ if(!ts.some(finite))return;
+ const modal=raw.issues.some(i=>i.code==='MODAL_BASE_REQUIRED');
+ const bare=raw.issues.some(i=>i.code==='CAUSATIVE_BASE_REQUIRED');
+ for(let i=1;i<ts.length;i++){
+  const t=ts[i],same=word(t)===word(ts[i-1]);
+  const strayTo=(modal||bare)&&word(t)==='to'&&verb(ts[i+1]);
+  const degree=raw.status==='INVALID_CORE'&&verb(ts[i-1])&&t.sense.adverbPolicy?.degree&&
+   !t.sense.adverbPolicy.positions.includes('PRE_VERB')&&pos(ts[i+1],'NOUN')&&!ts[i+1].forms.some(f=>f.allowedRoleCandidates.includes('ADJECTIVE'));
+  if(!same&&!strayTo&&!degree)continue;
+  const kept=omit(ts,i),base=trial.parse(kept);
+  if(base?.status!=='VALID'||!base.resolvedTokenRoles.some(r=>r.role==='SUBJECT'))continue;
+  if(strayTo&&!(modal&&['can','will'].includes(ts[i-1].lex.lemma)||bare&&
+    base.clauses.some(c=>c.internalFrameId==='frame.svoc.bare')))continue;
+  const message=degree?'명사 바로 앞에서 이 부사가 꾸밀 말을 찾기 어려워요. 빼고 읽어 보세요.':
+   modal?'조동사 다음에는 to 없이 동사원형을 써요.':
+   bare?'사역동사 뒤의 목적격보어에는 to 없이 동사원형을 써요.':
+   t.surface+' 카드가 이어서 두 번 나왔어요. 한 장을 빼 보세요.';
+  const code=modal?'MODAL_BASE_REQUIRED':bare?'CAUSATIVE_BASE_REQUIRED':'EXTRA_WORD';
+  return {base,issues:[mark(code,t,message,{anchorId:id(ts[i-1])})],
+   removed:[id(t)],ceiling:kept.map(id),examples:[sentence(kept)]};
+ }
+}
+
+// Prove an omitted finite BE with the registered predicate, including
+// locatives and progressives. Use the proof only to partition the real cards.
+// A fabricated finite verb must never become a frame, tense or boss witness.
+function missingBe(ts,trial){
+ const candidates=[];
+ for(let i=1;i<ts.length;i++){
+  const head=ts[i-1],next=ts[i];
+  if(!subject(head)&&!pos(head,'NOUN'))continue;
+  // Article-led nominal groups can stand alone as a caption (a dog
+  // with a friend). Do not turn that attachment into a free predicate.
+  if(pos(head,'NOUN')&&['a','an','the'].includes(word(ts[i-2]))&&
+     (pos(next,'DETERMINER')||['with','in','at','on'].includes(word(next))))continue;
+  const progressive=next.forms.some(f=>f.grammaticalFeatures.tense==='PRESENT_PARTICIPLE');
+  if(!(progressive||pos(next,'ADJECTIVE')||pos(next,'DETERMINER')||
+      pos(next,'ADVERB')&&pos(ts[i+1],'ADJECTIVE')||subject(head)&&pos(next,'NOUN')||
+      ['in','at','on','with','home'].includes(word(next))))continue;
+  if(i>1&&!joins(ts[i-2])&&!pos(head,'NOUN')&&!accepts(ts[i-2],'frame.svo.content'))continue;
+  const f=head.forms[0].grammaticalFeatures;
+  const be=f.person===1&&f.number==='SINGULAR'?'am':f.number==='PLURAL'||f.person===2?'are':'is';
+  const added=trial.form(be,i-.5);
+  if(added)candidates.push({i,head,next,be,added});
+ }
+ const pairs=candidates.length===2&&ts.some(joins)?[candidates]:[];
+ for(const edits of [...candidates.slice(0,6).map(g=>[g]),...pairs]){
+  const fixed=ts.slice();
+  for(const {i,added} of [...edits].reverse())fixed.splice(i,0,added);
+  const proof=trial.parse(fixed);
+  if(!complete(proof))continue;
+  const incidental=[];
+  if(proof.status!=='VALID'){
+   // The other error must be independently located and one edit must
+   // verify the whole reading. Never invent a missing content word.
+   if(edits.length!==1||proof.issues.length!==1)continue;
+   const [e]=proof.issues,at=ts.findIndex(t=>id(t)===e.cardIds.at(-1));
+   if(at<0)continue;
+   const j=fixed.indexOf(ts[at]);
+   if(e.code==='DETERMINER_REQUIRED'&&subject(edits[0].head)&&
+      ts[at].senses.some(s=>s.referent==='PERSON')&&e.phraseStart===id(edits[0].next)){
+    for(const article of ['a','an']){
+     const corrected=fixed.slice(),gap=edits[0].i;
+     corrected.splice(gap+1,0,trial.form(article,gap-.25));
+     if(trial.parse(corrected)?.status!=='VALID')continue;
+     fixed.splice(0,fixed.length,...corrected);
+     incidental.push(mark(e.code,ts[at],'사람 한 명을 나타내는 명사 앞에 관사 '+article+(article==='an'?'을':'를')+' 넣어 보세요.',{gap,expected:article}));
+     break;
+    }
+   }else if(e.code==='SUBJECT_VERB_AGREEMENT'){
+    const form=trial.form(e.expected,at,ts[at]);
+    if(!form)continue;
+    fixed[j]=form;
+    if(trial.parse(fixed)?.status==='VALID')incidental.push(mark(e.code,ts[at],
+     (at+1)+'번째 '+ts[at].surface+' → '+form.surface+' · 주어에 맞는 형태를 써요.',{expected:form.surface}));
+   }
+   if(!incidental.length)continue;
+  }
+  const nodes=new Map(proof.nodes.map(n=>[n.id,n.cardIds]));
+  const missing=proof.clauses.filter(c=>proof.verbPhrases.some(v=>v.clauseId===c.id&&
+    v.finiteIndex!=null&&fixed[v.finiteIndex].cardInstanceId===null));
+  if(missing.length!==edits.length||!edits.every(({head})=>missing.some(c=>
+    nodes.get(c.subjectNodeId)?.includes(id(head))&&(
+     c.frameId?.startsWith('frame.svc')||c.internalFrameId==='frame.beLocative'||
+     proof.grammarHits.some(h=>h.tag==='TIME.PROGRESSIVE'&&h.cardIds.includes(null)&&h.cardIds.includes(c.verbCardId))))))continue;
+  // Without a predicate, repeating the very same nominal head on both
+  // sides is not enough evidence of a subject/complement relation.
+  if(missing.some(c=>c.frameId==='frame.svc.np'&&edits.some(({head})=>
+    nodes.get(c.subjectNodeId)?.includes(id(head))&&ts.some(t=>
+      nodes.get(c.subjectComplementNodeId)?.includes(id(t))&&t.lex.id===head.lex.id))))continue;
+  const markers=proof.resolvedTokenRoles.filter(r=>['CLAUSE_CONNECTOR','NOMINAL_MARKER','CLAUSE_MARKER'].includes(r.role)).map(r=>r.cardInstanceId);
+  const issues=edits.map(({i,head,next,be})=>mark('MISSING_COPULA',next,
+    head.surface+' 뒤에 '+be+' 동사를 넣어 보세요.',{level:'LOCAL',gap:i,expected:be}));
+  issues.push(...incidental);
+  // Retain the original main clause only if it also parses on its own.
+  const boundary=ts.findIndex(t=>markers.includes(id(t)));
+  if(missing.length===1&&proof.clauses.length===2&&boundary>0&&
+     missing[0].id!==proof.mainClauseId&&['and','but','or','because','when'].includes(word(ts[boundary]))){
+   const left=trial.parse(ts.slice(0,boundary));
+   if(left?.status==='VALID'&&left.clauses.length===1)return {base:left,issues,
+    extra:{id:'clause.tail',parentId:null,role:missing[0].role,finiteCardId:null,
+      members:ts.slice(boundary+1).map(id),cardIds:[],causeIds:[]},
+    removed:markers,examples:[sentence(fixed)]};
+  }
+  return {creditPartition:proof,issues,removed:markers,examples:[sentence(fixed)]};
  }
 }
 
@@ -195,6 +371,8 @@ function recover(ts,raw,trial){
  const start=boundary+1,part=ts.slice(start),prefix=ts.slice(0,Math.max(0,boundary));
  const left=prefix.length?parse(prefix):null;
  const leftOK=complete(left);
+ const be=missingBe(ts,trial);
+ if(be)return be;
  const lead=part[0];
  // A noun phrase can be the subject too. Confirm its boundary in the
  // reparse, without turning a lone NP or two adjacent nouns into a sentence.
@@ -206,19 +384,12 @@ function recover(ts,raw,trial){
  const nominal=part[headIndex],subjectOK=subject(lead)||pos(nominal,'NOUN');
  const gap=start+headIndex+1,v=ts[gap];
  const row=(members,finiteCardId=null)=>({id:leftOK?'clause.tail':'clause.main',parentId:null,role:leftOK?'COORDINATE':'MAIN',finiteCardId,members,cardIds:[],causeIds:[]});
- if(start===0||leftOK){
-  if(subjectOK&&v&&!ts.slice(gap).some(verb)&&
-    (pos(v,'ADJECTIVE')||pos(v,'DETERMINER')||pos(v,'ADVERB')&&pos(ts[gap+1],'ADJECTIVE')||subject(lead)&&pos(v,'NOUN'))){
-   const f=nominal.forms[0].grammaticalFeatures;
-   const be=f.person===1&&f.number==='SINGULAR'?'am':f.number==='PLURAL'||f.person===2?'are':'is';
-   const fixed=insert(gap,be);
-   const proof=fixed&&parse(fixed);
-   if(proof?.status==='VALID'&&proof.clauses.some(c=>c.verbCardId===null&&c.frameId?.startsWith('frame.svc'))){
-    return {base:leftOK?left:null,extra:row(part.map(id)),removed:leftOK?[id(ts[boundary])]:[],
-     issues:[mark('MISSING_COPULA',v,nominal.surface+' 뒤에 '+be+' 동사를 넣어 상태를 설명해 보세요.',{level:'LOCAL',gap,expected:be})],examples:[sentence(fixed)]};
-   }
-  }
-  if(leftOK&&(!part.length||part.length===1&&subject(lead))){
+ if(leftOK){
+  const incompleteAux=subjectOK&&(part.length===headIndex+2||
+    part.length===headIndex+3&&v?.lex.lemma==='be'&&['a','an','the'].includes(word(part.at(-1))))&&
+    ['be','can','will'].includes(v?.lex.lemma)
+    &&v.forms.some(f=>['PRESENT','PAST','MODAL','FUTURE'].includes(f.grammaticalFeatures.tense));
+  if(!part.length||part.length===1&&subject(lead)||incompleteAux){
    const marker=ts[boundary];
    return {base:left,extra:row([id(marker),...part.map(id)]),removed:ts.slice(boundary).map(id),ceiling:prefix.map(id),
     issues:[mark('UNFINISHED_CLAUSE',marker,marker.surface+' 뒤에 '+(lead?lead.surface+'의 행동이나 상태를':'문장을')+' 이어 보세요.',{level:'FRAGMENT'})],
@@ -234,22 +405,40 @@ function recover(ts,raw,trial){
   const infinitive=accepts(head,'frame.svo.to')&&verb(next)&&word(next)===next.lex.lemma;
   if(!direction&&!infinitive)continue;
   const fixed=insert(i+1,'to'),verified=fixed&&parse(fixed);
-  if(verified?.status!=='VALID')continue;
+  if(!complete(verified))continue;
+  const agreement=verified.issues.filter(e=>e.code==='SUBJECT_VERB_AGREEMENT'&&e.cardIds[0]===id(head));
+  if(verified.issues.length!==agreement.length||agreement.length>1)continue;
   if(direction&&!verified.grammarHits.some(h=>h.tag==='PHRASE.PP'&&h.cardIds.includes(null)))continue;
   if(infinitive&&!verified.grammarHits.some(h=>h.tag==='CLAUSE.INFINITIVE'&&h.cardIds.includes(null)))continue;
   const issue=mark(direction?'MISSING_DIRECTION_TO':'MISSING_INFINITIVE_TO',next,
    (direction?'그곳으로 갔다는 뜻이라면 ':'')+next.surface+' 앞에 to를 넣어 보세요.',
    {gap:i+1,anchorId:id(head),expected:'to',level:direction?'MINOR':'LOCAL'});
+  const corrected=fixed.slice();
+  if(agreement.length){
+   const change=trial.form(agreement[0].expected,i,head);
+   if(!change)continue;
+   corrected[i]=change;
+   if(parse(corrected)?.status!=='VALID')continue;
+  }
   // Keep time and frame facts only if the original head stands independently.
   const base=parse(ts.slice(0,i+1));
-  if(direction&&base?.status==='VALID'&&base.mainFrameId==='frame.sv')
-   return {base,issues:[issue],examples:[sentence(fixed)]};
+  if(direction&&complete(base)&&base.mainFrameId==='frame.sv'&&base.issues.length===agreement.length)
+   return {base,issues:[issue],examples:[sentence(corrected)]};
   if(infinitive&&start<=i&&(!prefix.length||leftOK))return {base:leftOK?left:null,
-   removed:leftOK?[id(ts[boundary])]:[],extra:row(part.map(id),id(head)),issues:[issue],examples:[sentence(fixed)]};
+   removed:leftOK?[id(ts[boundary])]:[],extra:row(part.map(id),id(head)),issues:[issue,...agreement],examples:[sentence(corrected)]};
  }
- if(subjectOK&&word(v)==='to'&&finite(part.at(-1))&&ts.length-gap>=3&&(start===0||leftOK)){
+ // A final verb can move across one intact object or complement. Verify
+ // both arguments in the new tree so subject/object swaps cannot qualify.
+ if(subjectOK&&finite(part.at(-1))&&ts.length-gap>=2&&(start===0||leftOK)&&
+    (word(v)==='to'||pos(v,'DETERMINER')||pos(v,'NOUN')||pos(v,'ADJECTIVE')||
+     v.forms.some(f=>f.allowedRoleCandidates.includes('NP_OBJECT')))){
   const fixed=move(ts,ts.length-1,gap),base=parse(fixed);
-  if(base?.status==='VALID'&&base.grammarHits.some(h=>h.tag==='PHRASE.PP'&&h.cardIds.includes(id(v)))){
+  const clause=base?.clauses?.find(c=>c.verbCardId===id(part.at(-1)));
+  const members=nodeId=>base?.nodes.find(n=>n.id===nodeId)?.cardIds??[];
+  const argument=members(clause?.objectNodeId??clause?.subjectComplementNodeId);
+  if(base?.status==='VALID'&&members(clause?.subjectNodeId).includes(id(nominal))&&
+     (word(v)==='to'&&base.grammarHits.some(h=>h.tag==='PHRASE.PP'&&h.cardIds.includes(id(v)))||
+      argument.length===ts.length-gap-1&&ts.slice(gap,-1).every(t=>argument.includes(id(t))))){
    return {base,issues:[mark('VERB_ORDER',part.at(-1),part.at(-1).surface+'를 '+nominal.surface+' 뒤로 옮겨 보세요.',
     {level:'LOCAL',gap})],examples:[sentence(fixed)]};
   }
@@ -264,22 +453,22 @@ function recover(ts,raw,trial){
  }
  // A single isolated intrusion, never a replacement predicate or subject.
  if(ts.length>=3&&ts.length<=14&&ts.some(finite)&&!ts.some(joins)){
-  for(const i of [...new Set([ts.length-1,...ts.map((t,j)=>j&&word(t)===word(ts[j-1])?j:-1).filter(j=>j>0)])]){
-   const t=ts[i];
-   if(verb(t)||pos(t,'PRONOUN')||pos(t,'FUNCTION')||pos(t,'PREPOSITION'))continue;
+   const i=ts.length-1,t=ts[i];
+   if(verb(t)||pos(t,'PRONOUN')||pos(t,'FUNCTION')||pos(t,'PREPOSITION'))return;
    const kept=omit(ts,i),base=parse(kept);
-   if(base?.status!=='VALID'||!base.resolvedTokenRoles.some(r=>r.role==='SUBJECT'))continue;
+   if(base?.status!=='VALID'||!base.resolvedTokenRoles.some(r=>r.role==='SUBJECT'))return;
    return {base,issues:[mark('EXTRA_WORD',t,t.surface+'의 연결을 확인하거나 이 카드를 빼 보세요.')],
     removed:[id(t)],ceiling:kept.map(id),examples:[sentence(kept)]};
-  }
  }
 }
 
 export function gradeSubmission(base,tokens,registry,punctuation){
- if(!complete(base)&&base.status!=='INVALID_CORE'&&base.diagnostics?.capabilityId!=='cap.svoc')return base;
+ if(!complete(base)&&base.status!=='INVALID_CORE'&&!['cap.svoc','cap.svoo'].includes(base.diagnostics?.capabilityId))return base;
  const trial=trials(tokens,registry,punctuation);
  const a={...base};
- const proposal=(base.status!=='VALID'&&objectInfinitiveGap(tokens,base,trial))||
+ const proposal=(complete(base)&&repeatedAdjuncts(tokens,base,trial))||
+    (base.status!=='VALID'&&intrusion(tokens,base,trial))||
+    (base.status!=='VALID'&&objectInfinitiveGap(tokens,base,trial))||
     (complete(base)?null:recover(tokens,base,trial));
  let extra,examples=[],ceiling;
  const excluded=new Set();
@@ -299,7 +488,12 @@ export function gradeSubmission(base,tokens,registry,punctuation){
  const zero=a.status==='INVALID_CORE';
  for(const cid of a.coverage.unlicensedCardIds)excluded.add(cid);
  if(zero)for(const t of tokens)excluded.add(id(t));
- const clauses=attribute(a,tokens,extra,excluded);
+ if(!zero)nounFeedback(a,tokens,trial);
+ // Do not export any nodes, tags or synthetic tokens from a repair proof.
+ const projection=proposal?.creditPartition;
+ const attribution=projection?{...projection,issues:a.issues}:a;
+ const clauses=attribute(attribution,tokens,extra,excluded);
+ a.issues=attribution.issues;
  if(!zero&&a.issues.length&&!examples.length)examples=corrections(a,tokens,trial);
  // A noun/verb homograph after HAVE can support either a missing article
  // or a missing participle. Keep the original choices and show both readings.

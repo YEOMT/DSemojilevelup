@@ -222,6 +222,8 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    const kind=word(start)==='to'&&npRole!=='PP_OBJECT'?'TO':ingAt(start)?'ING':null;
    if(kind)for(const n of nonfiniteOptions(start,tokens.length,depth,{kind,function:({SUBJECT:'SUBJECT',COMPLEMENT:'SUBJECT_COMPLEMENT',PP_OBJECT:'PREPOSITION_OBJECT'})[npRole]}))out.push(phrase('NP',start,n.end,n.head,{npRole,features:{person:3,number:'SINGULAR'},issues:n.issues,hits:n.hits,roles:n.roles,children:[n],interpretationPriority:n.interpretationPriority??0}));
   }
+  if(grading&&npRole==='SUBJECT'&&registry.timeSubjects.includes(word(start)))
+   out.push(phrase('NP',start,start+1,start,{npRole,features:{person:3,number:'SINGULAR'},roles:[role(start,npRole)]}));
   const suitablePronoun=t.forms.filter(f=>f.allowedRoleCandidates.some(r=>['NP_SUBJECT','NP_OBJECT','POSSESSIVE_NP','DEMONSTRATIVE_NP'].includes(r)));
   if(suitablePronoun.length) {
    const wanted=npRole==='SUBJECT'?'NP_SUBJECT':'NP_OBJECT';
@@ -247,8 +249,9 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    const features={person:3,number:f.grammaticalFeatures.number,countability:nounSense.countability};
    const issues=[];const indefinite=determinant!==null&&tok(determinant).lex.lemma==='a';
    const singularDet=determinant!==null&&(indefinite||['this','that'].includes(word(determinant)));
-   const bareAllowed=polished&&prep==='for'&&word(start-2)==='ready'&&word(p)==='school'||nounSense.contextualBareRoles.some(rule=>rule.role==='PP_OBJECT'&&rule.prepositions.includes(prep));
-   if(determinant===null&&features.number==='SINGULAR'&&features.countability==='COUNT'&&!bareAllowed)issues.push(issue('DETERMINER_REQUIRED',[p]));
+   const institution=grading&&npRole==='SUBJECT'&&start===p&&Object.hasOwn(registry.institutionalObjects,word(p));
+   const bareAllowed=institution||polished&&prep==='for'&&word(start-2)==='ready'&&word(p)==='school'||nounSense.contextualBareRoles.some(rule=>rule.role==='PP_OBJECT'&&rule.prepositions.includes(prep));
+   if(determinant===null&&features.number==='SINGULAR'&&features.countability==='COUNT'&&!bareAllowed)issues.push({...issue('DETERMINER_REQUIRED',[p]),...(grading?{phraseStart:tok(start).cardInstanceId}:{})});
    else if(singularDet&&features.number==='PLURAL')issues.push(issue('DETERMINER_NUMBER_AGREEMENT',[determinant,p]));
    else if(indefinite&&features.countability==='MASS')issues.push(issue('ARTICLE_COUNTABILITY_MISMATCH',[determinant,p]));
    else if(indefinite){
@@ -563,6 +566,10 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
     }
    }
    if(internalFrame==='frame.svc.np'||internalFrame==='frame.svo')complements=np(pos,internalFrame==='frame.svo'?'OBJECT':'COMPLEMENT');
+   if(grading&&internalFrame==='frame.svo'&&registry.institutionalObjects[word(pos)]?.includes(verb.lex.lemma)){
+    complements=complements.map(c=>c.head===pos&&c.end===pos+1?
+     {...c,issues:c.issues.filter(i=>i.code!=='DETERMINER_REQUIRED')}:c);
+   }
    // Keep a rejection witness for an occupied object slot. An independently
    // valid interpretation (e.g. a ditransitive with a recipient) still wins.
    if(classroom&&objectGap&&internalFrame==='frame.svo'&&end===tokens.length&&
@@ -1034,6 +1041,35 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    return {...primary,chunks:children,tree,issues:tree.issues,compositionPriority:kind==='COORDINATED_CLAUSES'?0:1,...priorities};
   };
   if(!options.subjectGap&&!options.objectGap&&depth<limits.depth){
+   // A finite pro-verb can stand for a complete peer predicate. Bind the
+   // gap to that predicate, never copy its objects, aspect or score hits.
+   if(grading){
+    const vi=word(end-1)==='too'?end-2:end-1,aux=tok(vi)?.lex.lemma;
+    if(vi>=start+4&&finiteCandidate(vi)&&['do','be','can','will','have'].includes(aux)){
+     for(let k=start+2;k<vi-1;k++)if(coord(k)){
+      for(const left of parseRange(start,k,{depth:depth+1})){
+       if(left.tree.kind!=='CLAUSE'||left.issues.some(e=>e.code!=='SUBJECT_VERB_AGREEMENT')||!left.subject)continue;
+       const prior=left.chunks.find(n=>n.verbPhrase?.finiteIndex!=null)?.verbPhrase;
+       if(!prior)continue;
+       const head=tok(prior.finiteIndex).lex.lemma;
+       const support=prior.auxiliaries.length?head:head==='be'?'be':'do';
+       if(aux!==support)continue;
+       for(const subject of parseNP(k+1,'SUBJECT',{depth:depth+1,allowRelative:false})){
+        if(subject.end!==vi)continue;
+        const issues=issueUnique([...subject.issues,...agreement(subject,vi)]);
+        const vp=phrase('VP_ELLIPSIS',vi,end,vi,{gapRole:'PREDICATE',antecedentHead:left.verbIndex,
+         roles:[role(vi,'FINITE_VERB'),...(vi+1<end?[role(vi+1,'ADVERB')]:[])],
+         verbPhrase:{start:vi,end:vi+1,finiteIndex:vi,lexicalIndex:vi,verbIndices:[vi],
+          interveningAdverbIndices:[],aspects:[],auxiliaries:[],tenseFamily:null,
+          voice:'ACTIVE',chainWellFormed:!issues.length,ellipsis:true}});
+        const right={subject,issues,chunks:[subject,vp],verbIndex:vi,complement:vp,
+         internalFrame:left.internalFrame,frameId:left.frameId};
+        out.push(combine(left,{...right,tree:asClause(right,k+1,end)},k,'COORDINATED_CLAUSES'));
+       }
+      }
+     }
+    }
+   }
    // A final infinitival marker may refer back to an overt predicate in a
    // completed peer clause. No silent verb, duplicate VP or infinitive bonus.
    if(grading&&word(end-1)==='to'&&registry.ellipsisVerbs.includes(tok(end-2)?.lex.lemma)){

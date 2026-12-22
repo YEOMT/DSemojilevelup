@@ -139,6 +139,27 @@ test('091 padding cannot activate length, polish, adverb or virtual grammar effe
   assert.equal(bySource(linked,'rune.clauseLink').length,1);
 });
 
+test('091 repeated adjuncts and duplicate cards never buy a polish or length bonus',()=>{
+  for(const [clean,padded,extra] of [
+    ['I play with him','I play with him with him',4],
+    ['They go to school','They go to school to school',5],
+    ['I run quickly','I run quickly quickly quickly',4],
+    ['She can run','She can to run',2],
+    ['I like music','I I like music',1],
+  ]){
+    const runes=['longSentence','polished','adverbs'];
+    const {r:control}=withRunes(clean,runes);
+    const {r,ids}=withRunes(padded,runes,extra);
+    assert.equal(r.credit.grade,'MINOR',padded);
+    assert.ok(r.analysis.excludedCardIds.includes(ids[extra]));
+    assert.equal(r.credit.base,control.preRuneScore,padded);
+    assert.ok(r.finalPower<=control.finalPower,padded);
+    assert.equal(r.scoreTimeline.filter(e=>e.phase==='ACCURACY').length,1);
+    assert.equal(bySource(r,'rune.polished').length,0,padded);
+    assert.equal(bySource(r,'rune.longSentence').length,0,padded);
+  }
+});
+
 test('091 actual 1–5 frame bonuses + runes use only the supported physical argument pattern',()=>{
   for(const [text,rune] of [
     ['She runs','sv'],['She is happy','svc'],['I like books','svo'],
