@@ -30,10 +30,10 @@ try {
   if(asset!=='01_hit.png')await page.waitForFunction(name=>performance.getEntriesByType('resource').some(r=>r.name.includes(name)&&r.responseEnd>0),asset);
   await page.waitForTimeout(750);
   assert.deepEqual(await positions(),before);
-  for(const s of [0,1,1,1,'[data-card-id="tutorial.021.02"] .card-select','#discard-selected',6,'#guided-move','#attack-submit'])
+  for(const s of [0,1,2,0,'[data-card-id="tutorial.021.00"] .card-select','#discard-selected',6,'#guided-move','#attack-submit'])
    await tap(typeof s==='number'?'[data-card-id="tutorial.021.0'+s+'"] .card-body':s);
   await page.locator('[data-tutorial-step="13"][data-positioned=true]').waitFor();
-  assert.equal(await page.evaluate(()=>__SB_DEV__.getState().combat.enemyState.hp),17);
+  assert.equal(await page.evaluate(()=>__SB_DEV__.getState().combat.enemyState.hp),21);
   console.log('PASS',asset,before);
   await page.close();
  }

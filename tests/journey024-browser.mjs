@@ -27,11 +27,11 @@ async function guide(){
  const card=(index,part='.card-body')=>click('[data-card-id="tutorial.021.'+String(index).padStart(2,'0')+'"] '+part);
  const ack=()=>click('#guided-confirm');
  await ack();await card(0);await card(1);
- await expect(loc('.guided-copy')).toContainText('명령문');
- await card(1);await card(1);await card(2,'.card-select');await click('#discard-selected');
+ await expect(loc('.guided-copy')).toContainText('music을 누르세요.');
+ await card(2);await card(0);await card(0,'.card-select');await click('#discard-selected');
  await card(6);await click('#guided-move');await click('#attack-submit');
  await loc('[data-tutorial-step="13"]').waitFor();
- await expect(loc('.guided-copy')).toContainText('I am happy.');await ack();
+ await expect(loc('.guided-copy')).toContainText('She likes music.');await ack();
  for(const i of [7,8,9])await card(i);
  await click('.prepare-button');await click('#guided-insert');await card(10,'.form-button');
  if(practice)await page.screenshot({path:out+'/practice-form.jpg',quality:84});

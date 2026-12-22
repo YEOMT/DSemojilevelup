@@ -64,16 +64,20 @@ try {
   await inspect(1);const initial=await state();await activate(page.locator('#guided-confirm'));
   await inspect(2);await activate(card(0));
   await inspect(3);await drag(card(1),()=>boundary(1));
-  await inspect(4);await activate(card(1));
-  await inspect(5);await activate(card(1));
-  await inspect(7);await activate(card(2,'.card-select'));
+  await inspect(4);await activate(card(2));
+  await inspect(5);
+  await expect(page.getByRole('button',{name:'튜토리얼 메뉴'})).toHaveText('그만하기');
+  if(review)await page.screenshot({path:`${out}/${width}x${height}-music.png`});
+  await expect(page.locator('.guided-copy')).toContainText('I like music.');
+  await activate(card(0));
+  await inspect(7);await activate(card(0,'.card-select'));
   await inspect(8);await activate(page.locator('#discard-selected'));
   await inspect(9);await activate(card(6));
   await inspect(10);if(portrait)await activate(page.locator('#guided-move'));else await drag(card(6),()=>boundary(0));
   await inspect(11);await page.screenshot({path:`${out}/${width}x${height}-first-submit.png`});await activate(page.locator('#attack-submit'));
   // v0.18.5's saved rarity policy makes this fixed-card attack 60 (HP 17).
   // Legacy runs retain the original 40-point attack (HP 37); do not rescore them.
-  const firstAttackHp=initial.wordPolishPolicy==='word-polish.0.18.5'?17:37;
+  const firstAttackHp=initial.tutorialSession.lesson==='music.1'?21:initial.wordPolishPolicy==='word-polish.0.18.5'?17:37;
   await inspect(13);await expect(page.locator('.enemy-hp')).toContainText(`${firstAttackHp} / 77`);await activate(page.locator('#guided-confirm'));
   await inspect(20);for(const i of [7,8,9])await activate(card(i));
   await inspect(21);await activate(page.locator('.prepare-button'));

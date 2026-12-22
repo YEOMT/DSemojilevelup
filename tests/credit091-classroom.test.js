@@ -1,8 +1,89 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {choose,submit} from './helpers/grammar0244.js';
+import {registryForVersion,makeToken} from '../src/data/language/index.js';
+import {analyzeSentence} from '../src/engine/grammar/index.js';
+import {choose,submit,start} from './helpers/grammar0244.js';
 import {skyShieldReleaseHits} from '../src/engine/skyShield.js';
+
+test('091 initial adverb modifies an imperative without supplying a subject or a tense',()=>{
+ for(const text of ['Always run','Always be kind','Quickly read the book','Always help your friends','Always give me a book']){
+  const {r,ids}=submit(text),a=r.analysis,main=a.clauses.find(c=>c.role==='MAIN');
+  assert.equal(a.credit.grade,'FULL',text);
+  assert.equal(main.mood,'IMPERATIVE');
+  assert.equal(main.subjectNodeId,null);
+  assert.equal(main.finite,false);
+  assert.deepEqual(a.grammarHits.find(h=>h.tag==='MODIFIER.ADVERB').cardIds,[ids[0]]);
+  assert.ok(!a.grammarHits.some(h=>h.tag.startsWith('TIME.')));
+ }
+ for(const text of ['Always runs','Very run','Always I run'])assert.equal(submit(text).r.finalPower,0,text);
+});
+
+test('091 a coordinated predicate may reuse BE inside a perfect chain, never its perfect bonus',()=>{
+ const {r}=submit('Cats have been nice and you are too');
+ assert.equal(r.analysis.credit.grade,'FULL');
+ assert.equal(r.analysis.grammarHits.filter(h=>h.tag==='TIME.PERFECT').length,1);
+ assert.ok(r.analysis.grammarHits.some(h=>h.tag==='LINK.CLAUSE'));
+ for(const text of ['I have eaten and you are too','I have seen you and they are too'])assert.equal(submit(text).r.finalPower,0,text);
+});
+
+test('091 distinguish a same-spelling participle from the selected past form',()=>{
+ const {snapshot}=choose('I have liked you');
+ const registry=registryForVersion(start().getState());
+ const t=snapshot.orderedTokens[2];
+ snapshot.orderedTokens[2]=makeToken(t.cardInstanceId,t.cardDefId,'form.like.past',2,registry);
+ const a=analyzeSentence(snapshot,registry);
+ assert.equal(a.issues.length,1);
+ assert.equal(a.issues[0].position,2);
+ assert.match(a.issues[0].messageKo,/과거분사/);
+ assert.doesNotMatch(a.issues[0].messageKo,/liked\s*→\s*liked/);
+ assert.equal(a.credit.grade,'MINOR');
+});
+
+test('091 beneficiary PP requires an object, including its real pronoun case',()=>{
+ for(const text of ['This book is for you','The gift was for her','The gifts are for my friend']){
+  const {r}=submit(text);
+  assert.equal(r.analysis.credit.grade,'FULL',text);
+  assert.equal(r.analysis.mainFrameId,'frame.svc.np');
+  assert.ok(r.analysis.grammarHits.some(h=>h.tag==='PHRASE.PP'));
+ }
+ const {r}=submit('This book is for he');
+ assert.deepEqual(r.analysis.credit.examples,['This book is for him.']);
+ assert.equal(r.analysis.credit.grade,'MINOR');
+ assert.equal(submit('She is for').r.finalPower,0);
+});
+
+test('091 predicative superlative with a determiner and no following noun',()=>{
+ for(const text of ['The family will be the happiest','I am the best','She is the most beautiful','The students who ran were the fastest']){
+  const {r}=submit(text);
+  assert.equal(r.analysis.credit.grade,'FULL',text);
+  assert.equal(r.scoreTimeline.filter(e=>e.sourceId==='COMPARISON.SUPERLATIVE').length,1,text);
+ }
+ for(const text of ['She is the most happy','She is the most happiest']){
+  const {r}=submit(text);
+  assert.equal(r.analysis.credit.grade,'MINOR');
+  assert.deepEqual(r.analysis.credit.examples,['She is the happiest.']);
+  assert.equal(r.scoreTimeline.filter(e=>e.phase==='ACCURACY').length,1);
+  assert.ok(!r.scoreTimeline.some(e=>e.sourceId==='COMPARISON.SUPERLATIVE'));
+ }
+ assert.equal(submit('She is the happy').r.finalPower,0);
+});
+
+test('091 same-spelling PP in a finite past slot protects the independent peer without supplying tense',()=>{
+ const registry=registryForVersion(start().getState());
+ for(const text of ['She liked games','I run and she liked music','She liked music and I run']){
+  const {snapshot}=choose(text);
+  const t=snapshot.orderedTokens.find(w=>w.surface==='liked');
+  snapshot.orderedTokens[t.position]=makeToken(t.cardInstanceId,t.cardDefId,'form.like.pp',t.position,registry);
+  const a=analyzeSentence(snapshot,registry);
+  assert.equal(a.credit.grade,'MINOR',text);
+  assert.equal(a.issues.length,1);
+  assert.equal(a.issues[0].position,t.position);
+  assert.match(a.issues[0].messageKo,/과거형/);
+  assert.equal(a.credit.clauses.filter(c=>c.grade==='FULL').length,Number(text.includes('and')));
+  assert.ok(!a.grammarHits.some(h=>h.tag==='TIME.PAST'));
+ }
+});
 
 const rows=readFileSync(new URL('./fixtures/student091.txt',import.meta.url),'utf8')
  .trim().split(/\r?\n/).map(line=>line.split('|'));

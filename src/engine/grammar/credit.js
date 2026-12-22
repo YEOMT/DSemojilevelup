@@ -88,18 +88,22 @@ function trials(tokens,registry,punctuation){
    return result;
   }catch(error){if(error.code!=='ENGINE_LIMIT')throw error;limited=true;}
  }
- function form(surface,at,original){
-  const f=registry.forms.find(v=>v.runtimeReady&&word(v)===surface&&(!original||original.lexemeId===v.lexemeId||original.lex.id===v.lexemeId));
+ function form(surface,at,original,tense){
+  const f=registry.forms.find(v=>v.runtimeReady&&word(v)===surface&&(!tense||v.grammaticalFeatures.tense===tense)&&(!original||original.lexemeId===v.lexemeId||original.lex.id===v.lexemeId));
   if(!f)return;
   const lex=registry.lexemeById[f.lexemeId],senses=lex.senseIds.map(k=>registry.senseById[k]).filter(Boolean);
-  const forms=lex.formIds.map(k=>registry.formById[k]).filter(v=>v.runtimeReady&&word(v)===surface);
+  const forms=lex.formIds.map(k=>registry.formById[k]).filter(v=>v.runtimeReady&&word(v)===surface&&(!tense||v.id===f.id));
   return {position:at,lex,lexemeId:lex.id,sense:senses.find(s=>s.id.endsWith('.sense.basic'))??senses[0],senses,forms,surface:f.surface,selectionId:f.id,cardInstanceId:original?.cardInstanceId??null,cardDefId:original?.cardDefId??registry.cards.find(c=>c.lexemeId===lex.id)?.id};
+ }
+ function superlative(t){
+  const f=t.lex.formIds.map(k=>registry.formById[k]).find(f=>f.runtimeReady&&f.grammaticalFeatures.degree==='SUPERLATIVE');
+  return f&&form(word(f),t.position,t);
  }
  function insert(at,surface){
   const slot=form(surface,at-.5);
   return slot&&[...tokens.slice(0,at),slot,...tokens.slice(at)];
  }
- return {parse,form,insert,attempts:()=>count,limited:()=>limited};
+ return {parse,form,insert,superlative,attempts:()=>count,limited:()=>limited};
 }
 
 // One noun edit can resolve both number checks. Verify against the same
@@ -140,6 +144,19 @@ function corrections(a,ts,trial){
   if(issue.punctuation)continue;
   const t=ts[issue.position];if(!t)return [];
   const expected=issue.expected??issue.messageKo.match(/→ ([a-zA-Z]+)/)?.[1]?.toLowerCase();
+  if(issue.code==='FINITE_PAST_REQUIRED')continue;
+  if(['SUPERLATIVE_FORM_OR_DETERMINER','DOUBLE_COMPARISON_MARKING'].includes(issue.code)&&
+     word(ts[t.position-1])==='most'&&word(ts[t.position-2])==='the'){
+   const fixed=ts.slice();
+   const replacement=trial.superlative(t);
+   if(replacement){
+    fixed.splice(t.position-1,2,replacement);
+    if(trial.parse(fixed)?.status==='VALID'){
+     issue.messageKo='most '+t.surface+' → '+replacement.surface+' · 이 단어는 최상급 형태를 선택하세요.';
+     return [sentence(fixed)];
+    }
+   }
+  }
   if(issue.code==='DETERMINER_REQUIRED'){
    const at=issue.phraseStart?ts.findIndex(w=>id(w)===issue.phraseStart):ts.indexOf(t);
    if(at<0)continue;
@@ -155,7 +172,7 @@ function corrections(a,ts,trial){
     }
    }
   }else if(expected){
-   const replacement=trial.form(expected,t.position,t);
+   const replacement=trial.form(expected,t.position,t,issue.requiredTense);
    if(replacement){edits.push({at:t.position,replacement});issue.expected=replacement.surface;}
   }
  }
@@ -384,6 +401,23 @@ function recover(ts,raw,trial){
  const nominal=part[headIndex],subjectOK=subject(lead)||pos(nominal,'NOUN');
  const gap=start+headIndex+1,v=ts[gap];
  const row=(members,finiteCardId=null)=>({id:leftOK?'clause.tail':'clause.main',parentId:null,role:leftOK?'COORDINATE':'MAIN',finiteCardId,members,cardIds:[],causeIds:[]});
+ // A same-spelling participle is a recoverable form choice only if the
+ // selected verb, as finite past, completes the whole sentence. A trial
+ // can partition credit but cannot supply a tense, frame or boss hit.
+ for(const t of ts){
+  if(!verb(t)||finite(t)||!t.forms.some(f=>f.grammaticalFeatures.tense==='PAST_PARTICIPLE'))continue;
+  const past=trial.form(word(t),t.position,t,'PAST');
+  if(!past)continue;
+  const fixed=ts.slice();fixed[t.position]=past;
+  const proof=parse(fixed);
+  if(proof?.status!=='VALID'||!proof.clauses.some(c=>c.finiteVerbCardIds?.includes(id(t))))continue;
+  const prompt=(t.position+1)+'번째 '+t.surface+' · 철자는 같아요. 형태에서 과거형을 선택하세요.';
+  const issues=[mark('FINITE_PAST_REQUIRED',t,prompt,{expected:t.surface,level:'MINOR'})];
+  const markers=proof.resolvedTokenRoles.filter(r=>r.role==='CLAUSE_CONNECTOR').map(r=>r.cardInstanceId);
+  if(leftOK&&t.position>boundary&&markers.includes(id(ts[boundary]))&&proof.clauses.length===2)
+   return {base:left,extra:row(part.map(id)),removed:markers,issues};
+  return {creditPartition:proof,issues,removed:markers};
+ }
  if(leftOK){
   const incompleteAux=subjectOK&&(part.length===headIndex+2||
     part.length===headIndex+3&&v?.lex.lemma==='be'&&['a','an','the'].includes(word(part.at(-1))))&&

@@ -110,7 +110,10 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
  function comparisonPhrase(start,{kind='AP',modal=null,attributive=false,depth=0,position='END',determiner=null,subject=null}={}){
   if(!snow||depth>=limits.depth)return null;
   let p=start;const markerIndices=[];let prefix=null,multiplier=false;
-  if(kind==='AdvP'&&word(p)==='the'){markerIndices.push(p++);if(word(p)!=='most'&&registry.formById[tok(p)?.selectionId]?.grammaticalFeatures.degree!=='SUPERLATIVE')return null;}
+  // A predicative superlative can stand alone after a linking verb.
+  // Attributive APs still take their determiner from the enclosing NP.
+  const definitePredicate=grading&&kind==='AP'&&!attributive&&subject&&word(p)==='the';
+  if((kind==='AdvP'||definitePredicate)&&word(p)==='the'){markerIndices.push(p++);if(word(p)!=='most'&&registry.formById[tok(p)?.selectionId]?.grammaticalFeatures.degree!=='SUPERLATIVE')return null;}
   if(word(p)==='twice'&&word(p+1)==='as'){multiplier=true;markerIndices.push(p++);}
   if(['more','most','as','too'].includes(word(p))){prefix=word(p);markerIndices.push(p++);}
   const head=p,expectedRole=kind==='AP'?'ADJECTIVE':'ADVERB';
@@ -126,7 +129,7 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    else if(!(prefix==='more'?policy?.allowMore:policy?.allowMost))issues.push(issue(prefix==='most'?'SUPERLATIVE_FORM_OR_DETERMINER':'COMPARISON_FORM_MISMATCH',[start,head]));
   }
   if(prefix==='as'&&degree!=='POSITIVE')issues.push(issue('AS_REQUIRES_POSITIVE_DEGREE',[head]));
-  if(tag==='COMPARISON.SUPERLATIVE'&&kind==='AP'&&(!attributive||determiner===null||!(word(determiner)==='the'||hasRole(determiner,'POSSESSIVE_DETERMINER'))))issues.push(issue('SUPERLATIVE_FORM_OR_DETERMINER',[head]));
+  if(tag==='COMPARISON.SUPERLATIVE'&&kind==='AP'&&!definitePredicate&&(!attributive||determiner===null||!(word(determiner)==='the'||hasRole(determiner,'POSSESSIVE_DETERMINER'))))issues.push(issue('SUPERLATIVE_FORM_OR_DETERMINER',[head]));
   const roles=[...markerIndices.map(i=>({...role(i,'COMPARISON_MARKER'),labelKo:tag.startsWith('DEGREE.')?'정도 표지':'비교 표지'})),role(head,kind==='AP'?'ADJECTIVE':'ADVERB')];
   const modifierHits=attributive?[hit('MODIFIER.ADJECTIVE',head,head+1)]:kind==='AdvP'?[hit('MODIFIER.ADVERB',head,head+1)]:[];
   if(multiplier)modifierHits.push(hit('MODIFIER.ADVERB',start,start+1));
@@ -594,7 +597,8 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
      }
     }
    }
-   if(beta&&internalFrame==='frame.svc.np'&&(binding.governedLike||verb.lex.lemma==='be')&&word(pos)==='like'&&ppStart(pos)){
+   const beneficiary=grading&&word(pos)==='for'&&verb.lex.lemma==='be';
+   if(beta&&internalFrame==='frame.svc.np'&&(beneficiary||((binding.governedLike||verb.lex.lemma==='be')&&word(pos)==='like'))&&ppStart(pos)){
     complements=parsePP(pos,{depth}).filter(p=>p.end<=end).map(p=>({...p,npRole:'COMPLEMENT',interpretationPriority:-2}));
     if(binding.governedLike&&depth<limits.depth-1){
      // Conversational complement of a licensed sense. A subject and a
@@ -1053,7 +1057,9 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
        if(!prior)continue;
        const head=tok(prior.finiteIndex).lex.lemma;
        const support=prior.auxiliaries.length?head:head==='be'?'be':'do';
-       if(aux!==support)continue;
+       // A following BE may pick up the predicate of a copula, progressive
+       // or passive inside a longer auxiliary chain, without copying its tense.
+       if(aux!==support&&!(aux==='be'&&prior.verbIndices.some(i=>tok(i)?.lex.lemma==='be')))continue;
        for(const subject of parseNP(k+1,'SUBJECT',{depth:depth+1,allowRelative:false})){
         if(subject.end!==vi)continue;
         const issues=issueUnique([...subject.issues,...agreement(subject,vi)]);
@@ -1183,12 +1189,17 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
   });
  }
 
- if(!candidates.length&&registry.imperativePolicy&&!historicalReceipt&&tokens[0]?.lex.pos==='VERB'&&tokens[0].surface.toLowerCase()===tokens[0].lex.lemma.toLowerCase()&&!['will','can'].includes(tokens[0].lex.lemma)){
-  // A zero-width grammatical controller, never an inserted token/card or evidence node.
-  const subject={start:0,end:0,head:null,kind:'IMPLICIT_SUBJECT',features:{person:2,number:'ANY'},issues:[],hits:[],roles:[],children:[]};
-  for(const result of (classroom?predicate:predicateSingle)(0,subject,tokens.length,0,{finite:false})){
-   const r={...result,mood:'IMPERATIVE',implicitSubject:{person:2,lemma:'you',verified:true,physical:false}};
-   candidates.push({...r,tree:asClause(r,0,tokens.length)});
+ if(!candidates.length&&registry.imperativePolicy&&!historicalReceipt){
+  const front=grading?parseAdvP(0,'PRE_VERB'):null;
+  const vi=front?.end??0,head=tok(vi);
+  if(head?.lex.pos==='VERB'&&word(vi)===head.lex.lemma.toLowerCase()&&!['will','can'].includes(head.lex.lemma)){
+   // A zero-width grammatical controller, never an inserted token/card or evidence node.
+   const subject={start:0,end:0,head:null,kind:'IMPLICIT_SUBJECT',features:{person:2,number:'ANY'},issues:[],hits:[],roles:[],children:[]};
+   for(const result of (classroom?predicate:predicateSingle)(vi,subject,tokens.length,0,{finite:false})){
+    const chunks=front?[front,...result.chunks]:result.chunks;
+    const r={...result,chunks,mood:'IMPERATIVE',implicitSubject:{person:2,lemma:'you',verified:true,physical:false}};
+    candidates.push({...r,tree:asClause(r,0,tokens.length)});
+   }
   }
  }
 

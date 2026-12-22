@@ -1,7 +1,7 @@
 import {monsterViewFor} from './monsterArt.js';
 import {audio} from '../services/audio.js';
 import {el,button,confirmDialog,modal} from './dom.js';
-import {isGuided,isCombatFirst,tutorialCardId as id,tutorialCommand,tutorialPanel} from '../game/guidedTutorial.js';
+import {isGuided,isCombatFirst,isMusicLesson,tutorialCardId as id,tutorialCommand,tutorialPanel} from '../game/guidedTutorial.js';
 export const GUIDED_TEXT={
  1:'두 문장을 만들어 공격을 연습하세요.',2:'be 카드를 누르거나 조합대로 드래그하세요.',3:'happy를 be 뒤에 놓으세요.',
  4:'Be happy!는 맞는 명령문이에요. 이번엔 I가 주어예요.\nhappy를 눌러 손패로 돌려보내세요.',5:'happy를 다시 올리세요.',6:'주어로 쓸 카드를 새로 받으세요.',
@@ -15,16 +15,40 @@ export const GUIDED_TEXT={
  26:'사용한 카드의 점수를 더합니다.',27:'완전한 문장 보너스를 받습니다.',28:'문형과 수식 보너스를 더한 위력으로 공격합니다.',
  29:'He runs very fast.',30:'남은 턴만큼 추가 골드를 받습니다.',31:'연습을 마쳤습니다. 다음 전투부터 내 덱으로 도전하세요.'
 };
-function cueCopy(step){
+function musicCue(step,count){
+ const drag=matchMedia('(pointer: coarse)').matches?'누른 채 끌어서':'드래그해서';
+ return ({
+  1:'I like music. (나는 음악을 좋아해요.)\n빛나는 카드를 따라 문장을 만들어 보세요.',
+  2:'먼저 손패에서 I를 누르세요.',
+  3:'like를 눌러 I 뒤에 놓으세요.',
+  4:'마지막으로 music을 누르세요.',
+  5:'I like music. 완성!\n주어를 바꿔 봐요. 조합대의 I를 눌러 돌려보내세요.',
+  7:'교환할 I 카드 아래 체크칸을 누르세요.',
+  8:'버리기를 누르세요. 턴을 쓰지 않고 새 카드를 받아요.',
+  9:'새로 받은 she를 눌러 조합대에 올리세요.',
+  10:'she를 '+drag+' like 앞에 놓으세요.',
+  11:'she에는 likes가 맞아요. 이번엔 like 그대로 공격해 부분 점수를 확인하세요.',
+  13:'주어가 she라서 like를 likes로 바꾸면 돼요.',
+  20:['이번엔 He runs very fast. 먼저 he를 누르세요.','very를 눌러 he 뒤에 놓으세요.','fast를 눌러 very 뒤에 놓으세요.'][count],
+  21:'턴 넘기기를 누르세요. 조합대는 그대로 두고 새 카드를 받아요.',
+  22:'run을 '+drag+' he와 very 사이에 놓으세요.',
+  23:'조합대의 run 아래 형태 버튼을 누르세요.',
+  24:'he에 맞는 현재형 runs를 누르세요.',
+  25:'He runs very fast. 이제 공격을 누르세요.',
+  31:'두 번의 공격을 마쳤어요. 보상을 고른 뒤 내 덱으로 출발하세요.'
+ })[step];
+}
+function cueCopy(step,run){
  const touch=matchMedia('(pointer: coarse)').matches;
- const text=step===10&&touch?'I를 누른 채 be 앞으로 끌어 놓으세요.':GUIDED_TEXT[step]??'공격 결과를 확인하세요.';
+ const text=isMusicLesson(run)?musicCue(step,run.combat.sentenceSlots.length):step===10&&touch?'I를 누른 채 be 앞으로 끌어 놓으세요.':GUIDED_TEXT[step]??'공격 결과를 확인하세요.';
  const copy=el('p');
  for(const part of text.split(/(드래그해서|끌어 놓으세요|체크칸|형태 버튼|누르세요|돌려보내세요|공격하세요|runs|\n)/)){
   if(part==='\n')copy.append(el('br'));
   else if(/^(드래그해서|끌어 놓으세요|체크칸|형태 버튼|누르세요|돌려보내세요|공격하세요|runs)$/.test(part))copy.append(el('b',{text:part}));
   else copy.append(part);
  }
- if(step===13)copy.append(' I ',el('b',{class:'guided-am',text:'am'}),' happy.');
+ if(step===13&&isMusicLesson(run))copy.append(' She ',el('b',{text:'likes'}),' music.');
+ else if(step===13)copy.append(' I ',el('b',{class:'guided-am',text:'am'}),' happy.');
  return copy;
 }
 
@@ -32,7 +56,7 @@ function cueCopy(step){
 // belong to this run card, not another "run" or an older, closed menu.
 const runDialog=`dialog.form-dialog[open][data-form-card-id="${id(10)}"]`;
 const thirdForm='[data-form-id="form.run.third"]';
-function guideThirdForm(bubble){
+function guideThirdForm(bubble,run){
  let active=null,tip=null,frame;
  const update=()=>{
   const dialog=document.querySelector(runDialog),choice=dialog?.querySelector(thirdForm);
@@ -42,7 +66,7 @@ function guideThirdForm(bubble){
   bubble.hidden=!!choice;
   if(choice)bubble.dataset.positioned='false';
   if(!choice)return;
-  tip=cueCopy(24);tip.className='guided-form-tip';tip.setAttribute('role','status');
+  tip=cueCopy(24,run);tip.className='guided-form-tip';tip.setAttribute('role','status');
   choice.closest('.form-choices').before(tip);choice.classList.add('guided-form-target');
   const body=dialog.querySelector('.dialog-body');
   frame=requestAnimationFrame(()=>{
@@ -59,6 +83,10 @@ function guideThirdForm(bubble){
 const card=(i,part='.card-body')=>`[data-card-id="${id(i)}"] ${part}`;
 export function targetSelector(run){
  const s=run.tutorialSession.step;
+ if(isMusicLesson(run)){
+  const target={4:card(2),5:card(0),7:card(0,'.card-select')}[s];
+  if(target)return target;
+ }
  if(s===24&&globalThis.document?.querySelector(runDialog))return runDialog+' '+thirdForm;
  return({1:'.enemy-hp',2:card(0),3:card(1),4:card(1),5:card(1),6:'.hand-cards',7:card(2,'.card-select'),8:'#discard-selected',9:card(6),10:card(6),11:'#attack-submit',13:'.enemy-hp',14:'.pile-discard',15:'[data-overlay=dictionary]' ,16:'.pile-button',17:'[data-overlay=dictionary]',18:'.rune-panel',19:'.turn-count',20:card([7,8,9][run.combat.sentenceSlots.length]??9),21:'.prepare-button',22:card(10),23:card(10,'.form-button'),24:card(10,'.form-button'),25:'#attack-submit',30:'.turn-count',31:'.enemy-hp'})[s]??'.score-stage';}
 /** Position against live DOM geometry; listeners belong to this one rendered cue. */
@@ -95,7 +123,7 @@ function placeCoach(root,bubble,selector,destination=null){
   // Choose a nearby safe slot from the actual controls and speaker card.
   // The coach never covers the hand, sentence/drop lane, menu, or attack rail.
   const x0=b?b.left+b.width/2:(left+right)/2,y0=b?b.top+b.height/2:stage?.top??top;
-  const menus=[...root.querySelectorAll('.battle-guide-actions,.status-nav,.rune-title,.enemy-hp')].filter(visible).map(n=>n.getBoundingClientRect());
+  const menus=[...root.querySelectorAll('.battle-guide-actions,.status-nav,.rune-title,.enemy-hp,.enemy-vitals,.mobile-resources,.portrait-info-band,.board-heading')].filter(visible).map(n=>n.getBoundingClientRect());
   // Keep the eyes of the first practice opponent clear of the coach.
   const sprite=monsterViewFor(root.querySelector('.enemy-avatar'))?.visibleRect();
   if(sprite?.height){
@@ -141,16 +169,17 @@ export function attachGuidedCoach(root,run,command,{onInterrupt}={}){
  const send=cmd=>command(tutorialCommand(run,cmd));
  const actions=el('div',{class:'guided-actions'});
  if((isCombatFirst(run)?[1,13,31]:[1,6,13,18,19,30,31]).includes(s))actions.append(button(s===31?'모험 시작':s===1?'튜토리얼 시작':'확인',()=>send({type:'TUTORIAL_ACK'}),'primary',{id:'guided-confirm'}));
- if(s===10)actions.append(button('I를 맨 앞으로 이동',()=>send({type:'REORDER_SENTENCE',cardId:id(6),index:0}),'secondary',{id:'guided-move'}));
+ if(s===10)actions.append(button(isMusicLesson(run)?'she 맨 앞으로':'I를 맨 앞으로 이동',()=>send({type:'REORDER_SENTENCE',cardId:id(6),index:0}),'secondary',{id:'guided-move'}));
  if(s===22)actions.append(button('run을 he 뒤에 삽입',()=>send({type:'ADD_CARD',cardId:id(10),index:1}),'secondary',{id:'guided-insert'}));
- const title=isCombatFirst(run)?(s===1?'전투 연습':s===13?'첫 공격 결과':s===31?'연습 완료':s<=10?'카드 조합과 버리기':s<=20?'문장 공격':s<=24?'턴 넘기기와 형태 선택':'두 번째 공격'):`조작 튜토리얼 · ${s} / 32`;
- const copy=cueCopy(s===24?23:s);
+ const title=isMusicLesson(run)?(s<=4?'1/5 · 문장 만들기':s<=10?'2/5 · 회수와 교환':s<=13?'3/5 · 첫 공격':s<=22?'4/5 · 턴과 순서':s<31?'5/5 · 형태와 공격':'연습 완료'):isCombatFirst(run)?(s===1?'전투 연습':s===13?'첫 공격 결과':s===31?'연습 완료':s<=10?'카드 조합과 버리기':s<=20?'문장 공격':s<=24?'턴 넘기기와 형태 선택':'두 번째 공격'):`조작 튜토리얼 · ${s} / 32`;
+ const copy=cueCopy(s===24?23:s,run);
 
  if(onInterrupt)actions.append(interruptMenu(onInterrupt));
  const bubble=el('aside',{class:'guided-coach guided-compact','aria-live':'polite',dataset:{tutorialStep:String(s)}},el('div',{class:'guided-copy'},el('strong',{text:title}),copy),actions);
  root.append(bubble);
- const clean=placeCoach(root,bubble,s===24?card(10,'.form-button'):targetSelector(run),[3,10,22].includes(s)?{index:s===10?0:1}:null);
- const form=s===24?guideThirdForm(bubble):null;
+ const index=({3:1,10:0,22:1})[s]??(s===4&&isMusicLesson(run)?2:null);
+ const clean=placeCoach(root,bubble,s===24?card(10,'.form-button'):targetSelector(run),index===null?null:{index});
+ const form=s===24?guideThirdForm(bubble,run):null;
  // Keep alternative buttons reachable by keyboard, and make them more
  // conspicuous if repeated drops leave the same lesson active.
  const source=[10,22].includes(s)&&root.querySelector(targetSelector(run));
@@ -170,7 +199,7 @@ export function showScoreGate(root,gate,{confirm,onInterrupt,signal}){
 
 /** Auxiliary controls are deliberately explicit and reversible, never a tutorial gate. */
 function interruptMenu(onInterrupt,{scoreGate=false}={}){
- return button('⋯',()=>modal('튜토리얼 메뉴',el('div',{class:'dialog-actions guided-menu-actions'},
+ return button('그만하기',()=>modal('튜토리얼 메뉴',el('div',{class:'dialog-actions guided-menu-actions'},
   skipTutorialButton(onInterrupt),
   scoreGate&&button('이번 공격 음소거',()=>audio.configure({muted:true}),'quiet'),
   button('튜토리얼 다시 시작',()=>confirmDialog('튜토리얼 다시 시작','완료로 기록하지 않고 같은 카드로 다시 시작할까요?','다시 시작',()=>onInterrupt('restart')),'quiet',{id:'guided-restart'}),
@@ -222,7 +251,7 @@ export async function finishGuidedAttack(owner,before,resolution,outcome,{curren
    const resume=button(gate?'확인 · 계속':'결과 보고 계속',()=>choose('continue'),'primary',{id:'resume-attack'});
    dialog=modal('공격 결과가 확정됐습니다.',[
     el('strong',{text:sentence+'.'}),el('p',{text:'위력 '+finalPower+' · 실제 피해 '+actualHpLoss}),
-    step===12?correction():gate&&el('p',{text:GUIDED_TEXT[step]+' '+value}),
+    step===12?cueCopy(13,s):gate&&el('p',{text:GUIDED_TEXT[step]+' '+value}),
     el('div',{class:'recovery-actions'},resume,button('다시 재생',()=>choose('replay'),'secondary')),
     el('div',{class:'recovery-exit'},
      button('다시 시작',()=>ask('restart'),'quiet'),

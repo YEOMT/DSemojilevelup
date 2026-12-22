@@ -102,12 +102,12 @@ test('pre-0.19 actual attack receipt and best sentence remain byte-identical on 
 });
 
 const action=(c,cmd)=>checked(c,tutorialCommand(c.getState(),cmd));
-function first(c){for(const cmd of [{type:'TUTORIAL_ACK'},{type:'ADD_CARD',cardId:id(0)},{type:'ADD_CARD',cardId:id(1)},{type:'RETURN_CARD',cardId:id(1)},{type:'ADD_CARD',cardId:id(1)},{type:'TUTORIAL_SELECT',cardId:id(2)},{type:'EXCHANGE',cardIds:[id(2)]},{type:'ADD_CARD',cardId:id(6)},{type:'REORDER_SENTENCE',cardId:id(6),index:0}])action(c,cmd);return action(c,{type:'SUBMIT'}).resolution;}
+function first(c){for(const cmd of [{type:'TUTORIAL_ACK'},{type:'ADD_CARD',cardId:id(0)},{type:'ADD_CARD',cardId:id(1)},{type:'ADD_CARD',cardId:id(2)},{type:'RETURN_CARD',cardId:id(0)},{type:'TUTORIAL_SELECT',cardId:id(0)},{type:'EXCHANGE',cardIds:[id(0)]},{type:'ADD_CARD',cardId:id(6)},{type:'REORDER_SENTENCE',cardId:id(6),index:0}])action(c,cmd);return action(c,{type:'SUBMIT'}).resolution;}
 test('0.19 tutorial completes real actions and restores expanded normal deck/RNG; skip/restart/exit remain safe',()=>{
  for(const end of ['COMPLETE','SKIP_TUTORIAL','TUTORIAL_RESTART','TUTORIAL_EXIT']){
   const c=start({guided:true,mode:'ADVANCED',seed:'019-smoke'}),parked=c.getState().tutorialSession.parked;
   assert.ok(defs(parked).some(id=>['card.justice','card.purpose','card.healthy'].includes(id)));assert.equal(validateRunState(c.getState(),modern),true);
-  checked(c,{type:'START_BATTLE'});const a=first(c);assert.equal(a.status,'VALID_WITH_ISSUES');assert.equal(a.analysis.issues[0].code,'BE_FORM_REQUIRED');assert.equal(a.finalPower,60);
+  checked(c,{type:'START_BATTLE'});const a=first(c);assert.equal(a.status,'VALID_WITH_ISSUES');assert.equal(a.analysis.issues[0].code,'SUBJECT_VERB_AGREEMENT');assert.equal(a.finalPower,56);
   if(end==='COMPLETE'){
    action(c,{type:'FINISH_PRESENTATION',attackId:a.attackId});action(c,{type:'TUTORIAL_ACK'});for(const i of [7,8,9])action(c,{type:'ADD_CARD',cardId:id(i)});
    action(c,{type:'PREPARE'});action(c,{type:'ADD_CARD',cardId:id(10),index:1});action(c,{type:'TUTORIAL_FORM_OPEN',cardId:id(10)});action(c,{type:'SET_FORM',cardId:id(10),formId:'form.run.third'});
