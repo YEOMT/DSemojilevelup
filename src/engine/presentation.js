@@ -73,7 +73,9 @@ export function buildPresentationTimeline(resolution, { speed = 1, effectsOff = 
       if(!previous||gated)scores.push(flight);
       else previous.flight=flight;
     }
-    scores.push({kind:'SCORE',event,...meta,duration:duration(cue.baseDurationMs)});
+    // Only a real clause deduction gets a reading beat. Other effects keep their rhythm.
+    const dwell=event.phase==='ACCURACY'&&event.causeIds?.length?Math.max(640,cue.baseDurationMs):cue.baseDurationMs;
+    scores.push({kind:'SCORE',event,...meta,duration:duration(dwell)});
   }
   const high=resolution.finalPower>=1000, peak=resolution.finalPower>=5000;
   const hold=profile.hitStop>0?Math.max(16,duration(profile.hitStop)):0;
@@ -360,6 +362,8 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
   const clearHighlights = () => {
     clearTimeout(errorTimer);errorTimer=null;
     scoreEffects.clearEvidence();
+    root.querySelectorAll('[data-credit-clause]').forEach(n=>delete n.dataset.creditClause);
+    root.querySelectorAll('.credit-gap').forEach(n=>n.remove());
     root.querySelectorAll('.presentation-highlight,.presentation-rune-pulse,.grammar-error').forEach(node => node.classList.remove('presentation-highlight', 'presentation-rune-pulse','grammar-error'));
     root.querySelectorAll('[data-clause-group],[data-content-object],.connector-bridge').forEach(n=>{delete n.dataset.clauseGroup;delete n.dataset.contentObject;n.classList.remove('connector-bridge');});
     root.querySelectorAll('[data-presentation-role]').forEach(node => node.remove());
@@ -607,13 +611,24 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       const label=event.sourceId==='stage.01'?(event.labelKo??event.phase).replace('기본 문형','1·2·3형식'):(effectLabel(event.labelKo)??event.phase);
       // Show only this committed effect; the full timeline remains in attack records.
       const feedback=scoreFeedback(event);
+      const credit=current.analysis?.credit;
+      if(credit?.clauses?.length>1&&credit.grade!=='FULL'&&event.phase==='CARD_BASE'){
+        // Follow the real card sequence, never flatten a child clause into the parent's range.
+        const index=credit.clauses.findIndex(c=>c.cardIds.includes(event.sourceId));
+        if(index>=0)for(const id of credit.clauses[index].cardIds){
+          const n=findCard(root,id);if(n)n.dataset.creditClause=String(index+1);
+        }
+      }
       const correction=feedback.kind==='grammar-loss'&&current?.analysis?.issues?.find(i=>
         Number.isInteger(i.position)&&event.evidenceRefs?.includes(i.id));
       // Keep the changing total readable. The record displays the same correction with its reason.
       const detail=scoreFeedbackLabel(event,correction?correction.messageKo.split(' · ')[0]:label);
       text('label',detail,false);text('score',event.after,false);
       const score = find(root, 'score'); if (score) { score.title = `${event.before} → ${event.after}`; score.dataset.before = String(event.before); score.dataset.after = String(event.after); }
-      overlay.score(event,cue,detail);
+      // The live visual label stays compact even on a rotated phone. The detailed
+      // expression and full explanation also remain in the player's record.
+      const creditLoss=feedback.kind==='grammar-loss'&&event.causeIds?.length&&feedback.delta<0;
+      overlay.score(event,cue,creditLoss?'✎ '+scoreFeedbackLabel(event,label):detail);
       runeEffects.amplify(event,cue);
       if(cue&&cue.cueKind!=='NEUTRAL'){
         const tone=event.sourceType==='RUNE'?{...cue,runeProfile:runeFxProfile(event.sourceId,event)}:cue;
@@ -623,7 +638,18 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       if(feedback.kind==='grammar-loss'){
         for(const id of event.highlightCardIds??[]){const card=findCard(root,id);if(card){card.classList.remove('presentation-highlight');card.classList.add('grammar-error');}}
         if(event.sourceId==='PUNCTUATION.COMMA')root.querySelector('.comma-marker')?.classList.add('grammar-error');
-        errorTimer=setTimeout(()=>root.querySelectorAll('.grammar-error').forEach(n=>n.classList.remove('grammar-error')),350);
+        if(creditLoss){
+          const tokens=current.sentenceSnapshot.orderedTokens;
+          for(const gap of event.gaps??[]){
+            const token=tokens[gap]??tokens[gap-1];
+            const card=token&&findCard(root,token.cardInstanceId);
+            if(!card)continue;
+            const mark=root.ownerDocument.createElement('span');
+            mark.className='credit-gap';mark.setAttribute('aria-hidden','true');
+            mark.dataset.edge=gap===tokens.length?'end':'start';
+            card.append(mark);
+          }
+        }else errorTimer=setTimeout(()=>root.querySelectorAll('.grammar-error').forEach(n=>n.classList.remove('grammar-error')),350);
       }
     },
     highlight(cardIds, roles = [], argumentsByNode=[]) {

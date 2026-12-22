@@ -8,7 +8,10 @@ import {skyBattle,reload,submit} from './helpers/sky0241.js';
 import {resolveAttack} from '../src/engine/stage.js';
 import {getEncounter,STAGE4} from '../src/data/stages.js';
 
-const registry=registryForVersion(skyBattle().getState());
+// Preserve the original 32 checks against the 0.90.0 campaign.
+const previous=skyBattle().getState();
+delete previous.gradingPolicy;delete previous.contentManifest.gradingPolicy;
+const registry=registryForVersion(previous);
 const rows=readFileSync(new URL('fixtures/sky0241.tsv',import.meta.url),'utf8').trim().split(/\r?\n/).slice(1);
 const cases=rows.map(line=>line.split('\t'));
 assert.equal(cases.length,32);

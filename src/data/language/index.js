@@ -1,5 +1,5 @@
-import {betaLanguage} from './beta.js';
-import {isBeta} from '../betaPolicy.js';
+import {betaLanguage,installGradingLanguage} from './beta.js';
+import {GRADING_POLICY,isBeta} from '../betaPolicy.js';
 import {addClause014} from './clause014.js';
 import {addVocabulary019} from './vocabulary019.js';
 import {punctuationFromEditor,validatePunctuation} from '../../punctuation.js';
@@ -216,11 +216,18 @@ const linkingRegistry=freeze({...classroomRegistry,languageLink244:true,
   toughAdjectives:['easy','hard','difficult']
 });
 const studentRegistry=freeze(betaLanguage(linkingRegistry,index));
+export const gradingRegistry=freeze(installGradingLanguage(studentRegistry));
 export function registryForVersion(value) {
  const version=languageVersionFor(value);
  if(version==='0.19.0'&&value?.contentManifest?.causativeBarePolicy===true){
   if(value.contentManifest.languagePolish024!==true)return causativeRegistry;
-  if(value.contentManifest.languageClassroom243===true&&value.contentManifest.languageLink244===true)return isBeta(value)&&isBeta(value.contentManifest)?studentRegistry:linkingRegistry;
+  if(value.contentManifest.languageClassroom243===true&&value.contentManifest.languageLink244===true){
+   if(!isBeta(value)||!isBeta(value.contentManifest))return linkingRegistry;
+   // The two guided practice attacks have fixed cards, damage and gates.
+   // Restore the expedition's grading as soon as practice ends or is skipped.
+   if(value.tutorialSession?.active)return studentRegistry;
+   return value.gradingPolicy===GRADING_POLICY&&value.contentManifest.gradingPolicy===GRADING_POLICY?gradingRegistry:studentRegistry;
+  }
   return value.contentManifest.languageClassroom243===true?classroomRegistry:polishedRegistry;
  }
  return version==='0.19.0'?vocabulary019Registry:version==='0.14.0'?clause014Registry:version==='0.12.1'?polish0121Registry:version==='0.12.0'?learning012Registry:version==='0.11.0'?currentSubmissionRegistry:version==='0.10.2'?recoveryRegistry:['0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1'].includes(version)?campaign010Registry:version==='0.9.0'?campaign09Registry:['0.1.0','0.1.1'].includes(version)?legacyRegistry:version==='0.2.0'?campaign02Registry:version==='0.2.1'?campaign021Registry:version==='0.2.2'?campaign022Registry:version==='0.3.0'?campaign03Registry:version==='0.4.0'?campaign04Registry:['0.5.0','0.5.1'].includes(version)?campaign05Registry:version==='0.6.0'?campaign06Registry:version==='0.6.1'?campaign061Registry:version==='0.7.0'?campaign07Registry:['0.8.0','0.8.1'].includes(version)?campaign08Registry:version===undefined?registry:(()=>{throw new TypeError('Unsupported language version: '+version);})(); }
@@ -251,7 +258,7 @@ export function createSentenceSnapshot(slots,cardInstances,{sentenceId='sentence
  const current=registryForVersion(languageVersion).participialAdjunctPolicy===true;
  const marks=current?(Array.isArray(punctuation)?validatePunctuation(punctuation,slots.length):punctuationFromEditor(slots,punctuation)):[];
  if(!current&&punctuation&&(Array.isArray(punctuation)?punctuation.length:punctuation.comma))throw new TypeError('This language policy has no punctuation tool');
- return {schemaVersion:current?2:1,sentenceId,languageVersion,...(current?{punctuation:structuredClone(marks)}:{}),orderedTokens:slots.map((slot,position)=>{
+ return {schemaVersion:current?2:1,sentenceId,languageVersion,...(registry.gradingPolicy?{gradingPolicy:registry.gradingPolicy}:{}),...(current?{punctuation:structuredClone(marks)}:{}),orderedTokens:slots.map((slot,position)=>{
   const card=instances?.[slot.cardInstanceId];if(!card)throw new TypeError('Missing physical card');
   const formId=typeof slot.selection==='string'?slot.selection:slot.selection?.formId??slot.selection?.selectionId??slot.formId;
   return makeToken(slot.cardInstanceId,card.cardDefId,formId,position,registry);

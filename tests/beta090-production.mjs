@@ -1,5 +1,6 @@
 // Run against a locally built /SyntaxAtlas/ site. Only a disposable profile
 // with a validated IndexedDB slot crosses from the local test origin.
+import {versionLabel} from '../src/appVersion.js';
 import {chromium} from '@playwright/test';
 import {start,submit} from './helpers/grammar0244.js';
 import {checked,grantOperation,assignSentence} from './helpers/waterways-state.js';
@@ -54,7 +55,8 @@ try{
   await page.goto(url);await page.locator('#start-run').waitFor();
   if(!await page.locator('.lobby-settings').isVisible())await tap('.lobby-menu');
   await page.getByRole('button',{name:'설정',exact:true}).first().tap();
-  assert.match(await page.locator('.game-info').innerText(),/0\.9 베타/);
+  assert.equal(versionLabel('0.90.0'),'0.9 베타');
+  assert.match(await page.locator('.game-info').innerText(),/0\.9\.1 베타/);
   await page.keyboard.press('Escape');
   if(await page.locator('dialog[open]').count())await page.keyboard.press('Escape');
   const art=await page.evaluate(async()=>Promise.all(['taaffeite','malachite'].map(async name=>{

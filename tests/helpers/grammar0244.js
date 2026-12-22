@@ -25,12 +25,13 @@ for(const card of policy.cards)for(const form of formsForCard(card,{registry:pol
 // Enumerate registered surface readings before locking the physical choices.
 export function choose(text,registry=policy){
  const input=snapshotFromText(text,{registry}),tokens=input.orderedTokens;
- let best;
+ let best,unsupported;
  function visit(i,chosen){
   if(i===tokens.length){
    const snapshot={...input,orderedTokens:chosen};
    const analysis=analyzeSentence(snapshot,registry);
    const rank=['VALID','VALID_WITH_ISSUES','INVALID_CORE'].indexOf(analysis.status);
+   if(analysis.status==='UNSUPPORTED'){unsupported??=analysis;return;}
    assert.ok(rank>=0,text+' '+JSON.stringify(analysis.diagnostics));
    if(!best||rank<best.rank)best={rank,analysis,snapshot};
    return;
@@ -39,10 +40,11 @@ export function choose(text,registry=policy){
   assert.ok(options?.length,text);
   for(const [card,form] of options){
    visit(i+1,[...chosen,makeToken('test.word.'+i,card,form,i,registry)]);
-   if(!best.rank)break;
+   if(best?.rank===0)break;
   }
  }
  visit(0,[]);
+ assert.ok(best,text+' '+JSON.stringify(unsupported?.diagnostics));
  return best;
 }
 export function submit(text,c=start()){
