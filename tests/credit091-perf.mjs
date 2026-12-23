@@ -8,7 +8,7 @@ const b=await chromium.launch();
 try {
  const p=await b.newPage();
  await p.goto(process.env.SB_BASE_URL??'http://127.0.0.1:5173/');
- const results=await p.evaluate(async base=>{
+ const results=await p.evaluate(async ({base,boundaries})=>{
   const apis=[];
   for(const prefix of [base,'']){
    const get=f=>import(prefix+'/src/'+f+'.js');
@@ -41,7 +41,15 @@ try {
    });
   }
   const rows=[];
-  for(const [family,strings]of Object.entries({
+  const tail=' and you know who she plays games with and I know what he likes to read';
+  for(const [family,strings]of Object.entries(boundaries?{
+   words12:['He will have shown you the really honest purpose that people dream'],
+   words22:['I know who you play games with'+tail.replace('plays games','plays')],
+   words23:['I know who you play games with'+tail],
+   words24:['I know who you go to school with'+tail],
+   comparison:['I like reading books more than playing games and I like reading books more than playing games'],
+   repeated:['I work and I like work','I dream a dream']
+  }:{
    short:['She reads books','I have dream','He wants play games','She run'],
    medium:['I like books and she likes really games','I think that she likes books','Who did you take a picture with'],
    long:['I have shown him that the courage is really important and healthy and I think that she is happy','I know who you go to school with and you know who she plays games with and I know what he likes to read'],
@@ -59,6 +67,6 @@ try {
     statuses:list.reduce((a,x)=>({...a,[x.status]:(a[x.status]||0)+1}),{}),rejected:list.filter(x=>!x.ok).length}))});
   }
   return rows;
- },base);
+ },{base,boundaries:process.argv.includes('--boundaries')});
  console.log(JSON.stringify(results,null,2));
 }finally{await b.close();}

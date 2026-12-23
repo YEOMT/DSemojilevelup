@@ -1,6 +1,6 @@
 // Extend the registered grammar and grades once. The historical registry remains immutable.
 import {WORD_RARITY_BASES} from '../wordPolishPolicy.js';
-import {BETA_POLICY} from '../betaPolicy.js';
+import {BETA_POLICY,GRADING_POLICY} from '../betaPolicy.js';
 
 // A proposition is an argument of a particular sense. In particular, the
 // recipient of show precedes the proposition, never a second direct object.
@@ -79,6 +79,19 @@ export function installGradingLanguage(base) {
     extrapositionPredicates:{...base.extrapositionPredicates,nice:['TO','FOR_TO','OF_TO']},
     toComplementNouns:['answer','solution','attitude','gift','change','duty','help'],
     audienceNouns:['family'],mannerExpressions:{go:[['old','school']]},ellipsisVerbs:['want','try','need']};
+}
+
+// Keep the original receipt registry immutable. A cognate is a constraint
+// on the object head, never a general licence for a transitive reading.
+export function finalGrading(base,index){
+ const senses=base.senses.map(s=>s.id!=='lex.dream.verb.sense.basic'?s:{...s,
+  frameBindings:[...s.frameBindings,{frameId:'frame.svo',runtimeReady:true,
+   requiredCapabilityIds:base.frameById['frame.svo'].requiredCapabilityIds,objectLexeme:'lex.dream.noun'}]});
+ const lexemes=base.lexemes.map(l=>l.id!=='lex.dream.verb'?l:{...l,frameIds:[...new Set([...l.frameIds,'frame.svo'])],
+  usageNoteKo:'꿈을 꾸다는 dream 또는 dream a dream, 무언가를 꿈꾸다는 dream of + 명사·동명사로 써요. 꿈의 내용은 that절로 나타낼 수 있어요.'});
+ return {...base,gradingPolicy:GRADING_POLICY,senses,senseById:index(senses),lexemes,lexemeById:index(lexemes),
+  clauseBridgeSenses:[...base.clauseBridgeSenses,'lex.say.verb.sense.basic','lex.know.verb.sense.basic'],
+  gapPrepositions:{dream:'of',think:'of'}};
 }
 
 const grades = { 'card.make':'RARE', 'card.to':'RARE', 'card.like':'UNCOMMON',

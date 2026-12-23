@@ -1,3 +1,4 @@
+import {replayPreCredit} from './helpers/historicalReceipt.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {choose,start,submit} from './helpers/grammar0244.js';
@@ -12,6 +13,9 @@ function previous(){
  delete run.gradingPolicy;
  delete run.contentManifest.gradingPolicy;
  c._state=run;
+ // Replay the pre-credit resolver only for this historical control. Actual
+ // restores (including 0.90.0) now grade the next attack under 092.
+ replayPreCredit(c,registryForVersion(run));
  return c;
 }
 test('091 • previous beta receipt and progression stay on the original policy',()=>{

@@ -1,3 +1,4 @@
+import {replayPreCredit} from './helpers/historicalReceipt.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RunController} from '../src/game/runController.js';
@@ -100,6 +101,7 @@ for(const [label,spec]of [
  ['invite requires to',[I,word('invite','present'),word('he','object'),word('play','present')]],
 ])test('0.19 invalid core is a single real zero-damage submission: '+label,()=>{
  const {c,ids,registry}=assignedPhysical(spec,'rune.svoc',{legacy:true});
+ replayPreCredit(c,registry);
  for(const [i,cardId]of ids.entries()){checked(c,{type:'ADD_CARD',cardId});checked(c,{type:'SET_FORM',cardId,formId:spec[i][1]});}
  const before=c.getState(),r=checked(c,{type:'SUBMIT',commandId:'v019.invalid'}).resolution,after=c.getState();
  assert.equal(r.status,'INVALID_CORE');assert.equal(r.finalPower,0);assert.equal(r.actualHpLoss,0);assert.equal(after.combat.enemyState.hp,before.combat.enemyState.hp);

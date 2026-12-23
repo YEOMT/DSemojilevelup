@@ -1,0 +1,67 @@
+{
+  "M01416": {
+    "text": "What do you know I need?",
+    "expect": "FULL",
+    "reason": "know 뒤 생략된 that절에서 I의 need 목적어가 문두 what이다. do는 바깥 의문절에 속하며 안쪽은 평서 어순이다."
+  },
+  "M01417": {
+    "text": "What do you know they can do?",
+    "expect": "FULL",
+    "reason": "know 뒤 생략된 that절에서 they can do에서 원형 do의 목적어가 문두 what이다. do는 바깥 의문절에 속하며 안쪽은 평서 어순이다."
+  },
+  "M01418": {
+    "text": "What do you know he wants to read?",
+    "expect": "FULL",
+    "reason": "know 뒤 생략된 that절에서 he wants의 부정사 안에서 read의 목적어가 문두 what이다. do는 바깥 의문절에 속하며 안쪽은 평서 어순이다."
+  },
+  "M01419": {
+    "text": "What do you know she dreams of?",
+    "expect": "FULL",
+    "reason": "know 뒤 생략된 that절에서 she dreams 뒤 of의 목적어가 문두 what이다. do는 바깥 의문절에 속하며 안쪽은 평서 어순이다."
+  },
+  "M01420": {
+    "text": "What do you know we have to do?",
+    "expect": "FULL",
+    "reason": "know 뒤 생략된 that절에서 의무를 뜻하는 have to 다음 do의 목적어가 문두 what이다. do는 바깥 의문절에 속하며 안쪽은 평서 어순이다."
+  },
+  "M01421": {
+    "text": "What do you know they have done?",
+    "expect": "FULL",
+    "reason": "know 뒤 생략된 that절에서 완료 have 뒤 done의 목적어가 문두 what이다. do는 바깥 의문절에 속하며 안쪽은 평서 어순이다."
+  },
+  "M01422": {
+    "text": "What do you know he is like?",
+    "expect": "FULL",
+    "reason": "know 뒤 생략된 that절에서 he is 뒤 like의 목적어가 문두 what이다. do는 바깥 의문절에 속하며 안쪽은 평서 어순이다."
+  },
+  "M01423": {
+    "text": "What do you know she looks like?",
+    "expect": "FULL",
+    "reason": "know 뒤 생략된 that절에서 she looks 뒤 like의 목적어가 문두 what이다. do는 바깥 의문절에 속하며 안쪽은 평서 어순이다."
+  },
+  "M02975": {
+    "text": "I know what she likes and she like music",
+    "expect": "FULL",
+    "reason": "know가 받는 무표지 내용절에서 [what she likes]와 she가 병렬 주어라 like가 맞는다. 독립절 두 개로 읽으면 likes가 필요하다."
+  },
+  "M03135": {
+    "text": "He will have shown you the book and she like music",
+    "expect": "FULL",
+    "reason": "show의 수신자는 you, 보여 주는 내용의 주어는 [the book and she]다. 어색해도 복수 주어 뒤 like와 주격 she가 가능하다."
+  },
+  "M04027": {
+    "text": "He wants to help me and the teacher who likes books live with me",
+    "expect": "FULL",
+    "reason": "help의 목적어 me와 관계절이 붙은 the teacher를 묶으면 live의 의미상 주어다. 목적격 me와 원형 live가 맞는다."
+  },
+  "M04032": {
+    "text": "I know what you like and he have a dog",
+    "expect": "FULL",
+    "reason": "know의 내용절에서 [what you like]와 he가 복수 주어다. 두 번째 독립절이라면 has가 필요하지만 병렬이면 have가 맞다."
+  },
+  "M04038": {
+    "text": "I know what you like and the teacher who likes books live with me",
+    "expect": "FULL",
+    "reason": "know의 내용절에서 [what you like]와 [the teacher who likes books]가 함께 live의 주어다. 단수 주어를 강제하지 않는다."
+  }
+}

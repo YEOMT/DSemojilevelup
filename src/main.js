@@ -290,6 +290,7 @@ async function runCommand(command){
   if(presenting)return{ok:false,message:'공격 연출 중입니다.'};
   void audio.unlock();const before=controller.getState();const movementBefore=['EXCHANGE','PREPARE'].includes(command.type)?captureCardMovement(root):null;if(['CHOOSE_STAGE4_CONNECTOR','CHOOSE_STAGE8_WORD'].includes(command.type))command={...command,expectedRevision:before.revision,commandId:`entry.choice.${before.runId}.${before.revision}`};const result=continueJourney(controller,command.sessionId?command:tutorialCommand(before,command));
   if(!result.ok){
+    if(result.refreshBoard)showCombat(controller.getState());
     // The generic rejection toast can cover the lesson's only menu on short screens.
     if(command.type==='SET_FORM'&&isGuided(before)&&before.tutorialSession.step===24){
       const retry=root.querySelector('.guided-coach[data-tutorial-step="24"] .guided-copy p');

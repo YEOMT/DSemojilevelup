@@ -1,3 +1,4 @@
+import {replayPreCredit} from './helpers/historicalReceipt.js';
 import {freezePreBeta} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -66,7 +67,7 @@ test('harbor guard: separate validity, combo, actual rune, region and shield evi
   const submit = (text,beta=false) => {
     const c = newGame();
     const state = c.getState();
-    if(!beta)freezePreBeta(state);
+    if(!beta){freezePreBeta(state);replayPreCredit(c,registryForVersion(state));}
     state.combat = null;
     state.progress = {stageId: 'stage.02', roundIndex: 3, battleNumber: 7, contentBoundary: null};
     state.config.qaFixture = true;

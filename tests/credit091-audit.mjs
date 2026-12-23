@@ -4,6 +4,7 @@ import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {APP_VERSION} from '../src/appVersion.js';
+import {replayPreCredit} from './helpers/historicalReceipt.js';
 import {choose} from './helpers/grammar0244.js';
 import {RunController} from '../src/game/runController.js';
 import {validateRunState} from '../src/services/localStore.js';
@@ -22,6 +23,14 @@ for(const phrase of ['She run','I am happy because','I like music','I like games
   assert.deepEqual(nc.getState(),s);
   assert.equal(nc.getState().gradingPolicy,undefined);
   if(s===before){
+   // Reproduce the archived command under the original policy. Also
+   // exercise the next real submission on the same unmodified save.
+   const fresh=new RunController({profile:c.getProfile(),initialState:state});
+   const current=fresh.dispatch({type:'SUBMIT',commandId:'check244'});
+   assert.ok(current.ok,current.message);
+   assert.equal(current.resolution.sentenceSnapshot.gradingPolicy,'grading.092.v1');
+   assert.ok(validateRunState(fresh.getState(),registryForVersion(state)));
+   replayPreCredit(nc,registryForVersion(state));
    const result=nc.dispatch({type:'SUBMIT',commandId:'check244'});
    assert.equal(result.ok,true);
    assert.deepEqual(result.resolution,r);
@@ -31,15 +40,15 @@ for(const phrase of ['She run','I am happy because','I like music','I like games
   n++;
  }
 }
-console.log('0.90.0 → 0.90.1 snapshots',n);
+console.log('0.90.0 → 0.90.2 snapshots',n);
 
 // Leave the vendor assertion untouched. A version mismatch is mandatory here,
 // and must be the only mismatch across the original 1,411 checks.
 const check=spawnSync(process.execPath,[resolve(kit,'prior/beta09/qa/check-data.mjs'),process.cwd()],{encoding:'utf8'});
 assert.equal(check.status,1);
 assert.deepEqual(JSON.parse(check.stderr.trim()),{checks:1411,failed:1});
-assert.deepEqual(JSON.parse(check.stdout.trim()),{key:'app',got:'0.90.1',want:'0.90.0'});
-assert.equal(APP_VERSION,'0.90.1');
+assert.deepEqual(JSON.parse(check.stdout.trim()),{key:'app',got:'0.90.2',want:'0.90.0'});
+assert.equal(APP_VERSION,'0.90.2');
 console.log('Legacy data unchanged, 1410 + app identity');
 const pool=[
  ['write','stories'],['visit','the school'],['finish','a book'],['enjoy','music'],

@@ -36,7 +36,7 @@ import {TIME_PACKS} from '../data/language/timeLanguage.js';
 import {GUIDED_VERSION,isGuided,installTutorial,tutorialPiles,guidedAllowed,recordGuided,restoreTutorialDeck} from './guidedTutorial.js';
 import {createTutorial,recordTutorialAction} from './tutorial.js';
 import {clone,deepFreeze,VERSIONS} from '../contracts.js';
-import {registry,registryForVersion,formsForCard,createSentenceSnapshot} from '../data/language/index.js';
+import {registry,registryForVersion,submissionRegistry,formsForCard,createSentenceSnapshot} from '../data/language/index.js';
 import {analyzeSentence} from '../engine/grammar/index.js';
 import {resolveAttack} from '../engine/stage.js';
 import {comboEligibility} from '../engine/comboEligibility.js';
@@ -370,8 +370,17 @@ export class RunController {
           if(nc.phase!=='EDIT')return fail('교환 선택을 먼저 끝내세요.');if(nc.turnsRemaining===1&&!command.confirmed)return fail('이대로 넘기면 패배합니다.',{needsConfirmation:true});if(nc.punctuation)nc.punctuation.comma=null;nc.turnsRemaining--;nc.battleDirty=true;nc.actionSequence++;next.stats.preparations++;if(nc.libraryTurnEnds){const receipt=resolveLibraryTurnEnd({runId:next.runId,battleId:nc.enemyState.id,turnIndex:nc.turnIndex,actionId:`${next.runId}:battle.${next.progress.battleNumber}:prepare.${nc.actionSequence}`,actionType:'PREPARE',hpBefore:nc.enemyState.hp,hpAfterAttack:nc.enemyState.hp});nc.libraryTurnEnds.push(receipt);nc.enemyState.hp=receipt.hpAfterTurnEnd;result.turnEndReceipt=clone(receipt);}const finalTurn=settleSurfaceTurnEnd(next,`${next.runId}:battle.${next.progress.battleNumber}:prepare.${nc.actionSequence}`);if(finalTurn)result.turnEndReceipt=finalTurn;clearSubmitUndo=true;if(nc.turnsRemaining===0){next.status='DEFEAT';nc.phase='DEFEAT';cleanupTemporaryCards(next);}else result.bonusDrawIds=this._advanceTurn(next,movements);
         }else if(type==='SUBMIT'){
           if(nc.phase!=='EDIT'||!nc.sentenceSlots.length)return fail('문장 카드를 먼저 놓아 주세요.');if(next.tutorial.visible&&next.tutorial.tutorialVersion==='0.1.1'&&!next.tutorial.actions.explained)return fail('첫 공격 전에 점수 흐름을 확인하세요.',{needsTutorialExplanation:true});this.busy=true;
-          const snapshot=createSentenceSnapshot(nc.sentenceSlots,next.cardInstances,{sentenceId:`${next.runId}.${next.progress.battleNumber}.${nc.actionSequence+1}`,registry:registryForVersion(next),languageVersion:registryForVersion(next).languagePolicyVersion??registryForVersion(next).version,punctuation:nc.punctuation});
-          let analysis;try{analysis=this.analyzer(deepFreeze(clone(snapshot)),registryForVersion(next));}catch(e){analysis={status:'ENGINE_ERROR',messageKo:'판정 처리에 문제가 생겼습니다. 카드와 턴은 그대로입니다.',diagnostics:{errorId:'controller.analyzer',detail:e.message}};}
+          const grading=submissionRegistry(next);
+          const snapshot=createSentenceSnapshot(nc.sentenceSlots,next.cardInstances,{sentenceId:`${next.runId}.${next.progress.battleNumber}.${nc.actionSequence+1}`,registry:grading,languageVersion:grading.languagePolicyVersion??grading.version,punctuation:nc.punctuation});
+          if(command.displayedCards){
+            const rows=command.displayedCards;
+            if(rows.length!==snapshot.orderedTokens.length||snapshot.orderedTokens.some((t,i)=>{
+              const row=rows[i];
+              return row?.id!==t.cardInstanceId||row.def!==t.cardDefId||row.form!==t.selectionId||
+                row.surface!==t.surface||row.temporary!==!!next.cardInstances[t.cardInstanceId].temporary;
+            }))return fail('조합대 표시가 달라졌어요. 카드와 턴을 유지했습니다. 문장을 다시 확인하세요.',{refreshBoard:true});
+          }
+          let analysis;try{analysis=this.analyzer(deepFreeze(clone(snapshot)),grading);}catch(e){analysis={status:'ENGINE_ERROR',messageKo:'판정 처리에 문제가 생겼습니다. 카드와 턴은 그대로입니다.',diagnostics:{errorId:'controller.analyzer',detail:e.message}};}
           if(next.contentManifest?.languagePolish024&&analysis?.status==='UNSUPPORTED'&&analysis.messageKo)
             return fail(analysis.messageKo+' 카드와 턴은 그대로입니다.',{analysis});
           if(!['VALID','VALID_WITH_ISSUES',...(['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(next.version)&&!isGuided(next)?['INVALID_CORE']:[])].includes(analysis?.status))return fail(['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(next.version)?'판정 처리에 문제가 생겼습니다. 카드와 턴은 그대로입니다.':analysis?.messageKo??'판정 처리에 문제가 생겼습니다.',{analysis});

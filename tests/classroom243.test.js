@@ -1,4 +1,5 @@
 import {freezePreBeta} from './helpers/pre-beta.js';
+import {replayPreCredit} from './helpers/historicalReceipt.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -47,6 +48,7 @@ function attack(text,{adverb=false,legacy=false}={}){
   if(i>=split)checked(c,{type:'ADD_CARD',cardId});
   checked(c,{type:'SET_FORM',cardId,formId:snap.orderedTokens[i].selectionId});
  });
+ replayPreCredit(c,view);
  const result=checked(c,{type:'SUBMIT',commandId:'classroom.submit'}).resolution;
  assert.equal(c.getState().combat.turnsRemaining,state.combat.turnsRemaining-1);
  assert.equal(c.dispatch({type:'SUBMIT',commandId:'classroom.submit'}).ok,false);

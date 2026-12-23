@@ -14,6 +14,8 @@ import { findPlayableSentences } from './deck.js';
 import { deepFreeze } from '../contracts.js';
 import { addSafe } from '../engine/numeric.js';
 
+import {GRADING_POLICY} from '../data/betaPolicy.js';
+
 const CARD_TYPES = new Set(['CARD_COMMON', 'CARD_UNCOMMON', 'CARD_RARE']);
 export const REWARD_VERSION = '0.2.0';
 export const isMixedOffer = offer => ['MIXED','RUNE_INTRO'].includes(offer?.type);
@@ -149,6 +151,34 @@ function createLegacyRewardOffer(run, profile) {
 }
 
 /** One draw per slot from remaining valid types. Services are entries, not a premature target pick. */
+const regional = run => run.gradingPolicy===GRADING_POLICY &&
+  run.combat?.enemyState?.kind==='REGIONAL_BOSS';
+function upgrades(run){
+ const unlocked=new Set(eligibleRuneDefinitions(run).map(d=>d.id));
+ return equipped(run).filter(r=>r.level<RUNE_MAX_LEVEL&&unlocked.has(r.runeId)&&run.contentManifest.runeIds.includes(r.runeId))
+  .sort((a,b)=>a.runeId<b.runeId?-1:a.runeId>b.runeId?1:0);
+}
+
+// Recheck the frozen slots without drawing again (also used by the save reader).
+export function validRegionalOffer(run,offer){
+ if(!regional(run)||offer.resolved)return true;
+ const choices=offer.choices,owned=equipped(run),targets=upgrades(run);
+ const available=new Set(eligibleRunes(run).map(r=>r.id));
+ for(const r of owned)available.delete(r.runeId);
+ if(offer.offerId!=='offer.'+run.runId+'.'+run.progress.battleNumber||choices.length>3||
+    (targets.length&&choices.length!==3))return false;
+ for(const [i,c] of choices.entries()){
+  if(c.choiceId!==offer.offerId+'.choice.'+i)return false;
+  if(i===2&&targets.length){
+   if(c.kind!=='RUNE'||!targets.some(r=>r.instanceId===c.runeInstanceId&&r.runeId===c.runeId&&
+      r.level===c.ownedLevel&&c.offeredLevel===r.level+1))return false;
+  }else if(available.size){
+   if(c.kind!=='RUNE'||!available.delete(c.runeId)||c.ownedLevel!==0||c.offeredLevel!==1)return false;
+  }else if(c.kind==='RUNE')return false;
+ }
+ return choices.length===3||(!available.size&&offer.trace?.some(t=>t.kind==='BOSS_POOL_EXHAUSTED'));
+}
+
 export function createRewardOffer(run,profile){
   if(run?.version==='0.1.0')return createLegacyRewardOffer(run,profile);
   if(!run?.progress||!profile||!run.rng?.reward||!run.cardInstances||!run.runes)throw new TypeError('Incomplete reward context');
@@ -167,6 +197,9 @@ export function createRewardOffer(run,profile){
     const intro=battleNumber===1&&run.tutorial?.isIntroRun;
     const encounter = run.combat?.enemyState ?? (['0.2.0','0.2.1','0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version) ? getEncounter(run.progress.stageId,run.progress.roundIndex,run.version,run.playFeedbackPolicy) : null);
     const boss = encounter ? encounter.kind==='REGIONAL_BOSS' : battleNumber===3;
+    const runeBoss=regional(run);
+    const targets=runeBoss?upgrades(run):[];
+    if(runeBoss)for(const r of equipped(run))selectedRunes.add(r.runeId);
     const baseWeights=intro?{CARD_COMMON:100}:boss?REWARD_BALANCE.regionalBoss:REWARD_BALANCE.normal;
     for(let index=0;index<3;index++){
       const polishTargets=run.activeCardIds.filter(id=>canPolish(run.cardInstances[id],run));
@@ -174,6 +207,26 @@ export function createRewardOffer(run,profile){
       const runePool=eligibleRunes(run).filter(r=>!selectedRunes.has(r.id));
       const validType=type=>CARD_TYPES.has(type)?eligibleRewardCards(run).some(c=>c.rarity===type.slice(5)&&!selectedCards.has(c.id)):
         type==='RUNE'?runePool.length>0:type==='CARD_ENHANCE'?polishTargets.length>0&&!selectedServices.has('POLISH'):type==='CARD_REMOVE'?removeTargets.length>0&&!selectedServices.has('REMOVE'):false;
+      if(runeBoss){
+        if(index===2&&targets.length){
+          const r=pick(run.rng.reward,targets);
+          choices.push({...runeChoice(runeForVersion(r.runeId,run),'OWNED_UPGRADE'),runeInstanceId:r.instanceId});
+        }else if(runePool.length){
+          const r=chooseRune(run,runePool,trace);
+          selectedRunes.add(r.id);choices.push(runeChoice(r,'NEW_RUNE'));
+        }else if(validType('CARD_ENHANCE')||validType('CARD_REMOVE')){
+          const polish=validType('CARD_ENHANCE'),serviceKind=polish?'POLISH':'REMOVE';
+          selectedServices.add(serviceKind);
+          choices.push({kind:'SERVICE',serviceKind,targetCardIds:polish?polishTargets:removeTargets});
+        }else{
+          const pool=orderById(eligibleRewardCards(run).filter(c=>!selectedCards.has(c.id)));
+          if(!pool.length){trace.push({kind:'BOSS_POOL_EXHAUSTED'});break;}
+          const card=pick(run.rng.reward,pool);
+          selectedCards.add(card.id);
+          choices.push({kind:'CARD',rarity:card.rarity,cardDefId:card.id,role:'FALLBACK'});
+        }
+        continue;
+      }
       const weights=Object.fromEntries(Object.entries(baseWeights).filter(([type,w])=>w>0&&validType(type)));
       const excludedTypes=Object.keys(baseWeights).filter(type=>baseWeights[type]>0&&!validType(type));
       if(excludedTypes.length)trace.push({kind:'TYPE_ELIGIBILITY_FILTER',slot:index,excludedTypes,baseWeights:{...baseWeights},effectiveWeights:{...weights}});
@@ -225,6 +278,7 @@ export function resolveReward(run, offerId, choiceId, { replaceRuneInstanceId = 
   const offer = run?.reward;
   if (!offer || offer.offerId !== offerId) return fail('현재 보상과 다른 선택입니다.');
   if (offer.resolved) return fail('이미 정산한 보상입니다.', { alreadyResolved: true });
+  if(!validRegionalOffer(run,offer))return fail('보상 후보와 장착 룬이 일치하지 않습니다.');
   if (choiceId === 'SKIP') {
     const gold = addSafe(run.economy.gold, offer.skipGold);
     run.economy.gold = gold;

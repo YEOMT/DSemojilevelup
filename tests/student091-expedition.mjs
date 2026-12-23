@@ -9,20 +9,38 @@ const inputs=[
  ['classroom-first','you sees a young student =166/77; 0; i make dogs very young =100/100; they small =32/32'],
  ['school-wednesday',readFileSync(new URL('./fixtures/classroom091-route.txt',import.meta.url),'utf8')]
 ];
+// Preserve the exact #80 regression without requiring a second checkout.
+// This anonymous save was made by 604eaa0 immediately after SKIP_TUTORIAL.
+const opening=JSON.parse(readFileSync(new URL('./fixtures/opening091.json',import.meta.url),'utf8'));
 async function replay(){
- if(!process.argv.includes('--browser'))return inputs.map(args=>playRoute(...args));
+ // The recorded actions require the old reward stream. Load with --resume-091
+ // to start via archived #80 and make every attack under today's grading.
+ const resume=process.argv.includes('--resume-091');
+ if(!process.argv.includes('--browser')){
+  const origin=resume?(await import('../.local-validation/beta092/base80/src/game/runController.js')).RunController:undefined;
+  return inputs.map((args,i)=>playRoute(...args,{origin,opening:!resume&&i===1?opening:null}));
+ }
  const {chromium}=await import('@playwright/test');
  const browser=await chromium.launch();
  try{
   const page=await browser.newPage();
   await page.goto(process.env.SB_BASE_URL??'http://127.0.0.1:5187/');
-  return await page.evaluate(async paths=>{
+  return await page.evaluate(async ({paths,resume,opening})=>{
    const {playRoute}=await import('/tests/helpers/student091-route.js');
-   return paths.map(args=>playRoute(...args));
-  },inputs);
+   const origin=resume?(await import('/.local-validation/beta092/base80/src/game/runController.js')).RunController:undefined;
+   return paths.map((args,i)=>playRoute(...args,{origin,opening:!resume&&i===1?opening:null}));
+  },{paths:inputs,resume,opening});
  }finally{await browser.close();}
 }
 
+// The beta 092 boss offers a rune in slot three. Take it and polish
+// the existing base card in the shop, then enter the harbour.
+const fresh=playRoute(inputs[1][0],inputs[1][1].split(/\r?\n/).slice(0,3).join('\n')+
+ '; 3; POLISH be; REMOVE a; 0; p');
+assert.equal(fresh.settlements,3);
+assert.equal(fresh.commands.ENTER_STAGE,1);
+assert.equal(fresh.commands.SHOP_SERVICE,2);
+assert.equal(fresh.commands.PREPARE,1);
 const [partial,full]=await replay();
 assert.deepEqual(partial.attacks.map(a=>[a.grade,a.issues.length,a.losses]),
  [['MINOR',1,1],['FULL',0,0],['LOCAL',1,1]]);

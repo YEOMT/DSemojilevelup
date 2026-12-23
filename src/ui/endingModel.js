@@ -1,3 +1,4 @@
+import {cardParts} from './partsOfSpeech.js';
 import {stageForRun,roundsForRun} from '../data/stages.js';
 import {cardDefinition} from '../data/cardCatalog.js';
 import {registryForVersion} from '../data/language/index.js';
@@ -21,6 +22,7 @@ export function endingPermanentDeck(run){
   const category=operation?'OPERATION':definition?.displayCategory??lex?.pos??'FUNCTION';
   rows.push(Object.freeze({id,cardDefId:instance.cardDefId,order,category,kind:operation?'OPERATION':'WORD',
    surface:operation?definition.nameKo:lex?.lemma??instance.cardDefId?.replace(/^card\./,'')??'카드',
+   parts:lex?cardParts(lex,definition.secondaryLexemeIds?.map(k=>registry.lexemeById[k])):[],
    rarity:definition?.rarity??'COMMON',polish:instance.polishLevel??0,fallback:!definition,
   }));
  }

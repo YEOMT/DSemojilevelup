@@ -1,10 +1,11 @@
 import {deriveCombatRules} from '../engine/runes.js';
 import {combatBalanceForVersion as baseCombat} from '../data/balance.js';
 import {victoryGold} from '../game/turnResources.js';
-import {isBeta,validateBetaPolicy} from '../data/betaPolicy.js';
+import {validRegionalOffer} from '../game/rewards.js';
+import {isBeta,validateBetaPolicy,GRADING_POLICY} from '../data/betaPolicy.js';
 import {APP_VERSION} from '../appVersion.js';
 import {validateVocabularyPolicy,hasVocabulary019} from '../data/vocabularyPolicy.js';
-import {validateWordPolishPolicy} from '../data/wordPolishPolicy.js';
+import {WORD_RARITY_POLICY,validateWordPolishPolicy} from '../data/wordPolishPolicy.js';
 import {validatePlayFeedbackPolicy,hasPlayFeedback,PLAY_FEEDBACK_RULESET} from '../data/playFeedbackPolicy.js';
 import {validateClauseThreadsRun} from '../game/clauseThreadsState.js';
 import {validateCommaTool} from '../game/commaTool.js';
@@ -45,7 +46,7 @@ import {learningRecord,reviewProfileLearning} from '../engine/learningRecords.js
 import { clone, requireInteger, assertSerializable,POLISH_VERSIONS,EMBER_VERSIONS,WATERWAYS_VERSIONS,PATCH081_VERSIONS,LIBRARY_VERSIONS,CORRIDOR_VERSIONS,PATCH0101_VERSIONS,RECOVERY_VERSIONS } from '../contracts.js';
 import { assertRng } from '../game/rng.js';
 import { runeForVersion,runesForVersion, RUNE_SLOT_LIMIT } from '../data/runes.js';
-import {registryForVersion,makeToken} from '../data/language/index.js';
+import {registryForVersion,submissionRegistry,makeToken} from '../data/language/index.js';
 import {scoreAttack} from '../engine/scoring.js';
 import {scoreableAnalysis} from '../engine/comboEligibility.js';
 import {scoreBalanceForVersion} from '../data/balance.js';
@@ -130,14 +131,15 @@ export function canSaveRun(run) {
 function verifyCredit(run,r,analysis,registry){
  const mismatch=()=>{throw Error('저장된 공격의 부분 점수 근거가 일치하지 않습니다.');};
  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
- if(!analysis.credit||analysis.credit.policy!==run.gradingPolicy||r.status!==analysis.status||
+ if(!analysis.credit||analysis.credit.policy!==registry.gradingPolicy||r.status!==analysis.status||
     !equal(analysis.credit,r.analysis.credit)||!equal(analysis.coverage,r.analysis.coverage)||
     !equal(analysis.clauses,r.analysis.clauses)||!equal(analysis.nodes,r.analysis.nodes)||
     !equal(analysis.verbPhrases,r.analysis.verbPhrases)||!equal(analysis.excludedCardIds,r.analysis.excludedCardIds))mismatch();
  const cards=r.cardScoringSnapshot,ts=r.sentenceSnapshot.orderedTokens;
  if(r.wordPolishPolicy!==run.wordPolishPolicy||cards.length!==ts.length||
    cards.some((c,i)=>c.cardDefId!==ts[i].cardDefId||c.instanceId!==ts[i].cardInstanceId||
-    c.baseScore!==registry.cardById[c.cardDefId].baseScore||c.rarity!==registry.cardById[c.cardDefId].rarity))mismatch();
+    c.baseScore!==registry.cardById[c.cardDefId].baseScore||
+    c.rarity!==(run.wordPolishPolicy===WORD_RARITY_POLICY?registry.cardById[c.cardDefId].rarity:undefined)))mismatch();
  if(r.status==='INVALID_CORE'){
   if(r.credit||r.preRuneScore||r.finalPower||r.scoreTimeline.length)mismatch();
   return;
@@ -149,17 +151,18 @@ function verifyCredit(run,r,analysis,registry){
     !equal(score.events,r.scoreTimeline.slice(0,score.events.length))||
     !equal(eligibleAnalysis.grammarHits.map(h=>h.id),r.scoreableHitIds))mismatch();
 }
-function verifyBetaReceipts(run,registry){
- if(!run.betaPolicy)return;
+function verifyBetaReceipts(run,original){
+ if(!run.betaPolicy&&submissionRegistry(run)===original)return;
  const records=run.stats?.history??[];
  if(run.gradingPolicy&&new Set(records.map(r=>r.attackId)).size!==records.length)throw Error('중복된 공격 기록입니다.');
  for(const r of [...records,run.stats?.lastAttack]){
   if(!r?.accepted)continue;
   if(r.analysis?.betaPolicy!==run.betaPolicy)throw Error('공격 문법 정책이 다릅니다.');
   const snapshot=r.sentenceSnapshot;
-  if(snapshot.gradingPolicy!==run.gradingPolicy||r.analysis.credit?.policy!==run.gradingPolicy)
+  const registry=snapshot.gradingPolicy===GRADING_POLICY?submissionRegistry(run):original;
+  if(snapshot.gradingPolicy!==registry.gradingPolicy||r.analysis.credit?.policy!==registry.gradingPolicy)
    throw Error('공격의 부분 점수 정책이 다릅니다.');
-  if(!run.gradingPolicy&&!snapshot.orderedTokens.some(t=>t.cardDefId==='card.like'))continue;
+  if(!registry.gradingPolicy&&(!run.betaPolicy||!snapshot.orderedTokens.some(t=>t.cardDefId==='card.like')))continue;
   snapshot.orderedTokens.forEach((t,i)=>{
    const input=makeToken(t.cardInstanceId,t.cardDefId,t.selectionId,i,registry);
    if(t.surface!==input.surface||t.lexemeId!==input.lexemeId||t.position!==i||
@@ -167,7 +170,7 @@ function verifyBetaReceipts(run,registry){
      throw Error('겸용 카드의 입력이 일치하지 않습니다.');
   });
   const check=verifyAnalysis(snapshot,registry);
-  if(run.gradingPolicy)verifyCredit(run,r,check,registry);
+  if(registry.gradingPolicy)verifyCredit(run,r,check,registry);
   for(const key of ['inputFingerprint','status','mainFrameId','resolvedTokenRoles','issues','grammarHits']){
    if(JSON.stringify(check[key])!==JSON.stringify(r.analysis[key]))throw Error('겸용 카드의 분석이 일치하지 않습니다.');
   }
@@ -403,7 +406,9 @@ export function validateRunState(run,registry) {
     ids(offer.choices.map(x=>x?.choiceId),'보상 후보');
     const cardOffer=['CARD_COMMON','CARD_UNCOMMON','CARD_RARE'].includes(offer.type);
     if((cardOffer||offer.type==='RUNE')&&offer.choices.length>3)fail('보상 후보 한도를 초과했습니다.');
-    if(mixed&&(!['0.1.1',...(currentCampaign?['0.2.0']:[]),...(sky?['0.4.0']:[]),...(snow?['0.6.0']:[]),...(hasPolishCampaign(run)?['0.6.1']:[])].includes(offer.rewardVersion)||(offer.choices.length!==3&&!(['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)&&offer.type==='RUNE_INTRO'&&offer.choices.length<3&&offer.trace?.some(t=>t.kind==='INTRO_POOL_EXHAUSTED')))))fail('혼합 보상은 고정된 후보 세 칸이어야 합니다.');
+    if(!validRegionalOffer(run,offer))fail('지역 보스 보상 대상 또는 레벨이 일치하지 않습니다.');
+    const exhausted=run.gradingPolicy===GRADING_POLICY&&c?.enemyState?.kind==='REGIONAL_BOSS'&&offer.choices.length<3&&offer.trace?.some(t=>t.kind==='BOSS_POOL_EXHAUSTED');
+    if(mixed&&(!['0.1.1',...(currentCampaign?['0.2.0']:[]),...(sky?['0.4.0']:[]),...(snow?['0.6.0']:[]),...(hasPolishCampaign(run)?['0.6.1']:[])].includes(offer.rewardVersion)||(offer.choices.length!==3&&!exhausted&&!(['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)&&offer.type==='RUNE_INTRO'&&offer.choices.length<3&&offer.trace?.some(t=>t.kind==='INTRO_POOL_EXHAUSTED')))))fail('혼합 보상은 고정된 후보 세 칸이어야 합니다.');
     if(sky&&offer.choices.filter(x=>x.kind==='CARD'&&cardDefinition(x.cardDefId,run)?.cardKind==='OPERATION').length>1)fail('운영 카드 후보가 너무 많습니다.');
     if(offer.type==='RUNE_INTRO'&&(offer.battleNumber!==2||offer.choices.some(x=>x.kind!=='RUNE')))fail('첫 룬 보상이 잘못되었습니다.');
     if(offer.skipGold!==((cardOffer||(mixed&&offer.choices.some(x=>x.kind==='CARD')))?3:2))fail('보상 건너뛰기 골드가 잘못되었습니다.');
@@ -467,11 +472,25 @@ function writeClear(slots,record,stamp,done,abort){
   }
 }
 
+// Keep a single database. An older client opening version 1 must not
+// overwrite a slot containing newer per-attack receipts. No save is rewritten
+// on open. IndexedDB retains the previous value until readback and commit.
+function verifiedSlotWrite(slots,record,abort){
+ const write=slots.put(record);
+ write.onsuccess=()=>{
+  const check=slots.get(record.key);
+  check.onsuccess=()=>{
+   if(JSON.stringify(check.result)!==JSON.stringify(record))
+    abort(Error('저장 확인에 실패해 이전 진행을 유지했습니다.'));
+  };
+ };
+}
 export class LocalStore {
   constructor({indexedDB=globalThis.indexedDB,registry}={}){this.factory=indexedDB;this.registry=registry;this.db=null;this.available=false;}
   async init(){
     if(!this.factory)throw Error('이 브라우저에서 로컬 저장을 사용할 수 없습니다.');
-    this.db=await new Promise((resolve,reject)=>{const req=this.factory.open(STORE_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('profiles'))d.createObjectStore('profiles',{keyPath:'playerId'});if(!d.objectStoreNames.contains('slots'))d.createObjectStore('slots',{keyPath:'key'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('다른 탭의 저장 연결을 닫고 다시 시도하세요.'));});
+    this.db=await new Promise((resolve,reject)=>{const req=this.factory.open(STORE_NAME,2);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('profiles'))d.createObjectStore('profiles',{keyPath:'playerId'});if(!d.objectStoreNames.contains('slots'))d.createObjectStore('slots',{keyPath:'key'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('다른 탭의 저장 연결을 닫고 다시 시도하세요.'));});
+    this.db.onversionchange=()=>{this.db.close();this.available=false;};
     this.available=true;return this;
   }
   _transaction(storeName,mode,operation){
@@ -627,7 +646,7 @@ export class LocalStore {
             record.savedAt=old.savedAt;
             record.localOnly=old.localOnly;
           }
-          slots.put(record);
+          verifiedSlotWrite(slots,record,e=>{failure=e;tx.abort();});
         }catch(error){failure=error;tx.abort();}
       };
       tx.oncomplete=()=>resolve(record);
@@ -638,15 +657,22 @@ export class LocalStore {
   async saveRun(playerId,slot,run,expected=undefined){
     requireInteger(slot,'slot',1,3);if(!canSaveRun(run))throw Error('전투 시작 전이나 보상·전투 사이에서 저장할 수 있습니다.');validateRunState(run,this.registry);
     const record={key:`${playerId}:${slot}`,slot,playerId,savedAt:Date.now(),version:SAVE_VERSION,run:clone(run)};
-    if(expected===undefined)await this._transaction('slots','readwrite',s=>s.put(record));
+    if(expected===undefined)await this._transaction('slots','readwrite',slots=>{
+      const write=slots.put(record);
+      if(slots.transaction){
+        const check=slots.get(record.key);
+        check.onsuccess=()=>{if(JSON.stringify(check.result)!==JSON.stringify(record))slots.transaction.abort();};
+      }
+      return write;
+    });
     else await new Promise((resolve,reject)=>{
       // Compare the slot the player saw and replace it in the same transaction.
       const tx=this.db.transaction('slots','readwrite'),slots=tx.objectStore('slots'),read=slots.get(record.key);
       let failure;
       read.onsuccess=()=>{
         try{
-          if(JSON.stringify(read.result??null)!==JSON.stringify(expected))throw Error('슬롯이 변경됐어요. 슬롯을 다시 읽어 주세요.');
-          slots.put(record);
+          if(expected!==undefined&&JSON.stringify(read.result??null)!==JSON.stringify(expected))throw Error('슬롯이 변경됐어요. 슬롯을 다시 읽어 주세요.');
+          verifiedSlotWrite(slots,record,e=>{failure=e;tx.abort();});
         }catch(error){failure=error;tx.abort();}
       };
       tx.oncomplete=()=>resolve();

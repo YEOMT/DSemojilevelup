@@ -16,6 +16,16 @@ input,textarea,select,[contenteditable=true]{touch-action:manipulation}
 input[type=range]{touch-action:pan-y}
 .word-card[data-zone=hand],.word-card[data-zone=sentence],.rune-drag-handle,
 .monster-image,.scene-backdrop{ -webkit-touch-callout:none;user-select:none }
+.pos-MODAL { --pos:#c05291 }
+.word-card.pos-MODAL .pos-label { color:#752455 }
+.word-card.split-band { border-top-color:transparent!important }
+.card-pos-band {
+  position:absolute; top:-5px; left:0; right:0; height:5px;
+  display:flex; border-radius:7px 7px 0 0; overflow:hidden;
+  pointer-events:none; z-index:3;
+}
+.card-pos-band > span { flex:1 1 50%; background:var(--pos); pointer-events:none }
+.word-card .dual-usage-badge { color:#3a443e }
 .drag-ghost,.drag-ghost *{pointer-events:none!important}
 
 .sentence-cards .word-card {
@@ -31,6 +41,26 @@ input[type=range]{touch-action:pan-y}
   content:""; background:none; border:3px solid #f3be50; box-shadow:inset 0 0 7px #d69032;
   pointer-events:none;
 }
+.sentence-cards .word-card:is(.drop-before,.drop-after)::before {
+  outline:1px solid #a4eaffaa; border-radius:3px;
+  box-shadow:0 0 0 4px #52ccff32,0 0 5px #329dff;
+}
+.swap-progress,.swap-confirm {
+  position:fixed; z-index:10002; pointer-events:none; transform:translate(-50%,-50%);
+}
+.swap-progress { width:32px; height:4px; border-radius:3px; background:#392a1c; overflow:hidden }
+.swap-progress::before {
+  content:""; display:block; height:100%; background:#ffdf85;
+  transform-origin:left; animation:swap-wait var(--swap-time) linear;
+}
+@keyframes swap-wait { from { transform:scaleX(0) } }
+.swap-confirm,.combat-sentence.insert-full::before {
+  pointer-events:none; white-space:nowrap;
+  padding:3px 4px; background:#282414; color:#ffdf85; border-radius:5px;
+  top:50%; left:50%; transform:translate(-50%,-50%); font:700 11px/1.2 sans-serif;
+}
+.combat-sentence.insert-full::before { position:absolute; z-index:8; content:"가득 참 · 길게 눌러 교체" }
 @media(prefers-reduced-motion:reduce){
+  .swap-progress::before { animation:none }
   .sentence-cards .word-card { --preview-shift:0px!important; transition:none }
 }

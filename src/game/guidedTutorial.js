@@ -1,4 +1,4 @@
-import {GRADING_POLICY} from '../data/betaPolicy.js';
+import {GRADING_POLICY,PREVIOUS_GRADING} from '../data/betaPolicy.js';
 import {validateStarterDeck} from './deck.js';
 import {hasPlayFeedback,COMBAT_FIRST_TUTORIAL} from '../data/playFeedbackPolicy.js';
 import {clone} from '../contracts.js';
@@ -23,7 +23,7 @@ export function installTutorial(run,previous=null){
  const parked=previous?.parked??Object.fromEntries(['activeCardIds','cardInstances','vocabulary','rng','openingFrames','stats'].map(key=>[key,clone(run[key])]));
  const attempt=(previous?.attempt??0)+1;
  run.tutorialSession={...((previous?previous.policy===COMBAT_FIRST_TUTORIAL:hasPlayFeedback(run))?{policy:COMBAT_FIRST_TUTORIAL}:{}),version:GUIDED_VERSION,active:true,attempt,sessionId:`${run.runId}:tutorial:${attempt}`,step:1,completedSteps:[],panel:null,selectedIds:[],attackId:null,attackCount:0,parked,drawStream:createStream(`${run.config.seed}:tutorial`)};
- if(previous?previous.lesson===MUSIC_LESSON:run.gradingPolicy===GRADING_POLICY)
+ if(previous?previous.lesson===MUSIC_LESSON:[PREVIOUS_GRADING,GRADING_POLICY].includes(run.gradingPolicy))
   run.tutorialSession.lesson=MUSIC_LESSON;
  const deck=lessonCards(run);
  run.activeCardIds=deck.map((_,i)=>tutorialCardId(i));
@@ -83,7 +83,7 @@ export function validateTutorial(run){
  const t=run.tutorialSession;if(!t)return true;
  if(t.policy!==undefined&&(!isCombatFirst(run)||!hasPlayFeedback(run)))throw Error('Invalid tutorial policy');
  const fail=()=>{throw Error('잘못된 고정 튜토리얼 저장입니다.');};
- if(t.lesson!==undefined&&(!isMusicLesson(run)||run.gradingPolicy!==GRADING_POLICY||!isCombatFirst(run)))fail();
+ if(t.lesson!==undefined&&(!isMusicLesson(run)||![PREVIOUS_GRADING,GRADING_POLICY].includes(run.gradingPolicy)||!isCombatFirst(run)))fail();
  if(!['0.2.1','0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)||t.version!==GUIDED_VERSION||!Number.isInteger(t.attempt)||t.attempt<1||t.sessionId!==`${run.runId}:tutorial:${t.attempt}`)fail();
  if(!t.active&&t.endReason==='SKIPPED'){if(t.step<1||t.step>31||t.parked||t.skipReceipt!==`${t.sessionId}:skip`||run.activeCardIds.some(x=>x.startsWith('tutorial.021.')))fail();return true;}
  if(!t.active){if(t.step!==32||t.parked||run.activeCardIds.some(x=>x.startsWith('tutorial.021.')))fail();return true;}
