@@ -1,0 +1,200 @@
+{
+  "upgrades": {
+    "rune.svo": 3363,
+    "rune.sv": 3246,
+    "rune.taaffeite": 3391
+  },
+  "newRunes": {
+    "rune.svc": 1449,
+    "rune.perfectSentence": 1465,
+    "rune.handSize": 1496,
+    "rune.svoc": 755,
+    "rune.svoo": 804,
+    "rune.polished": 1506,
+    "rune.gerund": 806,
+    "rune.malachite": 795,
+    "rune.relative": 139,
+    "rune.adverbs": 1422,
+    "rune.clauseLink": 789,
+    "rune.progressive": 1408,
+    "rune.past": 1388,
+    "rune.presentPerfect": 810,
+    "rune.openingHand": 1486,
+    "rune.short": 1417,
+    "rune.infinitive": 855,
+    "rune.unrealPresent": 144,
+    "rune.discards": 767,
+    "rune.longSentence": 155,
+    "rune.passive": 144
+  },
+  "rarities": {
+    "COMMON": 13037,
+    "UNCOMMON": 6381,
+    "RARE": 582
+  },
+  "previous": {
+    "N": 100,
+    "maxAt": {
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 7,
+      "6": 9,
+      "7": 6,
+      "8": 8,
+      "9": 5,
+      "10": 11,
+      "none": 51
+    },
+    "stages": [
+      {
+        "battle": 3,
+        "levels": 1.94,
+        "polish": 0.54,
+        "remove": 0.16,
+        "shopSpend": 8
+      },
+      {
+        "battle": 7,
+        "levels": 2.87,
+        "polish": 0.54,
+        "remove": 0.13,
+        "shopSpend": 0
+      },
+      {
+        "battle": 12,
+        "levels": 3.8,
+        "polish": 0.56,
+        "remove": 0.08,
+        "shopSpend": 8
+      },
+      {
+        "battle": 17,
+        "levels": 4.42,
+        "polish": 0.6,
+        "remove": 0.14,
+        "shopSpend": 0
+      },
+      {
+        "battle": 22,
+        "levels": 4.91,
+        "polish": 0.63,
+        "remove": 0.17,
+        "shopSpend": 8
+      },
+      {
+        "battle": 27,
+        "levels": 5.3,
+        "polish": 0.54,
+        "remove": 0.12,
+        "shopSpend": 0
+      },
+      {
+        "battle": 32,
+        "levels": 5.63,
+        "polish": 0.58,
+        "remove": 0.11,
+        "shopSpend": 8
+      },
+      {
+        "battle": 37,
+        "levels": 5.96,
+        "polish": 0.61,
+        "remove": 0.13,
+        "shopSpend": 0
+      },
+      {
+        "battle": 42,
+        "levels": 6.22,
+        "polish": 0.62,
+        "remove": 0.11,
+        "shopSpend": 8
+      },
+      {
+        "battle": 47,
+        "levels": 6.46,
+        "polish": 0.66,
+        "remove": 0.14,
+        "shopSpend": 8
+      }
+    ]
+  },
+  "current": {
+    "N": 100,
+    "maxAt": {
+      "2": 100
+    },
+    "stages": [
+      {
+        "battle": 3,
+        "levels": 2,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 8
+      },
+      {
+        "battle": 7,
+        "levels": 3,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 0
+      },
+      {
+        "battle": 12,
+        "levels": 4,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 8
+      },
+      {
+        "battle": 17,
+        "levels": 5,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 0
+      },
+      {
+        "battle": 22,
+        "levels": 6,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 8
+      },
+      {
+        "battle": 27,
+        "levels": 7,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 0
+      },
+      {
+        "battle": 32,
+        "levels": 8,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 8
+      },
+      {
+        "battle": 37,
+        "levels": 9,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 0
+      },
+      {
+        "battle": 42,
+        "levels": 10,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 8
+      },
+      {
+        "battle": 47,
+        "levels": 11,
+        "polish": 0,
+        "remove": 0,
+        "shopSpend": 8
+      }
+    ]
+  }
+}

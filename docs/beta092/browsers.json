@@ -1,0 +1,905 @@
+{
+  "chromium": {
+    "count": 183,
+    "screens": [
+      {
+        "key": "chromium-1366x768",
+        "input": "mouse",
+        "actions": {
+          "first": 2,
+          "middle": 2,
+          "after": 2,
+          "end": 2,
+          "front": 2,
+          "same": 2,
+          "jitter": 2,
+          "fast": 2,
+          "dwell": 2,
+          "button": 2,
+          "empty": 2,
+          "cancel": 2,
+          "interrupt": 2,
+          "row": 2,
+          "full": 2
+        }
+      },
+      {
+        "key": "chromium-390x844",
+        "input": "CDP touch",
+        "actions": {
+          "first": 2,
+          "middle": 2,
+          "after": 2,
+          "end": 2,
+          "front": 2,
+          "same": 2,
+          "jitter": 2,
+          "fast": 2,
+          "dwell": 2,
+          "button": 2,
+          "empty": 2,
+          "cancel": 2,
+          "interrupt": 2,
+          "row": 2,
+          "full": 2
+        }
+      },
+      {
+        "key": "chromium-844x390",
+        "input": "CDP touch",
+        "actions": {
+          "first": 2,
+          "middle": 2,
+          "after": 2,
+          "end": 2,
+          "front": 2,
+          "same": 2,
+          "jitter": 2,
+          "fast": 2,
+          "dwell": 2,
+          "button": 2,
+          "empty": 2,
+          "cancel": 2,
+          "interrupt": 2,
+          "row": 2,
+          "full": 2
+        }
+      },
+      {
+        "key": "chromium-768x1024",
+        "input": "CDP touch",
+        "actions": {
+          "first": 2,
+          "middle": 2,
+          "after": 2,
+          "end": 2,
+          "front": 2,
+          "same": 2,
+          "jitter": 2,
+          "fast": 2,
+          "dwell": 2,
+          "button": 2,
+          "empty": 2,
+          "cancel": 2,
+          "interrupt": 2,
+          "row": 2,
+          "full": 2
+        }
+      },
+      {
+        "key": "chromium-1024x768",
+        "input": "CDP touch",
+        "actions": {
+          "first": 2,
+          "middle": 2,
+          "after": 2,
+          "end": 2,
+          "front": 2,
+          "same": 2,
+          "jitter": 2,
+          "fast": 2,
+          "dwell": 2,
+          "button": 2,
+          "empty": 2,
+          "cancel": 2,
+          "interrupt": 2,
+          "row": 2,
+          "full": 2
+        }
+      },
+      {
+        "key": "chromium-320x568",
+        "input": "CDP touch",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-568x320",
+        "input": "CDP touch",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-2048x1280",
+        "input": "mouse",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-360x800",
+        "input": "CDP touch",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-430x932",
+        "input": "CDP touch",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-667x375",
+        "input": "CDP touch",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-932x430",
+        "input": "CDP touch",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-820x1180",
+        "input": "CDP touch",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-1180x820",
+        "input": "CDP touch",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-1280x720",
+        "input": "mouse",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      },
+      {
+        "key": "chromium-1920x1080",
+        "input": "mouse",
+        "actions": {
+          "fast": 1,
+          "dwell": 1,
+          "middle": 1
+        }
+      }
+    ],
+    "colorTests": [
+      {
+        "name": "work",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "like",
+        "parts": [
+          "VERB",
+          "PREPOSITION"
+        ],
+        "label": "동·전"
+      },
+      {
+        "name": "help",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "show",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "change",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "answer",
+        "parts": [
+          "NOUN",
+          "VERB"
+        ],
+        "label": "명·동"
+      },
+      {
+        "name": "plan",
+        "parts": [
+          "NOUN",
+          "VERB"
+        ],
+        "label": "명·동"
+      },
+      {
+        "name": "hard",
+        "parts": [
+          "ADJECTIVE",
+          "ADVERB"
+        ],
+        "label": "형·부"
+      },
+      {
+        "name": "well",
+        "parts": [
+          "ADJECTIVE",
+          "ADVERB"
+        ],
+        "label": "형·부"
+      },
+      {
+        "name": "fast",
+        "parts": [
+          "ADJECTIVE",
+          "ADVERB"
+        ],
+        "label": "형·부"
+      },
+      {
+        "name": "picture",
+        "parts": [
+          "NOUN",
+          "VERB"
+        ],
+        "label": "명·동"
+      },
+      {
+        "name": "will",
+        "parts": [
+          "MODAL"
+        ],
+        "label": "조동사"
+      },
+      {
+        "name": "would",
+        "parts": [
+          "MODAL"
+        ],
+        "label": "조동사"
+      },
+      {
+        "name": "can",
+        "parts": [
+          "MODAL"
+        ],
+        "label": "조동사"
+      },
+      {
+        "name": "could",
+        "parts": [
+          "MODAL"
+        ],
+        "label": "조동사"
+      },
+      {
+        "name": "watch",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "dream",
+        "parts": [
+          "NOUN",
+          "VERB"
+        ],
+        "label": "명·동"
+      },
+      {
+        "name": "clean",
+        "parts": [
+          "ADJECTIVE",
+          "VERB"
+        ],
+        "label": "형·동"
+      }
+    ]
+  },
+  "webkit": {
+    "count": 75,
+    "screens": [
+      {
+        "key": "webkit-768x1024",
+        "input": "mouse",
+        "actions": {
+          "first": 1,
+          "middle": 1,
+          "after": 1,
+          "end": 1,
+          "front": 1,
+          "same": 1,
+          "jitter": 1,
+          "fast": 1,
+          "dwell": 1,
+          "button": 1,
+          "empty": 1,
+          "cancel": 1,
+          "interrupt": 1,
+          "row": 1,
+          "full": 1
+        }
+      },
+      {
+        "key": "webkit-844x390",
+        "input": "mouse",
+        "actions": {
+          "first": 1,
+          "middle": 1,
+          "after": 1,
+          "end": 1,
+          "front": 1,
+          "same": 1,
+          "jitter": 1,
+          "fast": 1,
+          "dwell": 1,
+          "button": 1,
+          "empty": 1,
+          "cancel": 1,
+          "interrupt": 1,
+          "row": 1,
+          "full": 1
+        }
+      },
+      {
+        "key": "webkit-390x844",
+        "input": "mouse",
+        "actions": {
+          "first": 1,
+          "middle": 1,
+          "after": 1,
+          "end": 1,
+          "front": 1,
+          "same": 1,
+          "jitter": 1,
+          "fast": 1,
+          "dwell": 1,
+          "button": 1,
+          "empty": 1,
+          "cancel": 1,
+          "interrupt": 1,
+          "row": 1,
+          "full": 1
+        }
+      },
+      {
+        "key": "webkit-1366x768",
+        "input": "mouse",
+        "actions": {
+          "first": 1,
+          "middle": 1,
+          "after": 1,
+          "end": 1,
+          "front": 1,
+          "same": 1,
+          "jitter": 1,
+          "fast": 1,
+          "dwell": 1,
+          "button": 1,
+          "empty": 1,
+          "cancel": 1,
+          "interrupt": 1,
+          "row": 1,
+          "full": 1
+        }
+      },
+      {
+        "key": "webkit-1024x768",
+        "input": "mouse",
+        "actions": {
+          "first": 1,
+          "middle": 1,
+          "after": 1,
+          "end": 1,
+          "front": 1,
+          "same": 1,
+          "jitter": 1,
+          "fast": 1,
+          "dwell": 1,
+          "button": 1,
+          "empty": 1,
+          "cancel": 1,
+          "interrupt": 1,
+          "row": 1,
+          "full": 1
+        }
+      }
+    ],
+    "colorTests": [
+      {
+        "name": "work",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "like",
+        "parts": [
+          "VERB",
+          "PREPOSITION"
+        ],
+        "label": "동·전"
+      },
+      {
+        "name": "help",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "show",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "change",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "answer",
+        "parts": [
+          "NOUN",
+          "VERB"
+        ],
+        "label": "명·동"
+      },
+      {
+        "name": "plan",
+        "parts": [
+          "NOUN",
+          "VERB"
+        ],
+        "label": "명·동"
+      },
+      {
+        "name": "hard",
+        "parts": [
+          "ADJECTIVE",
+          "ADVERB"
+        ],
+        "label": "형·부"
+      },
+      {
+        "name": "well",
+        "parts": [
+          "ADJECTIVE",
+          "ADVERB"
+        ],
+        "label": "형·부"
+      },
+      {
+        "name": "fast",
+        "parts": [
+          "ADJECTIVE",
+          "ADVERB"
+        ],
+        "label": "형·부"
+      },
+      {
+        "name": "picture",
+        "parts": [
+          "NOUN",
+          "VERB"
+        ],
+        "label": "명·동"
+      },
+      {
+        "name": "will",
+        "parts": [
+          "MODAL"
+        ],
+        "label": "조동사"
+      },
+      {
+        "name": "would",
+        "parts": [
+          "MODAL"
+        ],
+        "label": "조동사"
+      },
+      {
+        "name": "can",
+        "parts": [
+          "MODAL"
+        ],
+        "label": "조동사"
+      },
+      {
+        "name": "could",
+        "parts": [
+          "MODAL"
+        ],
+        "label": "조동사"
+      },
+      {
+        "name": "watch",
+        "parts": [
+          "VERB",
+          "NOUN"
+        ],
+        "label": "동·명"
+      },
+      {
+        "name": "dream",
+        "parts": [
+          "NOUN",
+          "VERB"
+        ],
+        "label": "명·동"
+      },
+      {
+        "name": "clean",
+        "parts": [
+          "ADJECTIVE",
+          "VERB"
+        ],
+        "label": "형·동"
+      }
+    ]
+  },
+  "fullscreen": "Chromium fullscreen · 5 previews, order, copies and revisions passed",
+  "qr": "[\r\n  'http://127.0.0.1:4173/SyntaxAtlas/assets/SyntaxAtlas_QR.png',\r\n  1312,\r\n  1312\r\n]\r\nBeta 0.9.2, QR close OK. serviceWorkers: 0\r\n[\r\n  'http://127.0.0.1:4173/SyntaxAtlas/assets/SyntaxAtlas_QR.png',\r\n  1312,\r\n  1312\r\n]\r\nBeta 0.9.2, QR close OK. serviceWorkers: 0",
+  "restore": [
+    {
+      "tag": 56,
+      "n": 0,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 56,
+      "n": 1,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 56,
+      "n": 2,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 56,
+      "n": 3,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 57,
+      "n": 0,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 57,
+      "n": 1,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 57,
+      "n": 2,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 57,
+      "n": 3,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 64,
+      "n": 0,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 64,
+      "n": 1,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 64,
+      "n": 2,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 64,
+      "n": 3,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 78,
+      "n": 0,
+      "old": "VALID",
+      "prior": 108,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 78,
+      "n": 1,
+      "old": "VALID",
+      "prior": 108,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 78,
+      "n": 2,
+      "old": "VALID",
+      "prior": 108,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 78,
+      "n": 3,
+      "old": "VALID",
+      "prior": 108,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 79,
+      "n": 0,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 79,
+      "n": 1,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 79,
+      "n": 2,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 79,
+      "n": 3,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 80,
+      "n": 0,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 80,
+      "n": 1,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 80,
+      "n": 2,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 80,
+      "n": 3,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 92,
+      "n": 0,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 92,
+      "n": 1,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 92,
+      "n": 2,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    },
+    {
+      "tag": 92,
+      "n": 3,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.092.v1"
+    }
+  ],
+  "states": {
+    "base79": {
+      "reward": 10,
+      "cancel": 2,
+      "shop": 6,
+      "golem": 3,
+      "waterways": 1,
+      "threads": 3,
+      "editor": 2,
+      "presentation": 2,
+      "after": 2,
+      "surface": 1,
+      "mixedSurface": 1,
+      "end": 1
+    },
+    "base80": {
+      "reward": 10,
+      "cancel": 2,
+      "shop": 6,
+      "golem": 3,
+      "waterways": 1,
+      "threads": 3,
+      "editor": 2,
+      "presentation": 2,
+      "after": 2,
+      "surface": 1,
+      "mixedSurface": 1,
+      "end": 1
+    },
+    "current": {
+      "reward": 10,
+      "cancel": 2,
+      "shop": 6,
+      "golem": 3,
+      "waterways": 1,
+      "threads": 3,
+      "editor": 2,
+      "presentation": 2,
+      "after": 2,
+      "surface": 1,
+      "mixedSurface": 1,
+      "end": 1
+    }
+  }
+}

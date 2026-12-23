@@ -1,0 +1,496 @@
+{
+  "preparser": {
+    "total": 4054,
+    "grades": {
+      "FULL": 3123,
+      "ZERO": 343,
+      "OUT": 1,
+      "PART": 585,
+      "CHECK": 2
+    },
+    "designed": {
+      "FULL / FULL": 3118,
+      "PART / ZERO": 43,
+      "FULL / ZERO": 280,
+      "OUT / OUT": 1,
+      "FULL / PART": 52,
+      "PART / PART": 533,
+      "PART / FULL": 5,
+      "ZERO / ZERO": 20,
+      "FULL / CHECK": 2
+    },
+    "casesWithUnexpectedZero": 323,
+    "byFamily": {
+      "photo": 4,
+      "anchor": 6,
+      "cognate": 29,
+      "relative-of": 96,
+      "relative-at": 48,
+      "relative-mix": 72,
+      "control": 3,
+      "indirect": 5,
+      "extraction": 15,
+      "part-destination": 32,
+      "deep-content": 5,
+      "part-nested": 3,
+      "part-multi": 5
+    },
+    "mismatch": 382,
+    "validWithAdvice": 0
+  },
+  "presubmit": {
+    "total": 4054,
+    "grades": {
+      "FULL": 3123,
+      "ZERO": 343,
+      "OUT": 1,
+      "PART": 585,
+      "CHECK": 2
+    },
+    "designed": {
+      "FULL / FULL": 3118,
+      "PART / ZERO": 43,
+      "FULL / ZERO": 280,
+      "OUT / OUT": 1,
+      "FULL / PART": 52,
+      "PART / PART": 533,
+      "PART / FULL": 5,
+      "ZERO / ZERO": 20,
+      "FULL / CHECK": 2
+    },
+    "casesWithUnexpectedZero": 323,
+    "byFamily": {
+      "photo": 4,
+      "anchor": 6,
+      "cognate": 29,
+      "relative-of": 96,
+      "relative-at": 48,
+      "relative-mix": 72,
+      "control": 3,
+      "indirect": 5,
+      "extraction": 15,
+      "part-destination": 32,
+      "deep-content": 5,
+      "part-nested": 3,
+      "part-multi": 5
+    },
+    "mismatch": 382,
+    "validWithAdvice": 0
+  },
+  "postparser": {
+    "total": 4054,
+    "grades": {
+      "FULL": 3457,
+      "PART": 576,
+      "OUT": 1,
+      "ZERO": 20
+    },
+    "designed": {
+      "FULL / FULL": 3452,
+      "PART / PART": 576,
+      "OUT / OUT": 1,
+      "PART / FULL": 5,
+      "ZERO / ZERO": 20
+    },
+    "casesWithUnexpectedZero": 0,
+    "byFamily": {},
+    "mismatch": 0,
+    "validWithAdvice": 0
+  },
+  "postsubmit": {
+    "total": 4054,
+    "grades": {
+      "FULL": 3457,
+      "PART": 576,
+      "OUT": 1,
+      "ZERO": 20
+    },
+    "designed": {
+      "FULL / FULL": 3452,
+      "PART / PART": 576,
+      "OUT / OUT": 1,
+      "PART / FULL": 5,
+      "ZERO / ZERO": 20
+    },
+    "casesWithUnexpectedZero": 0,
+    "byFamily": {},
+    "mismatch": 0,
+    "validWithAdvice": 0
+  },
+  "recovered": {
+    "PART": 43,
+    "FULL": 280
+  },
+  "regressions": [],
+  "samples": [
+    {
+      "id": "M00002",
+      "text": "he will have show you the really honest purpose that people dream",
+      "before": [
+        "INVALID_CORE",
+        "ZERO",
+        0,
+        0
+      ],
+      "after": [
+        "VALID_WITH_ISSUES",
+        "LOCAL",
+        263,
+        77
+      ],
+      "frame": "frame.svoo",
+      "issues": [
+        "AUXILIARY_FORM_REQUIRED",
+        "MISSING_GOVERNED_PREPOSITION"
+      ],
+      "feedback": [
+        "4번째 show → shown · have 뒤에는 과거분사를 써요.",
+        "목표로 삼아 꿈꾼다는 뜻이라면 dream of를 써요."
+      ],
+      "tags": [
+        "FRAME.SVOO",
+        "MODIFIER.ADVERB",
+        "MODIFIER.ADJECTIVE"
+      ]
+    },
+    {
+      "id": "M00003",
+      "text": "he will have shown you the really honest purpose that people dream of",
+      "before": [
+        "INVALID_CORE",
+        "ZERO",
+        0,
+        0
+      ],
+      "after": [
+        "VALID",
+        "FULL",
+        636,
+        77
+      ],
+      "frame": "frame.svoo",
+      "issues": [],
+      "feedback": [],
+      "tags": [
+        "FRAME.SVOO",
+        "MODIFIER.ADVERB",
+        "MODIFIER.ADJECTIVE",
+        "PHRASE.PP",
+        "TIME.PERFECT",
+        "TIME.FUTURE_WILL",
+        "CLAUSE.RELATIVE.OBJECT"
+      ]
+    },
+    {
+      "id": "M00004",
+      "text": "he will have show you the really honest purpose that people dream of",
+      "before": [
+        "INVALID_CORE",
+        "ZERO",
+        0,
+        0
+      ],
+      "after": [
+        "VALID_WITH_ISSUES",
+        "MINOR",
+        391,
+        77
+      ],
+      "frame": "frame.svoo",
+      "issues": [
+        "AUXILIARY_FORM_REQUIRED"
+      ],
+      "feedback": [
+        "4번째 show → shown · have 뒤에는 과거분사를 써요."
+      ],
+      "tags": [
+        "FRAME.SVOO",
+        "MODIFIER.ADVERB",
+        "MODIFIER.ADJECTIVE",
+        "PHRASE.PP",
+        "CLAUSE.RELATIVE.OBJECT"
+      ]
+    },
+    {
+      "id": "M00005",
+      "text": "he will have shown you the really honest purpose that people dream",
+      "before": [
+        "INVALID_CORE",
+        "ZERO",
+        0,
+        0
+      ],
+      "after": [
+        "VALID_WITH_ISSUES",
+        "LOCAL",
+        456,
+        77
+      ],
+      "frame": "frame.svoo",
+      "issues": [
+        "MISSING_GOVERNED_PREPOSITION"
+      ],
+      "feedback": [
+        "목표로 삼아 꿈꾼다는 뜻이라면 dream of를 써요."
+      ],
+      "tags": [
+        "FRAME.SVOO",
+        "MODIFIER.ADVERB",
+        "MODIFIER.ADJECTIVE",
+        "TIME.PERFECT",
+        "TIME.FUTURE_WILL"
+      ]
+    },
+    {
+      "id": "M02587",
+      "text": "I like books and he went school",
+      "before": [
+        "INVALID_CORE",
+        "ZERO",
+        0,
+        0
+      ],
+      "after": [
+        "VALID_WITH_ISSUES",
+        "MINOR",
+        426,
+        77
+      ],
+      "frame": "frame.svo",
+      "issues": [
+        "MISSING_DIRECTION_TO"
+      ],
+      "feedback": [
+        "두 번째 절에서 그곳으로 갔다는 뜻이라면 school 앞에 to를 넣어 보세요."
+      ],
+      "tags": [
+        "FRAME.SVO",
+        "LINK.CLAUSE",
+        "TIME.PAST"
+      ]
+    },
+    {
+      "id": "M03783",
+      "text": "She said that she wanted to help me and reading this book is as interesting as playing games",
+      "before": [
+        "CHECK",
+        null,
+        null,
+        null
+      ],
+      "after": [
+        "VALID",
+        "FULL",
+        3807,
+        77
+      ],
+      "frame": "frame.svo",
+      "issues": [],
+      "feedback": [],
+      "tags": [
+        "FRAME.SVO",
+        "CLAUSE.INFINITIVE",
+        "LINK.CLAUSE",
+        "CLAUSE.GERUND",
+        "PARTICIPLE.PRESENT",
+        "MODIFIER.ADJECTIVE",
+        "COMPARISON.EQUALITY",
+        "LINK.CLAUSE",
+        "TIME.PAST",
+        "TIME.PAST"
+      ]
+    },
+    {
+      "id": "M03858",
+      "text": "I know the teacher who helped him and reading this book is as interesting as playing games",
+      "before": [
+        "CHECK",
+        null,
+        null,
+        null
+      ],
+      "after": [
+        "VALID",
+        "FULL",
+        2447,
+        77
+      ],
+      "frame": "frame.svo",
+      "issues": [],
+      "feedback": [],
+      "tags": [
+        "FRAME.SVO",
+        "CLAUSE.GERUND",
+        "PARTICIPLE.PRESENT",
+        "MODIFIER.ADJECTIVE",
+        "COMPARISON.EQUALITY",
+        "LINK.CLAUSE",
+        "TIME.PAST",
+        "CLAUSE.RELATIVE.SUBJECT"
+      ]
+    }
+  ],
+  "guardChecks": [
+    {
+      "name": "preguards",
+      "count": 56,
+      "issues": {
+        "false": 19,
+        "true": 37
+      }
+    },
+    {
+      "name": "postguards",
+      "count": 56,
+      "issues": {
+        "true": 56
+      }
+    }
+  ],
+  "stage9": [
+    {
+      "name": "pre9",
+      "results": [
+        {
+          "frost": false,
+          "explicit": false,
+          "surface": "I feel what people think",
+          "evidence": [
+            "NOMINAL_WHAT"
+          ],
+          "policy": "grading.091.v1",
+          "status": "VALID",
+          "grade": "FULL",
+          "power": 121,
+          "damage": 121
+        },
+        {
+          "frost": false,
+          "explicit": true,
+          "surface": "I feel what people think",
+          "evidence": [
+            "NOMINAL_WHAT"
+          ],
+          "policy": "grading.091.v1",
+          "status": "VALID",
+          "grade": "FULL",
+          "power": 121,
+          "damage": 121
+        },
+        {
+          "frost": true,
+          "explicit": false,
+          "surface": "I feel what people think",
+          "evidence": [
+            "NOMINAL_WHAT"
+          ],
+          "policy": "grading.091.v1",
+          "status": "VALID",
+          "grade": "FULL",
+          "power": 121,
+          "damage": 121
+        },
+        {
+          "frost": true,
+          "explicit": true,
+          "surface": "I feel what people think",
+          "evidence": [
+            "NOMINAL_WHAT"
+          ],
+          "policy": "grading.091.v1",
+          "status": "VALID",
+          "grade": "FULL",
+          "power": 121,
+          "damage": 121
+        }
+      ]
+    },
+    {
+      "name": "post9",
+      "results": [
+        {
+          "frost": false,
+          "explicit": false,
+          "surface": "I feel what people think",
+          "evidence": [
+            "NOMINAL_WHAT"
+          ],
+          "policy": "grading.092.v1",
+          "status": "VALID",
+          "grade": "FULL",
+          "power": 121,
+          "damage": 121
+        },
+        {
+          "frost": false,
+          "explicit": true,
+          "surface": "I feel what people think",
+          "evidence": [
+            "NOMINAL_WHAT"
+          ],
+          "policy": "grading.092.v1",
+          "status": "VALID",
+          "grade": "FULL",
+          "power": 121,
+          "damage": 121
+        },
+        {
+          "frost": true,
+          "explicit": false,
+          "surface": "I feel what people think",
+          "evidence": [
+            "NOMINAL_WHAT"
+          ],
+          "policy": "grading.092.v1",
+          "status": "VALID",
+          "grade": "FULL",
+          "power": 121,
+          "damage": 121
+        },
+        {
+          "frost": true,
+          "explicit": true,
+          "surface": "I feel what people think",
+          "evidence": [
+            "NOMINAL_WHAT"
+          ],
+          "policy": "grading.092.v1",
+          "status": "VALID",
+          "grade": "FULL",
+          "power": 121,
+          "damage": 121
+        }
+      ]
+    }
+  ],
+  "prior": {
+    "old317": {
+      "total": 317,
+      "classification": {
+        "true": 317
+      },
+      "outside": 1
+    },
+    "old2700": {
+      "total": 2700,
+      "classification": {
+        "true": 2700
+      },
+      "outside": 0
+    },
+    "old41": {
+      "total": 41,
+      "classification": {
+        "true": 41
+      },
+      "outside": 0
+    },
+    "old266": {
+      "total": 266,
+      "classification": {
+        "true": 266
+      },
+      "outside": 0
+    }
+  }
+}
