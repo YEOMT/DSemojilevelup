@@ -5,8 +5,8 @@ import {newProfile} from '../../src/services/localStore.js';
 import {registryForVersion,formsForCard} from '../../src/data/language/index.js';
 import {isTurnSealed} from '../../src/game/turnHandSeal.js';
 
-export function playRoute(seed,route){
- const player=new RunController({profile:newProfile('학생 원정')});
+export function playRoute(seed,route,{origin=RunController,observe,opening}={}){
+ let player=new origin({profile:newProfile('학생 원정')});
  const state=()=>player.getState();
  const commands={},attacks=[];
  function send(type,fields={}){
@@ -18,6 +18,20 @@ export function playRoute(seed,route){
  send('NEW_RUN',{config:{vocabularyMode:'BEGINNER',seed}});
  send('START_BATTLE');
  send('SKIP_TUTORIAL',{sessionId:state().tutorialSession.sessionId,commandId:'classroom.skip',confirmed:true,expectedRevision:state().revision});
+ // Resume after the real skip command with the exact original run.
+ if(origin!==RunController)player=new RunController({profile:player.getProfile(),initialState:state()});
+ if(opening){
+  // #80 recorded inputs assume its mixed boss rewards. Compare the current
+  // real start (including deck, resources and RNG) before loading that save.
+  const gameplay=run=>{
+   const {runId,tutorialSession,gradingPolicy,contentManifest,...rest}=run;
+   const {gradingPolicy:policy,...content}=contentManifest;
+   return JSON.stringify([rest,content]);
+  };
+  if(gameplay(state())!==gameplay(opening))throw Error('The opening state changed');
+  const loaded=player.restoreRun(opening);
+  if(!loaded.ok)throw Error(loaded.message);
+ }
  const reg=registryForVersion(state());
  function advance(){
   const s=state();
@@ -95,6 +109,7 @@ export function playRoute(seed,route){
   }
   if(k==='+')return;
   const r=send('SUBMIT').resolution;
+  observe?.(s,r);
   const actual=r.finalPower+'/'+r.actualHpLoss;
   if(expected!==actual)throw Error('Battle '+n+' '+line+' '+actual+' expected '+expected);
   const events=r.scoreTimeline;

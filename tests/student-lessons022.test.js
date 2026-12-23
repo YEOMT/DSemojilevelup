@@ -1,3 +1,6 @@
+import {start} from './helpers/grammar0244.js';
+import {assignSentence} from './helpers/waterways-state.js';
+import {replayPreCredit} from './helpers/historicalReceipt.js';
 import {freezePreBeta} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -59,7 +62,12 @@ function submit(n,text,{legacy=false,locked=false,permanent=false}={}) {
    const k=text.split(',')[0].trim().split(/\s+/).length-1
    act({type:'SET_COMMA',afterCardInstanceId:b.sentenceSlots[k].cardInstanceId})
  }
- const r=act({type:'SUBMIT'}).resolution
+ const original={analyzer:c.analyzer,attackResolver:c.attackResolver};
+ let r;
+ try{
+  if(legacy)replayPreCredit(c,registryForVersion(s));
+  r=act({type:'SUBMIT'}).resolution;
+ }finally{Object.assign(c,original)}
  const region=r.scoreTimeline.filter(t=>t.phase==='REGION')
 
  assert.equal(r.analysis.status,'VALID',text);
@@ -140,6 +148,17 @@ test('0.22 G039 selects the base verb in active causatives only, including recei
  for(const legacy of [true,false]){
   const {resolution,run,analysis}=submit(30,'I make him work.',{legacy});
   assert.equal(analysis.mainFrameId,legacy?'frame.svoo':'frame.svoc');
+  if(legacy){
+   // Use a complete first-battle save rather than the isolated G039 encounter.
+   const original=start(),save=freezePreBeta(original.getState());
+   delete save.contentManifest.causativeBarePolicy;
+   const resumed=new RunController({profile:original.getProfile(),initialState:save});
+   assignSentence(resumed,'I make him work.');
+   const newer=resumed.dispatch({type:'SUBMIT'}).resolution;
+   assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.092.v1');
+   assert.equal(newer.analysis.mainFrameId,'frame.svoc');
+   assert.deepEqual(analyzeSentence(newer.sentenceSnapshot,registryForReceipt(save,newer)),newer.analysis);
+  }
   assert.deepEqual(analyzeSentence(resolution.sentenceSnapshot,registryForReceipt(run,resolution)),analysis);
  }
  assert.equal(submit(30,'I make him work.',{locked:true}).region.length,0);

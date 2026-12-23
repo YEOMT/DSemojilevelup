@@ -1,3 +1,4 @@
+import {applyPartBand} from './partsOfSpeech.js';
 import {el,button} from './dom.js';
 import {ENDING_PRESENTATION} from './endingConfig.js';
 import {createEndingSequence} from './endingSequence.js';
@@ -13,6 +14,8 @@ function displayCard(card,credit=false){
   cardFinish(),el('div',{class:'card-body'},cardEngraving(),el('strong',{class:'card-word',text:card.surface}),
    credit ? (card.polish>0&&el('span',{class:'polish-badge',text:'✦ +3'}))
     : el('div',{class:'card-footline'},el('span',{class:'card-rarity-label',text:rarity[card.rarity]??''}),el('span',{class:card.polish?'polish-badge':'',text:card.polish?`${card.kind==='OPERATION'?'':'✦ '}+${card.polish}`:card.kind==='OPERATION'?'':'◇'}))));
+ if(card.parts?.[0]==='MODAL')node.classList.add('pos-MODAL');
+ applyPartBand(node,card.parts??[]);
  node.style.setProperty('--fit-factor',Math.max(1,card.surface.length*.58));
  return node;
 }

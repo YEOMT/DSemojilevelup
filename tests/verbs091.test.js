@@ -71,7 +71,7 @@ const byLemma={
  achieve:{svo:'They achieve their goal'},
  expect:{svo:'We expect a change','svo.to':'I expect to work','svo.content':'We expect that he will help','svoc.to':'We expect him to help'},
  clean:{svo:'We clean the room'},
- dream:{sv:'They dream','svo.content':'I dreamed that you could help'},
+ dream:{sv:'They dream',svo:'I dreamed a bad dream','svo.content':'I dreamed that you could help'},
  picture:{svo:'We picture our home'},
 };
 
@@ -133,7 +133,7 @@ function wrongAgreement(l){
 }
 
 test('0.9.1 • runtime primary bindings per lexical verb and auxiliaries',()=>{
- assert.equal(registry.gradingPolicy,'grading.091.v1');
+ assert.equal(registry.gradingPolicy,'grading.092.v1');
  assert.equal(verbs.length,65);
  const columns=['lemma','lexemeId','1·2형식','3·4형식','내용절·의문','준동사','5형식','조동사','대조문','대조 판정','실행 문장','비고',...extensionFields];
  const matrix=[columns];
@@ -158,7 +158,7 @@ test('0.9.1 • runtime primary bindings per lexical verb and auxiliaries',()=>{
   matrix.push([l.lemma,l.id,matches(/^(sv|svc\..+|beLocative)$/),matches(/^svoo?$/),matches(/\.(content|wh)$/),matches(/^svo\.(gerund|to|bare)$/),matches(/^svoc\./),matches(/^modal$/),negative,a.status,probes.join(' / '),notes[l.lemma]||'등록 문형 검사']);
   if(process.argv.includes('--write-table'))matrix.at(-1).push(...extensions(l,frames));
  }
- assert.equal(total,173);
+ assert.equal(total,174); // + one constrained cognate-object binding
  if(process.argv.includes('--write-table')){
   const csv=matrix.map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
   writeFileSync(new URL('../docs/credit091/verbs.csv',import.meta.url),csv);

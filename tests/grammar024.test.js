@@ -1,4 +1,5 @@
 import {freezePreBeta} from './helpers/pre-beta.js';
+import {replayPreCredit} from './helpers/historicalReceipt.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -209,6 +210,7 @@ test('024 / prior saves retain old grammar and valid and invalid receipts',()=>{
  for(const text of ['I have to do my homework','I think that you show and feel purposes','He made me to go']){
   const {c,view}=physical(text,'rune.svo',true);
   assert.equal(view,previous);
+  replayPreCredit(c,view);
   const r=checked(c,{type:'SUBMIT'}).resolution;
   assert.equal(r.status,text.startsWith('He')?'VALID':'INVALID_CORE');
   const loaded=new RunController({profile:c.getProfile(),initialState:JSON.parse(JSON.stringify(c.getState()))}).getState();

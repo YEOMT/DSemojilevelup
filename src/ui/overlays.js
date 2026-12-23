@@ -23,7 +23,8 @@ import {GRAMMAR_GUIDE,ROLE_GUIDE,DATIVE_GUIDE,LOCATION_GUIDE,TIME_ROLE_LABELS,fo
 import { el, button, modal, toast } from './dom.js';
 import { wordCard, POS_LABELS } from './cards.js';
 import { cardModel, operationText, operationPolishSummary } from './models.js';
-import { registry, registryForVersion, grammarTags } from '../data/language/index.js';
+import {displayedLexemes,displayedPos,verbNotes} from './partsOfSpeech.js';
+import { registry, registryForVersion, submissionRegistry, grammarTags } from '../data/language/index.js';
 import { canSaveRun, profileRecordsForVersion } from '../services/localStore.js';
 
 const locked = state => ['RESOLVING', 'PRESENTING', 'OPERATION_PRESENTING', 'TURN_START'].includes(state?.combat?.phase);
@@ -71,7 +72,7 @@ export function openDeck(state, kind = 'all') {
 
 /** Only words encountered during this run are visible, including words removed later. */
 export function openDictionary(state) {
-  const registry=registryForVersion(state);
+  const registry=submissionRegistry(state);
   const words=[...new Set(state?.vocabulary?.encounteredLexemeIds??[])].map(id=>registry.lexemeById[id]).filter(Boolean).sort((a,b)=>a.lemma.localeCompare(b.lemma,'en'));
   const search=el('input',{type:'search',placeholder:'영단어 또는 뜻 찾기','aria-label':'원정 사전 검색'});
   const count=el('span',{class:'dictionary-count',role:'status'}),grid=el('div',{class:'dictionary-grid'});
@@ -83,14 +84,15 @@ export function openDictionary(state) {
     count.textContent=term?`검색 결과 ${filtered.length}개`:`${words.length}개`;
     grid.replaceChildren(...filtered.map(word=>{
       const def=definition(word),others=secondary(word),senses=word.senseIds.map(id=>registry.senseById[id]).filter(Boolean);
+      const [primary,...secondaryMeanings]=displayedLexemes(word,others);
       const forms=[...word.formIds,...(registry.languagePolicyVersion?others.flatMap(w=>w.formIds):[])].map(id=>registry.formById[id]).filter(f=>f?.runtimeReady);
       const tips={want:'want + to V / 목적어 + to V',need:'need + to V / 목적어 + to V; need + -ing는 ~될 필요가 있다는 뜻도 있습니다.',enjoy:'enjoy 뒤에는 동명사(-ing)를 씁니다.',finish:'finish 뒤에는 명사나 동명사(-ing)를 씁니다.',give:'give + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',show:'show + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',send:'send + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',make:'make + 간접목적어 + 직접목적어 / 직접목적어 + for + 대상',to:'명사구 앞 전치사 / 동사 원형 앞 부정사 표지',that:'지시 한정사·대명사 / 관계절·내용 목적어절 연결'};
       const notes=[...(others.length?(def.dualUsage?[def.dualUsage.description,...def.dualUsage.examples,...others.map(w=>w.usageNoteKo)]:['동사: 돕다 / 명사: 도움(셀 수 없는 명사)','I help you. / I need more help.','명사 도움은 기본형 help로 씁니다. 활용형은 기존 동사 용법을 따릅니다.']):[]),tips[word.lemma]??(word.pos==='VERB'&&!['will','can'].includes(word.lemma)&&!registry.languagePolicyVersion?null:word.usageNoteKo)].filter(Boolean);
       if(registry.gradingPolicy&&tips[word.lemma]&&word.usageNoteKo)notes.push(word.usageNoteKo);
       if(word.pos==='NOUN')notes.push(({COUNT:'가산명사: 단수에는 한정사를 쓰고, 복수형도 사용할 수 있습니다.',MASS:'불가산명사: 이 게임의 뜻에서는 a/an과 복수형을 사용하지 않습니다.',BOTH:'가산·불가산 용법: 종류·개별 사례는 a/an 또는 복수형, 일반 개념·물질은 무관사 단수형을 사용할 수 있습니다.'})[senses[0]?.countability]);
       return el('article',{class:'dictionary-entry dictionary-word',dataset:{dictionaryMode:'dictionary'}},
-        el('div',{class:`dictionary-word-heading pos-${word.pos}`},el('strong',{class:'word-heading',text:word.lemma}),el('strong',{class:'dictionary-gloss',text:word.glossKo||'뜻 확인 중'}),el('small',{class:'dictionary-pos',text:POS_LABELS[word.pos]??'단어'})),
-        ...others.map(w=>el('div',{class:`dictionary-secondary pos-${w.pos}`},el('small',{class:'dictionary-pos',text:POS_LABELS[w.pos]??'단어'}),el('span',{text:w.glossKo}))),
+        el('div',{class:`dictionary-word-heading pos-${displayedPos(primary)}`},el('strong',{class:'word-heading',text:word.lemma}),el('strong',{class:'dictionary-gloss',text:primary.glossKo||'뜻 확인 중'}),el('small',{class:'dictionary-pos',text:POS_LABELS[displayedPos(primary)]??'단어'})),
+        ...secondaryMeanings.map(w=>el('div',{class:`dictionary-secondary pos-${w.pos}`},el('small',{class:'dictionary-pos',text:POS_LABELS[w.pos]??'단어'}),el('span',{text:w.glossKo}))),
         el('div',{class:'dictionary-forms'},...dictionaryForms(word,forms).map(f=>el('span',{class:'dictionary-form'},f.label&&el('small',{text:f.label}),el('span',{text:f.surfaces})))),
         notes.filter(Boolean).length>0&&el('details',{class:'dictionary-usage'},el('summary',{text:'용법'}),...[...new Set(notes.filter(Boolean))].map(text=>el('p',{text}))));
     }));
@@ -110,6 +112,7 @@ function learningBlock(record,feedback){
   el('div',{class:'grammar-badges'},...(record.scoreableTags??[]).filter(tag=>GRAMMAR_GUIDE[tag]).map(tag=>el('span',{class:'badge',text:GRAMMAR_GUIDE[tag].label}))),
   ...(record.clauses?.length?record.clauses.map(c=>el('section',{class:'clause-learning'+(c.parentClauseId?' nested-clause':''),style:'--clause-depth:'+Math.min(c.level,3)},el('strong',{text:(c.id===record.primaryScoringClauseId&&record.clauses.some(x=>x.role==='COORDINATE'&&!x.parentClauseId)?'첫 번째 절 · 계산 기준':CLAUSE_ROLES[c.role]??'절')}),el('p',{class:'player-sentence',text:c.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' ')}),...(record.roles??[]).filter(r=>r.clauseId===c.id&&ROLE_GUIDE[r.role]).map(r=>el('p',{text:r.text+' · '+ROLE_GUIDE[r.role].label})))):(record.roles??[]).filter(r=>ROLE_GUIDE[r.role]).map(r=>el('p',{text:r.text+' · '+ROLE_GUIDE[r.role].label,title:ROLE_GUIDE[r.role].description}))),
   ...(record.links??[]).map(l=>el('p',{class:'record-metadata',text:(l.connectorCardIds.length?l.connectorCardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' / '):'that 생략')+' · '+(LINK_ROLES[l.role]??'구 연결')})),
+  ...verbNotes(record).map(text=>el('p',{class:'record-metadata',text})),
   ...(record.verbPhrases??[]).map(v=>el('p',{class:'record-metadata',text:v.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' ')+' · '+(!v.chainWellFormed?'형태 연결 확인':v.mood==='IMPERATIVE'?'명령문 · 암시 주어 you (실제 카드 없음) · 시제 과제 아님':v.finiteCardId?[TIME_ROLE_LABELS[v.tenseFamily],v.mood==='COUNTERFACTUAL'?'가정 상황':null,...v.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface).filter(x=>['would','could','can'].includes(x)).map(x=>x==='would'?'would · 가정·가능성':x+' · 능력·가능성'),...v.aspects.map(a=>TIME_ROLE_LABELS[a])].filter(Boolean).join(' · '):'비정형 동사구 · 독립된 시간 열쇠 없음')})),
   ...(record.nonfinitePhrases??[]).filter(p=>nonfiniteLabel(p)).map(p=>el('p',{class:'nonfinite-evidence',text:p.cardIds.map(id=>record.sentenceSnapshot.orderedTokens.find(t=>t.cardInstanceId===id)?.surface??'').join(' ')+' · '+nonfiniteLabel(p)})),
   ...(record.participialAdjuncts??[]).map(p=>el('p',{class:'participial-adjunct-evidence',text:(p.voice==='PASSIVE'?'과거분사 분사구문':'현재분사 분사구문')+' · 주절 주어와 연결'+(p.validity!=='VALID'?' · 경계/구조 확인':'')})),
@@ -317,7 +320,7 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
       const run=saved?.run;
       const info=el('div',{},el('strong',{text:'슬롯 '+slot+(saved?'':loaded?' · 비어 있음':' · 확인 중')}),
         saved && el('p',{text:saveSummary(run)}),
-        run&&!run.gradingPolicy&&small('이 원정은 시작할 때의 문법·채점 규칙을 유지합니다.'),
+        run&&submissionRegistry(run)!==registryForVersion(run)&&small('이전 전투 기록은 그대로 유지되며, 다음 공격부터 최신 문법 판정이 적용됩니다.'),
         saved && el('small',{text:date+' · 덱 '+(run?.activeCardIds?.length??'—')+'장 · '+(run?.economy?.gold??'—')+'골드'}));
       const save=state && button('저장하기',()=>{
         const write=()=>perform(async()=>{
@@ -349,7 +352,7 @@ export function openSaves({ store, profile, state, onLoad, onSaved, dirty=false,
       const suffix=['SHOP','STAGE_CLEAR'].includes(run.status)?' · '+run.progress.battleNumber+'전':'';
       const info=el('div',{},el('strong',{text:'최근 진행'}),
         el('p',{text:saveSummary(run)+suffix}),
-        !run.gradingPolicy&&small('이 원정은 시작할 때의 문법·채점 규칙을 유지합니다.'),small(new Date(recent.savedAt).toLocaleString('ko-KR')));
+        submissionRegistry(run)!==registryForVersion(run)&&small('이전 전투 기록은 그대로 유지되며, 다음 공격부터 최신 문법 판정이 적용됩니다.'),small(new Date(recent.savedAt).toLocaleString('ko-KR')));
       const resume=button('이어하기',()=>perform(async()=>{
         await onLoad(run,owner,current,recent);
         view.close();

@@ -1,3 +1,4 @@
+import {cardParts} from './partsOfSpeech.js';
 import {button,el,modal} from './dom.js';
 import {POS_LABELS,wordCard} from './cards.js';
 import {cardDisplayScore,cardModel,operationText,operationPolishPreview} from './models.js';
@@ -18,7 +19,7 @@ export function chooseServiceCard(state,{kind,ids,price,commit,onBack}){
  const polish=kind==='POLISH',paid=price!=null,action=polish?'연마':'제거';
  const targets=ids.map(id=>{
   const instance=state.cardInstances[id],m=cardModel(instance,null,state,state.wordPolishPolicy);
-  const op=m.cardKind==='OPERATION',pos=op?'운영':POS_LABELS[m.pos];
+  const op=m.cardKind==='OPERATION',pos=op?'운영':cardParts(m.lexeme,m.secondaryLexemes).map(p=>POS_LABELS[p]).join('·');
   const effect=op?operationText(m).effect:cardDisplayScore(m)+'점';
   const eligible=!polish||canPolish(instance,state);
   const change=!polish||!eligible?effect:op?operationPolishPreview(m):effect+' → '+cardDisplayScore(m,m.polish+1)+'점';

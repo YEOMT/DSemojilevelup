@@ -103,7 +103,7 @@ function trials(tokens,registry,punctuation){
   const slot=form(surface,at-.5);
   return slot&&[...tokens.slice(0,at),slot,...tokens.slice(at)];
  }
- return {parse,form,insert,superlative,attempts:()=>count,limited:()=>limited};
+ return {registry,parse,form,insert,superlative,attempts:()=>count,limited:()=>limited};
 }
 
 // One noun edit can resolve both number checks. Verify against the same
@@ -388,6 +388,37 @@ function recover(ts,raw,trial){
  const start=boundary+1,part=ts.slice(start),prefix=ts.slice(0,Math.max(0,boundary));
  const left=prefix.length?parse(prefix):null;
  const leftOK=complete(left);
+ if(trial.registry.gapPrepositions){
+  // Confirm the open PP in a proof, then retain only the independent
+  // physical matrix. No invented connector, PP or relative bonus.
+  const v=ts.at(-1),prep=trial.registry.gapPrepositions[v.lex.lemma];
+  if(pos(v,'PRONOUN')&&v.forms.some(f=>f.allowedRoleCandidates.includes('NP_OBJECT'))&&
+     ts.at(-2)?.forms.some(f=>f.allowedRoleCandidates.includes('PREPOSITION'))){
+   const kept=ts.slice(0,-1),proof=parse(kept);
+   const pp=proof?.nodes?.find(n=>n.type==='PP'&&n.gapRole==='PREPOSITION_OBJECT'&&n.cardIds.includes(id(kept.at(-1))));
+   const rel=pp&&proof.nodes.find(n=>n.type==='RELATIVE_CLAUSE'&&n.antecedentCardId===pp.antecedentCardId);
+   if(proof?.status==='VALID'&&rel){
+    const base=parse(kept.slice(0,ts.findIndex(t=>id(t)===rel.cardIds[0])));
+    if(complete(base))return {base,creditPartition:proof,removed:[id(v)],
+     issues:[mark('DUPLICATE_OBJECT',v,'앞의 명사를 가리킨다면 전치사 뒤의 '+v.surface+'을 빼세요.',{anchorId:id(kept.at(-1))})],
+     examples:[sentence(kept)]};
+   }
+  }
+  if(prep&&verb(v)){
+   const fixed=insert(ts.length,prep),proof=fixed&&parse(fixed);
+   const pp=proof?.nodes?.find(n=>n.type==='PP'&&n.gapRole==='PREPOSITION_OBJECT'&&n.cardIds.includes(null));
+   const rel=proof?.nodes?.find(n=>n.type==='RELATIVE_CLAUSE'&&n.cardIds.includes(null));
+   if(complete(proof)&&rel&&pp&&rel.antecedentCardId===pp.antecedentCardId){
+    const cut=ts.findIndex(t=>id(t)===rel.cardIds[0]),base=parse(ts.slice(0,cut));
+    if(complete(base)&&base.mainFrameId===proof.mainFrameId&&proof.issues.length===base.issues.length){
+     const hint=v.lex.lemma==='dream'?'목표로 삼아 꿈꾼다는 뜻이라면 dream of를 써요.':'무엇에 관해 생각한다는 뜻이라면 think of를 써요.';
+     const problem=mark('MISSING_GOVERNED_PREPOSITION',v,hint,{gap:ts.length,expected:prep,level:'LOCAL'});
+     return {base,issues:[problem],creditPartition:proof,removed:rel.cardIds.filter(Boolean),
+      examples:proof.status==='VALID'?[sentence(fixed)]:[]};
+    }
+   }
+  }
+ }
  const be=missingBe(ts,trial);
  if(be)return be;
  const lead=part[0];
@@ -456,6 +487,9 @@ function recover(ts,raw,trial){
   }
   // Keep time and frame facts only if the original head stands independently.
   const base=parse(ts.slice(0,i+1));
+  if(direction&&trial.registry.gapPrepositions&&complete(base)&&base.issues.length===agreement.length&&
+     base.verbPhrases.some(v=>v.lexicalVerbCardId===id(head)||v.cardIds?.includes(id(head))))
+   return {base,creditPartition:verified,issues:[issue],examples:[sentence(corrected)]};
   if(direction&&complete(base)&&base.mainFrameId==='frame.sv'&&base.issues.length===agreement.length)
    return {base,issues:[issue],examples:[sentence(corrected)]};
   if(infinitive&&start<=i&&(!prefix.length||leftOK))return {base:leftOK?left:null,

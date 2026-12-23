@@ -18,11 +18,12 @@ test('0.24 insertion excludes the moving ID before projecting across rendered li
 });
 test('0.24 swaps require the middle of an actual face; gutters and edges insert',()=>{
  const rows=dropRows(cells);
- for(const [x,y,expected,index] of [[44,40,'INSERT',0],[46,40,'SWAP',0],[74,40,'SWAP',0],[76,40,'INSERT',1],[60,17,'INSERT',1],[60,119,'INSERT',1],[60,127,'INSERT',13]]){
+ for(const [x,y,expected,index] of [[44,40,'INSERT',0],[46,40,'INSERT',0],[48,40,'INSERT',0],[72,40,'INSERT',1],[74,40,'INSERT',1],[76,40,'INSERT',1],[60,17,'INSERT',1],[60,119,'INSERT',1],[60,127,'INSERT',13]]){
   const hit=sentenceDrop(rows,x,y,{cross:true});
   assert.equal(hit.mode,expected);
   assert.equal(hit.index,index);
  }
+ for(const x of [48,60,72])assert.equal(sentenceDrop(rows,x,50,{cross:true,armedId:'copy.0'}).mode,'SWAP');
  const previous=sentenceDrop(rows,50,50);
  assert.equal(sentenceDrop(rows,62,50,{previous}).index,0);
  assert.equal(sentenceDrop(rows,68,50,{previous}).index,1);
