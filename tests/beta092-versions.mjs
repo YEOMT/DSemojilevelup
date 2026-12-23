@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {RunController} from '../src/game/runController.js';
 import {validateRunState} from '../src/services/localStore.js';
 import {registryForVersion} from '../src/data/language/index.js';
-const roots=['base79','base80','current'];
+const roots=['base79','base80','base81','current'];
 for(const root of roots){
  const prefix=root==='current'?'../':'../.local-validation/beta092/'+root+'/';
  const {RunController:Original}=await import(prefix+'src/game/runController.js');
@@ -39,8 +39,9 @@ for(const root of roots){
    const next=recover('editor');
    const cmd={type:'SUBMIT',commandId:'restore.'+n};
    const now=checked(next,cmd).resolution;
-   assert.equal(now.sentenceSnapshot.gradingPolicy,'grading.092.v1');
+   assert.equal(now.sentenceSnapshot.gradingPolicy,'grading.093.v1');
    const r=checked(c,cmd).resolution;
+   assert.equal(r.sentenceSnapshot.gradingPolicy,({base80:'grading.091.v1',base81:'grading.092.v1',current:'grading.093.v1'})[root]);
    const pending=recover('presentation');
    assert.equal(pending.dispatch(cmd).ok,false);
    const finish={type:'FINISH_PRESENTATION',attackId:r.attackId};
@@ -53,7 +54,7 @@ for(const root of roots){
     const mid=recover('surface');
     placeTaskWitness(mid);
     const newer=checked(mid,{type:'SUBMIT'}).resolution;
-    assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.092.v1');
+    assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.093.v1');
     checked(mid,{type:'FINISH_PRESENTATION',attackId:newer.attackId});
     recover('mixedSurface',mid.getState());
    }

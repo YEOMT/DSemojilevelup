@@ -9,12 +9,18 @@ import {assignSentence} from './helpers/waterways-state.js';
 const production=process.argv.includes('--production');
 const url=process.env.BETA_PRODUCTION||'http://127.0.0.1:4173/SyntaxAtlas/';
 const webkitOnly=process.argv.includes('--webkit');
+const fairness=process.argv.includes('--fairness');
 const classroom=process.argv.includes('--classroom');
-const out='.local-validation/beta091/'+(classroom?'student-review':'feedback')+(production?'-production':webkitOnly?'-webkit':'');
+const out=(fairness?'.local-validation/beta093/':'.local-validation/beta091/')+(classroom?'student-review':'feedback')+(production?'-production':webkitOnly?'-webkit':'');
 await mkdir(out,{recursive:true});
 const sizes=[[320,568],[360,800],[390,844],[430,932],[568,320],[667,375],[844,390],[932,430],
  [768,1024],[1024,768],[820,1180],[1180,820],[1280,720],[1366,768],[1920,1080],[2048,1280]];
-const samples=classroom?[
+const samples=fairness?[
+ ['I feel that he are happy','MINOR'],['We feel that he can writes books','MINOR'],
+ ['I like the book that they want I to write','MINOR'],['I like the book that you want me to to write','MINOR'],
+ ['I know the book that she want me to read','MINOR'],['I feel that she have a book','MINOR'],
+ ['I know the book that they want me to wrote','MINOR'],['I feel that they likes games','MINOR']
+]:classroom?[
  ['I at school','LOCAL'],['I play with with him','MINOR'],
  ['He sad and I like music','LOCAL'],['The book the book','ZERO'],
  ['This dogs is nice','MINOR'],['I want to play because he','FRAGMENT'],
@@ -136,7 +142,8 @@ async function check(browser,name,index,storageState){
    await snap('deduction');
    await click(p.locator('.credit-result summary'));
    const entry=await checkPanel(p.locator('.credit-result .credit-panel'),grade,text);
-   if(classroom)assert.match(entry,/This dog is nice\./i);
+   if(fairness)assert.match(entry,/I know the book that she wants me to read\./i);
+   else if(classroom)assert.match(entry,/This dog is nice\./i);
    else assert.match(entry,/A dream really makes books\./i);
    const damage=p.locator('.credit-result .credit-damage');
    await damage.scrollIntoViewIfNeeded();
@@ -170,7 +177,7 @@ async function check(browser,name,index,storageState){
    assert.ok(entry.includes('실제 피해 '+caption(r.damage)+' · 남은 HP '+caption(r.hp)),entry);
    for(const e of r.examples.slice(0,2))assert.ok(entry.includes(e),entry);
    if([0,2,4,9,13].includes(index)&&name==='chromium')await snap('review');
-   if(text===samples[5][0]){
+   if(!fairness&&text===samples[5][0]){
     assert.match(entry,/준동사\s+to play/);
     assert.match(entry,/미완성\s+because he/i);
    }

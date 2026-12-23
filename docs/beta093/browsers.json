@@ -1,0 +1,1721 @@
+{
+  "source": "Playwright, local QA slots and controller states. Chromium and WebKit in separate processes on Windows. No student data.",
+  "saves": [
+    {
+      "tag": 56,
+      "n": 0,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 56,
+      "n": 1,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 56,
+      "n": 2,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 56,
+      "n": 3,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 57,
+      "n": 0,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 57,
+      "n": 1,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 57,
+      "n": 2,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 57,
+      "n": 3,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 64,
+      "n": 0,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 64,
+      "n": 1,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 64,
+      "n": 2,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 64,
+      "n": 3,
+      "old": "INVALID_CORE",
+      "prior": 0,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 78,
+      "n": 0,
+      "old": "VALID",
+      "prior": 108,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 78,
+      "n": 1,
+      "old": "VALID",
+      "prior": 108,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 78,
+      "n": 2,
+      "old": "VALID",
+      "prior": 108,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 78,
+      "n": 3,
+      "old": "VALID",
+      "prior": 108,
+      "current": 108,
+      "hp": 1553,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 79,
+      "n": 0,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 79,
+      "n": 1,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 79,
+      "n": 2,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 79,
+      "n": 3,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 80,
+      "n": 0,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 80,
+      "n": 1,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 80,
+      "n": 2,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 80,
+      "n": 3,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 81,
+      "n": 0,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 81,
+      "n": 1,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 81,
+      "n": 2,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 81,
+      "n": 3,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 93,
+      "n": 0,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 93,
+      "n": 1,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 93,
+      "n": 2,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    },
+    {
+      "tag": 93,
+      "n": 3,
+      "old": "VALID",
+      "prior": 121,
+      "current": 121,
+      "hp": 1537,
+      "policy": "grading.093.v1"
+    }
+  ],
+  "gestures": [
+    {
+      "key": "chromium-1366x768",
+      "input": "mouse",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full",
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    },
+    {
+      "key": "chromium-390x844",
+      "input": "CDP touch",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full",
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    },
+    {
+      "key": "chromium-844x390",
+      "input": "CDP touch",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full",
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    },
+    {
+      "key": "chromium-768x1024",
+      "input": "CDP touch",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full",
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    },
+    {
+      "key": "chromium-1024x768",
+      "input": "CDP touch",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full",
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    },
+    {
+      "key": "chromium-320x568",
+      "input": "CDP touch",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-568x320",
+      "input": "CDP touch",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-2048x1280",
+      "input": "mouse",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-360x800",
+      "input": "CDP touch",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-430x932",
+      "input": "CDP touch",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-667x375",
+      "input": "CDP touch",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-932x430",
+      "input": "CDP touch",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-820x1180",
+      "input": "CDP touch",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-1180x820",
+      "input": "CDP touch",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-1280x720",
+      "input": "mouse",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "chromium-1920x1080",
+      "input": "mouse",
+      "actions": [
+        "fast",
+        "dwell",
+        "middle"
+      ]
+    },
+    {
+      "key": "webkit-768x1024",
+      "input": "mouse",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    },
+    {
+      "key": "webkit-844x390",
+      "input": "mouse",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    },
+    {
+      "key": "webkit-390x844",
+      "input": "mouse",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    },
+    {
+      "key": "webkit-1366x768",
+      "input": "mouse",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    },
+    {
+      "key": "webkit-1024x768",
+      "input": "mouse",
+      "actions": [
+        "first",
+        "middle",
+        "after",
+        "end",
+        "front",
+        "same",
+        "jitter",
+        "fast",
+        "dwell",
+        "button",
+        "empty",
+        "cancel",
+        "interrupt",
+        "row",
+        "full"
+      ]
+    }
+  ],
+  "focus": [
+    {
+      "key": "chromium-320x568",
+      "text": "I feel that he are happy",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 198 → 174 · 주어와 동사 · −24"
+      ],
+      "cards": [
+        "case.4"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 217,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-360x800",
+      "text": "we feel that he can writes books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 207 → 179 · 문장 다듬기 · −28"
+      ],
+      "cards": [
+        "case.5"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 223,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-390x844",
+      "text": "I like the book that they want I to write",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 285 · 대명사 격 · −21"
+      ],
+      "cards": [
+        "case.7"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 356,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-430x932",
+      "text": "I like the book that you want me to to write",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 315 → 301 · 문장 다듬기 · −14"
+      ],
+      "cards": [
+        "case.9"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 376,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-568x320",
+      "text": "I know the book that she want me to read",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 285 · 주어와 동사 · −21"
+      ],
+      "cards": [
+        "case.6"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 356,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-667x375",
+      "text": "I feel that she have a book",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 225 → 195 · 주어와 동사 · −30"
+      ],
+      "cards": [
+        "case.4"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 243,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-844x390",
+      "text": "I know the book that they want me to wrote",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 292 · 동사 원형 · −14"
+      ],
+      "cards": [
+        "case.9"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 365,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-932x430",
+      "text": "I feel that they likes games",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 198 → 174 · 주어와 동사 · −24"
+      ],
+      "cards": [
+        "case.4"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 217,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-768x1024",
+      "text": "I feel that he are happy",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 198 → 174 · 주어와 동사 · −24"
+      ],
+      "cards": [
+        "case.4"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 217,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1024x768",
+      "text": "we feel that he can writes books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 207 → 179 · 문장 다듬기 · −28"
+      ],
+      "cards": [
+        "case.5"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 223,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-820x1180",
+      "text": "I like the book that they want I to write",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 285 · 대명사 격 · −21"
+      ],
+      "cards": [
+        "case.7"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 356,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1180x820",
+      "text": "I like the book that you want me to to write",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 315 → 301 · 문장 다듬기 · −14"
+      ],
+      "cards": [
+        "case.9"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 376,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1280x720",
+      "text": "I know the book that she want me to read",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 285 · 주어와 동사 · −21"
+      ],
+      "cards": [
+        "case.6"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 356,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1366x768",
+      "text": "I feel that she have a book",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 225 → 195 · 주어와 동사 · −30"
+      ],
+      "cards": [
+        "case.4"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 243,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1920x1080",
+      "text": "I know the book that they want me to wrote",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 292 · 동사 원형 · −14"
+      ],
+      "cards": [
+        "case.9"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 365,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-2048x1280",
+      "text": "I feel that they likes games",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 198 → 174 · 주어와 동사 · −24"
+      ],
+      "cards": [
+        "case.4"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 217,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "webkit-1366x768",
+      "text": "I feel that she have a book",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 225 → 195 · 주어와 동사 · −30"
+      ],
+      "cards": [
+        "case.4"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 243,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "webkit-320x568",
+      "text": "I feel that he are happy",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 198 → 174 · 주어와 동사 · −24"
+      ],
+      "cards": [
+        "case.4"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 217,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "webkit-568x320",
+      "text": "I know the book that she want me to read",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 285 · 주어와 동사 · −21"
+      ],
+      "cards": [
+        "case.6"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 356,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "webkit-1024x768",
+      "text": "we feel that he can writes books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 207 → 179 · 문장 다듬기 · −28"
+      ],
+      "cards": [
+        "case.5"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 223,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    }
+  ],
+  "production": [
+    {
+      "key": "chromium-390x844",
+      "text": "I know the book that she want me to read",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 285 · 주어와 동사 · −21"
+      ],
+      "cards": [
+        "assigned.word.28.6"
+      ],
+      "gaps": []
+    },
+    {
+      "key": "chromium-568x320",
+      "text": "I know the book that she want me to read",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 285 · 주어와 동사 · −21"
+      ],
+      "cards": [
+        "assigned.word.28.6"
+      ],
+      "gaps": []
+    },
+    {
+      "key": "chromium-1024x768",
+      "text": "I know the book that she want me to read",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 285 · 주어와 동사 · −21"
+      ],
+      "cards": [
+        "assigned.word.28.6"
+      ],
+      "gaps": []
+    },
+    {
+      "key": "chromium-1366x768",
+      "text": "I know the book that she want me to read",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 306 → 285 · 주어와 동사 · −21"
+      ],
+      "cards": [
+        "assigned.word.28.6"
+      ],
+      "gaps": []
+    }
+  ],
+  "regression": [
+    {
+      "key": "chromium-320x568",
+      "text": "I happy",
+      "grade": "LOCAL",
+      "labels": [
+        "✎ 55 → 35 · be동사 누락 · −20"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [
+        "case.1-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 35,
+      "damage": 35,
+      "hp": 42,
+      "hits": 1
+    },
+    {
+      "key": "chromium-360x800",
+      "text": "she run",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 65 → 52 · 주어와 동사 · −13"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 65,
+      "damage": 65,
+      "hp": 12,
+      "hits": 1
+    },
+    {
+      "key": "chromium-390x844",
+      "text": "I like books and she likes really games",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 207 → 186 · 부사 위치 · −21"
+      ],
+      "cards": [
+        "case.6"
+      ],
+      "gaps": [
+        "case.5-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 232,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-430x932",
+      "text": "him they a she",
+      "grade": "ZERO",
+      "labels": [],
+      "cards": [],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 0,
+      "damage": 0,
+      "hp": 77,
+      "hits": 1
+    },
+    {
+      "key": "chromium-568x320",
+      "text": "a dream makes really books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 153 → 122 · 부사 위치 · −31"
+      ],
+      "cards": [
+        "case.3"
+      ],
+      "gaps": [
+        "case.2-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 152,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-667x375",
+      "text": "I want to play because he",
+      "grade": "FRAGMENT",
+      "labels": [],
+      "cards": [],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 202,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-844x390",
+      "text": "I like books and she likes really games and he make a dream because I really want to play with my friend at school",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 601 → 558 · 문장 다듬기 · −43"
+      ],
+      "cards": [
+        "case.10",
+        "case.6"
+      ],
+      "gaps": [
+        "case.5-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 697,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-932x430",
+      "text": "she is happy and I likes books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 184 → 165 · 주어와 동사 · −19"
+      ],
+      "cards": [
+        "case.5"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 206,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-768x1024",
+      "text": "I happy",
+      "grade": "LOCAL",
+      "labels": [
+        "✎ 55 → 35 · be동사 누락 · −20"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [
+        "case.1-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 35,
+      "damage": 35,
+      "hp": 42,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1024x768",
+      "text": "she run",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 65 → 52 · 주어와 동사 · −13"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 65,
+      "damage": 65,
+      "hp": 12,
+      "hits": 1
+    },
+    {
+      "key": "chromium-820x1180",
+      "text": "I like books and she likes really games",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 207 → 186 · 부사 위치 · −21"
+      ],
+      "cards": [
+        "case.6"
+      ],
+      "gaps": [
+        "case.5-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 232,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1180x820",
+      "text": "him they a she",
+      "grade": "ZERO",
+      "labels": [],
+      "cards": [],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 0,
+      "damage": 0,
+      "hp": 77,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1280x720",
+      "text": "a dream makes really books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 153 → 122 · 부사 위치 · −31"
+      ],
+      "cards": [
+        "case.3"
+      ],
+      "gaps": [
+        "case.2-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 152,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1366x768",
+      "text": "I want to play because he",
+      "grade": "FRAGMENT",
+      "labels": [],
+      "cards": [],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 202,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1920x1080",
+      "text": "I like books and she likes really games and he make a dream because I really want to play with my friend at school",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 601 → 558 · 문장 다듬기 · −43"
+      ],
+      "cards": [
+        "case.10",
+        "case.6"
+      ],
+      "gaps": [
+        "case.5-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 697,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-2048x1280",
+      "text": "she is happy and I likes books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 184 → 165 · 주어와 동사 · −19"
+      ],
+      "cards": [
+        "case.5"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 206,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "webkit-1366x768",
+      "text": "I want to play because he",
+      "grade": "FRAGMENT",
+      "labels": [],
+      "cards": [],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 202,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "webkit-320x568",
+      "text": "I happy",
+      "grade": "LOCAL",
+      "labels": [
+        "✎ 55 → 35 · be동사 누락 · −20"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [
+        "case.1-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 35,
+      "damage": 35,
+      "hp": 42,
+      "hits": 1
+    },
+    {
+      "key": "webkit-568x320",
+      "text": "a dream makes really books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 153 → 122 · 부사 위치 · −31"
+      ],
+      "cards": [
+        "case.3"
+      ],
+      "gaps": [
+        "case.2-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 152,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "webkit-1024x768",
+      "text": "she run",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 65 → 52 · 주어와 동사 · −13"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 65,
+      "damage": 65,
+      "hp": 12,
+      "hits": 1
+    }
+  ],
+  "classroom": [
+    {
+      "key": "chromium-320x568",
+      "text": "I at school",
+      "grade": "LOCAL",
+      "labels": [
+        "✎ 65 → 42 · be동사 누락 · −23"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [
+        "case.1-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 42,
+      "damage": 42,
+      "hp": 35,
+      "hits": 1
+    },
+    {
+      "key": "chromium-390x844",
+      "text": "he sad and I like music",
+      "grade": "LOCAL",
+      "labels": [],
+      "cards": [],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 126,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-430x932",
+      "text": "the book the book",
+      "grade": "ZERO",
+      "labels": [],
+      "cards": [],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 0,
+      "damage": 0,
+      "hp": 77,
+      "hits": 1
+    },
+    {
+      "key": "chromium-568x320",
+      "text": "this dogs is nice",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 120 → 96 · 관사와 명사의 수 · −24"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 120,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-844x390",
+      "text": "he can to run",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 84 → 67 · 문장 다듬기 · −17"
+      ],
+      "cards": [
+        "case.2"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 83,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1024x768",
+      "text": "I play with with him",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 107 → 85 · 불필요한 낱말 · −22"
+      ],
+      "cards": [
+        "case.3"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 106,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-1366x768",
+      "text": "I want to play because he",
+      "grade": "FRAGMENT",
+      "labels": [],
+      "cards": [],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 202,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "chromium-2048x1280",
+      "text": "I reading books",
+      "grade": "LOCAL",
+      "labels": [
+        "✎ 65 → 42 · be동사 누락 · −23"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [
+        "case.1-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 42,
+      "damage": 42,
+      "hp": 35,
+      "hits": 1
+    },
+    {
+      "key": "webkit-1366x768",
+      "text": "I want to play because he",
+      "grade": "FRAGMENT",
+      "labels": [],
+      "cards": [],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 202,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "webkit-320x568",
+      "text": "I at school",
+      "grade": "LOCAL",
+      "labels": [
+        "✎ 65 → 42 · be동사 누락 · −23"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [
+        "case.1-start"
+      ],
+      "attacks": 1,
+      "turns": 5,
+      "power": 42,
+      "damage": 42,
+      "hp": 35,
+      "hits": 1
+    },
+    {
+      "key": "webkit-568x320",
+      "text": "this dogs is nice",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 120 → 96 · 관사와 명사의 수 · −24"
+      ],
+      "cards": [
+        "case.1"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 120,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    },
+    {
+      "key": "webkit-1024x768",
+      "text": "I play with with him",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 107 → 85 · 불필요한 낱말 · −22"
+      ],
+      "cards": [
+        "case.3"
+      ],
+      "gaps": [],
+      "attacks": 1,
+      "turns": 5,
+      "power": 106,
+      "damage": 77,
+      "hp": 0,
+      "hits": 1
+    }
+  ],
+  "previousProduction": [
+    {
+      "key": "chromium-390x844",
+      "text": "A dream makes really books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 153 → 122 · 부사 위치 · −31"
+      ],
+      "cards": [
+        "assigned.word.28.3"
+      ],
+      "gaps": [
+        "assigned.word.28.2-start"
+      ]
+    },
+    {
+      "key": "chromium-568x320",
+      "text": "A dream makes really books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 153 → 122 · 부사 위치 · −31"
+      ],
+      "cards": [
+        "assigned.word.28.3"
+      ],
+      "gaps": [
+        "assigned.word.28.2-start"
+      ]
+    },
+    {
+      "key": "chromium-1024x768",
+      "text": "A dream makes really books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 153 → 122 · 부사 위치 · −31"
+      ],
+      "cards": [
+        "assigned.word.28.3"
+      ],
+      "gaps": [
+        "assigned.word.28.2-start"
+      ]
+    },
+    {
+      "key": "chromium-1366x768",
+      "text": "A dream makes really books",
+      "grade": "MINOR",
+      "labels": [
+        "✎ 153 → 122 · 부사 위치 · −31"
+      ],
+      "cards": [
+        "assigned.word.28.3"
+      ],
+      "gaps": [
+        "assigned.word.28.2-start"
+      ]
+    }
+  ]
+}

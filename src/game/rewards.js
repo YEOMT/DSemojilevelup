@@ -14,7 +14,7 @@ import { findPlayableSentences } from './deck.js';
 import { deepFreeze } from '../contracts.js';
 import { addSafe } from '../engine/numeric.js';
 
-import {GRADING_POLICY} from '../data/betaPolicy.js';
+import {hasRegionalRewards} from '../data/betaPolicy.js';
 
 const CARD_TYPES = new Set(['CARD_COMMON', 'CARD_UNCOMMON', 'CARD_RARE']);
 export const REWARD_VERSION = '0.2.0';
@@ -151,7 +151,7 @@ function createLegacyRewardOffer(run, profile) {
 }
 
 /** One draw per slot from remaining valid types. Services are entries, not a premature target pick. */
-const regional = run => run.gradingPolicy===GRADING_POLICY &&
+const regional = run => hasRegionalRewards(run) &&
   run.combat?.enemyState?.kind==='REGIONAL_BOSS';
 function upgrades(run){
  const unlocked=new Set(eligibleRuneDefinitions(run).map(d=>d.id));

@@ -10,13 +10,16 @@ try{
  const words=await p.evaluate(async()=>{
   const {openDictionary}=await import('/src/ui/overlays.js'),{registryForVersion}=await import('/src/data/language/index.js');
   const state=q.c.getState(),reg=registryForVersion(state);
-  state.vocabulary.encounteredLexemeIds=reg.cards.filter(c=>['well','fast','like','will','can','dream'].includes(c.id.slice(5))).map(c=>c.lexemeId);
+  state.vocabulary.encounteredLexemeIds=reg.cards.filter(c=>['well','fast','like','will','can','dream','feel'].includes(c.id.slice(5))).map(c=>c.lexemeId);
   openDictionary(state);
   return Object.fromEntries([...document.querySelectorAll('.dictionary-entry')].map(e=>[e.querySelector('.word-heading').textContent,[...e.querySelectorAll('.dictionary-pos')].map(t=>t.textContent)]));
  });
  for(const w of ['will','can'])assert.deepEqual(words[w],['조동사']);
  for(const w of ['well','fast'])assert.deepEqual(words[w],['형용사','부사']);
  assert.deepEqual(words.like,['동사','전치사']);assert.deepEqual(words.dream,['명사','동사']);
+ await p.locator('.dictionary-toolbar input').fill('feel');
+ await p.locator('.dictionary-usage summary').click();
+ assert.match(await p.locator('.dictionary-entry').innerText(),/feel \+ \(that\)/);
  await p.locator('.dictionary-toolbar input').fill('well');
  assert.equal(await p.locator('.dictionary-entry').count(),1);
  assert.equal(await p.locator('.dictionary-gloss').innerText(),'건강한');
@@ -40,8 +43,8 @@ try{
   await p.keyboard.press('Escape');await p.locator('.classroom-dialog.zoomed').waitFor({state:'hidden'});
   await p.keyboard.press('Escape');await p.locator('.classroom-dialog').waitFor({state:'hidden'});
   await p.locator('.lobby-settings').click();
-  assert.match(await p.locator('.game-info').innerText(),/0\.9\.2 베타/);
-  console.log('Beta 0.9.2, QR close OK. serviceWorkers:',await p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).length));
+  assert.match(await p.locator('.game-info').innerText(),/0\.9\.3 베타/);
+  console.log('Beta 0.9.3, QR close OK. serviceWorkers:',await p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).length));
   await p.reload();
  }
 }finally{await b.close()}
