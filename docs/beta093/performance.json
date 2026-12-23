@@ -1,0 +1,940 @@
+{
+  "order": [
+    "#81",
+    "093"
+  ],
+  "ms": [
+    "p50",
+    "p95",
+    "max"
+  ],
+  "rows": [
+    {
+      "family": "short",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            0.7,
+            1.8,
+            2.4
+          ],
+          "submit": [
+            5.9,
+            7.4,
+            9.3
+          ],
+          "candidates": [
+            1,
+            2,
+            2
+          ],
+          "work": [
+            11,
+            15,
+            15
+          ],
+          "trials": [
+            1,
+            2,
+            2
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 25,
+            "VALID_WITH_ISSUES": 75
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            0.8,
+            1.6,
+            1.9
+          ],
+          "submit": [
+            6,
+            7.7,
+            8.7
+          ],
+          "candidates": [
+            1,
+            2,
+            2
+          ],
+          "work": [
+            11,
+            15,
+            15
+          ],
+          "trials": [
+            1,
+            2,
+            2
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 25,
+            "VALID_WITH_ISSUES": 75
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "medium",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            1,
+            3,
+            4.1
+          ],
+          "submit": [
+            10.5,
+            14.2,
+            17.5
+          ],
+          "candidates": [
+            1,
+            1,
+            1
+          ],
+          "work": [
+            37,
+            70,
+            70
+          ],
+          "trials": [
+            0,
+            2,
+            2
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID_WITH_ISSUES": 34,
+            "VALID": 66
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            1.1,
+            3.2,
+            3.9
+          ],
+          "submit": [
+            11,
+            14.9,
+            24.3
+          ],
+          "candidates": [
+            1,
+            1,
+            1
+          ],
+          "work": [
+            37,
+            70,
+            70
+          ],
+          "trials": [
+            0,
+            2,
+            2
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID_WITH_ISSUES": 34,
+            "VALID": 66
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "long",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            11.5,
+            17.6,
+            26.9
+          ],
+          "submit": [
+            39.8,
+            48.9,
+            53
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1251,
+            2890,
+            2890
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            11.8,
+            16.9,
+            33.1
+          ],
+          "submit": [
+            39.5,
+            48.5,
+            61.1
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1251,
+            2890,
+            2890
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "mixed24",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            0.9,
+            1.4,
+            2.4
+          ],
+          "submit": [
+            16.5,
+            21,
+            41.8
+          ],
+          "candidates": [
+            0,
+            0,
+            0
+          ],
+          "work": [
+            55,
+            55,
+            55
+          ],
+          "trials": [
+            1,
+            1,
+            1
+          ],
+          "limits": 0,
+          "statuses": {
+            "INVALID_CORE": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            1,
+            1.3,
+            1.5
+          ],
+          "submit": [
+            16.2,
+            18.9,
+            39.7
+          ],
+          "candidates": [
+            0,
+            0,
+            0
+          ],
+          "work": [
+            55,
+            55,
+            55
+          ],
+          "trials": [
+            1,
+            1,
+            1
+          ],
+          "limits": 0,
+          "statuses": {
+            "INVALID_CORE": 100
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "nested24",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            102,
+            114.6,
+            176
+          ],
+          "submit": [
+            102.6,
+            118.8,
+            131
+          ],
+          "candidates": [
+            0,
+            0,
+            0
+          ],
+          "work": [
+            0,
+            0,
+            0
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 100,
+          "statuses": {
+            "UNSUPPORTED": 100
+          },
+          "rejected": 100
+        },
+        {
+          "n": 100,
+          "analysis": [
+            99.9,
+            117.3,
+            136.3
+          ],
+          "submit": [
+            100.6,
+            115.4,
+            128.3
+          ],
+          "candidates": [
+            0,
+            0,
+            0
+          ],
+          "work": [
+            0,
+            0,
+            0
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 100,
+          "statuses": {
+            "UNSUPPORTED": 100
+          },
+          "rejected": 100
+        }
+      ]
+    },
+    {
+      "family": "adverbs24",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            3,
+            4.7,
+            8
+          ],
+          "submit": [
+            18.9,
+            23.9,
+            42.7
+          ],
+          "candidates": [
+            0,
+            0,
+            0
+          ],
+          "work": [
+            95,
+            95,
+            95
+          ],
+          "trials": [
+            22,
+            22,
+            22
+          ],
+          "limits": 0,
+          "statuses": {
+            "INVALID_CORE": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            2.9,
+            4.1,
+            7.2
+          ],
+          "submit": [
+            18.8,
+            22.7,
+            56.4
+          ],
+          "candidates": [
+            0,
+            0,
+            0
+          ],
+          "work": [
+            95,
+            95,
+            95
+          ],
+          "trials": [
+            22,
+            22,
+            22
+          ],
+          "limits": 0,
+          "statuses": {
+            "INVALID_CORE": 100
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "random24",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            0.9,
+            1.3,
+            6.5
+          ],
+          "submit": [
+            16.7,
+            19.5,
+            28.2
+          ],
+          "candidates": [
+            0,
+            0,
+            0
+          ],
+          "work": [
+            3,
+            3,
+            3
+          ],
+          "trials": [
+            1,
+            1,
+            1
+          ],
+          "limits": 0,
+          "statuses": {
+            "INVALID_CORE": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            0.9,
+            1.3,
+            1.8
+          ],
+          "submit": [
+            16.5,
+            21.2,
+            47.5
+          ],
+          "candidates": [
+            0,
+            0,
+            0
+          ],
+          "work": [
+            3,
+            3,
+            3
+          ],
+          "trials": [
+            1,
+            1,
+            1
+          ],
+          "limits": 0,
+          "statuses": {
+            "INVALID_CORE": 100
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "words12",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            2.8,
+            4.1,
+            5.5
+          ],
+          "submit": [
+            11.4,
+            13.8,
+            18.7
+          ],
+          "candidates": [
+            1,
+            1,
+            1
+          ],
+          "work": [
+            38,
+            38,
+            38
+          ],
+          "trials": [
+            2,
+            2,
+            2
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID_WITH_ISSUES": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            3,
+            4.4,
+            10.9
+          ],
+          "submit": [
+            11.3,
+            15.4,
+            20.4
+          ],
+          "candidates": [
+            1,
+            1,
+            1
+          ],
+          "work": [
+            38,
+            38,
+            38
+          ],
+          "trials": [
+            2,
+            2,
+            2
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID_WITH_ISSUES": 100
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "words22",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            8.3,
+            14.3,
+            18
+          ],
+          "submit": [
+            37,
+            46.1,
+            58.7
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1082,
+            1082,
+            1082
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            8.3,
+            12,
+            17.4
+          ],
+          "submit": [
+            36.3,
+            42.8,
+            50.7
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1082,
+            1082,
+            1082
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "words23",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            8.1,
+            13.1,
+            16.6
+          ],
+          "submit": [
+            39.5,
+            47.5,
+            59
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1173,
+            1173,
+            1173
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            7.5,
+            11.1,
+            23.4
+          ],
+          "submit": [
+            37.9,
+            52.2,
+            69.3
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1173,
+            1173,
+            1173
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "words24",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            7.8,
+            10.9,
+            17.2
+          ],
+          "submit": [
+            39.2,
+            46.1,
+            51.4
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1251,
+            1251,
+            1251
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            7.3,
+            11.5,
+            16.4
+          ],
+          "submit": [
+            38.9,
+            46.6,
+            51.9
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1251,
+            1251,
+            1251
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "comparison",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            5.8,
+            9.2,
+            16.6
+          ],
+          "submit": [
+            33.4,
+            43.2,
+            63.5
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1150,
+            1150,
+            1150
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            6.5,
+            11,
+            31.9
+          ],
+          "submit": [
+            33.9,
+            46.7,
+            58.6
+          ],
+          "candidates": [
+            4,
+            4,
+            4
+          ],
+          "work": [
+            1163,
+            1163,
+            1163
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "family": "repeated",
+      "results": [
+        {
+          "n": 100,
+          "analysis": [
+            0.8,
+            1.2,
+            1.3
+          ],
+          "submit": [
+            19.4,
+            22.8,
+            39.2
+          ],
+          "candidates": [
+            1,
+            1,
+            1
+          ],
+          "work": [
+            14,
+            28,
+            28
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        },
+        {
+          "n": 100,
+          "analysis": [
+            0.7,
+            1.2,
+            1.6
+          ],
+          "submit": [
+            19.4,
+            24.2,
+            47.8
+          ],
+          "candidates": [
+            1,
+            1,
+            1
+          ],
+          "work": [
+            14,
+            28,
+            28
+          ],
+          "trials": [
+            0,
+            0,
+            0
+          ],
+          "limits": 0,
+          "statuses": {
+            "VALID": 100
+          },
+          "rejected": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,6 @@
-앱 **0.24.4** · [문법 연결과 모바일 조작 검증](docs/V0244_REPORT.md) · [이전 교실 검증](docs/V0243_REPORT.md) · [변경 내역](CHANGELOG.md)
+**Syntax Atlas 0.9.3 베타** · [내용절·관계절 채점 검증](docs/beta093/REPORT.md) · [동사별 결합표](docs/beta093/verbs.csv) · [변경 내역](CHANGELOG.md)
+
+> 앱 **0.24.4** · [문법 연결과 모바일 조작 검증](docs/V0244_REPORT.md) · [이전 교실 검증](docs/V0243_REPORT.md) · [변경 내역](CHANGELOG.md)
 
 > 앱 **0.24.0** · [문장 판정과 전투 경험 검증](docs/V024_REPORT.md)
 

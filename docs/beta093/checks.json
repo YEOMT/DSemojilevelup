@@ -1,0 +1,859 @@
+{
+  "kit": {
+    "before": {
+      "exit": {
+        "original": 1,
+        "extended": 1,
+        "stage9": 1
+      },
+      "original": {
+        "n": 25,
+        "groups": {
+          "all": {
+            "ZERO": 14,
+            "FULL": 10,
+            "MINOR": 1
+          }
+        },
+        "failures": 15
+      },
+      "extended": {
+        "n": 123,
+        "groups": {
+          "content": {
+            "ZERO": 18,
+            "MINOR": 6,
+            "FULL": 26
+          },
+          "relative": {
+            "MINOR": 15,
+            "FULL": 12,
+            "ZERO": 15
+          },
+          "wh": {
+            "FULL": 7
+          },
+          "control": {
+            "FULL": 11
+          },
+          "partial": {
+            "ZERO": 6,
+            "MINOR": 1
+          },
+          "guard": {
+            "ZERO": 5,
+            "FULL": 1
+          }
+        },
+        "failures": 61
+      },
+      "stage9": {
+        "n": 10,
+        "groups": {
+          "9-1": {
+            "FULL": 2,
+            "ZERO": 2,
+            "MINOR": 1
+          },
+          "9-5": {
+            "FULL": 2,
+            "ZERO": 2,
+            "MINOR": 1
+          }
+        },
+        "failures": 6
+      }
+    },
+    "archive81": {
+      "exit": {
+        "original": 1,
+        "extended": 1,
+        "stage9": 1,
+        "parser": 0,
+        "submit": 0,
+        "verify": 0,
+        "guards": 0,
+        "frost": 0
+      },
+      "original": {
+        "n": 25,
+        "groups": {
+          "all": {
+            "ZERO": 14,
+            "FULL": 10,
+            "MINOR": 1
+          }
+        },
+        "failures": 15
+      },
+      "extended": {
+        "n": 123,
+        "groups": {
+          "content": {
+            "ZERO": 18,
+            "MINOR": 6,
+            "FULL": 26
+          },
+          "relative": {
+            "MINOR": 15,
+            "FULL": 12,
+            "ZERO": 15
+          },
+          "wh": {
+            "FULL": 7
+          },
+          "control": {
+            "FULL": 11
+          },
+          "partial": {
+            "ZERO": 6,
+            "MINOR": 1
+          },
+          "guard": {
+            "ZERO": 5,
+            "FULL": 1
+          }
+        },
+        "failures": 61
+      },
+      "stage9": {
+        "n": 10,
+        "groups": {
+          "9-1": {
+            "FULL": 2,
+            "ZERO": 2,
+            "MINOR": 1
+          },
+          "9-5": {
+            "FULL": 2,
+            "ZERO": 2,
+            "MINOR": 1
+          }
+        },
+        "failures": 6
+      },
+      "parser": {
+        "n": 4054,
+        "groups": {
+          "all": {
+            "FULL": 3457,
+            "LOCAL": 76,
+            "MINOR": 500,
+            "OUT": 1,
+            "ZERO": 20
+          }
+        },
+        "failures": 0,
+        "summary": {
+          "real": false,
+          "total": 4054,
+          "fail": 0,
+          "counts": {
+            "FULL/VALID": 3452,
+            "PART/VALID_WITH_ISSUES": 576,
+            "OUT/OUT": 1,
+            "PART/VALID": 5,
+            "ZERO/INVALID_CORE": 20
+          }
+        }
+      },
+      "submit": {
+        "n": 4054,
+        "groups": {
+          "all": {
+            "FULL": 3457,
+            "LOCAL": 76,
+            "MINOR": 500,
+            "OUT": 1,
+            "ZERO": 20
+          }
+        },
+        "failures": 0,
+        "summary": {
+          "real": true,
+          "total": 4054,
+          "fail": 0,
+          "counts": {
+            "FULL/VALID": 3452,
+            "PART/VALID_WITH_ISSUES": 576,
+            "OUT/OUT": 1,
+            "PART/VALID": 5,
+            "ZERO/INVALID_CORE": 20
+          }
+        }
+      },
+      "guards": {
+        "n": 56,
+        "groups": {
+          "all": {
+            "FULL": 26,
+            "MINOR": 25,
+            "ZERO": 5
+          }
+        },
+        "failures": 0
+      },
+      "frost": {
+        "n": 4,
+        "groups": {
+          "all": {
+            "FULL": 4
+          }
+        },
+        "failures": 0
+      }
+    },
+    "after": {
+      "exit": {
+        "original": 0,
+        "extended": 0,
+        "stage9": 0,
+        "parser": 1,
+        "submit": 1,
+        "verify": 1,
+        "guards": 0,
+        "frost": 0
+      },
+      "original": {
+        "n": 25,
+        "groups": {
+          "all": {
+            "FULL": 25
+          }
+        },
+        "failures": 0
+      },
+      "extended": {
+        "n": 123,
+        "groups": {
+          "content": {
+            "FULL": 50
+          },
+          "relative": {
+            "FULL": 42
+          },
+          "wh": {
+            "FULL": 7
+          },
+          "control": {
+            "FULL": 11
+          },
+          "partial": {
+            "MINOR": 7
+          },
+          "guard": {
+            "ZERO": 4,
+            "MINOR": 2
+          }
+        },
+        "failures": 0
+      },
+      "stage9": {
+        "n": 10,
+        "groups": {
+          "9-1": {
+            "FULL": 5
+          },
+          "9-5": {
+            "FULL": 5
+          }
+        },
+        "failures": 0
+      },
+      "parser": {
+        "n": 4054,
+        "groups": {
+          "all": {
+            "FULL": 3458,
+            "LOCAL": 76,
+            "MINOR": 499,
+            "OUT": 1,
+            "ZERO": 20
+          }
+        },
+        "failures": 1,
+        "summary": {
+          "real": false,
+          "total": 4054,
+          "fail": 1,
+          "counts": {
+            "FULL/VALID": 3452,
+            "PART/VALID_WITH_ISSUES": 575,
+            "OUT/OUT": 1,
+            "PART/VALID": 6,
+            "ZERO/INVALID_CORE": 20
+          }
+        }
+      },
+      "submit": {
+        "n": 4054,
+        "groups": {
+          "all": {
+            "FULL": 3458,
+            "LOCAL": 76,
+            "MINOR": 499,
+            "OUT": 1,
+            "ZERO": 20
+          }
+        },
+        "failures": 1,
+        "summary": {
+          "real": true,
+          "total": 4054,
+          "fail": 1,
+          "counts": {
+            "FULL/VALID": 3452,
+            "PART/VALID_WITH_ISSUES": 575,
+            "OUT/OUT": 1,
+            "PART/VALID": 6,
+            "ZERO/INVALID_CORE": 20
+          }
+        }
+      },
+      "guards": {
+        "n": 56,
+        "groups": {
+          "all": {
+            "FULL": 26,
+            "MINOR": 25,
+            "ZERO": 5
+          }
+        },
+        "failures": 0
+      },
+      "frost": {
+        "n": 4,
+        "groups": {
+          "all": {
+            "FULL": 4
+          }
+        },
+        "failures": 0
+      }
+    },
+    "passed093": {
+      "exit": {
+        "original": 0,
+        "extended": 0,
+        "stage9": 0,
+        "parser": 0,
+        "submit": 0,
+        "verify": 0,
+        "guards": 0,
+        "frost": 0
+      },
+      "original": {
+        "n": 25,
+        "groups": {
+          "all": {
+            "FULL": 25
+          }
+        },
+        "failures": 0
+      },
+      "extended": {
+        "n": 123,
+        "groups": {
+          "content": {
+            "FULL": 50
+          },
+          "relative": {
+            "FULL": 42
+          },
+          "wh": {
+            "FULL": 7
+          },
+          "control": {
+            "FULL": 11
+          },
+          "partial": {
+            "MINOR": 7
+          },
+          "guard": {
+            "ZERO": 4,
+            "MINOR": 2
+          }
+        },
+        "failures": 0
+      },
+      "stage9": {
+        "n": 10,
+        "groups": {
+          "9-1": {
+            "FULL": 5
+          },
+          "9-5": {
+            "FULL": 5
+          }
+        },
+        "failures": 0
+      },
+      "parser": {
+        "n": 4054,
+        "groups": {
+          "all": {
+            "FULL": 3457,
+            "LOCAL": 76,
+            "MINOR": 500,
+            "OUT": 1,
+            "ZERO": 20
+          }
+        },
+        "failures": 0,
+        "summary": {
+          "real": false,
+          "total": 4054,
+          "fail": 0,
+          "counts": {
+            "FULL/VALID": 3452,
+            "PART/VALID_WITH_ISSUES": 576,
+            "OUT/OUT": 1,
+            "PART/VALID": 5,
+            "ZERO/INVALID_CORE": 20
+          }
+        }
+      },
+      "submit": {
+        "n": 4054,
+        "groups": {
+          "all": {
+            "FULL": 3457,
+            "LOCAL": 76,
+            "MINOR": 500,
+            "OUT": 1,
+            "ZERO": 20
+          }
+        },
+        "failures": 0,
+        "summary": {
+          "real": true,
+          "total": 4054,
+          "fail": 0,
+          "counts": {
+            "FULL/VALID": 3452,
+            "PART/VALID_WITH_ISSUES": 576,
+            "OUT/OUT": 1,
+            "PART/VALID": 5,
+            "ZERO/INVALID_CORE": 20
+          }
+        }
+      },
+      "guards": {
+        "n": 56,
+        "groups": {
+          "all": {
+            "FULL": 26,
+            "MINOR": 25,
+            "ZERO": 5
+          }
+        },
+        "failures": 0
+      },
+      "frost": {
+        "n": 4,
+        "groups": {
+          "all": {
+            "FULL": 4
+          }
+        },
+        "failures": 0
+      }
+    }
+  },
+  "changes": {
+    "grade": {
+      "count": 0,
+      "ids": []
+    },
+    "status": {
+      "count": 0,
+      "ids": []
+    },
+    "forms": {
+      "count": 0,
+      "ids": []
+    },
+    "frame": {
+      "count": 0,
+      "ids": []
+    },
+    "issues": {
+      "count": 0,
+      "ids": []
+    },
+    "feedback": {
+      "count": 0,
+      "ids": []
+    },
+    "tags": {
+      "count": 0,
+      "ids": []
+    },
+    "power": {
+      "count": 0,
+      "ids": []
+    },
+    "damage": {
+      "count": 0,
+      "ids": []
+    }
+  },
+  "stages": [
+    {
+      "prior": {
+        "battle": "9-1",
+        "text": "I feel what people think",
+        "target": true,
+        "grade": "FULL",
+        "power": 121,
+        "damage": 121,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      },
+      "current": {
+        "battle": "9-1",
+        "text": "I feel what people think",
+        "target": true,
+        "grade": "FULL",
+        "power": 121,
+        "damage": 121,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      }
+    },
+    {
+      "prior": {
+        "battle": "9-1",
+        "text": "I feel that she is happy",
+        "target": true,
+        "grade": "ZERO",
+        "power": 0,
+        "damage": 0,
+        "region": [],
+        "ok": false
+      },
+      "current": {
+        "battle": "9-1",
+        "text": "I feel that she is happy",
+        "target": true,
+        "grade": "FULL",
+        "power": 237,
+        "damage": 237,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      }
+    },
+    {
+      "prior": {
+        "battle": "9-1",
+        "text": "I think that she is happy",
+        "target": true,
+        "grade": "FULL",
+        "power": 237,
+        "damage": 237,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      },
+      "current": {
+        "battle": "9-1",
+        "text": "I think that she is happy",
+        "target": true,
+        "grade": "FULL",
+        "power": 237,
+        "damage": 237,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      }
+    },
+    {
+      "prior": {
+        "battle": "9-1",
+        "text": "I feel that people like books",
+        "target": true,
+        "grade": "MINOR",
+        "power": 142,
+        "damage": 142,
+        "region": [],
+        "ok": false
+      },
+      "current": {
+        "battle": "9-1",
+        "text": "I feel that people like books",
+        "target": true,
+        "grade": "FULL",
+        "power": 237,
+        "damage": 237,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      }
+    },
+    {
+      "prior": {
+        "battle": "9-1",
+        "text": "I like the game that you want me to play",
+        "target": false,
+        "grade": "ZERO",
+        "power": 0,
+        "damage": 0,
+        "region": [],
+        "ok": false
+      },
+      "current": {
+        "battle": "9-1",
+        "text": "I like the game that you want me to play",
+        "target": false,
+        "grade": "FULL",
+        "power": 529,
+        "damage": 529,
+        "region": [],
+        "ok": true
+      }
+    },
+    {
+      "prior": {
+        "battle": "9-5",
+        "text": "I feel what people think",
+        "target": true,
+        "grade": "FULL",
+        "power": 202,
+        "damage": 202,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      },
+      "current": {
+        "battle": "9-5",
+        "text": "I feel what people think",
+        "target": true,
+        "grade": "FULL",
+        "power": 202,
+        "damage": 202,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      }
+    },
+    {
+      "prior": {
+        "battle": "9-5",
+        "text": "I feel that she is happy",
+        "target": true,
+        "grade": "ZERO",
+        "power": 0,
+        "damage": 0,
+        "region": [],
+        "ok": false
+      },
+      "current": {
+        "battle": "9-5",
+        "text": "I feel that she is happy",
+        "target": true,
+        "grade": "FULL",
+        "power": 395,
+        "damage": 395,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      }
+    },
+    {
+      "prior": {
+        "battle": "9-5",
+        "text": "I think that she is happy",
+        "target": true,
+        "grade": "FULL",
+        "power": 395,
+        "damage": 395,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      },
+      "current": {
+        "battle": "9-5",
+        "text": "I think that she is happy",
+        "target": true,
+        "grade": "FULL",
+        "power": 395,
+        "damage": 395,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      }
+    },
+    {
+      "prior": {
+        "battle": "9-5",
+        "text": "I feel that people like books",
+        "target": true,
+        "grade": "MINOR",
+        "power": 238,
+        "damage": 238,
+        "region": [],
+        "ok": false
+      },
+      "current": {
+        "battle": "9-5",
+        "text": "I feel that people like books",
+        "target": true,
+        "grade": "FULL",
+        "power": 395,
+        "damage": 395,
+        "region": [
+          {
+            "num": 5,
+            "den": 4
+          }
+        ],
+        "ok": true
+      }
+    },
+    {
+      "prior": {
+        "battle": "9-5",
+        "text": "I like the game that you want me to play",
+        "target": false,
+        "grade": "ZERO",
+        "power": 0,
+        "damage": 0,
+        "region": [],
+        "ok": false
+      },
+      "current": {
+        "battle": "9-5",
+        "text": "I like the game that you want me to play",
+        "target": false,
+        "grade": "FULL",
+        "power": 882,
+        "damage": 882,
+        "region": [],
+        "ok": true
+      }
+    }
+  ],
+  "frost": [
+    {
+      "frost": false,
+      "explicit": false,
+      "surface": "I feel what people think",
+      "evidence": [
+        "NOMINAL_WHAT"
+      ],
+      "policy": "grading.093.v1",
+      "status": "VALID",
+      "grade": "FULL",
+      "power": 121,
+      "damage": 121
+    },
+    {
+      "frost": false,
+      "explicit": true,
+      "surface": "I feel what people think",
+      "evidence": [
+        "NOMINAL_WHAT"
+      ],
+      "policy": "grading.093.v1",
+      "status": "VALID",
+      "grade": "FULL",
+      "power": 121,
+      "damage": 121
+    },
+    {
+      "frost": true,
+      "explicit": false,
+      "surface": "I feel what people think",
+      "evidence": [
+        "NOMINAL_WHAT"
+      ],
+      "policy": "grading.093.v1",
+      "status": "VALID",
+      "grade": "FULL",
+      "power": 121,
+      "damage": 121
+    },
+    {
+      "frost": true,
+      "explicit": true,
+      "surface": "I feel what people think",
+      "evidence": [
+        "NOMINAL_WHAT"
+      ],
+      "policy": "grading.093.v1",
+      "status": "VALID",
+      "grade": "FULL",
+      "power": 121,
+      "damage": 121
+    }
+  ],
+  "out": [
+    {
+      "id": "M00017",
+      "family": "anchor",
+      "text": "I know the purpose that people dream about",
+      "want": "OUT",
+      "base": "",
+      "focus": "",
+      "status": "OUT",
+      "missing": [
+        "about"
+      ],
+      "ok": true
+    }
+  ],
+  "reviewed": [
+    "M02975",
+    "M03135",
+    "M04027",
+    "M04032",
+    "M04038"
+  ]
+}
