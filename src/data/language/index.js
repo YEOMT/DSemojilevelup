@@ -1,5 +1,5 @@
-import {betaLanguage,installGradingLanguage,finalGrading} from './beta.js';
-import {GRADING_POLICY,PREVIOUS_GRADING,isBeta} from '../betaPolicy.js';
+import {betaLanguage,installGradingLanguage,finalGrading,propositionGrading} from './beta.js';
+import {GRADING_POLICY,GRADING_092,PREVIOUS_GRADING,isBeta,isSubmissionPolicy} from '../betaPolicy.js';
 import {addClause014} from './clause014.js';
 import {addVocabulary019} from './vocabulary019.js';
 import {punctuationFromEditor,validatePunctuation} from '../../punctuation.js';
@@ -217,19 +217,26 @@ const linkingRegistry=freeze({...classroomRegistry,languageLink244:true,
 });
 const studentRegistry=freeze(betaLanguage(linkingRegistry,index));
 const previousGrading=freeze(installGradingLanguage(studentRegistry));
-export const gradingRegistry=freeze(finalGrading(previousGrading,index));
+const grading092=freeze(finalGrading(previousGrading,index));
+export const gradingRegistry=freeze(propositionGrading(grading092,index));
 // A classroom expedition keeps its own inventory, form IDs and prices.
-const submissionViews=new WeakMap();
-export function submissionRegistry(run){
+const viewsByPolicy=new Map([[grading092,new WeakMap()],[gradingRegistry,new WeakMap()]]);
+export function submissionRegistry(run,policy=GRADING_POLICY){
  const base=registryForVersion(run);
  if(run?.tutorialSession?.active||base.languagePolicyVersion!=='0.19.0'||!run?.contentManifest?.vocabularyPolicy)return base;
- if(isBeta(run))return gradingRegistry;
+ const rules=policy===GRADING_092?grading092:gradingRegistry;
+ if(isBeta(run))return rules;
+ const submissionViews=viewsByPolicy.get(rules);
  if(!submissionViews.has(base)){
   // Pre-beta LIKE had no POS toggle. Retain its original default form and
   // permit the preposition reading during analysis only.
   const cards=base.cards.map(c=>c.id==='card.like'?{...c,secondaryLexemeIds:['lex.like.preposition']}:c);
-  const lexemes=gradingRegistry.lexemes.map(l=>l.id==='lex.like.verb'?base.lexemeById[l.id]:l);
-  submissionViews.set(base,freeze({...gradingRegistry,betaPolicy:base.betaPolicy,
+  const lexemes=rules.lexemes.map(l=>{
+   if(l.id!=='lex.like.verb')return l;
+   const original=base.lexemeById[l.id];
+   return rules===grading092?original:{...l,formIds:original.formIds,defaultFormId:original.defaultFormId};
+  });
+  submissionViews.set(base,freeze({...rules,betaPolicy:base.betaPolicy,
    lexemes,lexemeById:index(lexemes),cards,cardDefinitions:cards,cardById:index(cards)}));
  }
  return submissionViews.get(base);
@@ -244,6 +251,7 @@ export function registryForVersion(value) {
    // Restore the expedition's grading as soon as practice ends or is skipped.
    if(value.tutorialSession?.active)return studentRegistry;
    if(value.gradingPolicy===PREVIOUS_GRADING&&value.contentManifest.gradingPolicy===PREVIOUS_GRADING)return previousGrading;
+   if(value.gradingPolicy===GRADING_092&&value.contentManifest.gradingPolicy===GRADING_092)return grading092;
    return value.gradingPolicy===GRADING_POLICY&&value.contentManifest.gradingPolicy===GRADING_POLICY?gradingRegistry:studentRegistry;
   }
   return value.contentManifest.languageClassroom243===true?classroomRegistry:polishedRegistry;
@@ -285,5 +293,6 @@ export function createSentenceSnapshot(slots,cardInstances,{sentenceId='sentence
 
 /** Replay validation must use the policy that authored this receipt, without rewriting it. */
 export function registryForReceipt(version,receipt){
- if(receipt?.sentenceSnapshot?.gradingPolicy===GRADING_POLICY||receipt?.analysis?.credit?.policy===GRADING_POLICY||receipt?.credit?.policy===GRADING_POLICY)return submissionRegistry(version);
+ const policy=receipt?.sentenceSnapshot?.gradingPolicy??receipt?.analysis?.credit?.policy??receipt?.credit?.policy;
+ if(isSubmissionPolicy(policy))return submissionRegistry(version,policy);
  return languageVersionFor(version)==='0.11.0'&&!(receipt?.analysis??receipt)?.adjectiveModifierPolicy?recoveryRegistry:registryForVersion(version);}

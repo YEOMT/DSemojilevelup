@@ -2,7 +2,7 @@ import {deriveCombatRules} from '../engine/runes.js';
 import {combatBalanceForVersion as baseCombat} from '../data/balance.js';
 import {victoryGold} from '../game/turnResources.js';
 import {validRegionalOffer} from '../game/rewards.js';
-import {isBeta,validateBetaPolicy,GRADING_POLICY} from '../data/betaPolicy.js';
+import {isBeta,validateBetaPolicy,hasRegionalRewards,isSubmissionPolicy,GRADING_POLICY} from '../data/betaPolicy.js';
 import {APP_VERSION} from '../appVersion.js';
 import {validateVocabularyPolicy,hasVocabulary019} from '../data/vocabularyPolicy.js';
 import {WORD_RARITY_POLICY,validateWordPolishPolicy} from '../data/wordPolishPolicy.js';
@@ -159,7 +159,10 @@ function verifyBetaReceipts(run,original){
   if(!r?.accepted)continue;
   if(r.analysis?.betaPolicy!==run.betaPolicy)throw Error('공격 문법 정책이 다릅니다.');
   const snapshot=r.sentenceSnapshot;
-  const registry=snapshot.gradingPolicy===GRADING_POLICY?submissionRegistry(run):original;
+  // Pre-093 expeditions may contain an original, 092 or current receipt.
+  // A new expedition must never accept a policy downgrade.
+  const registry=run.gradingPolicy!==GRADING_POLICY&&isSubmissionPolicy(snapshot.gradingPolicy)
+   ?submissionRegistry(run,snapshot.gradingPolicy):original;
   if(snapshot.gradingPolicy!==registry.gradingPolicy||r.analysis.credit?.policy!==registry.gradingPolicy)
    throw Error('공격의 부분 점수 정책이 다릅니다.');
   if(!registry.gradingPolicy&&(!run.betaPolicy||!snapshot.orderedTokens.some(t=>t.cardDefId==='card.like')))continue;
@@ -407,7 +410,7 @@ export function validateRunState(run,registry) {
     const cardOffer=['CARD_COMMON','CARD_UNCOMMON','CARD_RARE'].includes(offer.type);
     if((cardOffer||offer.type==='RUNE')&&offer.choices.length>3)fail('보상 후보 한도를 초과했습니다.');
     if(!validRegionalOffer(run,offer))fail('지역 보스 보상 대상 또는 레벨이 일치하지 않습니다.');
-    const exhausted=run.gradingPolicy===GRADING_POLICY&&c?.enemyState?.kind==='REGIONAL_BOSS'&&offer.choices.length<3&&offer.trace?.some(t=>t.kind==='BOSS_POOL_EXHAUSTED');
+    const exhausted=hasRegionalRewards(run)&&c?.enemyState?.kind==='REGIONAL_BOSS'&&offer.choices.length<3&&offer.trace?.some(t=>t.kind==='BOSS_POOL_EXHAUSTED');
     if(mixed&&(!['0.1.1',...(currentCampaign?['0.2.0']:[]),...(sky?['0.4.0']:[]),...(snow?['0.6.0']:[]),...(hasPolishCampaign(run)?['0.6.1']:[])].includes(offer.rewardVersion)||(offer.choices.length!==3&&!exhausted&&!(['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)&&offer.type==='RUNE_INTRO'&&offer.choices.length<3&&offer.trace?.some(t=>t.kind==='INTRO_POOL_EXHAUSTED')))))fail('혼합 보상은 고정된 후보 세 칸이어야 합니다.');
     if(sky&&offer.choices.filter(x=>x.kind==='CARD'&&cardDefinition(x.cardDefId,run)?.cardKind==='OPERATION').length>1)fail('운영 카드 후보가 너무 많습니다.');
     if(offer.type==='RUNE_INTRO'&&(offer.battleNumber!==2||offer.choices.some(x=>x.kind!=='RUNE')))fail('첫 룬 보상이 잘못되었습니다.');

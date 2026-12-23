@@ -1,6 +1,6 @@
 // Extend the registered grammar and grades once. The historical registry remains immutable.
 import {WORD_RARITY_BASES} from '../wordPolishPolicy.js';
-import {BETA_POLICY,GRADING_POLICY} from '../betaPolicy.js';
+import {BETA_POLICY,GRADING_POLICY,GRADING_092} from '../betaPolicy.js';
 
 // A proposition is an argument of a particular sense. In particular, the
 // recipient of show precedes the proposition, never a second direct object.
@@ -89,9 +89,33 @@ export function finalGrading(base,index){
    requiredCapabilityIds:base.frameById['frame.svo'].requiredCapabilityIds,objectLexeme:'lex.dream.noun'}]});
  const lexemes=base.lexemes.map(l=>l.id!=='lex.dream.verb'?l:{...l,frameIds:[...new Set([...l.frameIds,'frame.svo'])],
   usageNoteKo:'꿈을 꾸다는 dream 또는 dream a dream, 무언가를 꿈꾸다는 dream of + 명사·동명사로 써요. 꿈의 내용은 that절로 나타낼 수 있어요.'});
- return {...base,gradingPolicy:GRADING_POLICY,senses,senseById:index(senses),lexemes,lexemeById:index(lexemes),
+ return {...base,gradingPolicy:GRADING_092,senses,senseById:index(senses),lexemes,lexemeById:index(lexemes),
   clauseBridgeSenses:[...base.clauseBridgeSenses,'lex.say.verb.sense.basic','lex.know.verb.sense.basic'],
   gapPrepositions:{dream:'of',think:'of'}};
+}
+
+// A proposition is licensed by a meaning, not by transitivity alone.
+// In particular, FEEL + object + bare/ING retains its perception sense.
+const judgementSenses={
+ feel:{glossKo:'~라고 느끼다',note:'생각이나 느낌의 내용은 feel + (that) + 주어 + 동사로 나타내요.'},
+ read:{glossKo:'~라고 읽다',note:'글에서 읽은 내용은 read + (that) + 주어 + 동사로 나타내요.'},
+ like:{glossKo:'~라는 점이 좋다',note:'좋아하는 점은 like + that + 주어 + 동사로 나타낼 수 있어요.',requiresThat:true},
+ teach:{glossKo:'~라고 가르치다',note:'가르치는 내용은 teach + (사람) + that + 주어 + 동사로 나타내요.',requiresThat:true}
+};
+export function propositionGrading(base,index){
+ const frameId='frame.svo.content';
+ const senses=base.senses.map(s=>!base.lexemeById['lex.teach.verb'].senseIds.includes(s.id)?s:{...s,
+  frameBindings:s.frameBindings.map(b=>b.frameId==='frame.svoo'?{...b,recipientContent:true,requiresThat:true}:b)});
+ const lexemes=base.lexemes.map(l=>{
+  const entry=l.pos==='VERB'&&judgementSenses[l.lemma];
+  if(!entry)return l;
+  const sense={...base.senseById[l.senseIds[0]],id:l.id+'.sense.proposition',glossKo:entry.glossKo,
+   frameBindings:[{frameId,runtimeReady:true,requiresThat:!!entry.requiresThat,
+    requiredCapabilityIds:base.frameById[frameId].requiredCapabilityIds}]};
+  senses.push(sense);
+  return {...l,senseIds:[...l.senseIds,sense.id],frameIds:[...l.frameIds,frameId],usageNoteKo:l.usageNoteKo+' '+entry.note};
+ });
+ return {...base,gradingPolicy:GRADING_POLICY,senses,senseById:index(senses),lexemes,lexemeById:index(lexemes)};
 }
 
 const grades = { 'card.make':'RARE', 'card.to':'RARE', 'card.like':'UNCOMMON',

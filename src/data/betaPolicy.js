@@ -1,12 +1,17 @@
 // Content identity is explicit. Campaign 0.9.0 and historical 0.14.0 saves never opt in.
 export const BETA_POLICY = 'beta090.v1';
 export const PREVIOUS_GRADING = 'grading.091.v1';
-export const GRADING_POLICY = 'grading.092.v1';
+export const GRADING_092 = 'grading.092.v1';
+export const GRADING_POLICY = 'grading.093.v1';
+// Economic rules follow the expedition. A later submission never changes them.
+export const hasRegionalRewards = run => [GRADING_092,GRADING_POLICY].includes(run.gradingPolicy);
+export const hasPartialCredit = run => [PREVIOUS_GRADING,GRADING_092,GRADING_POLICY].includes(run.gradingPolicy);
+export const isSubmissionPolicy = policy => policy===GRADING_POLICY || policy===GRADING_092;
 export const isBeta = value => value?.betaPolicy === BETA_POLICY;
 export function validateBetaPolicy(run) {
   const m = run.contentManifest;
   if ((run.gradingPolicy !== undefined || m?.gradingPolicy !== undefined) &&
-      (![PREVIOUS_GRADING,GRADING_POLICY].includes(run.gradingPolicy) || m?.gradingPolicy !== run.gradingPolicy || !isBeta(run)))
+      (!hasPartialCredit(run) || m?.gradingPolicy !== run.gradingPolicy || !isBeta(run)))
     throw new TypeError('원정의 부분 점수 정책과 콘텐츠 목록이 다릅니다.');
   if (run.betaPolicy === undefined && m?.betaPolicy === undefined) return;
   if (!isBeta(run) || !isBeta(m) || run.version !== '0.14.0' ||

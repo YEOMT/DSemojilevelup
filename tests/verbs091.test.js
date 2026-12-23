@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {analyzeSentence,snapshotFromText} from '../src/engine/grammar/index.js';
-import {registryForVersion} from '../src/data/language/index.js';
+import {registryForVersion,makeToken} from '../src/data/language/index.js';
 import {start,choose} from './helpers/grammar0244.js';
 
 // Each entry names a registered binding and an independent, constructible example.
@@ -18,15 +18,15 @@ const byLemma={
  work:{sv:'We work at home'},
  play:{svo:'They play a game',sv:'We play'},
  eat:{sv:'We eat at home',svo:'They eat food'},
- read:{sv:'I read',svo:'We read stories',svoo:'We read the children a story'},
- like:{svo:'I like games','svoc.to':'We like them to play','svo.to':'I like to help','svo.gerund':'She likes reading','svoc.pp':'We like the room cleaned'},
+ read:{sv:'I read',svo:'We read stories',svoo:'We read the children a story','svo.content':'We read that he was happy'},
+ like:{svo:'I like games','svoc.to':'We like them to play','svo.to':'I like to help','svo.gerund':'She likes reading','svoc.pp':'We like the room cleaned','svo.content':'I like that they play games'},
  want:{svo:'We want a game','svoc.adj':'We want the room clean','svoc.to':'We want him to run','svo.to':'They want to help','svoc.pp':'They want the room cleaned'},
  need:{svo:'I need a friend','svoc.to':'We need him to help','svo.to':'We need to help','svo.gerund':'The room needs cleaning','svoc.pp':'We need the room cleaned'},
  make:{svo:'We make a plan',svoo:'We make him a gift','svoc.adj':'They make him happy','svoc.np':'We made him a teacher','svoc.bare':'We make her smile'},
  give:{svo:'I give a gift to her',svoo:'They gave the child a book'},
  see:{svo:'We see a cat','svo.content':'She sees that it is important','svoc.bare':'I see him smile','svoc.ing':'I see him running','svoc.pp':'I see the book taken','svo.wh':'They see who came'},
  help:{sv:'She helps',svo:'We help her','svoc.to':'We help him to run','svoc.bare':'They help me run','svo.to':'We help to clean the room','svo.bare':'I help clean the room'},
- feel:{'svc.adj':'We feel good','svc.np':'They feel like students',svo:'I feel the change','svoc.bare':'I feel him run','svoc.ing':'They feel the game changing'},
+ feel:{'svc.adj':'We feel good','svc.np':'They feel like students',svo:'I feel the change','svoc.bare':'I feel him run','svoc.ing':'They feel the game changing','svo.content':'I feel that he is happy'},
  become:{'svc.adj':'We became happy','svc.np':'I became a teacher'},
  look:{'svc.adj':'You look happy',sv:'We look at the book','svc.np':'We look like students'},
  take:{svo:'They take a picture',svoo:'It takes me time to work'},
@@ -60,7 +60,7 @@ const byLemma={
  answer:{sv:'We answer',svo:'We answer the question'},
  buy:{svo:'We buy a gift for her',svoo:'We buy her a book'},
  meet:{sv:'We meet',svo:'We meet him'},
- teach:{sv:'They teach',svo:'I teach students',svoo:'We teach him music','svoc.to':'We teach him to read','svo.wh':'They teach where to go','svoo.wh':'They teach him what to read'},
+ teach:{sv:'They teach',svo:'I teach students',svoo:'We teach him music','svoc.to':'We teach him to read','svo.wh':'They teach where to go','svoo.wh':'They teach him what to read','svo.content':'They teach that books are important'},
  bring:{svo:'We bring the book to her',svoo:'We bring him the gift'},
  lend:{svo:'They lend a book to him',svoo:'They lend him the book'},
  invite:{svo:'We invite the teacher','svoc.to':'We invite them to play'},
@@ -133,10 +133,13 @@ function wrongAgreement(l){
 }
 
 test('0.9.1 • runtime primary bindings per lexical verb and auxiliaries',()=>{
- assert.equal(registry.gradingPolicy,'grading.092.v1');
+ assert.equal(registry.gradingPolicy,'grading.093.v1');
  assert.equal(verbs.length,65);
  const columns=['lemma','lexemeId','1·2형식','3·4형식','내용절·의문','준동사','5형식','조동사','대조문','대조 판정','실행 문장','비고',...extensionFields];
  const matrix=[columns];
+ const audit=[['카드 ID','어휘 ID','활용형 ID 및 표면형','의미 ID','뜻','문형','허용 결합·제약','출처','정상 예문','결과','동사별 형태 대조','결과','진단']];
+ const source='src/data/language · sense.frameBindings';
+ const forms=new Set();
  let total=0;
  for(const l of verbs){
   const frames=byLemma[l.lemma];
@@ -154,11 +157,43 @@ test('0.9.1 • runtime primary bindings per lexical verb and auxiliaries',()=>{
   }
   const negative=wrongAgreement(l),a=parse(negative);
   assert.ok(['VALID_WITH_ISSUES','INVALID_CORE'].includes(a.status)&&a.issues.length,negative+' '+a.status);
+  if(process.argv.includes('--audit093')){
+   const def=registry.cards.find(c=>c.lexemeId===l.id||c.secondaryLexemeIds?.includes(l.id));
+   const choices=l.formIds.map(formId=>{
+    const t=makeToken('audit',def.id,formId,0,registry);
+    assert.ok(t.allowedFormCandidates.includes(formId),formId);
+    forms.add(formId);
+    return formId+'='+t.surface;
+   });
+   for(const senseId of l.senseIds){
+    const sense=registry.senseById[senseId];
+    const rows=sense.frameBindings.filter(b=>b.runtimeReady);
+    if(auxiliary[l.lemma])rows.push({frameId:'frame.modal'});
+    for(const b of rows){
+     const key=b.frameId.slice(6);
+     const positive=b.requiredPreposition==='for'&&key==='sv'?'We look for a book':frames[key];
+     const result=parse(positive);
+     assert.equal(result.status,'VALID',positive);
+     if(key!=='modal')assert.equal(result.clauses.find(c=>c.id===result.mainClauseId).internalFrameId,b.frameId);
+     const restrictions=['construction','requiredPreposition','dativePreposition','requiresThat','recipientContent',
+      'durationOnly','audience','objectLexeme','governedLike','performanceAdverb','nonfiniteObjectGap']
+      .filter(k=>b[k]).map(k=>k+'='+b[k]);
+     audit.push([def.id,l.id,choices.join(' | '),senseId,sense.glossKo??l.glossKo,b.frameId,
+      [key,...restrictions].join(' · '),key==='modal'?'verbPhrase.auxiliaries':source,positive,result.credit.grade,
+      negative,a.credit.grade,a.issues.map(i=>i.code).join('|')]);
+    }
+   }
+  }
   const matches=pattern=>[...active].filter(f=>pattern.test(f)).join(' + ')||'N/A';
   matrix.push([l.lemma,l.id,matches(/^(sv|svc\..+|beLocative)$/),matches(/^svoo?$/),matches(/\.(content|wh)$/),matches(/^svo\.(gerund|to|bare)$/),matches(/^svoc\./),matches(/^modal$/),negative,a.status,probes.join(' / '),notes[l.lemma]||'등록 문형 검사']);
   if(process.argv.includes('--write-table'))matrix.at(-1).push(...extensions(l,frames));
  }
- assert.equal(total,174); // + one constrained cognate-object binding
+ assert.equal(total,178); // 174 historical bindings and four new content readings
+ if(process.argv.includes('--audit093')){
+  console.log('verbs',verbs.length,'forms',forms.size,'bindings including alternate prepositions',audit.length-1);
+  const csv=audit.map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
+  writeFileSync(new URL('../docs/beta093/verbs.csv',import.meta.url),csv);
+ }
  if(process.argv.includes('--write-table')){
   const csv=matrix.map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
   writeFileSync(new URL('../docs/credit091/verbs.csv',import.meta.url),csv);

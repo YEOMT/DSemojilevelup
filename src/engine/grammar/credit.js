@@ -1,6 +1,7 @@
 // Linguistic evidence only. The scorer owns all amounts, floors and rounding.
 // A trial never touches the editor, RNG or inventory. Insertions are unowned
 // grammatical slots (null), used only to prove a reading, never to score one.
+import {GRADING_POLICY} from '../../data/betaPolicy.js';
 import {parseSupportedClause} from './parser.js';
 
 const id=t=>t.cardInstanceId;
@@ -254,12 +255,14 @@ function intrusion(ts,raw,trial){
   if(base?.status!=='VALID'||!base.resolvedTokenRoles.some(r=>r.role==='SUBJECT'))continue;
   if(strayTo&&!(modal&&['can','will'].includes(ts[i-1].lex.lemma)||bare&&
     base.clauses.some(c=>c.internalFrameId==='frame.svoc.bare')))continue;
-  const message=degree?'명사 바로 앞에서 이 부사가 꾸밀 말을 찾기 어려워요. 빼고 읽어 보세요.':
+  const doubleTo=trial.registry.gradingPolicy===GRADING_POLICY&&same&&word(t)==='to'&&
+   base.resolvedTokenRoles.some(r=>r.cardInstanceId===id(ts[i-1])&&r.role==='INFINITIVE_CONNECTOR');
+  const message=doubleTo?'부정사의 to가 겹쳤어요. 두 번째 to를 빼세요.':degree?'명사 바로 앞에서 이 부사가 꾸밀 말을 찾기 어려워요. 빼고 읽어 보세요.':
    modal?'조동사 다음에는 to 없이 동사원형을 써요.':
    bare?'사역동사 뒤의 목적격보어에는 to 없이 동사원형을 써요.':
    t.surface+' 카드가 이어서 두 번 나왔어요. 한 장을 빼 보세요.';
-  const code=modal?'MODAL_BASE_REQUIRED':bare?'CAUSATIVE_BASE_REQUIRED':'EXTRA_WORD';
-  return {base,issues:[mark(code,t,message,{anchorId:id(ts[i-1])})],
+  const code=doubleTo?'DUPLICATE_INFINITIVE_TO':modal?'MODAL_BASE_REQUIRED':bare?'CAUSATIVE_BASE_REQUIRED':'EXTRA_WORD';
+  return {base,interruption:word(t)==='to'?i:null,issues:[mark(code,t,message,{anchorId:id(ts[i-1])})],
    removed:[id(t)],ceiling:kept.map(id),examples:[sentence(kept)]};
  }
 }
@@ -530,6 +533,20 @@ function recover(ts,raw,trial){
  }
 }
 
+// A deletion proof can establish clause boundaries, but a structure
+// crossing the removed marker is not an unassisted goal or rune witness.
+function markInterrupted(a,issue,tokens){
+ const adjacent=tokens.slice(issue.position-1,issue.position+2).filter(t=>t.position!==issue.position).map(id);
+ const spans=row=>adjacent.every(cid=>row.cardIds.includes(cid));
+ for(const row of [...(a.relativeClauses??[]),...(a.nominalStructures??[])])if(spans(row)){
+  row.validity='RECOVERED';row.bonusEligible=false;row.ownIssueIds.push(issue.id);
+ }
+ for(const row of a.nonfinitePhrases??[])if(spans(row))row.issueIds.push(issue.id);
+ for(const h of a.grammarHits)if((h.tag.startsWith('CLAUSE.')||h.tag==='LINK.CLAUSE')&&spans(h)){
+  h.validity='RECOVERED';h.bonusEligible=false;
+ }
+}
+
 export function gradeSubmission(base,tokens,registry,punctuation){
  if(!complete(base)&&base.status!=='INVALID_CORE'&&!['cap.svoc','cap.svoo'].includes(base.diagnostics?.capabilityId))return base;
  const trial=trials(tokens,registry,punctuation);
@@ -562,6 +579,8 @@ export function gradeSubmission(base,tokens,registry,punctuation){
  const attribution=projection?{...projection,issues:a.issues}:a;
  const clauses=attribute(attribution,tokens,extra,excluded);
  a.issues=attribution.issues;
+ if(registry.gradingPolicy===GRADING_POLICY&&proposal?.interruption!=null)
+  markInterrupted(a,a.issues.find(i=>i.position===proposal.interruption),tokens);
  if(!zero&&a.issues.length&&!examples.length)examples=corrections(a,tokens,trial);
  // A noun/verb homograph after HAVE can support either a missing article
  // or a missing participle. Keep the original choices and show both readings.
