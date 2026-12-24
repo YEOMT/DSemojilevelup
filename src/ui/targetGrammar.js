@@ -40,5 +40,8 @@ export function lessonView(model){
   buttons.length>0&&el('div',{class:'lesson-options'},el('span',{text:'아래 중 한 가지'}),buttons),body);
 }
 export function openTargetGrammar(state,options){
- return modal('목표 문법',lessonView(targetGrammarModel(state,options)),{size:'grammar'});
+ const view=lessonView(targetGrammarModel(state,options));
+ if(state.progress.stageId==='stage.09'&&state.contentManifest?.vocabularyPolicy)
+  view.append(el('p',{text:'무엇을 할지처럼 의문사와 to부정사로 나타낸 표현도 인정해요. I know what to do.'}));
+ return modal('목표 문법',view,{size:'grammar'});
 }

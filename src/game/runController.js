@@ -18,6 +18,7 @@ import {createWaterwaysFrost,ensureWaterwaysFrostVisibility} from './waterwaysFr
 import {relativeSealReceipt} from '../engine/dualRelativeSeal.js';
 import {WATERWAYS_PACKS,WATERWAYS_REWARD_PACK} from '../data/language/waterwaysLanguage.js';
 import {createDustSupply,limitOpeningDust} from './emberDust.js';
+import {ensureBossSupport,callableSupport,recovery} from './bossSupport.js';
 import {cleanupTemporaryCards} from './temporaryCards.js';
 import {EMBER_PACKS} from '../data/stage7.js';
 import {hasCorridorCampaign,hasLibraryCampaign,hasWaterwaysCampaign,hasEmberCampaign,hasPolishCampaign,hasSnowCampaign,hasSkyCampaign,hasTimeCampaign,hasDesertCampaign} from '../data/campaignFeatures.js';
@@ -60,7 +61,7 @@ const freshRunId=()=>`run.${globalThis.crypto?.randomUUID?.()??`${Date.now()}.${
 export class RunController {
   constructor({onProfileEvent=()=>{},analyzer=analyzeSentence,attackResolver=resolveAttack,initialState=null,profile=null}={}){
     this._state=null;this.profile=clone(profile??newProfile('여행자'));this.onProfileEvent=onProfileEvent;this.analyzer=analyzer;this.attackResolver=attackResolver;this.undo=[];this.returnedForms=new Map();this.busy=false;this.operationRequest=null;
-    if(initialState){validateRunState(initialState,registry);this._state=clone(initialState);}
+    if(initialState){validateRunState(initialState,registry);const copy=clone(initialState);ensureBossSupport(copy,{restoring:true});this._commit(copy);}
   }
   getState(){return clone(this._state);}
   // Live editor choices, like undo history; never alter card definitions or save policy.
@@ -69,7 +70,7 @@ export class RunController {
   setProfile(profile){if(this.busy||this.operationRequest||['PRESENTING','OPERATION_PRESENTING'].includes(this._state?.combat?.phase))return fail('공격 연출 후 프로필을 바꿀 수 있습니다.');if(!profile?.playerId)return fail('프로필 ID가 없습니다.');this.profile=clone(profile);return {ok:true};}
   _profileEvent(event){this.profile=applyProfileEvent(this.profile,event);try{this.onProfileEvent(clone(event),clone(this.profile));}catch(error){console.warn('Profile persistence callback',error);}}
   _commit(next){assertRunInvariants(next,registry);this._state=next;}
-  restoreRun(state){if(this.busy||this.operationRequest||['PRESENTING','OPERATION_PRESENTING'].includes(this._state?.combat?.phase))return fail('공격 연출 후 불러올 수 있습니다.');try{validateRunState(state,registry);if(!canSaveRun(state))return fail('안전 지점 저장이 아닙니다.');this._commit(clone(state));this.undo=[];this.returnedForms.clear();return {ok:true};}catch(e){return fail(e.message);}}
+  restoreRun(state){if(this.busy||this.operationRequest||['PRESENTING','OPERATION_PRESENTING'].includes(this._state?.combat?.phase))return fail('공격 연출 후 불러올 수 있습니다.');try{validateRunState(state,registry);if(!canSaveRun(state))return fail('안전 지점 저장이 아닙니다.');const copy=clone(state);ensureBossSupport(copy,{restoring:true});this._commit(copy);this.undo=[];this.returnedForms.clear();return {ok:true};}catch(e){return fail(e.message);}}
   _beginBattle(next){
     const rules=clone(deriveCombatRules(combatBalanceForVersion(next.version),next.config.character,next.config.difficulty,next.runes.orderedInstanceIds.map(id=>next.runes.instances[id]),{version:next.version,policy:next,slotLimit:next.runes.slotLimit}));
     const firstBattle=next.progress.battleNumber===1;
@@ -96,9 +97,9 @@ export class RunController {
     if(['FATE_CLAUSE_THREADS','FATE_FORESIGHT_THREADS'].includes(enemy.bossMechanic?.id)){next.combat.clauseThreadReceipts=[];next.combat.clauseThreadRuneBaseline=clone(next.runes.instances);next.combat.clauseThreadCardBaseline=clone(Object.fromEntries(next.activeCardIds.map(id=>[id,next.cardInstances[id]])));}
     if(enemy.bossMechanic?.id==='LIBRARY_REGENERATION')next.combat.libraryTurnEnds=[];
     if(hasSkyCampaign(next))Object.assign(next.combat,{exhaustedIds:[],operationSequence:0,operationHistory:[],pendingOperationId:null});
-    next.status='BATTLE';next.reward=null;issueActiveFinaleFrost(next);applyTurnHandSeal(next);
+    next.status='BATTLE';next.reward=null;issueActiveFinaleFrost(next);applyTurnHandSeal(next);ensureBossSupport(next);
   }
-  _advanceTurn(next,movements=null){const c=next.combat;c.phase='EDIT';c.turnIndex++;beginNextFinaleTurn(next);const draw=drawNextTurn(c,next.version,isGuided(next)?next.tutorialSession.drawStream:next.rng.deck,movements);applyTurnHandSeal(next);return draw.bonus;}
+  _advanceTurn(next,movements=null){const c=next.combat;c.phase='EDIT';c.turnIndex++;beginNextFinaleTurn(next);const draw=drawNextTurn(c,next.version,isGuided(next)?next.tutorialSession.drawStream:next.rng.deck,movements);applyTurnHandSeal(next);ensureBossSupport(next);return draw.bonus;}
   _settleVictory(next){
     const c=next.combat;const settlementId=`${next.runId}:${next.progress.battleNumber}:VICTORY`;
     if(!next.settlementIds.includes(settlementId)){
@@ -327,7 +328,13 @@ export class RunController {
         if(['ADD_CARD','SET_FORM','SWAP_CARDS'].includes(type)&&cardKind(next.cardInstances[type==='SWAP_CARDS'?command.handCardId:command.cardId],next)==='OBSTACLE')return fail('검은 먼지는 조합하거나 사용할 수 없습니다. 교환할 수 있습니다.');
         if(['ADD_CARD','SET_FORM','SWAP_CARDS'].includes(type)&&cardKind(next.cardInstances[type==='SWAP_CARDS'?command.handCardId:command.cardId],next)==='OPERATION')return fail('운영 카드는 손패의 사용 버튼으로 사용하세요.');
         if(['ADD_CARD','SWAP_CARDS'].includes(type)&&isTurnSealed(next,type==='SWAP_CARDS'?command.handCardId:command.cardId))return fail(TURN_HAND_SEAL_BLOCK);
-        if(type==='SET_COMMA'||type==='REMOVE_COMMA'){
+        if(type==='CALL_SUPPORT'){
+          if(nc.phase!=='EDIT'||(!callableSupport(nc).includes(command.cardId)&&!recovery(next)?.ids.includes(command.cardId))||nc.sentenceSlots.length>=nc.rulesSnapshot.sentenceLimit)
+            return fail('지금은 이 지원 카드를 놓을 수 없습니다.');
+          for(const key of ['drawIds','discardIds'])nc[key]=nc[key].filter(id=>id!==command.cardId);
+          nc.sentenceSlots.push({cardInstanceId:command.cardId,selection:this.getHandSelection(command.cardId)});
+          nc.battleDirty=true;clearSubmitUndo=true;
+        }else if(type==='SET_COMMA'||type==='REMOVE_COMMA'){
           if(!hasCommaPolicy(next)||!nc.commaUnlocked)return fail('쉼표는 15번째 전투부터 사용할 수 있습니다.');
           if(type==='REMOVE_COMMA')nc.punctuation.comma=null;
           else {const id=command.afterCardInstanceId;if(!nc.sentenceSlots.length)return fail('단어를 먼저 놓아 주세요.');if(id!==null&&!nc.sentenceSlots.some(s=>s.cardInstanceId===id))return fail('쉼표를 놓을 경계를 선택하세요.');nc.punctuation.comma={afterCardInstanceId:id};}
@@ -352,7 +359,12 @@ export class RunController {
         }else if(type==='REORDER_SENTENCE'){
           const at=nc.sentenceSlots.findIndex(s=>s.cardInstanceId===command.cardId);if(at<0||!Number.isInteger(command.index)||command.index<0||command.index>nc.sentenceSlots.length)return fail('이동 위치를 확인하세요.');const [slot]=nc.sentenceSlots.splice(at,1);nc.sentenceSlots.splice(Math.min(command.index,nc.sentenceSlots.length),0,slot);
         }else if(type==='SET_FORM'){
-          const slot=nc.sentenceSlots.find(s=>s.cardInstanceId===command.cardId);if(!slot||!formsForCard(next.cardInstances[command.cardId],{registry:registryForVersion(next)}).some(f=>f.id===command.formId))return fail('지원하는 카드 형태를 선택하세요.');slot.selection={formId:command.formId};next.tutorial.step=Math.max(next.tutorial.step,2);
+          const slot=nc.sentenceSlots.find(s=>s.cardInstanceId===command.cardId);if(!slot||!formsForCard(next.cardInstances[command.cardId],{registry:registryForVersion(next)}).some(f=>f.id===command.formId))return fail('지원하는 카드 형태를 선택하세요.');slot.selection={formId:command.formId};
+          const active=submissionRegistry(next),form=active.formById[command.formId];
+          if(active.gradingPolicy==='grading.094.v1'&&form?.grammaticalFeatures.tense&&
+            formsForCard(next.cardInstances[command.cardId],{registry:active}).some(f=>f.surface===form.surface&&
+             f.grammaticalFeatures.tense&&f.grammaticalFeatures.tense!==form.grammaticalFeatures.tense))slot.selection.fixedTense=true;
+          next.tutorial.step=Math.max(next.tutorial.step,2);
         }else if(type==='SWAP_CARDS'){
           const hi=nc.handIds.indexOf(command.handCardId),si=nc.sentenceSlots.findIndex(s=>s.cardInstanceId===command.sentenceCardId);if(hi<0||si<0)return fail('손패와 문장 카드 하나씩을 선택하세요.');
           if(isBeta(next)&&next.cardInstances[command.sentenceCardId].cardDefId==='card.like')returnedSlots.push(nc.sentenceSlots[si]);
@@ -395,7 +407,7 @@ export class RunController {
           if(resolution.proposedStateEffects?.bossMechanic)nc.enemyState.bossMechanic=clone(resolution.proposedStateEffects.bossMechanic);
           const finalTurn=settleSurfaceTurnEnd(next,attackId);if(finalTurn)resolution.turnEndReceipt=finalTurn;
           if(resolution.relativeSealResult?.unlockedNow)nc.relativeSealUnlockReceipt=relativeSealReceipt(resolution);
-          const shattered=shatterSubmittedFrost(nc);if(JSON.stringify(shattered)!==JSON.stringify(resolution.consumedTemporaryCardIds??[]))throw Error('Frost resolution mismatch');discardSentence(nc);if(nc.punctuation)nc.punctuation.comma=null;nc.turnsRemaining--;nc.actionSequence++;nc.battleDirty=true;nc.phase='PRESENTING';nc.pendingAttackId=attackId;
+          const shattered=shatterSubmittedFrost(nc,resolution.consumedTemporaryCardIds);if(JSON.stringify(shattered)!==JSON.stringify(resolution.consumedTemporaryCardIds??[]))throw Error('Frost resolution mismatch');discardSentence(nc);if(nc.punctuation)nc.punctuation.comma=null;nc.turnsRemaining--;nc.actionSequence++;nc.battleDirty=true;nc.phase='PRESENTING';nc.pendingAttackId=attackId;
           if(!isGuided(next)){next.stats.attacks++;next.stats.bestAttack=Math.max(next.stats.bestAttack,resolution.finalPower);next.stats.totalActualDamage+=resolution.actualHpLoss;next.stats.lastAttack=clone(resolution);next.stats.history=[clone(resolution),...next.stats.history].slice(0,12);
           for(const tag of new Set(analysis.grammarHits.filter(h=>resolution.scoreableHitIds?.includes(h.id)??true).map(h=>h.tag)))next.stats.grammarUseCounts[tag]=(next.stats.grammarUseCounts[tag]??0)+1;
           recordFinaleAttack(next,resolution);issueActiveFinaleFrost(next);profileEvents.push({type:'ATTACK',resolution});}else next.tutorialSession.lastAttack=clone(resolution);

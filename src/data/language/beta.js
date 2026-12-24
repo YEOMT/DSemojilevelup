@@ -1,6 +1,6 @@
 // Extend the registered grammar and grades once. The historical registry remains immutable.
 import {WORD_RARITY_BASES} from '../wordPolishPolicy.js';
-import {BETA_POLICY,GRADING_POLICY,GRADING_092} from '../betaPolicy.js';
+import {BETA_POLICY,GRADING_093,GRADING_092} from '../betaPolicy.js';
 
 // A proposition is an argument of a particular sense. In particular, the
 // recipient of show precedes the proposition, never a second direct object.
@@ -115,7 +115,7 @@ export function propositionGrading(base,index){
   senses.push(sense);
   return {...l,senseIds:[...l.senseIds,sense.id],frameIds:[...l.frameIds,frameId],usageNoteKo:l.usageNoteKo+' '+entry.note};
  });
- return {...base,gradingPolicy:GRADING_POLICY,senses,senseById:index(senses),lexemes,lexemeById:index(lexemes)};
+ return {...base,gradingPolicy:GRADING_093,senses,senseById:index(senses),lexemes,lexemeById:index(lexemes)};
 }
 
 const grades = { 'card.make':'RARE', 'card.to':'RARE', 'card.like':'UNCOMMON',

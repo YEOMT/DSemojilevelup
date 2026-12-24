@@ -1,3 +1,4 @@
+import {withoutVerifiedSupport,cleanupSupport} from './bossSupport.js';
 import {validateCorridorFrost} from './corridorFrost.js';
 import {validateLibraryFrost} from './libraryFrost.js';
 import {validateWaterwaysFrost} from './waterwaysFrost.js';
@@ -7,6 +8,7 @@ import {validateFrostCards,cleanupFrost} from './frostCards.js';
 import {validateDustCards,cleanupDust} from './emberDust.js';
 /** Dispatch new temporary sources without weakening any legacy snow validation. */
 export function validateTemporaryCards(run){
+ run=withoutVerifiedSupport(run);
  validateFinaleCards(run);
  if(hasFinaleCampaign(run)&&run.progress.stageId==='stage.final'&&run.progress.roundIndex===0&&run.combat)return true;
  validateCorridorFrost(run);
@@ -18,4 +20,4 @@ export function validateTemporaryCards(run){
  if(run.combat?.dustSupplyTrace!==undefined||run.combat?.dustCleanup!==undefined)throw Error('Dust outside ember battle');
  return validateFrostCards(run);
 }
-export function cleanupTemporaryCards(run){if(hasFinaleCampaign(run)&&run.progress.stageId==='stage.final')return cleanupFinaleCards(run);return run.combat?.dustSupplyTrace?cleanupDust(run):cleanupFrost(run);}
+export function cleanupTemporaryCards(run){cleanupSupport(run);if(hasFinaleCampaign(run)&&run.progress.stageId==='stage.final')return cleanupFinaleCards(run);return run.combat?.dustSupplyTrace?cleanupDust(run):cleanupFrost(run);}

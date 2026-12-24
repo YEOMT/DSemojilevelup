@@ -2,7 +2,7 @@ import {deriveCombatRules} from '../engine/runes.js';
 import {combatBalanceForVersion as baseCombat} from '../data/balance.js';
 import {victoryGold} from '../game/turnResources.js';
 import {validRegionalOffer} from '../game/rewards.js';
-import {isBeta,validateBetaPolicy,hasRegionalRewards,isSubmissionPolicy,GRADING_POLICY} from '../data/betaPolicy.js';
+import {isBeta,validateBetaPolicy,hasRegionalRewards,isSubmissionPolicy,GRADING_POLICY,GRADING_093} from '../data/betaPolicy.js';
 import {APP_VERSION} from '../appVersion.js';
 import {validateVocabularyPolicy,hasVocabulary019} from '../data/vocabularyPolicy.js';
 import {WORD_RARITY_POLICY,validateWordPolishPolicy} from '../data/wordPolishPolicy.js';
@@ -159,8 +159,9 @@ function verifyBetaReceipts(run,original){
   if(!r?.accepted)continue;
   if(r.analysis?.betaPolicy!==run.betaPolicy)throw Error('공격 문법 정책이 다릅니다.');
   const snapshot=r.sentenceSnapshot;
-  // Pre-093 expeditions may contain an original, 092 or current receipt.
+  // Older expeditions may contain an original, 092 or current receipt.
   // A new expedition must never accept a policy downgrade.
+  if(run.gradingPolicy===GRADING_093&&snapshot.gradingPolicy!==GRADING_093&&snapshot.gradingPolicy!==GRADING_POLICY)throw Error('이전 채점 방식으로 바꿀 수 없습니다.');
   const registry=run.gradingPolicy!==GRADING_POLICY&&isSubmissionPolicy(snapshot.gradingPolicy)
    ?submissionRegistry(run,snapshot.gradingPolicy):original;
   if(snapshot.gradingPolicy!==registry.gradingPolicy||r.analysis.credit?.policy!==registry.gradingPolicy)

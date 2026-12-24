@@ -41,7 +41,7 @@ export function bossReward(stage,Controller=RunController,{legacy=false}={}){
     // Assign the complete deck before the Weaver snapshots it, then submit
     // two actual unlocks. The final sentence uses a different main frame.
     const last=s.combat.sentenceSlots;
-    s.combat=null;c._beginBattle(s);c._state=s;
+    cleanupTemporaryCards(s);s.combat=null;c._beginBattle(s);c._state=s;
     for(const [i,sentence] of witnesses.entries()){
      assignPiles(c,{sentence});
      checked(c,{type:'SET_COMMA',afterCardInstanceId:sentence[i?3:1].cardInstanceId});

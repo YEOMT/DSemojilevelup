@@ -121,7 +121,8 @@ export function resolveAttack({ analysis, cards, equippedRunes = [], enemy, stag
   sentenceSnapshot = null, syntheticBossFixture = null, policyVersion = null, comboEligibility = null,temporaryCardMeta={},wordPolishPolicy,
 }) {
   validateWordPolishId(wordPolishPolicy);
-  const temporary=['0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(policyVersion)?{consumedTemporaryCardIds:cards.filter(c=>temporaryCardMeta[c.instanceId]?.battleId===battleId).map(c=>c.instanceId)}:{};
+  const mirror=enemy.bossMechanic?.id==='FROST_CRYSTAL_LOCK'&&sentenceSnapshot?.gradingPolicy==='grading.094.v1';
+  const temporary=['0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(policyVersion)?{consumedTemporaryCardIds:cards.filter(c=>temporaryCardMeta[c.instanceId]?.battleId===battleId&&!(mirror&&temporaryCardMeta[c.instanceId]?.crystalBearing)).map(c=>c.instanceId)}:{};
   if (['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(policyVersion) && analysis?.status === 'INVALID_CORE') {
     const cardScoringSnapshot=validateCardScoringSnapshot(cards,scoreBalanceForVersion(policyVersion),wordPolishPolicy);
     const hp=safeInteger(enemy.hp,'enemy hp',{min:0});
@@ -152,6 +153,11 @@ export function resolveAttack({ analysis, cards, equippedRunes = [], enemy, stag
   const encounter = resolveEncounter(eligibleAnalysis, punctuation.postPunctuationScore, enemy, {
     attackId, eventOffset: scoring.events.length + runeResult.runeEvents.length + punctuation.events.length, stage, syntheticBossFixture,originalAnalysis:analysis,submittedCards:cardScoringSnapshot,temporaryCardMeta,policyVersion:version,comboEligibility,deepRelease,
   });
+  if(mirror&&encounter.frostCrystalResult){
+    const f=encounter.frostCrystalResult;
+    const used=new Set([...temporary.consumedTemporaryCardIds,...f.eligibleFrostCardIds.slice(0,f.brokenCrystalCount)]);
+    temporary.consumedTemporaryCardIds=cards.map(c=>c.instanceId).filter(id=>used.has(id));
+  }
   return {
     schemaVersion: 1, attackId, runId, battleId, expectedRevision, status: analysis.status, accepted: true,...temporary,...(encounter.clauseThreadResult?{clauseThreadResult:encounter.clauseThreadResult,preventedDamage:encounter.preventedDamage}:{}),...(runeContributions?{runeContributions}:{}),...(encounter.surfaceResult?{surfaceResult:encounter.surfaceResult,preventedBySeal:encounter.preventedBySeal,preventedDamage:encounter.preventedBySeal}:{}),...(deepRelease?{deepRelease}:{}),...(encounter.relativeSealResult?{relativeSealResult:encounter.relativeSealResult,preventedDamage:encounter.preventedDamage}:{}),...(encounter.frostCrystalResult?{frostCrystalResult:encounter.frostCrystalResult,preventedDamage:encounter.preventedDamage}:{}),
     versions: { language: sentenceSnapshot?.languageVersion ?? analysis.grammarVersion ?? '0.2.0', grammar: analysis.grammarVersion ?? '0.2.0',

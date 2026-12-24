@@ -4,7 +4,8 @@ export function resolveFrostCrystalLock(analysis,power,enemy,{attackId,submitted
  validateFrostCrystalLock(enemy);const before=structuredClone(enemy.bossMechanic),after=structuredClone(before);
  if(after.appliedAttackIds.includes(attackId))return {bossStateAfter:after,brokenCrystalCount:0,eligibleFrostCardIds:[],enemyHpAfter:enemy.hp,actualHpLoss:0,preventedDamage:0,overkill:0,replayed:true};
  const excluded=new Set([...(analysis.excludedCardIds??[]),...(analysis.coverage?.unlicensedCardIds??[])]),covered=new Set(analysis.coverage?.consumedCardIds??[]);
- const eligible=power>0&&['VALID','VALID_WITH_ISSUES'].includes(analysis.status)?[...new Set(submittedCards.filter(c=>{const m=temporaryCardMeta[c.instanceId];return m?.source==='MIRROR_SNOWFIELD'&&m.battleId===enemy.id&&m.cardDefId===c.cardDefId&&m.crystalBearing===true&&covered.has(c.instanceId)&&!excluded.has(c.instanceId);}).map(c=>c.instanceId))]:[];
+ if(analysis.credit?.policy==='grading.094.v1')for(const id of analysis.coverage?.issueAffectedCardIds??[])excluded.add(id);
+ const eligible=power>0&&['VALID','VALID_WITH_ISSUES'].includes(analysis.status)?[...new Set(submittedCards.filter(c=>{const m=temporaryCardMeta[c.instanceId];return ['MIRROR_SNOWFIELD','MIRROR_RESCUE'].includes(m?.source)&&m.battleId===enemy.id&&m.cardDefId===c.cardDefId&&m.crystalBearing===true&&covered.has(c.instanceId)&&!excluded.has(c.instanceId);}).map(c=>c.instanceId))]:[];
  const brokenCrystalCount=Math.min(after.crystalsRemaining,eligible.length);after.crystalsRemaining-=brokenCrystalCount;after.brokenCount+=brokenCrystalCount;after.appliedAttackIds.push(attackId);
  const floor=after.crystalsRemaining>0?1:0,enemyHpAfter=Math.max(floor,enemy.hp-power),actualHpLoss=enemy.hp-enemyHpAfter;
  const preventedDamage=after.crystalsRemaining>0?Math.max(0,power-actualHpLoss):0;after.totalPreventedDamage+=preventedDamage;

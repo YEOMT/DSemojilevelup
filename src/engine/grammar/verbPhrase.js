@@ -4,7 +4,7 @@
  */
 export function verbPhrases(tokens,start,end,{finite=true,tick=()=>{},polish061=false,ember=false,inversionSubject=null,waterways=false,corridor=false,polished=false,classroom=false,linked=false,preferPast=false}={}) {
  const out=[],token=i=>tokens[i],forms=i=>token(i)?.forms??[];
- const matches=(i,required)=>forms(i).some(f=>required==='BASE'?f.surface.toLowerCase()===token(i).lex.lemma.toLowerCase():f.grammaticalFeatures.tense===required);
+ const matches=(i,required)=>forms(i).some(f=>required==='BASE'?f.surface.toLowerCase()===token(i).lex.lemma.toLowerCase()&&(!token(i).fixedTense||['BASE','PRESENT'].includes(f.grammaticalFeatures.tense)):f.grammaticalFeatures.tense===required);
  const finiteForm=i=>{
   const t=token(i),selected=forms(i).find(f=>f.id===t.selectionId);
   if(preferPast&&i===start)return forms(i).find(f=>f.grammaticalFeatures.tense==='PAST');

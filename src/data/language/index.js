@@ -1,5 +1,6 @@
+import {fairnessLanguage} from './fairness094.js';
 import {betaLanguage,installGradingLanguage,finalGrading,propositionGrading} from './beta.js';
-import {GRADING_POLICY,GRADING_092,PREVIOUS_GRADING,isBeta,isSubmissionPolicy} from '../betaPolicy.js';
+import {GRADING_POLICY,GRADING_093,GRADING_092,PREVIOUS_GRADING,isBeta,isSubmissionPolicy} from '../betaPolicy.js';
 import {addClause014} from './clause014.js';
 import {addVocabulary019} from './vocabulary019.js';
 import {punctuationFromEditor,validatePunctuation} from '../../punctuation.js';
@@ -218,13 +219,14 @@ const linkingRegistry=freeze({...classroomRegistry,languageLink244:true,
 const studentRegistry=freeze(betaLanguage(linkingRegistry,index));
 const previousGrading=freeze(installGradingLanguage(studentRegistry));
 const grading092=freeze(finalGrading(previousGrading,index));
-export const gradingRegistry=freeze(propositionGrading(grading092,index));
+const grading093=freeze(propositionGrading(grading092,index));
+export const gradingRegistry=freeze(fairnessLanguage(grading093,index));
 // A classroom expedition keeps its own inventory, form IDs and prices.
-const viewsByPolicy=new Map([[grading092,new WeakMap()],[gradingRegistry,new WeakMap()]]);
+const viewsByPolicy=new Map([[grading092,new WeakMap()],[grading093,new WeakMap()],[gradingRegistry,new WeakMap()]]);
 export function submissionRegistry(run,policy=GRADING_POLICY){
  const base=registryForVersion(run);
  if(run?.tutorialSession?.active||base.languagePolicyVersion!=='0.19.0'||!run?.contentManifest?.vocabularyPolicy)return base;
- const rules=policy===GRADING_092?grading092:gradingRegistry;
+ const rules=policy===GRADING_092?grading092:policy===GRADING_093?grading093:gradingRegistry;
  if(isBeta(run))return rules;
  const submissionViews=viewsByPolicy.get(rules);
  if(!submissionViews.has(base)){
@@ -252,6 +254,7 @@ export function registryForVersion(value) {
    if(value.tutorialSession?.active)return studentRegistry;
    if(value.gradingPolicy===PREVIOUS_GRADING&&value.contentManifest.gradingPolicy===PREVIOUS_GRADING)return previousGrading;
    if(value.gradingPolicy===GRADING_092&&value.contentManifest.gradingPolicy===GRADING_092)return grading092;
+   if(value.gradingPolicy===GRADING_093&&value.contentManifest.gradingPolicy===GRADING_093)return grading093;
    return value.gradingPolicy===GRADING_POLICY&&value.contentManifest.gradingPolicy===GRADING_POLICY?gradingRegistry:studentRegistry;
   }
   return value.contentManifest.languageClassroom243===true?classroomRegistry:polishedRegistry;
@@ -270,11 +273,14 @@ export function formsForCard(card,{includeUnsupported=false,registry=languageReg
  return ids.map(id=>registry.formById[id]).filter(f=>includeUnsupported||f.runtimeReady);
 }
 /** Build an immutable-value token; one token is exactly one physical card/word. */
-export function makeToken(cardInstanceId,cardDefId,formId,position=0,registry=languageRegistry) {
+export function makeToken(cardInstanceId,cardDefId,formId,position=0,registry=languageRegistry,explicit=!!formId) {
  if(typeof cardInstanceId!=='string'||!cardInstanceId)throw new TypeError('Card instance ID required');
  const lex=lexemeForCard(cardDefId,registry);const selected=registry.formById[formId??lex.defaultFormId];
  if(!selected||!formsForCard(cardDefId,{registry,includeUnsupported:true}).some(f=>f.id===selected.id))throw new TypeError('Form does not belong to card');
- return {cardInstanceId,cardDefId,lexemeId:lex.id,selectionId:selected.id,surface:selected.surface,
+ const lock=explicit&&registry.gradingPolicy===GRADING_POLICY&&lex.pos==='VERB'&&
+  lex.formIds.some(id=>{const f=registry.formById[id];return f.surface===selected.surface&&
+   f.grammaticalFeatures.tense&&selected.grammaticalFeatures.tense&&f.grammaticalFeatures.tense!==selected.grammaticalFeatures.tense;});
+ return {cardInstanceId,cardDefId,lexemeId:lex.id,selectionId:selected.id,surface:selected.surface,...(lock?{fixedTense:true}:{}),
   allowedFormCandidates:formsForCard(cardDefId,{registry,includeUnsupported:true}).filter(f=>f.surface.toLowerCase()===selected.surface.toLowerCase()).map(f=>f.id),position};
 }
 /** @param {Array<{cardInstanceId:string,selection?:{formId?:string}|string}>} slots */
@@ -287,7 +293,10 @@ export function createSentenceSnapshot(slots,cardInstances,{sentenceId='sentence
  return {schemaVersion:current?2:1,sentenceId,languageVersion,...(registry.gradingPolicy?{gradingPolicy:registry.gradingPolicy}:{}),...(current?{punctuation:structuredClone(marks)}:{}),orderedTokens:slots.map((slot,position)=>{
   const card=instances?.[slot.cardInstanceId];if(!card)throw new TypeError('Missing physical card');
   const formId=typeof slot.selection==='string'?slot.selection:slot.selection?.formId??slot.selection?.selectionId??slot.formId;
-  return makeToken(slot.cardInstanceId,card.cardDefId,formId,position,registry);
+  // Old saves and generated witnesses also encode the default surface as a
+   // selection. Only an actual form choice fixes a homographic inflection.
+   return makeToken(slot.cardInstanceId,card.cardDefId,formId,position,registry,
+    slot.selection?.fixedTense===true||!!card.temporary&&!!formId||!!slot.formId);
  })};
 }
 

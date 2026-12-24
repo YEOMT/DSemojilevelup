@@ -216,7 +216,7 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   tactics.replaceChildren(el('div',{class:'mobile-resources','aria-label':'전투 자원'},
     ...[['남은 턴',`${combat.turnsRemaining}/${rules.turnLimit}`],['버리기',`${combat.exchangesRemaining}회`],['골드',String(state.economy.gold)]].map(([label,value])=>el('div',{},el('span',{text:label}),el('strong',{text:value})))),
     el('div',{class:'battle-target-guide',dataset:{hasBonus:String(hasBonus)}},bonusLine,
-      el('div',{class:'battle-guide-actions'},button('목표 문법',()=>openTargetGrammar(state),'quiet target-grammar',{disabled:locked}),describeBoss(enemy,{run:state})&&button('보스 공략',()=>openBossGuide(enemy,{run:state}),'quiet boss-guide-button',{disabled:locked}))));
+      el('div',{class:'battle-guide-actions'},button('목표 문법',()=>openTargetGrammar(state),'quiet target-grammar',{disabled:locked}),describeBoss(enemy,{run:state})&&button('보스 공략',()=>openBossGuide(enemy,{run:state,command:doCommand}),'quiet boss-guide-button',{disabled:locked}))));
   enemyArea.prepend(tactics);
   const submitAttack=()=>doCommand({type:'SUBMIT',displayedCards:[...sentence.querySelectorAll('.word-card')].map(n=>({
     id:n.dataset.cardId,def:n.dataset.definition,form:n.dataset.form,

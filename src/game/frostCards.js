@@ -52,9 +52,9 @@ export function ensureFrostVisibility(piles,supply,rules,boss){
  piles.handIds=ids.slice(0,hand);piles.drawIds=ids.slice(hand);
  piles.openingTrace={...piles.openingTrace,guaranteed:piles.openingTrace.guaranteed&&piles.openingTrace.witnessSlots.every(s=>piles.handIds.includes(s.cardInstanceId)),frostPolicy:'STABLE_VISIBILITY_SWAP',frostInitialCount:piles.handIds.filter(bearing).length};
 }
-export function shatterSubmittedFrost(combat){
+export function shatterSubmittedFrost(combat,committed){
  if(!combat.temporaryCardIds)return [];
- const ids=combat.sentenceSlots.map(s=>s.cardInstanceId).filter(id=>combat.temporaryCardIds.includes(id)&&combat.temporaryCardMeta[id]?.cardKind!=='OPERATION');
+ const ids=combat.sentenceSlots.map(s=>s.cardInstanceId).filter(id=>(!committed||committed.includes(id))&&combat.temporaryCardIds.includes(id)&&combat.temporaryCardMeta[id]?.cardKind!=='OPERATION');
  combat.shatteredTemporaryIds.push(...ids);combat.sentenceSlots=combat.sentenceSlots.filter(s=>!ids.includes(s.cardInstanceId));return ids;
 }
 export function cleanupFrost(run){
