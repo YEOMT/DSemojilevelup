@@ -1,9 +1,9 @@
 import {usesShopBeforeEntry,shopBeforeGrant} from './shopFlow.js';
 import {hasFinaleCampaign} from '../data/campaignFeatures.js';
-import {registryForVersion,createSentenceSnapshot} from '../data/language/index.js';
+import {submissionRegistry,registryForVersion,createSentenceSnapshot} from '../data/language/index.js';
 import {analyzeSentence} from '../engine/grammar/index.js';
 import {comboEligibility} from '../engine/comboEligibility.js';
-import {buildFinaleTaskPool,createSurfacePlan,createDeepTaskPlan,matchFinaleTask} from './finaleTasks.js';
+import {recoverFinalePool,buildFinaleTaskPool,createSurfacePlan,createDeepTaskPlan,matchFinaleTask} from './finaleTasks.js';
 import {chooseRuneSealTargets,resolveSurfaceTurnEnd} from '../engine/finale.js';
 import {issueFinaleFrost} from './finaleCards.js';
 import {buildBestAttackSnapshot,updateBestAttackSnapshot,validateBestAttackSnapshot,validateClearRecord,isRecordEligibleRun,rulesetForRun} from '../services/clearLeaderboard.js';
@@ -20,6 +20,7 @@ export function prepareFinaleBattle(run,enemy){
  const m=enemy.bossMechanic;
  if(m.id==='FINALE_UNIVERSAL')return null;
  const pool=buildFinaleTaskPool(run.activeCardIds,run.cardInstances,{registry:registryForVersion(run),comboEligibility:comboEligibility(run)});
+ if(run.contentManifest?.vocabularyPolicy)recoverFinalePool(pool,run.activeCardIds,run.cardInstances,submissionRegistry(run),comboEligibility(run),m.id==='FINALE_DEEP');
  if(m.id==='FINALE_SURFACE'){
   const plan=createSurfacePlan(pool,run.rng.encounter);
   Object.assign(m,{taskPlan:plan.tasks,taskCursor:0,activeTask:plan.tasks[0],layersRemaining:2,appliedAttackIds:[],layerReceipts:[],turnEndReceipts:[]});
@@ -62,13 +63,15 @@ function validateTask(run,task){
  for(const [i,slot]of task.witnessSlots.entries()){
   const id=slot.cardInstanceId,definition=task.witnessCardDefIds[i];
   if(run.activeCardIds.includes(id)){if(cards[id]?.cardDefId!==definition)fail('witness owned copy');}
-  else {if(!id.startsWith('finale.witness.support.')||definition!==task.supportCardDefId||++missing>1||['OWNED_VERB','TENSE'].includes(task.type))fail('witness support');cards[id]={instanceId:id,cardDefId:definition,polishLevel:0,specialEffectId:null};}
+  else {if(!id.startsWith('finale.witness.support.')||definition!==task.supportCardDefId||++missing>1||['OWNED_VERB','TENSE'].includes(task.type)&&!task.emergency)fail('witness support');cards[id]={instanceId:id,cardDefId:definition,polishLevel:0,specialEffectId:null};}
  }
  if(Boolean(missing)!==Boolean(task.supportCardDefId)||new Set(task.witnessSlots.map(s=>s.cardInstanceId)).size!==task.witnessSlots.length)fail('witness copies');
  const available=new Map();for(const id of run.activeCardIds){const def=run.cardInstances[id].cardDefId;available.set(def,(available.get(def)??0)+1);}
  const deficits=[];for(const def of task.witnessCardDefIds){const n=available.get(def)??0;if(n)available.set(def,n-1);else deficits.push(def);}
  if(!same(deficits,task.supportCardDefId?[task.supportCardDefId]:[]))fail('witness permanent deficit');
- const registry=registryForVersion(run),snapshot=createSentenceSnapshot(task.witnessSlots,cards,{registry,languageVersion:registry.languagePolicyVersion??registry.version,punctuation:task.witnessPunctuation??[]}),analysis=analyzeSentence(snapshot,registry);
+ if(task.emergency&&(!run.contentManifest?.vocabularyPolicy||!missing||
+  task.type==='OWNED_VERB'&&!run.activeCardIds.some(id=>registryForVersion(run).cardById[run.cardInstances[id].cardDefId]?.lexemeId===task.target)))fail('emergency witness');
+ const registry=task.emergency?submissionRegistry(run):registryForVersion(run),snapshot=createSentenceSnapshot(task.witnessSlots,cards,{registry,languageVersion:registry.languagePolicyVersion??registry.version,punctuation:task.witnessPunctuation??[]}),analysis=analyzeSentence(snapshot,registry);
  if(analysis.status!=='VALID'||!matchFinaleTask(task,analysis,{comboEligibility:comboEligibility(run),submittedCards:snapshot.orderedTokens}))fail('unsupported task');
 }
 

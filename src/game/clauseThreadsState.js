@@ -1,7 +1,7 @@
 import {WORD_RARITY_POLICY} from '../data/wordPolishPolicy.js';
 import {hasPlayFeedback,validatePlayFeedbackPolicy} from '../data/playFeedbackPolicy.js';
 import {initialFateThreads} from '../engine/fateThreads.js';
-import {registryForVersion} from '../data/language/index.js';
+import {registryForVersion,submissionRegistry} from '../data/language/index.js';
 import {analyzeSentence} from '../engine/grammar/index.js';
 import {resolveAttack} from '../engine/stage.js';
 import {initialClauseThreads} from '../engine/clauseThreads.js';
@@ -27,10 +27,10 @@ export function validateClauseThreadsRun(run){
   if(!Array.isArray(r.cardScoringSnapshot)||r.cardScoringSnapshot.length!==tokens?.length||r.cardScoringSnapshot.some((card,i)=>{
    // A settled reward may legitimately polish/remove a card; replay its battle-start copy.
    const actual=c.clauseThreadCardBaseline[card.instanceId],live=run.cardInstances?.[card.instanceId],definition=registry.cardById[card.cardDefId];
-   return card.instanceId!==tokens[i].cardInstanceId||card.cardDefId!==tokens[i].cardDefId||actual?.cardDefId!==card.cardDefId||actual.specialEffectId!==card.specialEffectId||card.baseScore!==definition?.baseScore||(run.wordPolishPolicy===WORD_RARITY_POLICY&&card.rarity!==definition?.rarity)||actual.polishLevel!==card.polishLevel||(!c.settled&&(!run.activeCardIds?.includes(card.instanceId)||live?.cardDefId!==actual.cardDefId||live?.polishLevel!==actual.polishLevel||live?.specialEffectId!==actual.specialEffectId));
+   return card.instanceId!==tokens[i].cardInstanceId||card.cardDefId!==tokens[i].cardDefId||actual?.cardDefId!==card.cardDefId||actual.specialEffectId!==card.specialEffectId||card.baseScore!==definition?.baseScore||(run.wordPolishPolicy===WORD_RARITY_POLICY&&card.rarity!==definition?.rarity)||actual.polishLevel!==card.polishLevel||(!c.settled&&!(run.status==='DEFEAT'&&c.aidCleanup?.some(r=>r.id===card.instanceId))&&(!run.activeCardIds?.includes(card.instanceId)&&!c.temporaryCardIds?.includes(card.instanceId)||live?.cardDefId!==actual.cardDefId||live?.polishLevel!==actual.polishLevel||live?.specialEffectId!==actual.specialEffectId));
   }))fail();
   if(!Array.isArray(r.runeSnapshot)||r.runeSnapshot.some(rune=>{const actual=c.clauseThreadRuneBaseline[rune.instanceId];return actual?.runeId!==rune.runeId||actual.level!==rune.level;}))fail();
-  const analysis=analyzeSentence(r.sentenceSnapshot,registry),result=resolveAttack({analysis,cards:r.cardScoringSnapshot,equippedRunes:r.runeSnapshot,enemy:{...c.enemyState,hp,bossMechanic:boss},stage:stageForRun(run),attackId:r.attackId,runId:run.runId,battleId:r.battleId,sentenceSnapshot:r.sentenceSnapshot,policyVersion:run.version,wordPolishPolicy:run.wordPolishPolicy,comboEligibility:eligibility});
+  const analysis=analyzeSentence(r.sentenceSnapshot,r.sentenceSnapshot.gradingPolicy?submissionRegistry(run,r.sentenceSnapshot.gradingPolicy):registry),result=resolveAttack({analysis,cards:r.cardScoringSnapshot,equippedRunes:r.runeSnapshot,enemy:{...c.enemyState,hp,bossMechanic:boss},stage:stageForRun(run),attackId:r.attackId,runId:run.runId,battleId:r.battleId,sentenceSnapshot:r.sentenceSnapshot,policyVersion:run.version,wordPolishPolicy:run.wordPolishPolicy,comboEligibility:eligibility});
   for(const key of ['status','preBossScore','finalPower','actualHpLoss','enemyHpBefore','enemyHpAfter','clauseThreadResult'])if(!same(result[key],r[key]))fail();
   hp=result.enemyHpAfter;boss=result.bossStateAfter??boss;
  }

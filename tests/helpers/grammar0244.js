@@ -33,7 +33,7 @@ export function choose(text,registry=policy){
    const rank=['VALID','VALID_WITH_ISSUES','INVALID_CORE'].indexOf(analysis.status);
    if(analysis.status==='UNSUPPORTED'){unsupported??=analysis;return;}
    assert.ok(rank>=0,text+' '+JSON.stringify(analysis.diagnostics));
-   if(!best||rank<best.rank)best={rank,analysis,snapshot};
+   if(!best||rank<best.rank||rank===best.rank&&analysis.issues.length<best.analysis.issues.length)best={rank,analysis,snapshot};
    return;
   }
   const options=forms.get(tokens[i].surface.toLowerCase());

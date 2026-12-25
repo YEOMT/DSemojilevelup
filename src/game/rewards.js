@@ -257,6 +257,16 @@ export function createRewardOffer(run,profile){
 export function getRemovalWarning(run, cardInstanceId) {
   if (!run.activeCardIds.includes(cardInstanceId)) return '';
   if (run.activeCardIds.length === 1) return '덱의 마지막 카드입니다. 제거하면 다음 전투에서 문장을 만들 수 없습니다. 그래도 제거할까요?';
+  const def=run.cardInstances[cardInstanceId].cardDefId;
+  const last=keys=>keys.includes(def)&&!run.activeCardIds.some(id=>id!==cardInstanceId&&keys.includes(run.cardInstances[id].cardDefId));
+  const n=run.progress?.battleNumber??0;
+  if(run.contentManifest?.vocabularyPolicy){
+    let why;
+    if(n<12&&last(['card.will']))why='마지막 will을 제거하면 골렘의 미래 코어 공략에 지원 카드가 필요해요.';
+    if(n<37&&last(['card.who','card.which','card.that']))why='마지막 관계사를 제거하면 이중 인장 공략에 지원 카드가 필요해요.';
+    if(n<47&&(last(['card.if'])||last(['card.will','card.can'])))why??='직조자의 가정법에 필요한 마지막 '+def.slice(5)+' 카드입니다. 제거하면 전투 중 지원이 필요해요.';
+    if(why)return why+' 그래도 제거할까요?';
+  }
   const classify = (frameId) => frameId === 'frame.sv' || frameId === 'frame.beLocative' ? '1형식' : frameId.startsWith('frame.svc') ? '2형식' : frameId==='frame.svoo'?'4형식':'3형식';
   const options = { perFrame: 1, registry: registryForVersion(run), includeSvoo: ['0.2.0','0.2.1','0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version) };
   const before = new Set(findPlayableSentences(run.activeCardIds, run.cardInstances, options).map((entry) => classify(entry.frameId)));

@@ -1,0 +1,46 @@
+조건,전,후
+complete observations,PASS,PASS
+entry 3,PASS,PASS
+entry 7,PASS,PASS
+entry 12,PASS,PASS
+entry 17,PASS,PASS
+entry 22,PASS,PASS
+entry 27,PASS,PASS
+entry 32,PASS,PASS
+entry 37,PASS,PASS
+entry 42,PASS,PASS
+entry 47,PASS,PASS
+supply 12 ['card.will'],FAIL,PASS
+"supply 37 ['card.who', 'card.which', 'card.that']",FAIL,PASS
+supply 47 ['card.if'],FAIL,PASS
+"supply 47 ['card.will', 'card.can']",FAIL,PASS
+future I am going to run,FAIL,PASS
+future I am going to see you,FAIL,PASS
+future I will run,PASS,PASS
+future I would run,PASS,PASS
+crystal as as than too,FAIL,PASS
+crystal I run as as than too,FAIL,PASS
+crystal I run as,PASS,PASS
+A child who likes you sees a dog I need,PASS,PASS
+A dog which likes you sees a child I need,PASS,PASS
+A child that likes you sees a dog I need,PASS,PASS
+I see a dog that runs,PASS,PASS
+I see the book you read,PASS,PASS
+A child likes you sees a dog I need,PASS,PASS
+"Seeing her, I ran",PASS,PASS
+"If I had time, I would help you",PASS,PASS
+"If I had time, I could help you",PASS,PASS
+"If she comes, I will help her",PASS,PASS
+I would help you,PASS,PASS
+"Having time, I would help you",FAIL,PASS
+"Helped by you, I would be happy",FAIL,PASS
+"Having more time, I would read books",FAIL,PASS
+"Given more time, I would help you",FAIL,PASS
+"Having finished my homework, I would have helped you",FAIL,PASS
+tiny deck 22,FAIL,PASS
+tiny deck 49,FAIL,PASS
+final 48,PASS,PASS
+final 49,PASS,PASS
+final 50,PASS,PASS
+heal I run,PASS,PASS
+heal I know what people think,PASS,PASS

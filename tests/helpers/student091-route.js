@@ -5,7 +5,7 @@ import {newProfile} from '../../src/services/localStore.js';
 import {registryForVersion,formsForCard} from '../../src/data/language/index.js';
 import {isTurnSealed} from '../../src/game/turnHandSeal.js';
 
-export function playRoute(seed,route,{origin=RunController,observe,opening}={}){
+export function playRoute(seed,route,{origin=RunController,observe,opening,observeTurn,waterwaysChoice='WHO'}={}){
  let player=new origin({profile:newProfile('학생 원정')});
  const state=()=>player.getState();
  const commands={},attacks=[];
@@ -39,7 +39,7 @@ export function playRoute(seed,route,{origin=RunController,observe,opening}={}){
   else if(s.status==='STAGE_INTRO'){
    const meta={commandId:'entry.'+s.revision,expectedRevision:s.revision};
    if(s.entryChoice?.pending)send('CHOOSE_STAGE4_CONNECTOR',{...meta,choiceId:s.entryChoice.choiceId,entryId:s.entryChoice.entryId,cardDefId:'card.and'});
-   else if(s.waterwaysEntryChoice?.pending)send('CHOOSE_STAGE8_WORD',{...meta,choice:'WHO',offerId:s.waterwaysEntryChoice.offerId});
+   else if(s.waterwaysEntryChoice?.pending)send('CHOOSE_STAGE8_WORD',{...meta,choice:waterwaysChoice,confirmNone:waterwaysChoice==='NONE',offerId:s.waterwaysEntryChoice.offerId});
    else send('ENTER_STAGE');
   }else if(s.status==='BETWEEN_BATTLES')send('NEXT_BATTLE');
   else return s;
@@ -48,6 +48,7 @@ export function playRoute(seed,route,{origin=RunController,observe,opening}={}){
  function input(action){
   const s=advance(),c=s.combat,ci=s.cardInstances,n=s.progress.battleNumber;
   const runes=s.runes.orderedInstanceIds.map(id=>s.runes.instances[id]);
+  if(s.status==='BATTLE')observeTurn?.(s,action);
   const [line,expected]=action.split(' ='),[k,...args]=line.split(' ');
   const def=id=>ci[id].cardDefId.slice(5).replace('operation.','@');
   const desc=id=>(isTurnSealed(s,id)?'!':'')+(ci[id].temporary?'*':'')+def(id)+(ci[id].polishLevel?'+'+ci[id].polishLevel:'');

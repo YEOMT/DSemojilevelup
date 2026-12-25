@@ -15,6 +15,11 @@ export function clauseThreadEvidence(analysis,eligibleAnalysis=analysis){
   const good=hits.filter(h=>h.tag===`CLAUSE.PARTICIPIAL.${key}`&&(analysis.participialAdjuncts??[]).some(a=>a.id===h.participialAdjunctId&&a.voice===key&&a.validity==='VALID'&&!(a.issueIds??[]).length&&a.mainClauseId===main.clauseId&&a.controllerSubjectNodeId&&Number.isInteger(a.commaBoundary?.gapIndex)));
   if(good.length)evidence[key]={evidenceRefs:[...new Set(good.flatMap(h=>[h.id,h.participialAdjunctId]))],highlightCardIds:[...new Set(good.flatMap(h=>h.cardIds))]};
  }
+ for(const c of analysis.conditionalAdjuncts??[]){
+  const src=evidence[c.voice];
+  if(src?.evidenceRefs.includes(c.adjunctId)&&c.mainClauseId===main.clauseId)
+   evidence.COUNTERFACTUAL={evidenceRefs:[c.id,...src.evidenceRefs],highlightCardIds:c.cardIds};
+ }
  const counterfactual=hits.filter(h=>['CORRIDOR.UNREAL_PRESENT','CORRIDOR.UNREAL_PAST'].includes(h.tag)&&h.resultClauseId===main.clauseId&&(analysis.corridorStructures??[]).some(c=>c.id===h.corridorEvidenceId&&c.validity==='VALID'&&c.resultClauseId===main.clauseId));
  if(counterfactual.length)evidence.COUNTERFACTUAL={evidenceRefs:counterfactual.map(h=>h.id),highlightCardIds:[...new Set(counterfactual.flatMap(h=>h.cardIds))]};
  return evidence;

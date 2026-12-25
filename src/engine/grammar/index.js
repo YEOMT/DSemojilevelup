@@ -20,7 +20,7 @@ export function snapshotFromText(text,{sentenceId='fixture',prefix='fixture',reg
   const selected=matches.find(f=>f.runtimeReady)??matches[0];
   if(!selected||lexemeIds.length!==1&&!linked&&!(['0.6.0','0.6.1','0.7.0','0.8.0','0.9.0','0.10.0'].includes(registry.version)&&matches.every(f=>f.grammaticalFeatures.degree&&f.grammaticalFeatures.degree!=='POSITIVE')))return {cardInstanceId:`${prefix}.${position}`,cardDefId:null,lexemeId:null,selectionId:null,surface:word,allowedFormCandidates:[],position,unsupportedFixture:true};
   const def=linked||registry.cards.find(c=>c.lexemeId===selected.lexemeId);
-  return makeToken(`${prefix}.${position}`,def.id,selected.id,position,registry);
+  return makeToken(`${prefix}.${position}`,def.id,selected.id,position,registry,false);
  });
  return {schemaVersion:registry.participialAdjunctPolicy?2:1,...(registry.participialAdjunctPolicy?{punctuation}:{}),sentenceId,languageVersion:registry.languagePolicyVersion??registry.version,orderedTokens,...(['0.8.0','0.9.0','0.10.0'].includes(registry.version)&&/[.!?]\s*\S/.test(text)?{fixtureMultipleSentences:true}:{}),...(/[?]/.test(text)&&!['0.8.0','0.9.0','0.10.0'].includes(registry.version)?{fixtureCapabilityId:'cap.question'}:{})};
 }
@@ -62,7 +62,8 @@ export function analyzeSentence(snapshot,languageRegistry=defaultRegistry,{histo
    const secondaryForms=(historicalReceipt?[]:def.secondaryLexemeIds??[]).flatMap(id=>languageRegistry.lexemeById[id].formIds.map(fid=>languageRegistry.formById[fid])).filter(f=>f.runtimeReady&&f.surface.toLowerCase()===selection.surface.toLowerCase());
    // Only LIKE has visible POS locks. Other homographs still use contextual readings.
    const locked=languageRegistry.betaPolicy && def.id==='card.like' && selection.id!=='form.like.auto';
-   const available=locked?[selection]:[...active,...secondaryForms];
+   const explicit=languageRegistry.gradingPolicy==='grading.094.v1'&&token.fixedTense&&lex.pos==='VERB';
+   const available=locked||explicit?[selection]:[...active,...secondaryForms];
    const verbUsage=languageRegistry.languagePolicyVersion&&available.map(f=>languageRegistry.lexemeById[f.lexemeId]).find(l=>l.pos==='VERB');
    const usage=verbUsage||(locked?languageRegistry.lexemeById[selection.lexemeId]:lex);
    return {...token,lex:usage,sense:languageRegistry.senseById[usage.senseIds.find(id=>id.endsWith('.sense.basic'))??[...usage.senseIds].sort()[0]],senses:[...usage.senseIds].sort().map(id=>languageRegistry.senseById[id]).filter(Boolean),forms:available,surface:selection.surface,unsupported:available.length===0,unsupportedCapabilityId:selection.requiredCapabilityIds?.[0]};

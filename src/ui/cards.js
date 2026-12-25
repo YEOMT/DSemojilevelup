@@ -44,7 +44,7 @@ export function wordCard(model, { zone, displayMode=zone??'catalog', onActivate,
     const details=()=>modal(model.surface+' · 카드 상세',[el('p',{text:labels+(dual?' · 선택 형태 '+(model.forms.find(f=>f.id===model.formId)?.labelKo??model.surface):'')}),sealed&&el('p',{text:sealExplanation}),el('p',{text:`${RARITY_LABELS[model.rarity]} · 카드 점수 ${cardDisplayScore(model)} · 연마 +${model.polish}`}),model.polish<3&&!model.temporary&&el('p',{text:polishPreview(model)}),
       ...model.secondaryLexemes.filter(l=>l.id==='lex.dream.verb').map(l=>el('p',{text:l.usageNoteKo})),
       ...(dual?[el('p',{text:model.definition.dualUsage?.description??'동사: 돕다 / 명사: 도움(셀 수 없는 명사)'}),...(model.definition.dualUsage?.examples??['I help you.','I need more help.']).map(text=>el('p',{text})),el('p',{text:'실제 용법은 표면형과 문장 구조로 제출 후 판정합니다.'})]:[]),
-      ...(model.temporary?[el('p',{text:'이번 전투에서만 쓸 수 있습니다. 공격에 사용하면 사라집니다.'}),model.deer&&el('p',{text:model.frostCore?'이 빙정 카드를 문장에 넣어 공격하면 빙결핵이 하나 깨집니다. too나 enough로 정도를 나타내도 빙결핵이 깨집니다.':'문장 조합을 돕는 카드입니다. 빙결핵은 깨지지 않습니다.'})]:[])]);
+      ...(model.temporary?[el('p',{text:model.deer&&model.frostCore?'빙결핵을 깬 카드만 사라지고 나머지는 버린 카드로 돌아갑니다.':'이번 전투에서만 쓸 수 있습니다. 공격에 사용하면 사라집니다.'}),model.deer&&el('p',{text:model.frostCore?'이 빙정 카드를 문장에 넣어 공격하면 빙결핵이 하나 깨집니다. too나 enough로 정도를 나타내도 빙결핵이 깨집니다.':'문장 조합을 돕는 카드입니다. 빙결핵은 깨지지 않습니다.'})]:[])]);
     body.append(button('ⓘ',e=>{e.stopPropagation();details();},'card-info',{'aria-label':model.surface+' 카드 상세',onpointerdown:e=>e.stopPropagation(),onkeydown:e=>e.stopPropagation()}));
   }
   if(model.temporary){node.classList.add('frost-card');node.dataset.temporary='true';node.title+=' · 공격 제출 시 파괴 · 전투 종료 시 소멸';}

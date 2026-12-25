@@ -1,3 +1,4 @@
+import {GRADING_POLICY} from '../data/betaPolicy.js';
 import {TIME_GOLEM_PHASES,TIME_GOLEM_BREAKS} from '../data/stage3.js';
 /** Validate both saved and proposed boss states. Never repairs a corrupt boundary. */
 export function validateTimeGolem(enemy){
@@ -13,7 +14,7 @@ export function validateTimeGolem(enemy){
 export function resolveTimeGolem(analysis,power,enemy){
  validateTimeGolem(enemy);const before=structuredClone(enemy.bossMechanic),after=structuredClone(before),phase=before.phases[before.activePhase];
  if(!phase)throw Error('Cannot attack an already defeated time golem');
- const evidence=(analysis.verbPhrases??[]).filter(v=>v.temporalEvidenceEligible&&v.chainWellFormed&&v.finiteCardId&&v.tenseFamily===phase.id);
+ const evidence=(analysis.verbPhrases??[]).filter(v=>v.temporalEvidenceEligible&&v.chainWellFormed&&v.finiteCardId&&(analysis.credit?.policy===GRADING_POLICY&&v.futureMarker==='GOING_TO'&&v.tenseFamily==='PRESENT'?(v.issueIds?.length?null:'FUTURE'):v.tenseFamily)===phase.id);
  const blocked=!evidence.length,actualHpLoss=blocked?0:Math.min(power,phase.hp),phaseExcess=blocked?0:Math.max(0,power-phase.hp);
  const target=after.phases[before.activePhase];target.hp-=actualHpLoss;target.broken=target.hp===0;
  if(target.broken)after.activePhase++;

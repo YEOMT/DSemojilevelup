@@ -1,4 +1,4 @@
-import {GRADING_POLICY,GRADING_092} from '../../data/betaPolicy.js';
+import {GRADING_POLICY,hasPropositions,GRADING_092} from '../../data/betaPolicy.js';
 import {correction} from './correction.js';
 import {EXTRAPOSITION_PREDICATES} from '../../data/language/libraryLanguage.js';
 import {skyEvidence} from './skyEvidence.js';
@@ -22,7 +22,8 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
  const polished=registry.languagePolish024===true&&!historicalReceipt;
  const classroom=polished&&registry.languageClassroom243===true;
  const linked=classroom&&registry.languageLink244===true;
- const fairGrading=linked&&registry.gradingPolicy===GRADING_POLICY;
+ const r2=linked&&registry.gradingPolicy===GRADING_POLICY;
+ const fairGrading=linked&&hasPropositions(registry.gradingPolicy);
  const finalGrading=fairGrading||linked&&registry.gradingPolicy===GRADING_092;
  const beta=linked&&(finalGrading||Boolean(registry.betaPolicy));
  const grading=finalGrading||beta&&registry.gradingPolicy==='grading.091.v1';
@@ -46,6 +47,20 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
  const tok=(i)=>tokens[i];
  const hasRole=(i,role)=>tok(i)?.forms?.some(f=>f.allowedRoleCandidates.includes(role));
  const word=(i)=>tok(i)?.surface.toLowerCase();
+ // Scalar validity belongs to the modified noun or to the subject of
+ // its local predicate. A claim elsewhere in the sentence isn't evidence.
+ function assessesClaim(head){
+  const scalar=t=>['idea','answer','plan','method','solution','reason','argument','point','opinion','claim','result','question','thought','decision','explanation','rule','theory','view','example','choice','way'].includes(t?.lex.lemma);
+  if(hasRole(head+1,'NOUN_HEAD'))return scalar(tok(head+1));
+  for(let i=head-1;i>=0;i--){
+   const t=tok(i);
+   if(hasRole(i,'NOUN_HEAD')&&t.lex.lemma!=='be')return scalar(t);
+   if(['PRONOUN','CONJUNCTION','PREPOSITION'].includes(t.lex.pos))break;
+  }
+  return false;
+ }
+ const acceptsBase=i=>word(i)===tok(i).lex.lemma.toLowerCase()&&(!r2||!tok(i).fixedTense||
+  tok(i).forms.some(f=>['BASE','PRESENT'].includes(f.grammaticalFeatures.tense)));
  const ingAt=i=>tok(i)?.lex.pos==='VERB'&&tok(i).forms.some(isIngForm);
  const ppAt=i=>ember&&tok(i)?.lex.pos==='VERB'&&tok(i).forms.some(f=>f.grammaticalFeatures.tense==='PAST_PARTICIPLE');
  const cardIds=(start,end)=>tokens.slice(start,end).map(t=>t.cardInstanceId);
@@ -130,7 +145,8 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
   const enough=word(head+1)==='enough';
   if(!prefix&&!enough&&!['COMPARATIVE','SUPERLATIVE'].includes(degree))return null;
   let tag=prefix==='as'?'COMPARISON.EQUALITY':prefix==='too'?'DEGREE.TOO':enough?'DEGREE.ENOUGH':prefix==='most'||degree==='SUPERLATIVE'?'COMPARISON.SUPERLATIVE':'COMPARISON.COMPARATIVE';
-  let end=head+1;const issues=[];if(policy?.gradable===false)issues.push(issue('COMPARISON_FORM_MISMATCH',[head]));
+  let end=head+1;const issues=[];
+  if(policy?.gradable===false||policy?.assessment&&(!tag.startsWith('COMPARISON.')||!assessesClaim(head)))issues.push(issue('COMPARISON_FORM_MISMATCH',[head]));
   if(enough){markerIndices.push(end++);}
   if(['more','most'].includes(prefix)){
    if(degree!=='POSITIVE')issues.push(issue('DOUBLE_COMPARISON_MARKING',[start,head]));
@@ -448,7 +464,7 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
   tick();if(depth>=limits.depth||start>=end||kind==='TO'&&word(start)!=='to')return [];
   const vi=start+(kind==='TO'?1:0);if(tok(vi)?.lex.pos!=='VERB'||kind==='ING'&&!ingAt(vi)||kind==='PP'&&!ppAt(vi))return [];
   const key=JSON.stringify([start,end,depth,kind,fn,interpretation,objectGap?.head,controller?.head,...(polish061?[adjectiveObjectGap,governorHead]:[]),...(fairGrading?[objectGap?.relativeGap,objectGap?.marked]:[]),...(classroom?[objectGap?.start,objectGap?.end,objectGap?.interrogative,complementGap?.head,controller?.start,controller?.end]:[])]);if(nonfiniteMemo.has(key))return nonfiniteMemo.get(key);nonfiniteMemo.set(key,[]);
-  const base=word(vi)===tok(vi).lex.lemma.toLowerCase(),out=[];
+  const base=acceptsBase(vi),out=[];
   const dependency=grading&&adjectiveObjectGap&&objectGap?{...objectGap,adjectiveObjectGap:true}:objectGap;
   const results=predicate(vi,null,end,depth+1,{finite:false,objectGap:dependency,complementGap,nonfiniteKind:kind});
   if(linked&&adjectiveObjectGap&&objectGap&&word(objectGap.head)!=='it'&&
@@ -491,7 +507,7 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
   }
   if(depth>limits.depth){if(finalGrading){nonfiniteDepthExceeded=true;return [];}const e=new Error('NONFINITE_DEPTH');e.code='ENGINE_LIMIT';throw e;}if(withTo&&word(start)!=='to')return [];
   const vi=start+(withTo?1:0);if(tok(vi)?.lex.pos!=='VERB')return [];
-  const base=word(vi)===tok(vi).lex.lemma.toLowerCase();
+  const base=acceptsBase(vi);
   return predicate(vi,null,end,depth+1,{finite:false}).map(result=>phrase('NONFINITE_CLAUSE',start,end,vi,{issues:[...result.issues,...(base?[]:[issue('INFINITIVE_BASE_REQUIRED',[vi])])],hits:[...result.chunks.flatMap(c=>c.hits),{...hit('CLAUSE.INFINITIVE',start,end,vi),comboImplemented:false}],roles:[...(withTo?[role(start,'INFINITIVE_CONNECTOR')]:[]),...result.chunks.flatMap(c=>c.roles)],children:result.chunks,npRole:'COMPLEMENT'}));
  }
  let contentDepthExceeded=false,nonfiniteDepthExceeded=false;
@@ -613,7 +629,7 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
      if(allowed.includes('TO')&&word(ap.end)==='to')for(const n of nonfiniteOptions(ap.end,end,depth,{kind:'TO',function:'SUBJECT'}))complements.push({...merge(ap,n,{end:n.end}),...(registry.extrapositionPredicates?{interpretationPriority:-1}:{}),nominal:{kind:'EXTRAPOSED_SUBJECT_TO',externalRole:'SUBJECT',dummyIndex:subject.head,finiteIndex:vi,contentStart:ap.end}});
      if(allowed.includes('THAT')&&word(ap.end)==='that')for(let ce=ap.end+3;ce<=end;ce++)for(const child of parseRange(ap.end+1,ce,{depth:depth+1})){
       const n=phrase('EXTRAPOSED_CONTENT',ap.end,ce,child.verbIndex,{issues:child.issues,hits:child.tree.hits,roles:[linkRole(ap.end,'CLAUSE'),...child.tree.roles],children:[child.tree],childClauseRole:'EXTRAPOSED_SUBJECT'});
-      complements.push({...merge(ap,n,{end:ce}),nominal:{kind:'EXTRAPOSED_SUBJECT_THAT',externalRole:'SUBJECT',dummyIndex:subject.head,finiteIndex:vi,contentStart:ap.end}});
+      complements.push({...merge(ap,n,{end:ce}),...(r2?{interpretationPriority:-2}:{}),nominal:{kind:'EXTRAPOSED_SUBJECT_THAT',externalRole:'SUBJECT',dummyIndex:subject.head,finiteIndex:vi,contentStart:ap.end}});
      }
     }
    }
@@ -842,6 +858,11 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    }
    for(const complement of complements) {
     if(complement.end>end)continue;
+    // A dual-use base after an explicit actor may otherwise be swallowed
+    // by two free PPs, bypassing the licensed adjective + actor relation.
+    if(r2&&finite&&internalFrame==='frame.svc.adj'&&word(subject?.head)==='it'&&
+       word(complement.end)==='of'&&hasRole(complement.end+1,'NP_OBJECT')&&
+       word(complement.end+2)==='to'&&tok(complement.end+3)?.lex.pos==='VERB'&&acceptsBase(complement.end+3))continue;
     if(binding.objectLexeme){
      const head=objectGap??complement;
      if(!['NP','GAP'].includes(complement.kind)||usageFor(head.head,'NOUN')?.id!==binding.objectLexeme||
@@ -1200,17 +1221,25 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
  const adjunctCandidates=[];
  const scans=(node,predicate)=>predicate(node)||(node.children??[]).some(n=>scans(n,predicate));
  if(clause014&&(ingAt(0)||ppAt(0))){
-  if(ingAt(0)&&word(0)==='having'&&ppAt(1)&&comma!==null)return unsupported('cap.participial.perfect');
+  if(!r2&&ingAt(0)&&word(0)==='having'&&ppAt(1)&&comma!==null)return unsupported('cap.participial.perfect');
   for(let boundary=1;boundary<tokens.length-1;boundary++)for(const main of parseRange(boundary,tokens.length,{depth:0})){
    if(!main.subject||main.mood==='IMPERATIVE'||scans(main.tree,n=>n.nominal?.kind.startsWith('EXTRAPOSED_SUBJECT')))continue;
    for(const kind of [...(ingAt(0)?['ING']:[]),...(ppAt(0)?['PP']:[])])for(const original of desertNonfinite(0,boundary,0,{kind,interpretation:'PARTICIPLE',function:'ADVERBIAL_ADJUNCT',controller:main.subject})){
-    // The simple prefix must itself have a licensed argument structure. A
-    // multi-verb perfect/progressive adjunct is outside this bounded feature.
+    // Only a licensed perfect (possibly passive) may extend the simple prefix.
     const prefixVp=original.children.find(n=>n.verbPhrase)?.verbPhrase;
-    if(!prefixVp||prefixVp.lexicalIndex!==0||prefixVp.auxiliaries.length)continue;
-    const tag='CLAUSE.PARTICIPIAL.'+(kind==='PP'?'PASSIVE':'ACTIVE');
+    if(!prefixVp)continue;
+    const chain=prefixVp.auxiliaries.map(a=>a.role).join('.');
+    const perfect=r2&&kind==='ING'&&['PERFECT','PERFECT.PASSIVE'].includes(chain);
+    if(!perfect&&(prefixVp.lexicalIndex!==0||chain))continue;
+    // Don't turn a bare verbal complement of perfect be into an
+    // unmarked nominal predicate just to avoid the participle correction.
+    if(perfect&&chain==='PERFECT'&&tok(prefixVp.lexicalIndex).lex.lemma==='be'&&
+     prefixVp.lexicalIndex+2===boundary&&tok(boundary-1).lex.pos==='VERB'&&
+     acceptsBase(boundary-1)&&!ppAt(boundary-1))continue;
+    const voice=kind==='PP'||prefixVp.voice==='PASSIVE'?'PASSIVE':'ACTIVE';
+    const tag='CLAUSE.PARTICIPIAL.'+voice;
     const raw={...hit(tag,0,boundary),validity:'VALID',bonusEligible:true,comboImplemented:true};
-    const prefix={...original,kind:'PARTICIPIAL_ADJUNCT',hits:[...original.hits.filter(h=>!['PARTICIPLE.PRESENT','PARTICIPLE.PAST'].includes(h.tag)),raw],nonfinite:{...original.nonfinite,interpretation:'ADJUNCT'},adjunct:{voice:kind==='PP'?'PASSIVE':'ACTIVE',boundary,controllerHead:main.subject.head,formKind:kind}};
+    const prefix={...original,kind:'PARTICIPIAL_ADJUNCT',hits:[...original.hits.filter(h=>!['PARTICIPLE.PRESENT','PARTICIPLE.PAST'].includes(h.tag)),raw],nonfinite:{...original.nonfinite,interpretation:'ADJUNCT'},adjunct:{voice,perfect,lexicalIndex:prefixVp.lexicalIndex,boundary,controllerHead:main.subject.head,formKind:kind}};
     const children=[prefix,main.tree],issues=issueUnique([...prefix.issues,...main.issues]);
     const tree=phrase('PARTICIPIAL_CONNECTION',0,tokens.length,main.verbIndex,{children,issues,hits:children.flatMap(n=>n.hits),roles:children.flatMap(n=>n.roles)});
     adjunctCandidates.push({...main,chunks:[prefix,...main.chunks],tree,issues,adjunctBoundary:boundary,compositionPriority:-1});

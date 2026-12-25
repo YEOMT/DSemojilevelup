@@ -32,7 +32,7 @@ export function resolveFateThreads(analysis,power,enemy,{attackId,eligibleAnalys
  for(const key of result.unlockedThreads)after.threads[key]={attackId,evidenceRefs:evidence[key].evidenceRefs};
  const refs=[...result.unlockedThreads,...(result.bypassed?['COUNTERFACTUAL']:[])];
  return {attackId,...result,evidenceRefs:[...new Set(refs.flatMap(k=>evidence[k].evidenceRefs))],highlightCardIds:[...new Set(refs.flatMap(k=>evidence[k].highlightCardIds))],bossStateBefore:structuredClone(before),bossStateAfter:after,
-  labelKo:result.blocked?'예견 · 같은 주절 문형, 피해 0':`${result.bypassed?'가정법 · 예견 우회':`예견: ${frameLabel(after.rememberedFrame)}`} · ${result.unlockedThreads.length?result.unlockedThreads.map(fateThreadLabel).join('·')+'의 실 해제':result.remainingThreads?'두 실 · 체력 1 보호':'두 실 해제됨'}`};
+  labelKo:result.unlockedThreads.length===2&&analysis.conditionalAdjuncts?.length?'조건을 나타낸 분사구문 · 두 실 동시 해제':result.blocked?'예견 · 같은 주절 문형, 피해 0':`${result.bypassed?'가정법 · 예견 우회':`예견: ${frameLabel(after.rememberedFrame)}`} · ${result.unlockedThreads.length?result.unlockedThreads.map(fateThreadLabel).join('·')+'의 실 해제':result.remainingThreads?'두 실 · 체력 1 보호':'두 실 해제됨'}`};
 }
 
 export const fateStatusText=m=>`예견 · ${frameLabel(m.rememberedFrame)} | 분사구문 ${m.threads.PARTICIPIAL?'●':'○'} · 가정법 ${m.threads.COUNTERFACTUAL?'●':'○'}`;

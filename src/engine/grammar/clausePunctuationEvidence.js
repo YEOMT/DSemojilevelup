@@ -1,5 +1,5 @@
 /** Serialize grammar-owned boundaries. Punctuation is never a token or a finite clause. */
-export function addClausePunctuationEvidence(analysis,{tokens,sourceNodes,best,punctuation}) {
+export function addClausePunctuationEvidence(analysis,{tokens,sourceNodes,best,punctuation,r2}) {
  const {nodes,clauses,grammarHits,issues}=analysis;
  const main=clauses.find(c=>c.id===analysis.mainClauseId);
  const punctuationIssues=best.issues.filter(i=>i.punctuation).map((i,n)=>({...i,id:`issue.punctuation.${n}`}));
@@ -12,6 +12,7 @@ export function addClausePunctuationEvidence(analysis,{tokens,sourceNodes,best,p
   const boundaryValid=boundary===a.boundary;
   const valid=ownIssues.length===0&&boundaryValid&&Boolean(controller)&&main.finite;
   const row={id,kind:'PARTICIPIAL_ADJUNCT',nodeId,voice:a.voice,participleCardId:node.headCardId,participleForm:a.formKind,
+   ...(r2?{perfect:a.perfect,lexicalCardId:tokens[a.lexicalIndex].cardInstanceId}:{}),
    adjunctWordRange:[source.start,source.end],commaBoundary:boundaryValid?{gapIndex:boundary}:null,
    mainClauseId:main.id,controllerSubjectNodeId:controller?.id??null,validity:valid?'VALID':'RECOVERED',bonusEligible:valid,
    issueIds:[...ownIssues.map(i=>i.id),...(!boundaryValid?punctuationIssues.map(i=>i.id):[])],wordCardIds:[...node.cardIds],
@@ -40,6 +41,23 @@ export function addClausePunctuationEvidence(analysis,{tokens,sourceNodes,best,p
   analysis.coverage.issueAffectedCardIds=[...new Set([...analysis.coverage.issueAffectedCardIds,...punctuationIssues.flatMap(i=>i.cardIds)])];
  }
  analysis.participialAdjuncts=rows;
+ if(r2)analysis.conditionalAdjuncts=rows.flatMap(row=>{
+  if(row.validity!=='VALID'||issues.length)return [];
+  const vp=analysis.verbPhrases.find(v=>v.clauseId===main.id&&v.finiteCardId&&v.chainWellFormed);
+  if(!vp||!['would','could'].includes(vp.modal)||vp.auxiliaries.length!==(vp.aspects.includes('PERFECT')?2:1))return [];
+  // A resource/state as premise or a result/counterfactual consequence.
+  // Do not infer a condition from a habitual reading or bare past ability.
+  const premise=tokens.find(t=>t.cardInstanceId===row.lexicalCardId).lex.lemma;
+  const consequence=tokens[vp.lexicalIndex].lex.lemma;
+  const completed=vp.aspects.includes('PERFECT');
+  const state=['have','be','know','need','want','understand','remember'].includes(premise);
+  const result=['be','become','feel','get','seem'].includes(consequence);
+  if(tokens.some(t=>['often','always','usually','yesterday','sometimes'].includes(t.lex.lemma)))return [];
+  if(!completed&&!state&&!result&&!(row.voice==='PASSIVE'&&vp.modal==='would'))return [];
+  return [{id:'condition.'+row.id,adjunctId:row.id,mainClauseId:main.id,controllerSubjectNodeId:row.controllerSubjectNodeId,
+   voice:row.voice,perfect:row.perfect,modal:vp.modal,resultAspect:completed?'PERFECT':'SIMPLE',verbPhraseId:vp.id,
+   cardIds:[...new Set([...row.wordCardIds,...nodes.find(n=>n.id===row.controllerSubjectNodeId).cardIds,...vp.cardIds])]}];
+ });
  analysis.punctuationIssues=punctuationIssues;
  analysis.punctuation=punctuation.map(p=>({...p}));
  analysis.evidenceMarks=grammarHits.map(h=>({evidenceKey:h.evidenceKey,cardIds:h.cardIds,...(h.participialAdjunctId?{punctuation:punctuation.map(p=>({...p}))}:{})}));

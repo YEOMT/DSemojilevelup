@@ -1,0 +1,368 @@
+형용사,구조,입력,전,후,명사절,지역 배율,오류
+good,TO,It is good to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+good,FOR_TO,It is good for me to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+good,OF_TO,It is good of you to help me,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+good,THAT,It is good that she helped me,FULL,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+bad,TO,It is bad to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+bad,FOR_TO,It is bad for me to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+bad,OF_TO,It is bad of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+bad,THAT,It is bad that she helped me,FULL,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+big,TO,It is big to help people,MINOR,MINOR,,[],EXTRA_WORD
+big,FOR_TO,It is big for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+big,OF_TO,It is big of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+big,THAT,It is big that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+small,TO,It is small to help people,MINOR,MINOR,,[],EXTRA_WORD
+small,FOR_TO,It is small for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+small,OF_TO,It is small of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+small,THAT,It is small that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+happy,TO,It is happy to help people,FULL,FULL,,[],
+happy,FOR_TO,It is happy for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+happy,OF_TO,It is happy of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+happy,THAT,It is happy that she helped me,FULL,FULL,NOMINAL_THAT,[1.25],
+sad,TO,It is sad to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+sad,FOR_TO,It is sad for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+sad,OF_TO,It is sad of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+sad,THAT,It is sad that she helped me,FULL,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+kind,TO,It is kind to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+kind,FOR_TO,It is kind for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+kind,OF_TO,It is kind of you to help me,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+kind,THAT,It is kind that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+young,TO,It is young to help people,MINOR,MINOR,,[],EXTRA_WORD
+young,FOR_TO,It is young for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+young,OF_TO,It is young of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+young,THAT,It is young that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+old,TO,It is old to help people,MINOR,MINOR,,[],EXTRA_WORD
+old,FOR_TO,It is old for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+old,OF_TO,It is old of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+old,THAT,It is old that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+new,TO,It is new to help people,MINOR,MINOR,,[],EXTRA_WORD
+new,FOR_TO,It is new for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+new,OF_TO,It is new of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+new,THAT,It is new that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+easy,TO,It is easy to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+easy,FOR_TO,It is easy for me to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+easy,OF_TO,It is easy of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+easy,THAT,It is easy that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+hard,TO,It is hard to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+hard,FOR_TO,It is hard for me to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+hard,OF_TO,It is hard of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+hard,THAT,It is hard that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+tired,TO,It is tired to help people,MINOR,MINOR,,[],EXTRA_WORD
+tired,FOR_TO,It is tired for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+tired,OF_TO,It is tired of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+tired,THAT,It is tired that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+interesting,TO,It is interesting to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+interesting,FOR_TO,It is interesting for me to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+interesting,OF_TO,It is interesting of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+interesting,THAT,It is interesting that she helped me,ZERO,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+difficult,TO,It is difficult to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+difficult,FOR_TO,It is difficult for me to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+difficult,OF_TO,It is difficult of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+difficult,THAT,It is difficult that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+beautiful,TO,It is beautiful to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+beautiful,FOR_TO,It is beautiful for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+beautiful,OF_TO,It is beautiful of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+beautiful,THAT,It is beautiful that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+ready,TO,It is ready to help people,FULL,FULL,,[],
+ready,FOR_TO,It is ready for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+ready,OF_TO,It is ready of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+ready,THAT,It is ready that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+useful,TO,It is useful to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+useful,FOR_TO,It is useful for me to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+useful,OF_TO,It is useful of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+useful,THAT,It is useful that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+safe,TO,It is safe to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+safe,FOR_TO,It is safe for me to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+safe,OF_TO,It is safe of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+safe,THAT,It is safe that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+strong,TO,It is strong to help people,MINOR,MINOR,,[],EXTRA_WORD
+strong,FOR_TO,It is strong for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+strong,OF_TO,It is strong of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+strong,THAT,It is strong that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+important,TO,It is important to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+important,FOR_TO,It is important for me to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+important,OF_TO,It is important of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+important,THAT,It is important that she helped me,FULL,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+necessary,TO,It is necessary to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+necessary,FOR_TO,It is necessary for me to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+necessary,OF_TO,It is necessary of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+necessary,THAT,It is necessary that she helped me,FULL,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+possible,TO,It is possible to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+possible,FOR_TO,It is possible for me to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+possible,OF_TO,It is possible of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+possible,THAT,It is possible that she helped me,FULL,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+different,TO,It is different to help people,MINOR,MINOR,,[],EXTRA_WORD
+different,FOR_TO,It is different for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+different,OF_TO,It is different of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+different,THAT,It is different that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+clear,TO,It is clear to help people,MINOR,MINOR,,[],EXTRA_WORD
+clear,FOR_TO,It is clear for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+clear,OF_TO,It is clear of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+clear,THAT,It is clear that she helped me,FULL,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+serious,TO,It is serious to help people,MINOR,MINOR,,[],EXTRA_WORD
+serious,FOR_TO,It is serious for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+serious,OF_TO,It is serious of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+serious,THAT,It is serious that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+fast,TO,It is fast to help people,MINOR,MINOR,,[],EXTRA_WORD
+fast,FOR_TO,It is fast for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+fast,OF_TO,It is fast of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+fast,THAT,It is fast that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+well,TO,It is well to help people,MINOR,MINOR,,[],EXTRA_WORD
+well,FOR_TO,It is well for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+well,OF_TO,It is well of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+well,THAT,It is well that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+nice,TO,It is nice to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+nice,FOR_TO,It is nice for me to help people,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+nice,OF_TO,It is nice of you to help me,FULL,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+nice,THAT,It is nice that she helped me,ZERO,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+clean,TO,It is clean to help people,MINOR,MINOR,,[],AUXILIARY_FORM_REQUIRED
+clean,FOR_TO,It is clean for me to help people,MINOR,MINOR,,[],AUXILIARY_FORM_REQUIRED
+clean,OF_TO,It is clean of you to help me,MINOR,MINOR,,[],AUXILIARY_FORM_REQUIRED
+clean,THAT,It is clean that she helped me,ZERO,ZERO,,[],DUPLICATE_OBJECT
+bright,TO,It is bright to help people,MINOR,MINOR,,[],EXTRA_WORD
+bright,FOR_TO,It is bright for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+bright,OF_TO,It is bright of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+bright,THAT,It is bright that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+honest,TO,It is honest to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+honest,FOR_TO,It is honest for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+honest,OF_TO,It is honest of you to help me,ZERO,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+honest,THAT,It is honest that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+brave,TO,It is brave to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+brave,FOR_TO,It is brave for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+brave,OF_TO,It is brave of you to help me,ZERO,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+brave,THAT,It is brave that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+healthy,TO,It is healthy to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+healthy,FOR_TO,It is healthy for me to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+healthy,OF_TO,It is healthy of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+healthy,THAT,It is healthy that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+careful,TO,It is careful to help people,MINOR,MINOR,,[],EXTRA_WORD
+careful,FOR_TO,It is careful for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+careful,OF_TO,It is careful of you to help me,ZERO,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+careful,THAT,It is careful that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+simple,TO,It is simple to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+simple,FOR_TO,It is simple for me to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+simple,OF_TO,It is simple of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+simple,THAT,It is simple that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+valid,TO,It is valid to help people,MINOR,MINOR,,[],EXTRA_WORD
+valid,FOR_TO,It is valid for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+valid,OF_TO,It is valid of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+valid,THAT,It is valid that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+stable,TO,It is stable to help people,MINOR,MINOR,,[],EXTRA_WORD
+stable,FOR_TO,It is stable for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+stable,OF_TO,It is stable of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+stable,THAT,It is stable that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+equal,TO,It is equal to help people,MINOR,MINOR,,[],EXTRA_WORD
+equal,FOR_TO,It is equal for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+equal,OF_TO,It is equal of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+equal,THAT,It is equal that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+logical,TO,It is logical to help people,MINOR,FULL,EXTRAPOSED_SUBJECT_TO,[1.25],
+logical,FOR_TO,It is logical for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+logical,OF_TO,It is logical of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+logical,THAT,It is logical that she helped me,ZERO,FULL,EXTRAPOSED_SUBJECT_THAT,[1.25],
+sincere,TO,It is sincere to help people,MINOR,MINOR,,[],EXTRA_WORD
+sincere,FOR_TO,It is sincere for me to help people,MINOR,MINOR,,[],EXTRA_WORD
+sincere,OF_TO,It is sincere of you to help me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+sincere,THAT,It is sincere that she helped me,ZERO,ZERO,,[],MISSING_REQUIRED_COMPLEMENT
+good,equality,It is as good as the book,FULL,FULL,,[1.25],
+good,intensifier,It is really good,FULL,FULL,,[1.25],
+good,modifier,I see the good book,FULL,FULL,,[1.25],
+good,comparative,It is better than the book,FULL,FULL,,[1.25],
+good,superlative,I see the best book,FULL,FULL,,[1.25],
+bad,equality,It is as bad as the book,FULL,FULL,,[1.25],
+bad,intensifier,It is really bad,FULL,FULL,,[1.25],
+bad,modifier,I see the bad book,FULL,FULL,,[1.25],
+bad,comparative,It is worse than the book,FULL,FULL,,[1.25],
+bad,superlative,I see the worst book,FULL,FULL,,[1.25],
+big,equality,It is as big as the book,FULL,FULL,,[1.25],
+big,intensifier,It is really big,FULL,FULL,,[1.25],
+big,modifier,I see the big book,FULL,FULL,,[1.25],
+big,comparative,It is bigger than the book,FULL,FULL,,[1.25],
+big,superlative,I see the biggest book,FULL,FULL,,[1.25],
+small,equality,It is as small as the book,FULL,FULL,,[1.25],
+small,intensifier,It is really small,FULL,FULL,,[1.25],
+small,modifier,I see the small book,FULL,FULL,,[1.25],
+small,comparative,It is smaller than the book,FULL,FULL,,[1.25],
+small,superlative,I see the smallest book,FULL,FULL,,[1.25],
+happy,equality,She is as happy as me,FULL,FULL,,[1.25],
+happy,intensifier,She is really happy,FULL,FULL,,[1.25],
+happy,modifier,I see the happy teacher,FULL,FULL,,[1.25],
+happy,comparative,She is happier than me,FULL,FULL,,[1.25],
+happy,superlative,I see the happiest teacher,FULL,FULL,,[1.25],
+sad,equality,She is as sad as me,FULL,FULL,,[1.25],
+sad,intensifier,She is really sad,FULL,FULL,,[1.25],
+sad,modifier,I see the sad teacher,FULL,FULL,,[1.25],
+sad,comparative,She is sadder than me,FULL,FULL,,[1.25],
+sad,superlative,I see the saddest teacher,FULL,FULL,,[1.25],
+kind,equality,She is as kind as me,FULL,FULL,,[1.25],
+kind,intensifier,She is really kind,FULL,FULL,,[1.25],
+kind,modifier,I see the kind teacher,FULL,FULL,,[1.25],
+kind,comparative,She is kinder than me,FULL,FULL,,[1.25],
+kind,superlative,I see the kindest teacher,FULL,FULL,,[1.25],
+young,equality,She is as young as me,FULL,FULL,,[1.25],
+young,intensifier,She is really young,FULL,FULL,,[1.25],
+young,modifier,I see the young teacher,FULL,FULL,,[1.25],
+young,comparative,She is younger than me,FULL,FULL,,[1.25],
+young,superlative,I see the youngest teacher,FULL,FULL,,[1.25],
+old,equality,She is as old as me,FULL,FULL,,[1.25],
+old,intensifier,She is really old,FULL,FULL,,[1.25],
+old,modifier,I see the old teacher,FULL,FULL,,[1.25],
+old,comparative,She is older than me,FULL,FULL,,[1.25],
+old,superlative,I see the oldest teacher,FULL,FULL,,[1.25],
+new,equality,It is as new as the book,FULL,FULL,,[1.25],
+new,intensifier,It is really new,FULL,FULL,,[1.25],
+new,modifier,I see the new book,FULL,FULL,,[1.25],
+new,comparative,It is newer than the book,FULL,FULL,,[1.25],
+new,superlative,I see the newest book,FULL,FULL,,[1.25],
+easy,equality,It is as easy as the book,FULL,FULL,,[1.25],
+easy,intensifier,It is really easy,FULL,FULL,,[1.25],
+easy,modifier,I see the easy book,FULL,FULL,,[1.25],
+easy,comparative,It is easier than the book,FULL,FULL,,[1.25],
+easy,superlative,I see the easiest book,FULL,FULL,,[1.25],
+hard,equality,It is as hard as the book,FULL,FULL,,[1.25],
+hard,intensifier,It is really hard,FULL,FULL,,[1.25],
+hard,modifier,I see the hard book,FULL,FULL,,[1.25],
+hard,comparative,It is harder than the book,FULL,FULL,,[1.25],
+hard,superlative,I see the hardest book,FULL,FULL,,[1.25],
+tired,equality,She is as tired as me,FULL,FULL,,[1.25],
+tired,intensifier,She is really tired,FULL,FULL,,[1.25],
+tired,modifier,I see the tired teacher,FULL,FULL,,[1.25],
+tired,comparative,She is more tired than me,FULL,FULL,,[1.25],
+tired,superlative,I see the most tired teacher,FULL,FULL,,[1.25],
+interesting,equality,It is as interesting as the book,FULL,FULL,,[1.25],
+interesting,intensifier,It is really interesting,FULL,FULL,,[1.25],
+interesting,modifier,I see the interesting book,FULL,FULL,,[1.25],
+interesting,comparative,It is more interesting than the book,FULL,FULL,,[1.25],
+interesting,superlative,I see the most interesting book,FULL,FULL,,[1.25],
+difficult,equality,It is as difficult as the book,FULL,FULL,,[1.25],
+difficult,intensifier,It is really difficult,FULL,FULL,,[1.25],
+difficult,modifier,I see the difficult book,FULL,FULL,,[1.25],
+difficult,comparative,It is more difficult than the book,FULL,FULL,,[1.25],
+difficult,superlative,I see the most difficult book,FULL,FULL,,[1.25],
+beautiful,equality,It is as beautiful as the book,FULL,FULL,,[1.25],
+beautiful,intensifier,It is really beautiful,FULL,FULL,,[1.25],
+beautiful,modifier,I see the beautiful book,FULL,FULL,,[1.25],
+beautiful,comparative,It is more beautiful than the book,FULL,FULL,,[1.25],
+beautiful,superlative,I see the most beautiful book,FULL,FULL,,[1.25],
+ready,equality,She is as ready as me,FULL,FULL,,[1.25],
+ready,intensifier,She is really ready,FULL,FULL,,[1.25],
+ready,modifier,I see the ready teacher,FULL,FULL,,[1.25],
+ready,comparative,She is more ready than me,FULL,FULL,,[1.25],
+ready,superlative,I see the most ready teacher,FULL,FULL,,[1.25],
+useful,equality,It is as useful as the book,FULL,FULL,,[1.25],
+useful,intensifier,It is really useful,FULL,FULL,,[1.25],
+useful,modifier,I see the useful book,FULL,FULL,,[1.25],
+useful,comparative,It is more useful than the book,FULL,FULL,,[1.25],
+useful,superlative,I see the most useful book,FULL,FULL,,[1.25],
+safe,equality,It is as safe as the book,FULL,FULL,,[1.25],
+safe,intensifier,It is really safe,FULL,FULL,,[1.25],
+safe,modifier,I see the safe book,FULL,FULL,,[1.25],
+safe,comparative,It is safer than the book,FULL,FULL,,[1.25],
+safe,superlative,I see the safest book,FULL,FULL,,[1.25],
+strong,equality,She is as strong as me,FULL,FULL,,[1.25],
+strong,intensifier,She is really strong,FULL,FULL,,[1.25],
+strong,modifier,I see the strong teacher,FULL,FULL,,[1.25],
+strong,comparative,She is stronger than me,FULL,FULL,,[1.25],
+strong,superlative,I see the strongest teacher,FULL,FULL,,[1.25],
+important,equality,It is as important as the book,FULL,FULL,,[1.25],
+important,intensifier,It is really important,FULL,FULL,,[1.25],
+important,modifier,I see the important book,FULL,FULL,,[1.25],
+important,comparative,It is more important than the book,FULL,FULL,,[1.25],
+important,superlative,I see the most important book,FULL,FULL,,[1.25],
+necessary,equality,It is as necessary as the book,FULL,FULL,,[1.25],
+necessary,intensifier,It is really necessary,FULL,FULL,,[1.25],
+necessary,modifier,I see the necessary book,FULL,FULL,,[1.25],
+necessary,comparative,It is more necessary than the book,FULL,FULL,,[1.25],
+necessary,superlative,I see the most necessary book,FULL,FULL,,[1.25],
+possible,equality,It is as possible as the book,FULL,FULL,,[1.25],
+possible,intensifier,It is really possible,FULL,FULL,,[1.25],
+possible,modifier,I see the possible book,FULL,FULL,,[1.25],
+possible,comparative,It is more possible than the book,FULL,FULL,,[1.25],
+possible,superlative,I see the most possible book,FULL,FULL,,[1.25],
+different,equality,It is as different as the book,FULL,FULL,,[1.25],
+different,intensifier,It is really different,FULL,FULL,,[1.25],
+different,modifier,I see the different book,FULL,FULL,,[1.25],
+different,comparative,It is more different than the book,FULL,FULL,,[1.25],
+different,superlative,I see the most different book,FULL,FULL,,[1.25],
+clear,equality,It is as clear as the book,FULL,FULL,,[1.25],
+clear,intensifier,It is really clear,FULL,FULL,,[1.25],
+clear,modifier,I see the clear book,FULL,FULL,,[1.25],
+clear,comparative,It is clearer than the book,FULL,FULL,,[1.25],
+clear,superlative,I see the clearest book,FULL,FULL,,[1.25],
+serious,equality,It is as serious as the book,FULL,FULL,,[1.25],
+serious,intensifier,It is really serious,FULL,FULL,,[1.25],
+serious,modifier,I see the serious book,FULL,FULL,,[1.25],
+serious,comparative,It is more serious than the book,FULL,FULL,,[1.25],
+serious,superlative,I see the most serious book,FULL,FULL,,[1.25],
+fast,equality,She is as fast as me,FULL,FULL,,[1.25],
+fast,intensifier,She is really fast,FULL,FULL,,[1.25],
+fast,modifier,I see the fast teacher,FULL,FULL,,[1.25],
+fast,comparative,She is faster than me,FULL,FULL,,[1.25],
+fast,superlative,I see the fastest teacher,FULL,FULL,,[1.25],
+well,equality,She is as well as me,FULL,FULL,,[1.25],
+well,intensifier,She is really well,FULL,FULL,,[1.25],
+well,comparative,She is better than me,FULL,FULL,,[1.25],
+nice,equality,She is as nice as me,FULL,FULL,,[1.25],
+nice,intensifier,She is really nice,FULL,FULL,,[1.25],
+nice,modifier,I see the nice teacher,FULL,FULL,,[1.25],
+nice,comparative,She is nicer than me,FULL,FULL,,[1.25],
+nice,superlative,I see the nicest teacher,FULL,FULL,,[1.25],
+clean,equality,It is as clean as the book,FULL,FULL,,[1.25],
+clean,intensifier,It is really clean,FULL,FULL,,[1.25],
+clean,modifier,I see the clean book,FULL,FULL,,[1.25],
+clean,comparative,It is cleaner than the book,FULL,FULL,,[1.25],
+clean,superlative,I see the cleanest book,FULL,FULL,,[1.25],
+bright,equality,It is as bright as the book,FULL,FULL,,[1.25],
+bright,intensifier,It is really bright,FULL,FULL,,[1.25],
+bright,modifier,I see the bright book,FULL,FULL,,[1.25],
+bright,comparative,It is brighter than the book,FULL,FULL,,[1.25],
+bright,superlative,I see the brightest book,FULL,FULL,,[1.25],
+honest,equality,She is as honest as me,FULL,FULL,,[1.25],
+honest,intensifier,She is really honest,FULL,FULL,,[1.25],
+honest,modifier,I see the honest teacher,FULL,FULL,,[1.25],
+honest,comparative,She is more honest than me,FULL,FULL,,[1.25],
+honest,superlative,I see the most honest teacher,FULL,FULL,,[1.25],
+brave,equality,She is as brave as me,FULL,FULL,,[1.25],
+brave,intensifier,She is really brave,FULL,FULL,,[1.25],
+brave,modifier,I see the brave teacher,FULL,FULL,,[1.25],
+brave,comparative,She is braver than me,FULL,FULL,,[1.25],
+brave,superlative,I see the bravest teacher,FULL,FULL,,[1.25],
+healthy,equality,She is as healthy as me,FULL,FULL,,[1.25],
+healthy,intensifier,She is really healthy,FULL,FULL,,[1.25],
+healthy,modifier,I see the healthy teacher,FULL,FULL,,[1.25],
+healthy,comparative,She is healthier than me,FULL,FULL,,[1.25],
+healthy,superlative,I see the healthiest teacher,FULL,FULL,,[1.25],
+careful,equality,She is as careful as me,FULL,FULL,,[1.25],
+careful,intensifier,She is really careful,FULL,FULL,,[1.25],
+careful,modifier,I see the careful teacher,FULL,FULL,,[1.25],
+careful,comparative,She is more careful than me,FULL,FULL,,[1.25],
+careful,superlative,I see the most careful teacher,FULL,FULL,,[1.25],
+simple,equality,It is as simple as the book,FULL,FULL,,[1.25],
+simple,intensifier,It is really simple,FULL,FULL,,[1.25],
+simple,modifier,I see the simple book,FULL,FULL,,[1.25],
+simple,comparative,It is simpler than the book,FULL,FULL,,[1.25],
+simple,superlative,I see the simplest book,FULL,FULL,,[1.25],
+valid,equality,It is as valid as the book,MINOR,MINOR,,[],COMPARISON_FORM_MISMATCH
+valid,intensifier,It is really valid,FULL,FULL,,[1.25],
+valid,modifier,I see the valid book,FULL,FULL,,[1.25],
+valid,comparative,It is more valid than the book,LOCAL,MINOR,,[],COMPARISON_FORM_MISMATCH
+valid,superlative,I see the most valid book,LOCAL,MINOR,,[],COMPARISON_FORM_MISMATCH
+stable,equality,It is as stable as the book,FULL,FULL,,[1.25],
+stable,intensifier,It is really stable,FULL,FULL,,[1.25],
+stable,modifier,I see the stable book,FULL,FULL,,[1.25],
+stable,comparative,It is more stable than the book,FULL,FULL,,[1.25],
+stable,superlative,I see the most stable book,FULL,FULL,,[1.25],
+equal,equality,It is as equal as the book,MINOR,MINOR,,[],COMPARISON_FORM_MISMATCH
+equal,intensifier,It is really equal,FULL,FULL,,[1.25],
+equal,modifier,I see the equal book,FULL,FULL,,[1.25],
+equal,comparative,It is more equal than the book,LOCAL,LOCAL,,[],COMPARISON_FORM_MISMATCH COMPARISON_FORM_MISMATCH
+equal,superlative,I see the most equal book,LOCAL,LOCAL,,[],COMPARISON_FORM_MISMATCH SUPERLATIVE_FORM_OR_DETERMINER
+logical,equality,It is as logical as the book,FULL,FULL,,[1.25],
+logical,intensifier,It is really logical,FULL,FULL,,[1.25],
+logical,modifier,I see the logical book,FULL,FULL,,[1.25],
+logical,comparative,It is more logical than the book,FULL,FULL,,[1.25],
+logical,superlative,I see the most logical book,FULL,FULL,,[1.25],
+sincere,equality,She is as sincere as me,FULL,FULL,,[1.25],
+sincere,intensifier,She is really sincere,FULL,FULL,,[1.25],
+sincere,modifier,I see the sincere teacher,FULL,FULL,,[1.25],
+sincere,comparative,She is more sincere than me,FULL,FULL,,[1.25],
+sincere,superlative,I see the most sincere teacher,FULL,FULL,,[1.25],

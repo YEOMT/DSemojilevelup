@@ -49,6 +49,8 @@ export function matchFinaleTask(task,analysis,{comboEligibility=null,submittedCa
  if(task.target==='INFINITIVE')matched=hits.filter(h=>h.tag==='CLAUSE.INFINITIVE'&&(analysis.nodes??[]).some(n=>n.id===h.scopeNodeId));
  if(task.target==='RELATIVE')matched=hits.filter(h=>h.tag.startsWith('CLAUSE.RELATIVE.')&&(analysis.relativeClauses??[]).some(r=>r.id===h.relativeClauseId&&r.validity==='VALID'&&!(r.ownIssueIds??[]).length&&r.antecedentNodeId));
  if(task.target==='COUNTERFACTUAL')matched=hits.filter(h=>['CORRIDOR.UNREAL_PRESENT','CORRIDOR.UNREAL_PAST'].includes(h.tag)&&(analysis.corridorStructures??[]).some(r=>r.id===h.corridorEvidenceId&&r.validity==='VALID'&&r.conditionClauseId&&r.resultClauseId));
+ if(task.target==='COUNTERFACTUAL'&&!matched.length)matched=hits.filter(h=>
+  h.participialAdjunctId&&analysis.conditionalAdjuncts?.some(c=>c.adjunctId===h.participialAdjunctId&&c.mainClauseId===analysis.mainClauseId));
  if(['PARTICIPIAL_ACTIVE','PARTICIPIAL_PASSIVE'].includes(task.target))matched=hits.filter(h=>h.tag===`CLAUSE.PARTICIPIAL.${task.target.slice('PARTICIPIAL_'.length)}`&&(analysis.participialAdjuncts??[]).some(r=>r.id===h.participialAdjunctId&&r.validity==='VALID'&&!(r.issueIds??[]).length&&r.mainClauseId===analysis.mainClauseId&&r.controllerSubjectNodeId&&Number.isInteger(r.commaBoundary?.gapIndex)));
  if(task.target==='EXTRAPOSITION'){
   matched=(analysis.nominalStructures??[]).filter(r=>r.validity==='VALID'&&!(r.ownIssueIds??[]).length&&['EXTRAPOSED_SUBJECT_TO','EXTRAPOSED_SUBJECT_THAT'].includes(r.kind)&&r.dummySubjectCardId&&r.clauseIds?.length&&(r.kind!=='EXTRAPOSED_SUBJECT_TO'||!comboEligibility||comboEligibility.unlocks.includes('pack.infinitive')));
@@ -158,6 +160,32 @@ export function buildFinaleTaskPool(activeCardIds,cardInstances,{registry=regist
  for(const type of ['FRAME','GRAMMAR','OWNED_VERB','TENSE'])pool[type].sort((a,b)=>a.target<b.target?-1:a.target>b.target?1:0);
  pool.search.exhausted=pool.search.checks>=maxChecks;
  return pool;
+}
+
+// Only reached after the normal pool is exhausted. Try one missing
+// constituent at a time. Both layers need their own consumable witness.
+export function recoverFinalePool(pool,ids,cards,registry,eligibility,deep){
+ const enough=()=>deep?pool.TENSE.length:['FRAME','OWNED_VERB','GRAMMAR'].filter(k=>pool[k].length).length>=2;
+ if(enough())return;
+ for(const key of ['happy','i','go','you','book','be']){
+  const def='card.'+key,id='finale.witness.support.'+key;
+  const instances={...cards,[id]:{cardDefId:def,instanceId:id,polishLevel:0,specialEffectId:null}};
+  const examples=findPlayableSentences([...ids,id],instances,{registry,perFrame:3,includeSvoo:true});
+  for(const {analysis,slots,snapshot} of examples){
+   if(!slots.some(s=>s.cardInstanceId===id))continue;
+   const verb=analysis.verbPhrases.find(v=>v.clauseId===analysis.mainClauseId);
+   const token=snapshot.orderedTokens.find(t=>t.cardInstanceId===verb?.lexicalVerbCardId);
+   const targets=deep?FINALE_TENSES.map(target=>({type:'TENSE',target})):[
+    {type:'FRAME',target:FRAME_KEYS[analysis.mainFrameId]},
+    ...(token&&ids.includes(token.cardInstanceId)?[{type:'OWNED_VERB',target:token.lexemeId,lemma:registry.lexemeById[token.lexemeId].lemma}]:[])];
+   for(const task of targets){
+    if(pool[task.type].length||!matchFinaleTask(task,analysis,{comboEligibility:eligibility,submittedCards:snapshot.orderedTokens}))continue;
+    pool[task.type].push({...task,emergency:true,supportCardDefId:def,witnessSlots:slots,
+     witnessCardDefIds:slots.map(s=>instances[s.cardInstanceId].cardDefId)});
+   }
+   if(enough())return;
+  }
+ }
 }
 
 export function createSurfacePlan(pool,rng){

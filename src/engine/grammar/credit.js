@@ -1,7 +1,7 @@
 // Linguistic evidence only. The scorer owns all amounts, floors and rounding.
 // A trial never touches the editor, RNG or inventory. Insertions are unowned
 // grammatical slots (null), used only to prove a reading, never to score one.
-import {GRADING_POLICY} from '../../data/betaPolicy.js';
+import {hasPropositions} from '../../data/betaPolicy.js';
 import {parseSupportedClause} from './parser.js';
 
 const id=t=>t.cardInstanceId;
@@ -255,7 +255,7 @@ function intrusion(ts,raw,trial){
   if(base?.status!=='VALID'||!base.resolvedTokenRoles.some(r=>r.role==='SUBJECT'))continue;
   if(strayTo&&!(modal&&['can','will'].includes(ts[i-1].lex.lemma)||bare&&
     base.clauses.some(c=>c.internalFrameId==='frame.svoc.bare')))continue;
-  const doubleTo=trial.registry.gradingPolicy===GRADING_POLICY&&same&&word(t)==='to'&&
+  const doubleTo=hasPropositions(trial.registry.gradingPolicy)&&same&&word(t)==='to'&&
    base.resolvedTokenRoles.some(r=>r.cardInstanceId===id(ts[i-1])&&r.role==='INFINITIVE_CONNECTOR');
   const message=doubleTo?'부정사의 to가 겹쳤어요. 두 번째 to를 빼세요.':degree?'명사 바로 앞에서 이 부사가 꾸밀 말을 찾기 어려워요. 빼고 읽어 보세요.':
    modal?'조동사 다음에는 to 없이 동사원형을 써요.':
@@ -579,7 +579,7 @@ export function gradeSubmission(base,tokens,registry,punctuation){
  const attribution=projection?{...projection,issues:a.issues}:a;
  const clauses=attribute(attribution,tokens,extra,excluded);
  a.issues=attribution.issues;
- if(registry.gradingPolicy===GRADING_POLICY&&proposal?.interruption!=null)
+ if(hasPropositions(registry.gradingPolicy)&&proposal?.interruption!=null)
   markInterrupted(a,a.issues.find(i=>i.position===proposal.interruption),tokens);
  if(!zero&&a.issues.length&&!examples.length)examples=corrections(a,tokens,trial);
  // A noun/verb homograph after HAVE can support either a missing article

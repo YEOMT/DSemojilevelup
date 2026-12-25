@@ -1,0 +1,42 @@
+형용사,대표문장,허용 전,허용 후,등급 전,등급 후,지역 배율 수,회복,관찰 변경,근거
+good,It is good to help people,TO THAT FOR_TO OF_TO,TO THAT FOR_TO OF_TO,FULL,FULL,1,0,,기존 결합 범위 유지
+bad,It is bad to eat too quickly,TO THAT FOR_TO,TO THAT FOR_TO,FULL,FULL,1,0,,기존 결합 범위 유지
+big,The dog is too big to run,,,FULL,FULL,0,385,,기존 결합 범위 유지
+small,The dog is small enough to run,,,FULL,FULL,0,402,,기존 결합 범위 유지
+happy,She is happy to see me,,,FULL,FULL,0,257,,기존 결합 범위 유지
+sad,It is sad to see him go,,TO THAT,ZERO,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · THAT FULL/NOMINAL_THAT/×1.25 → FULL/EXTRAPOSED_SUBJECT_THAT/×1.25,행위 자체의 성격·평가 / 사실·내용 평가
+kind,It is kind of you to help me,TO OF_TO,TO OF_TO,FULL,FULL,1,0,,기존 결합 범위 유지
+young,He is too young to work,,,FULL,FULL,0,274,,기존 결합 범위 유지
+old,She is old enough to read,,,FULL,FULL,0,369,,기존 결합 범위 유지
+new,The book is new,,,FULL,FULL,0,120,,기존 결합 범위 유지
+easy,It is easy for me to run,TO FOR_TO,TO FOR_TO,FULL,FULL,1,0,,기존 결합 범위 유지
+hard,It is hard to read books,TO FOR_TO,TO FOR_TO,FULL,FULL,1,0,,기존 결합 범위 유지
+tired,I am too tired to run,,,FULL,FULL,0,369,,기존 결합 범위 유지
+interesting,It is interesting to read books,,TO FOR_TO THAT,FULL,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · FOR_TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · THAT ZERO → FULL/EXTRAPOSED_SUBJECT_THAT/×1.25,행위 자체의 성격·평가 / 명시된 행위 주체 / 사실·내용 평가
+difficult,It is difficult for us to read books,TO FOR_TO,TO FOR_TO,FULL,FULL,1,0,,기존 결합 범위 유지
+beautiful,It is beautiful to see you smile,,TO,ZERO,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25,행위 자체의 성격·평가
+ready,He is ready to go,,,FULL,FULL,0,212,,기존 결합 범위 유지
+useful,It is useful to read books,,TO FOR_TO,FULL,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · FOR_TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25,행위 자체의 성격·평가 / 명시된 행위 주체
+safe,It is safe for her to go home,,TO FOR_TO,ZERO,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · FOR_TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25,행위 자체의 성격·평가 / 명시된 행위 주체
+strong,She is strong enough to help me,,,FULL,FULL,0,436,,기존 결합 범위 유지
+important,It is important that she is happy,TO THAT FOR_TO,TO THAT FOR_TO,FULL,FULL,1,0,,기존 결합 범위 유지
+necessary,It is necessary for us to work,TO THAT FOR_TO,TO THAT FOR_TO,FULL,FULL,1,0,,기존 결합 범위 유지
+possible,It is possible that he will come,TO THAT FOR_TO,TO THAT FOR_TO,FULL,FULL,1,0,,기존 결합 범위 유지
+different,This book is different,,,FULL,FULL,0,120,,기존 결합 범위 유지
+clear,It is clear that he likes music,THAT,THAT,FULL,FULL,1,0,,기존 결합 범위 유지
+serious,The problem is serious,,,FULL,FULL,0,120,,기존 결합 범위 유지
+fast,He is fast enough to run,,,FULL,FULL,0,385,,기존 결합 범위 유지
+well,I feel well,,,FULL,FULL,0,112,,기존 결합 범위 유지
+nice,It was nice of her to help him,TO FOR_TO OF_TO,TO FOR_TO OF_TO THAT,FULL,FULL,1,0,THAT ZERO → FULL/EXTRAPOSED_SUBJECT_THAT/×1.25,사실·내용 평가
+clean,The room is clean,,,FULL,FULL,0,128,,기존 결합 범위 유지
+bright,The room is bright,,,FULL,FULL,0,120,,기존 결합 범위 유지
+honest,It is honest of you to say that you are tired,,TO OF_TO,ZERO,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · OF_TO ZERO → FULL/EXTRAPOSED_SUBJECT_TO/×1.25,행위 자체의 성격·평가 / 행동에 대한 인물 평가
+brave,It is brave of you to help me,,TO OF_TO,ZERO,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · OF_TO ZERO → FULL/EXTRAPOSED_SUBJECT_TO/×1.25,행위 자체의 성격·평가 / 행동에 대한 인물 평가
+healthy,It is really healthy to have a dream,,TO FOR_TO,ZERO,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · FOR_TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25,행위 자체의 성격·평가 / 명시된 행위 주체
+careful,It was careful of you to do that,,OF_TO,ZERO,FULL,1,0,OF_TO ZERO → FULL/EXTRAPOSED_SUBJECT_TO/×1.25,행동에 대한 인물 평가
+simple,It is simple to make a game,,TO FOR_TO,ZERO,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · FOR_TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25,행위 자체의 성격·평가 / 명시된 행위 주체
+valid,This is a valid answer,,,FULL,FULL,0,149,comparative LOCAL → MINOR · superlative LOCAL → MINOR,평가 대상 명사와 연결된 분석 비교만 추가
+stable,The plan is stable,,,FULL,FULL,0,128,,기존 결합 범위 유지
+equal,They are equal,,,FULL,FULL,0,104,,기존 결합 범위 유지
+logical,It is logical to think that she is happy,,TO THAT,ZERO,FULL,1,0,TO MINOR → FULL/EXTRAPOSED_SUBJECT_TO/×1.25 · THAT ZERO → FULL/EXTRAPOSED_SUBJECT_THAT/×1.25,행위 자체의 성격·평가 / 사실·내용 평가
+sincere,She is sincere,,,FULL,FULL,0,104,,기존 결합 범위 유지

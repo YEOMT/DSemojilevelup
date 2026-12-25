@@ -1,3 +1,4 @@
+import {cleanupTemporaryCards} from '../src/game/temporaryCards.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -110,7 +111,7 @@ test('0.15 new campaign preserves 50 battles, 28 cards, old mechanics and versio
 test('0.15 assigned controller boss: real cards, zero defence, save replay, final release and exactly one reward',()=>{
  const sentences=['Seeing you, I helped the very kind student.','Helped by you, I helped the very kind student.','If I had time, I would help you.'];
  const {c,slots}=assignedCorridor({version:'0.14.0',sentences,polish:3,runes:['rune.perfectSentence','rune.longSentence','rune.svo','rune.past']});
- const s=c.getState();s.playFeedbackPolicy=PLAY_FEEDBACK_POLICY;s.contentManifest.playFeedbackPolicy=PLAY_FEEDBACK_POLICY;s.combat=null;c._beginBattle(s);c._state=s;
+ const s=c.getState();s.playFeedbackPolicy=PLAY_FEEDBACK_POLICY;s.contentManifest.playFeedbackPolicy=PLAY_FEEDBACK_POLICY;cleanupTemporaryCards(s);s.combat=null;c._beginBattle(s);c._state=s;
  assert.equal(validateRunState(s,registry),true);const rng=structuredClone(s.rng);
  let last;
  for(let i=0;i<3;i++){
@@ -129,7 +130,7 @@ test('0.15 assigned controller boss: real cards, zero defence, save replay, fina
 });
 test('0.15 invalid core, analyzer error and prepare cannot reset foresight or release threads',()=>{
  const {c,slots}=assignedCorridor({version:'0.14.0',sentences:['I help you.','you.']});
- const s=c.getState();s.playFeedbackPolicy=PLAY_FEEDBACK_POLICY;s.contentManifest.playFeedbackPolicy=PLAY_FEEDBACK_POLICY;s.combat=null;c._beginBattle(s);c._state=s;
+ const s=c.getState();s.playFeedbackPolicy=PLAY_FEEDBACK_POLICY;s.contentManifest.playFeedbackPolicy=PLAY_FEEDBACK_POLICY;cleanupTemporaryCards(s);s.combat=null;c._beginBattle(s);c._state=s;
  assignPiles(c,{sentence:slots[0]});const a=checked(c,{type:'SUBMIT'}).resolution;checked(c,{type:'FINISH_PRESENTATION',attackId:a.attackId});
  const memory=c.getState().combat.enemyState.bossMechanic.rememberedFrame,threads=c.getState().combat.enemyState.bossMechanic.threads;
  checked(c,{type:'PREPARE'});assert.equal(c.getState().combat.enemyState.bossMechanic.rememberedFrame,memory);

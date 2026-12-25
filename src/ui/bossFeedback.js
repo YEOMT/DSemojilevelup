@@ -35,7 +35,7 @@ export function bossFeedback(r){
    if(id==='FATE_CLAUSE_THREADS')labels.COUNTERFACTUAL='가능성';
    const keys=Object.keys(after.threads??{});
    const unlocked=keys.filter(key=>!before.threads?.[key]&&after.threads[key]);
-   if(!blocked&&unlocked.length)progress=unlocked.map(key=>labels[key]).join('·')+' 실 해제';
+   if(!blocked&&unlocked.length)progress=unlocked.length===2&&r.analysis?.conditionalAdjuncts?.length?r.clauseThreadResult.labelKo:unlocked.map(key=>labels[key]).join('·')+' 실 해제';
    if(keys.some(key=>!after.threads[key]))guard='남은 실';
    break;
   }

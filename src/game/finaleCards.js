@@ -7,6 +7,7 @@ import {registryForVersion} from '../data/language/index.js';
 import {pick} from './rng.js';
 import {limitOpeningDust} from './emberDust.js';
 
+import {safeSeals} from './sealSafety.js';
 const DUST_SOURCE='FINALE_SURFACE_DUST',FROST_SOURCE='FINALE_SURFACE_FROST';
 const BATTLE='battle.final.01';
 const fail=why=>{throw Error(`Finale cards: ${why}`);};
@@ -132,8 +133,9 @@ export function applyFinaleHandSeal(run){
  for(let i=0;i<Math.min(FINALE_CONFIRMED.deep.handWordSealsPerTurn,candidateIds.length);i++){
   const id=pick(run.rng.encounter,remaining);selectedCardIds.push(id);remaining.splice(remaining.indexOf(id),1);
  }
- m.sealedWordIds=selectedCardIds;m.sealedForTurnIndex=c.turnIndex;m.lastHandSealTurnKey=key;m.handSealsCleared=false;
- m.cardSealHistory=[...(m.cardSealHistory??[]),{turnIndex:c.turnIndex,candidateIds,selectedCardIds:[...selectedCardIds],rngBefore,rngAfter:structuredClone(run.rng.encounter)}];
+ const protect=!!run.contentManifest?.vocabularyPolicy;
+ m.sealedWordIds=protect?safeSeals(run,candidateIds,selectedCardIds):selectedCardIds;m.sealedForTurnIndex=c.turnIndex;m.lastHandSealTurnKey=key;m.handSealsCleared=false;
+ m.cardSealHistory=[...(m.cardSealHistory??[]),{turnIndex:c.turnIndex,candidateIds,...(protect?{preservePath:true,taskIndex:m.completedRuneSeals}:{}),selectedCardIds:[...m.sealedWordIds],rngBefore,rngAfter:structuredClone(run.rng.encounter)}];
  return m;
 }
 export function validateFinaleHandSeal(run){
@@ -145,7 +147,7 @@ export function validateFinaleHandSeal(run){
   if(r.turnIndex!==i+1||!Array.isArray(r.candidateIds)||new Set(r.candidateIds).size!==r.candidateIds.length||r.candidateIds.some(id=>!run.activeCardIds.includes(id)||cardKind(run.cardInstances[id],run)!=='WORD'))fail('hand seal candidates');
   const rng=structuredClone(r.rngBefore),remaining=[...r.candidateIds],expected=[];
   for(let j=0;j<Math.min(2,r.candidateIds.length);j++){const id=pick(rng,remaining);expected.push(id);remaining.splice(remaining.indexOf(id),1);}
-  if(!same(expected,r.selectedCardIds)||!same(rng,r.rngAfter)||run.rng.encounter.cursor<rng.cursor)fail('hand seal draw');
+  if(!same(r.preservePath?safeSeals(run,r.candidateIds,expected,m.taskPlan[r.taskIndex]??null):expected,r.selectedCardIds)||!same(rng,r.rngAfter)||run.rng.encounter.cursor<rng.cursor)fail('hand seal draw');
  }
  const ended=c.settled||['BETWEEN_BATTLES','STAGE_CLEAR','CONTENT_COMPLETE','FINAL_CLEAR','DEFEAT'].includes(run.status);
  if(ended){if(m.handSealsCleared!==true||m.sealedWordIds?.length||m.sealedForTurnIndex!==null)fail('hand seals not cleared');}

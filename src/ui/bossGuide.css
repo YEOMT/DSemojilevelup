@@ -84,3 +84,7 @@ html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .respo
   html[data-handheld=true][data-portrait=false] .enemy-area:is([data-guide-space=compact],[data-guide-space=minimal])
   .enemy-info:has(.boss-guide-button) .region-bonus-condition {display:none}
 }
+.boss-guide .support-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+.boss-guide .support-actions button{min-height:42px;padding:.45rem .8rem}
+.boss-support .boss-guide-example{display:grid;gap:.3rem;overflow-wrap:anywhere}
+.boss-support .boss-guide-example small{color:var(--text,#f4edda)}

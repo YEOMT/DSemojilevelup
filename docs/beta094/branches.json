@@ -1,0 +1,300 @@
+[
+  {
+    "tag": "12-2",
+    "removed": [
+      "will"
+    ],
+    "script": "she saw the school;x on run make with;you are very nice;p;they will be happy",
+    "added": [
+      "will"
+    ],
+    "rows": [
+      [
+        "she saw the school",
+        "FULL",
+        363,
+        520,
+        "PAST"
+      ],
+      [
+        "you are very nice",
+        "FULL",
+        495,
+        260,
+        "PRESENT"
+      ],
+      [
+        "they will be happy",
+        "FULL",
+        715,
+        0,
+        "FUTURE"
+      ]
+    ],
+    "status": "REWARD"
+  },
+  {
+    "tag": "27-1",
+    "removed": [],
+    "script": "too;they were twice as nice as dogs;p;@ nounSearch;she will need more gifts;x run see like school;you are happy enough",
+    "added": [],
+    "rows": [
+      [
+        "too",
+        "ZERO",
+        0,
+        1600,
+        null
+      ],
+      [
+        "they were twice as nice as dogs",
+        "FULL",
+        1632,
+        1,
+        3
+      ],
+      [
+        "she will need more gifts",
+        "FULL",
+        366,
+        1,
+        1
+      ],
+      [
+        "you are happy enough",
+        "FULL",
+        953,
+        0,
+        1
+      ]
+    ],
+    "status": "REWARD"
+  },
+  {
+    "tag": "37-0",
+    "removed": [
+      "who",
+      "that",
+      "which"
+    ],
+    "script": "+ the student that ran needs dogs i;p;x make you;x nice operation.connectorSearch;@ nounSearch;p;like;+ she was very happy and;@ verbSearch;@ supply;+ had;p;cats",
+    "added": [
+      "that"
+    ],
+    "rows": [
+      [
+        "the student that ran needs dogs I like",
+        "FULL",
+        1277,
+        923,
+        true
+      ],
+      [
+        "she was very happy and had cats",
+        "FULL",
+        1484,
+        0,
+        false
+      ]
+    ],
+    "status": "REWARD"
+  },
+  {
+    "tag": "47-0",
+    "removed": [
+      "if"
+    ],
+    "script": "",
+    "added": [
+      "if"
+    ],
+    "rows": [],
+    "status": "BATTLE"
+  },
+  {
+    "tag": "47-0",
+    "removed": [
+      "will",
+      "can"
+    ],
+    "script": "",
+    "added": [
+      "will"
+    ],
+    "rows": [],
+    "status": "BATTLE"
+  },
+  {
+    "tag": "47-0",
+    "removed": [
+      "if",
+      "will",
+      "can"
+    ],
+    "script": "x that school run who the;@ adjectiveSearch;@ supply;x see make like operation.connectorSearch hard;@ verbSearch;x need operation.nounSearch cat;@ supply;+ she had been;p;very nice and they were happy students;x i operation.nounSearch see;p;having dogs, you would be very nice",
+    "added": [
+      "if",
+      "will"
+    ],
+    "rows": [
+      [
+        "she had been very nice and they were happy students",
+        "FULL",
+        5301,
+        1,
+        []
+      ],
+      [
+        "having dogs you would be very nice",
+        "FULL",
+        1662,
+        0,
+        [
+          "PARTICIPIAL",
+          "COUNTERFACTUAL"
+        ]
+      ]
+    ],
+    "status": "REWARD"
+  },
+  {
+    "tag": "48-9",
+    "removed": [],
+    "script": "if;x obstacle.blackDust that who run;@ supply;@ verbSearch;@ adjectiveSearch;x they;+ if nice students had cats, i would;p;be very happy;@ connectorSearch;@ nounSearch;x obstacle.blackDust;p;x like need obstacle.blackDust;@ supply;+ the school;p;was hard and you have seen dogs she made",
+    "added": [],
+    "rows": [
+      [
+        "if",
+        "ZERO",
+        0,
+        5000,
+        null
+      ],
+      [
+        "if nice students had cats I would be very happy",
+        "FULL",
+        2584,
+        2416,
+        true
+      ],
+      [
+        "the school was hard and you have seen dogs she made",
+        "FULL",
+        6644,
+        0,
+        true
+      ]
+    ],
+    "status": "BETWEEN_BATTLES"
+  },
+  {
+    "tag": "33-city",
+    "removed": [],
+    "script": "+ they;@ supply;@ supply;@ verbSearch;+ had nice gifts;x for run student;@ connectorSearch;and you made me happy;+ the school;p;p;p;+ was;x will like operation.nounSearch;very hard",
+    "added": [],
+    "rows": [
+      [
+        "they had nice gifts and you made me happy",
+        "FULL",
+        741,
+        539,
+        null
+      ],
+      [
+        "the school was very hard",
+        "FULL",
+        544,
+        0,
+        null
+      ]
+    ],
+    "status": "REWARD"
+  },
+  {
+    "tag": "34-city",
+    "removed": [],
+    "script": "x cat run have like operation.nounSearch;@ adjectiveSearch;students they saw were very nice;school is hard",
+    "added": [],
+    "rows": [
+      [
+        "students they saw were very nice",
+        "FULL",
+        1355,
+        5,
+        null
+      ],
+      [
+        "school is hard",
+        "FULL",
+        398,
+        0,
+        null
+      ]
+    ],
+    "status": "REWARD"
+  },
+  {
+    "tag": "35-city",
+    "removed": [],
+    "script": "+ the school where i ran was;p;p;p;x need you make gift;very nice",
+    "added": [],
+    "rows": [
+      [
+        "the school where I ran was very nice",
+        "FULL",
+        1573,
+        0,
+        null
+      ]
+    ],
+    "status": "REWARD"
+  },
+  {
+    "tag": "36-city",
+    "removed": [],
+    "script": "+ the gift;x cat and need operation.connectorSearch;+ she made was;p;p;p;x student have dog run;very nice;i see them",
+    "added": [],
+    "rows": [
+      [
+        "the gift she made was very nice",
+        "FULL",
+        1487,
+        33,
+        null
+      ],
+      [
+        "I see them",
+        "FULL",
+        167,
+        0,
+        null
+      ]
+    ],
+    "status": "REWARD"
+  },
+  {
+    "tag": "37-city",
+    "removed": [],
+    "script": "+ dogs that;x have see school with operation.adjectiveSearch;@ supply;@ nounSearch;x will nice like;ran needed gifts she made;@ connectorSearch;p;+ the student was very happy and you;@ supply;had cats",
+    "added": [
+      "that"
+    ],
+    "rows": [
+      [
+        "dogs that ran needed gifts she made",
+        "FULL",
+        1105,
+        1095,
+        true
+      ],
+      [
+        "the student was very happy and you had cats",
+        "FULL",
+        2172,
+        0,
+        false
+      ]
+    ],
+    "status": "REWARD"
+  }
+]

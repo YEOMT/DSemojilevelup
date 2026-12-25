@@ -1,3 +1,4 @@
+import {safeSeals} from './sealSafety.js';
 import {applyFinaleHandSeal,isFinaleHandSealed,validateFinaleHandSeal} from './finaleCards.js';
 import {cardKind} from '../data/cardCatalog.js';
 import {pick} from './rng.js';
@@ -18,8 +19,14 @@ export function applyTurnHandSeal(run){
  if(m.lastAppliedTurnKey===turnKey(run))return m;
  if(run.progress.stageId!=='stage.05'||run.progress.battleNumber!==22||c.enemyState.hp<=0||c.turnsRemaining<=0)throw Error('Seal outside a live Sphinx turn');
  const previousSealedCardId=m.sealedCardId??null;
- let candidateIds=run.activeCardIds.filter(id=>c.handIds.includes(id)&&cardKind(run.cardInstances[id],run)==='WORD');
+ const available=run.activeCardIds.filter(id=>c.handIds.includes(id)&&cardKind(run.cardInstances[id],run)==='WORD');
+ let candidateIds=available;
  if(candidateIds.length>1)candidateIds=candidateIds.filter(id=>id!==previousSealedCardId);
+ if(run.contentManifest?.vocabularyPolicy){
+  const allowed=available.filter(id=>safeSeals(run,available,[id])[0]===id);
+  candidateIds=candidateIds.filter(id=>allowed.includes(id));
+  if(!candidateIds.length&&allowed.includes(previousSealedCardId))candidateIds=[previousSealedCardId];
+ }
  const encounterCursorBefore=run.rng.encounter.cursor,sealedCardId=candidateIds.length?pick(run.rng.encounter,candidateIds):null;
  const history=[...(m.history??[]),{turnIndex:c.turnIndex,selectedCardId:sealedCardId,candidateIds,encounterCursorBefore,encounterCursorAfter:run.rng.encounter.cursor}];
  if(history.length>c.rulesSnapshot.turnLimit)throw Error('Seal history exceeds battle turns');

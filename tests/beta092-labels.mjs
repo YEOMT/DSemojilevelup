@@ -43,7 +43,7 @@ try{
   await p.keyboard.press('Escape');await p.locator('.classroom-dialog.zoomed').waitFor({state:'hidden'});
   await p.keyboard.press('Escape');await p.locator('.classroom-dialog').waitFor({state:'hidden'});
   await p.locator('.lobby-settings').click();
-  assert.match(await p.locator('.game-info').innerText(),/0\.9\.3 베타/);
+  assert.match(await p.locator('.game-info').innerText(),/0\.9\.4 베타/);
   console.log('Beta 0.9.3, QR close OK. serviceWorkers:',await p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).length));
   await p.reload();
  }

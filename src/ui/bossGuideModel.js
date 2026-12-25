@@ -62,6 +62,9 @@ export function describeBoss(enemy,{run,preview=false}={}){
   model.sections=[section('',...rules.filter(Boolean))];
  };
  const show=(text,label='')=>{if(text)model.examples=[example(label,'',text)];};
+ const attack=run?.stats?.lastAttack;
+ if(!preview&&attack?.battleId===enemy.id&&attack.analysis?.conditionalAdjuncts?.length&&attack.clauseThreadResult?.unlockedThreads.length===2)
+  line(attack.clauseThreadResult.labelKo,'dual-release');
  if(model.defeated){line('격파 완료');teach('격파했습니다.');return model;}
  switch(id){
   case 'SVOO_VEIL':
@@ -90,6 +93,7 @@ export function describeBoss(enemy,{run,preview=false}={}){
    line(stage[0]+' 코어');
    teach(preview?'과거, 현재, 미래 순서로 코어를 공격하세요.':stage[1],
     '한 번에 한 코어에만 피해를 줄 수 있습니다. 초과 피해는 다음 코어로 넘어가지 않습니다.');
+   if(run?.contentManifest?.vocabularyPolicy)model.cautions.push('미래 코어에는 be going to + 동사원형도 사용할 수 있습니다.');
    show(stage[2]);break;
   }
   case 'TURN_HAND_SEAL':{
@@ -117,6 +121,7 @@ export function describeBoss(enemy,{run,preview=false}={}){
    const heal=m.healPerTurnEnd??LIBRARY_CONFIRMED.healPerTurnEnd;
    line('턴 종료 시 최대 '+heal+' 회복');
    teach(bossLessons[42],'이번 턴에는 도서관장이 회복하지 못합니다.','턴을 넘기면 최대 '+heal+' 회복합니다.');
+   if(run?.contentManifest?.vocabularyPolicy)model.cautions.push('무엇을 할지처럼 의문사와 to부정사로 나타낸 표현도 인정해요. I know what to do.');
    show('I know what you like.');break;
   }
   case 'FATE_FORESIGHT':
@@ -135,6 +140,7 @@ export function describeBoss(enemy,{run,preview=false}={}){
     left.map(([,name])=>name).join('·')+' 실을 푸세요.';
    teach(left.length?goal:eye?avoid:'모든 실이 풀렸습니다. 자유롭게 공격하세요.',
     left.length&&'실이 남아 있는 한 직조자는 쓰러지지 않습니다.',eye&&left.length&&avoid);
+   if(two&&left.length&&run?.contentManifest?.vocabularyPolicy)model.cautions.push('조건을 나타낸 분사구문과 would 또는 could가 이끄는 결과를 연결하면 두 실을 동시에 풀 수 있습니다.');
    if(left.length)model.cautions.push(two?'현재분사나 과거분사로 시작하는 분사구문과 가정법 과거나 가정법 과거완료를 순서에 상관없이 한 번씩 사용하세요. 두 실을 모두 풀어도 예견은 남습니다.':'행동은 현재분사 분사구문, 흔적은 과거분사 분사구문, 가능성은 가정법으로 풀 수 있습니다.');
    if(left.length||eye)show(({PASSIVE:GRAMMARS.PARTICIPIAL_PASSIVE,ACTIVE:GRAMMARS.PARTICIPIAL_ACTIVE,PARTICIPIAL:GRAMMARS.PARTICIPIAL_ACTIVE}[left[0]?.[0]]??GRAMMARS.COUNTERFACTUAL)[2]);
    break;

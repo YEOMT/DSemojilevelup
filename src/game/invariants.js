@@ -13,6 +13,7 @@ import {validateOperationHistory} from './operationHistory.js';
 import {cardDefinition,cardKind,maxPolish} from '../data/cardCatalog.js';
 import { assertRng } from './rng.js';
 import {validateTimeGolem} from '../engine/timeGolem.js';
+import {supportReserve} from './bossSupport.js';
 import {validateTemporaryCards} from './temporaryCards.js';
 import {validateFrostCrystalLock} from '../engine/frostCrystalLock.js';
 
@@ -23,7 +24,7 @@ const nonnegative = value => Number.isSafeInteger(value) && value >= 0;
 export function assertCardConservation(activeCardIds, piles, cardInstances) {
   assert(Array.isArray(activeCardIds), 'activeCardIds must be an array');
   assert(new Set(activeCardIds).size === activeCardIds.length, 'duplicate active card ID');
-  const ids = [...piles.drawIds, ...piles.handIds, ...piles.sentenceSlots.map(slot => slot.cardInstanceId), ...piles.discardIds,...(piles.exhaustedIds??[]),...(piles.shatteredTemporaryIds??[])];
+  const ids = [...supportReserve(piles),...piles.drawIds, ...piles.handIds, ...piles.sentenceSlots.map(slot => slot.cardInstanceId), ...piles.discardIds,...(piles.exhaustedIds??[]),...(piles.shatteredTemporaryIds??[])];
   const temporary=piles.temporaryCardIds??[];assert(!temporary.some(id=>activeCardIds.includes(id)),'temporary card permanently owned');
   assert(ids.length === activeCardIds.length+temporary.length, 'pile count differs from active deck and temporary supply');
   assert(new Set(ids).size === ids.length, 'card occurs in more than one pile');
