@@ -1,4 +1,5 @@
-import {BOSS_POLICY} from '../data/bossPolicy.js';
+import {STARTER_DECK_POLICY,starterDeckById} from '../data/starterDecks.js';
+import {BOSS_POLICY,isBattlePolicy} from '../data/bossPolicy.js';
 import {GRADING_POLICY} from '../data/betaPolicy.js';
 
 // Profile evidence comes from settled final victories, never the selected option,
@@ -14,8 +15,17 @@ export function canSelectDifficulty(profile, difficulty) {
 // Resuming a run is independent of the currently selected profile's unlocks.
 export function validateDifficulty(run) {
   const {config, contentManifest: manifest} = run;
+  if (config.bossPolicy === BOSS_POLICY) {
+    if (config.starterDeckPolicy !== STARTER_DECK_POLICY || config.starterDeckPolicy !== manifest?.starterDeckPolicy ||
+        run.generationTrace?.starterDeckId !== config.starterDeckId ||
+        run.generationTrace?.starterDeckPolicy !== config.starterDeckPolicy ||
+        !starterDeckById(config.starterDeckId) || config.starterDeckId !== manifest?.starterDeckId)
+      throw Error('시작 덱과 생성 규칙이 일치하지 않습니다.');
+  } else if ([config,manifest].some(v => v?.starterDeckId !== undefined || v?.starterDeckPolicy !== undefined)) {
+    throw Error('이전 원정에 시작 덱을 추가할 수 없습니다.');
+  }
   if (run.gradingPolicy === GRADING_POLICY) {
-    if (config.bossPolicy !== BOSS_POLICY || manifest?.bossPolicy !== BOSS_POLICY ||
+    if (!isBattlePolicy(config.bossPolicy) || manifest?.bossPolicy !== config.bossPolicy ||
         ![1, 2].includes(config.difficulty) || config.difficulty !== manifest.difficulty)
       throw Error('원정의 난이도와 보스 규칙이 다릅니다.');
   } else if (config.difficulty !== 1 || config.bossPolicy !== undefined ||

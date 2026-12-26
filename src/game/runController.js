@@ -29,7 +29,7 @@ import {createFrostSupply,ensureFrostVisibility,addFrostSupportToHand,shatterSub
 import {grantStage5Entry,DESERT_PACKS} from './wishDesert.js';
 import {applyTurnHandSeal,isTurnSealed} from './turnHandSeal.js';
 import {TURN_HAND_SEAL_BLOCK} from '../data/stage5.js';
-import {BETA_POLICY,GRADING_POLICY,isBeta,hasFairness} from '../data/betaPolicy.js';
+import {BETA_POLICY,GRADING_POLICY,isBeta} from '../data/betaPolicy.js';
 import {grantStage4Entry,getStage4EntryChoice,CLAUSE_LINK_PACK} from './skyIslands.js';
 import {campaignCards} from '../data/cardCatalog.js';
 import {operationAvailability,searchCandidates,useOperation} from './operations.js';
@@ -50,7 +50,9 @@ import {guaranteeOperations} from './openingOperations.js';
 import {victoryGold,drawNextTurn} from './turnResources.js';
 import {combatBalanceForVersion} from '../data/balance.js';
 import {runesForVersion} from '../data/runes.js';
-import {generateStarterDeck,createBattlePiles,drawCards,exchangeCards,discardSentence,VOCABULARY_MODES} from './deck.js';
+import {STARTER_DECK_POLICY,starterRunes} from '../data/starterDecks.js';
+import {eligibleForDecks,unlockedStarterDeckIds,starterAwards} from './starterUnlocks.js';
+import {explicitFormSelection,generateStarterDeck,createBattlePiles,drawCards,exchangeCards,discardSentence,VOCABULARY_MODES} from './deck.js';
 import {assertRunInvariants} from './invariants.js';
 import {createRewardOffer,resolveReward} from './rewards.js';
 import {grantStage2Entry,createShop,buyShopItem,useShopService,closeShop} from './shop.js';
@@ -119,7 +121,7 @@ export class RunController {
       cleanupTemporaryCards(next);
       if(next.progress.roundIndex===2){
         next.clearKind='FINAL_CLEAR';next.progress.contentBoundary='FINAL50_CLEAR';
-        const clearRecord=buildClearRecord({rulesetId:rulesetForRun(next),campaignVersion:next.version,runId:next.runId,playerId:this.profile.playerId,displayName:this.profile.displayName,bestAttackSnapshot:next.finale.bestAttackSnapshot,completionEvidence:{boundary:'FINAL50_CLEAR',phaseClearReceipts:next.finale.phaseClearReceipts},eligible:isRecordEligibleRun(next)});
+        const clearRecord=buildClearRecord({starterDeckId:next.config.starterDeckId,rulesetId:rulesetForRun(next),campaignVersion:next.version,runId:next.runId,playerId:this.profile.playerId,displayName:this.profile.displayName,bestAttackSnapshot:next.finale.bestAttackSnapshot,completionEvidence:{boundary:'FINAL50_CLEAR',phaseClearReceipts:next.finale.phaseClearReceipts},eligible:isRecordEligibleRun(next)});
         if(clearRecord){next.finale.clearRecord=clearRecord;return {type:'FINAL50_CLEAR',clearRecord};}
       }
       return null;
@@ -205,12 +207,17 @@ export class RunController {
     if(command.type==='NEW_RUN'){
       if(['PRESENTING','OPERATION_PRESENTING'].includes(this._state?.combat?.phase))return fail('공격 연출을 마친 후 시작하세요.');
       try{
-        const config={character:'traveler',vocabularyMode:'BEGINNER',difficulty:1,seed:String(Date.now()),...command.config};
-        if(config.character!=='traveler'||!canSelectDifficulty(this.profile,config.difficulty)||
-           (config.difficulty===2&&command.profile&&command.profile.playerId!==this.profile.playerId)||!VOCABULARY_MODES.includes(config.vocabularyMode))return fail('지원하지 않는 원정 설정입니다.');
-        config.seed=String(config.seed??Date.now()).slice(0,100);const profile=(hasDesertCampaign(VERSIONS.game)?reviewDesertUnlocks:reviewTimeUnlocks)(config.difficulty===2?this.profile:command.profile??this.profile);const deck=generateStarterDeck({...config,version:VERSIONS.generator});
+        const config={starterDeckId:'traveler',character:'traveler',vocabularyMode:'BEGINNER',difficulty:1,seed:String(Date.now()),...command.config};
+        config.starterDeckPolicy=STARTER_DECK_POLICY;
+        if(!unlockedStarterDeckIds(this.profile).includes(config.starterDeckId)||
+           (command.playerId!==undefined&&command.playerId!==this.profile.playerId)||
+           (config.playerId!==undefined&&config.playerId!==this.profile.playerId)||
+           (config.profileId!==undefined&&config.profileId!==this.profile.playerId)||
+           config.character!=='traveler'||!canSelectDifficulty(this.profile,config.difficulty)||
+           (command.profile&&command.profile.playerId!==this.profile.playerId)||!VOCABULARY_MODES.includes(config.vocabularyMode))return fail('지원하지 않는 원정 설정입니다.');
+        config.seed=String(config.seed??Date.now()).slice(0,100);const profile=(hasDesertCampaign(VERSIONS.game)?reviewDesertUnlocks:reviewTimeUnlocks)(this.profile);const deck=generateStarterDeck({...config,version:VERSIONS.generator});
         const content={version:VERSIONS.game,betaPolicy:BETA_POLICY,gradingPolicy:GRADING_POLICY,vocabularyPolicy:VOCABULARY_POLICY};
-        const next={...content,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,contentVersions:clone(VERSIONS),contentManifest:{bossPolicy:BOSS_POLICY,difficulty:config.difficulty,betaPolicy:BETA_POLICY,gradingPolicy:GRADING_POLICY,languageLink244:true,languageClassroom243:true,languagePolish024:true,causativeBarePolicy:true,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,id:VERSIONS.game==='0.14.0'?'campaign.0.14.0':VERSIONS.game==='0.12.1'?'campaign.0.12.1':VERSIONS.game==='0.12.0'?'campaign.0.12':hasFinaleCampaign(VERSIONS.game)?'campaign.0.11':hasCorridorCampaign(VERSIONS.game)?'campaign.0.10':hasLibraryCampaign(VERSIONS.game)?'campaign.0.9':hasWaterwaysCampaign(VERSIONS.game)?'campaign.0.8':hasEmberCampaign(VERSIONS.game)?'campaign.0.7':hasPolishCampaign(VERSIONS.game)?'campaign.0.6.1':hasSnowCampaign(VERSIONS.game)?'campaign.0.6':hasDesertCampaign(VERSIONS.game)?'campaign.0.5':'campaign.0.4',stageIds:['stage.01','stage.02','stage.03','stage.04',...(hasDesertCampaign(VERSIONS.game)?['stage.05']:[]),...(hasSnowCampaign(VERSIONS.game)?['stage.06']:[]),...(hasEmberCampaign(VERSIONS.game)?['stage.07']:[]),...(hasWaterwaysCampaign(VERSIONS.game)?['stage.08']:[]),...(hasLibraryCampaign(VERSIONS.game)?['stage.09']:[]),...(hasCorridorCampaign(VERSIONS.game)?['stage.10']:[]),...(hasFinaleCampaign(VERSIONS.game)?['stage.final']:[])],cardDefIds:campaignCards(content).filter(c=>c.runtimeReady).map(c=>c.id),runeIds:runesForVersion(content).filter(r=>r.runtimeReady).map(r=>r.id)},revision:0,runId:freshRunId(),status:'STAGE_INTRO',config:{...config,bossPolicy:BOSS_POLICY,shopFlowPolicy:SHOP_BEFORE_ENTRY_POLICY,contentProfile:hasFinaleCampaign(VERSIONS.game)?'STAGE1_TO_STAGE10_FINAL50':hasCorridorCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9_STAGE10':hasLibraryCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9':hasWaterwaysCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8':hasEmberCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7':hasSnowCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6':hasDesertCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5':'STAGE1_STAGE2_STAGE3_STAGE4'},progress:{stageId:'stage.01',roundIndex:0,battleNumber:1,contentBoundary:null},activeCardIds:deck.activeCardIds,cardInstances:deck.cardInstances,vocabulary:deck.vocabulary,generationTrace:deck.generationTrace,openingFrames:[],runes:{orderedInstanceIds:[],instances:{},slotLimit:3},economy:{gold:0,paidRemovalCount:0},combat:null,reward:null,shop:null,shopHistory:[],entryGrants:{},milestoneIds:[],rng:deck.rng,eligibility:{runStartUnlockBaseline:[...new Set([...runesForVersion(content).filter(r=>r.id!=='rune.svoo').map(r=>r.id),...(profile.unlocks??[])])],runOwnUnlocks:[]},tutorial:createTutorial(profile),stats:{attacks:0,preparations:0,exchanges:0,bestAttack:0,totalActualDamage:0,grammarUseCounts:{},lastAttack:null,history:[]},settlementIds:[],appliedCommandIds:[]};
+        const next={...content,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,contentVersions:clone(VERSIONS),contentManifest:{starterDeckId:config.starterDeckId,starterDeckPolicy:STARTER_DECK_POLICY,bossPolicy:BOSS_POLICY,difficulty:config.difficulty,betaPolicy:BETA_POLICY,gradingPolicy:GRADING_POLICY,languageLink244:true,languageClassroom243:true,languagePolish024:true,causativeBarePolicy:true,vocabularyPolicy:VOCABULARY_POLICY,wordPolishPolicy:WORD_RARITY_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY,id:VERSIONS.game==='0.14.0'?'campaign.0.14.0':VERSIONS.game==='0.12.1'?'campaign.0.12.1':VERSIONS.game==='0.12.0'?'campaign.0.12':hasFinaleCampaign(VERSIONS.game)?'campaign.0.11':hasCorridorCampaign(VERSIONS.game)?'campaign.0.10':hasLibraryCampaign(VERSIONS.game)?'campaign.0.9':hasWaterwaysCampaign(VERSIONS.game)?'campaign.0.8':hasEmberCampaign(VERSIONS.game)?'campaign.0.7':hasPolishCampaign(VERSIONS.game)?'campaign.0.6.1':hasSnowCampaign(VERSIONS.game)?'campaign.0.6':hasDesertCampaign(VERSIONS.game)?'campaign.0.5':'campaign.0.4',stageIds:['stage.01','stage.02','stage.03','stage.04',...(hasDesertCampaign(VERSIONS.game)?['stage.05']:[]),...(hasSnowCampaign(VERSIONS.game)?['stage.06']:[]),...(hasEmberCampaign(VERSIONS.game)?['stage.07']:[]),...(hasWaterwaysCampaign(VERSIONS.game)?['stage.08']:[]),...(hasLibraryCampaign(VERSIONS.game)?['stage.09']:[]),...(hasCorridorCampaign(VERSIONS.game)?['stage.10']:[]),...(hasFinaleCampaign(VERSIONS.game)?['stage.final']:[])],cardDefIds:campaignCards(content).filter(c=>c.runtimeReady).map(c=>c.id),runeIds:runesForVersion(content).filter(r=>r.runtimeReady).map(r=>r.id)},revision:0,runId:freshRunId(),status:'STAGE_INTRO',config:{...config,bossPolicy:BOSS_POLICY,shopFlowPolicy:SHOP_BEFORE_ENTRY_POLICY,contentProfile:hasFinaleCampaign(VERSIONS.game)?'STAGE1_TO_STAGE10_FINAL50':hasCorridorCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9_STAGE10':hasLibraryCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8_STAGE9':hasWaterwaysCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7_STAGE8':hasEmberCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6_STAGE7':hasSnowCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5_STAGE6':hasDesertCampaign(VERSIONS.game)?'STAGE1_STAGE2_STAGE3_STAGE4_STAGE5':'STAGE1_STAGE2_STAGE3_STAGE4'},progress:{stageId:'stage.01',roundIndex:0,battleNumber:1,contentBoundary:null},activeCardIds:deck.activeCardIds,cardInstances:deck.cardInstances,vocabulary:deck.vocabulary,generationTrace:deck.generationTrace,openingFrames:[],runes:starterRunes(config.starterDeckId),economy:{gold:0,paidRemovalCount:0},combat:null,reward:null,shop:null,shopHistory:[],entryGrants:{},milestoneIds:[],rng:deck.rng,eligibility:{runStartUnlockBaseline:[...new Set([...runesForVersion(content).filter(r=>r.id!=='rune.svoo').map(r=>r.id),...(profile.unlocks??[])])],runOwnUnlocks:[]},tutorial:createTutorial(profile),stats:{attacks:0,preparations:0,exchanges:0,bestAttack:0,totalActualDamage:0,grammarUseCounts:{},lastAttack:null,history:[]},settlementIds:[],appliedCommandIds:[]};
         if(hasFinaleCampaign(next))next.finale={version:'0.11.0',bossPolicyVersion:'0.11.0',phaseClearReceipts:[],runeContributions:{},bestAttackSnapshot:null};
         next.tutorial.visible=false;
         if(profile.guidedTutorialCompletedVersion!==GUIDED_VERSION&&profile.guidedTutorialSkippedVersion!==GUIDED_VERSION)installTutorial(next);
@@ -366,11 +373,8 @@ export class RunController {
         }else if(type==='REORDER_SENTENCE'){
           const at=nc.sentenceSlots.findIndex(s=>s.cardInstanceId===command.cardId);if(at<0||!Number.isInteger(command.index)||command.index<0||command.index>nc.sentenceSlots.length)return fail('이동 위치를 확인하세요.');const [slot]=nc.sentenceSlots.splice(at,1);nc.sentenceSlots.splice(Math.min(command.index,nc.sentenceSlots.length),0,slot);
         }else if(type==='SET_FORM'){
-          const slot=nc.sentenceSlots.find(s=>s.cardInstanceId===command.cardId);if(!slot||!formsForCard(next.cardInstances[command.cardId],{registry:registryForVersion(next)}).some(f=>f.id===command.formId))return fail('지원하는 카드 형태를 선택하세요.');slot.selection={formId:command.formId};
-          const active=submissionRegistry(next),form=active.formById[command.formId];
-          if(hasFairness(active.gradingPolicy)&&form?.grammaticalFeatures.tense&&
-            formsForCard(next.cardInstances[command.cardId],{registry:active}).some(f=>f.surface===form.surface&&
-             f.grammaticalFeatures.tense&&f.grammaticalFeatures.tense!==form.grammaticalFeatures.tense))slot.selection.fixedTense=true;
+          const slot=nc.sentenceSlots.find(s=>s.cardInstanceId===command.cardId);if(!slot||!formsForCard(next.cardInstances[command.cardId],{registry:registryForVersion(next)}).some(f=>f.id===command.formId))return fail('지원하는 카드 형태를 선택하세요.');
+          slot.selection=explicitFormSelection(next.cardInstances[command.cardId],command.formId,submissionRegistry(next));
           next.tutorial.step=Math.max(next.tutorial.step,2);
         }else if(type==='SWAP_CARDS'){
           const hi=nc.handIds.indexOf(command.handCardId),si=nc.sentenceSlots.findIndex(s=>s.cardInstanceId===command.sentenceCardId);if(hi<0||si<0)return fail('손패와 문장 카드 하나씩을 선택하세요.');
@@ -405,7 +409,7 @@ export class RunController {
           if(!['VALID','VALID_WITH_ISSUES',...(['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(next.version)&&!isGuided(next)?['INVALID_CORE']:[])].includes(analysis?.status))return fail(['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(next.version)?'판정 처리에 문제가 생겼습니다. 카드와 턴은 그대로입니다.':analysis?.messageKo??'판정 처리에 문제가 생겼습니다.',{analysis});
           const attackId=`${next.runId}:battle.${next.progress.battleNumber}:attack.${nc.actionSequence+1}${isGuided(next)?':tutorial.'+next.tutorialSession.attempt:''}`;
           const cards=nc.sentenceSlots.map(s=>{const card=next.cardInstances[s.cardInstanceId],def=registryForVersion(next).cardById[card.cardDefId];return {...card,baseScore:def.baseScore,...(next.wordPolishPolicy===WORD_RARITY_POLICY?{rarity:def.rarity}:{}),displayCategory:def.displayCategory};});
-          const resolution=this.attackResolver({attackId,runId:next.runId,battleId:nc.enemyState.id,expectedRevision:current.revision,sentenceSnapshot:snapshot,analysis,cards,equippedRunes:next.runes.orderedInstanceIds.map(id=>next.runes.instances[id]),enemy:clone(nc.enemyState),temporaryCardMeta:clone(nc.temporaryCardMeta??{}),stage:stageForRun(next),policyVersion:next.version,wordPolishPolicy:next.wordPolishPolicy,comboEligibility:['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(next.version)?comboEligibility(next):null});
+          const resolution=this.attackResolver({trackContributions:!isGuided(next),attackId,runId:next.runId,battleId:nc.enemyState.id,expectedRevision:current.revision,sentenceSnapshot:snapshot,analysis,cards,equippedRunes:next.runes.orderedInstanceIds.map(id=>next.runes.instances[id]),enemy:clone(nc.enemyState),temporaryCardMeta:clone(nc.temporaryCardMeta??{}),stage:stageForRun(next),policyVersion:next.version,wordPolishPolicy:next.wordPolishPolicy,comboEligibility:['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(next.version)?comboEligibility(next):null});
           if(!resolution?.accepted||resolution.expectedRevision!==current.revision||resolution.battleId!==nc.enemyState.id||this._state.revision!==current.revision)return fail('이전 상태의 판정 결과를 취소했습니다.');
           if(next.playFeedbackPolicy)resolution.rulesetId=rulesetForRun(next);
           if(['FATE_CLAUSE_THREADS','FATE_FORESIGHT_THREADS'].includes(nc.enemyState.bossMechanic?.id))nc.clauseThreadReceipts.push(clauseThreadReceipt(resolution));
@@ -425,6 +429,18 @@ export class RunController {
       }
       if(isGuided(next)&&!['TUTORIAL_RESTART','TUTORIAL_EXIT'].includes(type))recordGuided(next,command);
       const tutorialEvent=recordTutorialAction(next,type,command);if(tutorialEvent)profileEvents.push(tutorialEvent);
+      // A sandbox result must not become retroactive proof through a profile
+      // aggregate on the next launch. Keep tutorial and session events intact.
+      if(next.config.starterDeckPolicy&&profileEvents.length){
+        const eligible=eligibleForDecks(next);
+        profileEvents=profileEvents.filter(e=>e.type==='ATTACK'
+          ?eligible&&!e.resolution.visualBasis?.synthetic
+          :eligible||!/^STAGE\d+_CLEAR$/.test(e.type));
+      }
+      if(profileEvents.length||next.activeCardIds.length>current.activeCardIds.length){
+        const awards=starterAwards(this.profile,next,profileEvents);
+        if(awards.length)profileEvents.push({type:'STARTER_DECKS',awards});
+      }
       const proposedProfile=profileEvents.reduce((p,e)=>applyProfileEvent(p,e),this.profile);
       if(hasCommaPolicy(next)&&next.combat?.commaUnlocked&&!next.commaIntroductionSeen){next.commaIntroductionSeen=true;result.commaUnlockedNow=true;}
       next.revision++;if(movements)result.cardMovement={actionKey:command.commandId??`${next.runId}:${nc.enemyState.id}:${type}:${next.revision}`,runId:next.runId,battleId:nc.enemyState.id,beforeRevision:current.revision,afterRevision:next.revision,events:movements};if(command.commandId)next.appliedCommandIds.push(command.commandId);this._commit(next);if(['START_BATTLE','NEXT_BATTLE','LEAVE_SHOP','ENTER_STAGE'].includes(type))clearSubmitUndo=true;if(type==='USE_OPERATION')this.operationRequest=null;

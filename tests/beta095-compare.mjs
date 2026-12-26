@@ -56,7 +56,9 @@ try{
    const f=await import(prefix+'/tests/helpers/waterways-state.js');
    await audio.unlock();audio.configure({volume:1,bgmVolume:0,muted:false});
    observeBus(audio.limiter??audio.master);
-   const c=harbor({RunController,newProfile,...f});
+   // The archived #83 runner owns its own policy. Only this worktree's
+   // controller needs the legacy 095 fixture for the historical comparison.
+   const c=harbor({RunController,newProfile,...f,current:Boolean(prefix)});
    const s=c.getState(),v=renderCombat(document.querySelector('#app'),s,{locked:true});
    await document.fonts.ready;await new Promise(r=>setTimeout(r,700));
    const t=performance.now(),resolution=f.checked(c,{type:'SUBMIT'}).resolution;

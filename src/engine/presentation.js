@@ -98,7 +98,7 @@ const newReplayId=()=>'replay.'+(++replaySequence);
  */
 export async function playAttack(resolution, viewContext = {}, options = {}) {
   options = { ...options, reducedMotion: options.reducedMotion ?? globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false };
-  const timeline = buildPresentationTimeline(resolution, options);
+  let timeline = buildPresentationTimeline(resolution, options);
   const replaySessionId=newReplayId();
   const owner=viewContext.presentationRoot??viewContext;
   const document = options.document ?? globalThis.document;
@@ -123,14 +123,41 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
     // Optional test scheduler still has a native timeout fallback, so it cannot strand the UI.
     if (options.wait) Promise.resolve().then(() => options.wait(ms)).then(done, () => interrupt('wait-error'));
   });
-  const plannedDuration=timeline.reduce((sum,step)=>sum+step.duration,0);
-  const watchdogMs=plannedDuration+Math.max(2000,Math.round(plannedDuration*.35));
+  let plannedDuration=timeline.reduce((sum,step)=>sum+step.duration,0);
+  const budget=()=>plannedDuration+Math.max(2000,Math.round(plannedDuration*.35));
+  let watchdogMs=budget();
   let paintOverrunMs=0;
   // The timeline is time DISPLAYED after a synchronous view update. Returned
   // DOM work must not spend that same time a second time in the wait watchdog.
   // Credit is bounded (1s/callback, at most one timeline), never granted to an
   // async wait or a stalled phase; the original active-time allowance is intact.
   const started=now();let watchdog=null;
+  const native=!options.guided&&!options.wait;
+  const win=native&&document?.defaultView;
+  let deadline=started,slow=false,healthy=0;
+  // Keep deadlines on one clock. A missed frame only consumes slack, never a
+  // score. Let the last integer paint once before the next event can replace it.
+  function displayUntil(end,step){
+    if(!win?.requestAnimationFrame)return wait(Math.max(1,end-now()));
+    return new Promise(resolve=>{
+      let id,last=now(),worst=0;
+      wake=()=>{win.cancelAnimationFrame(id);wake=null;resolve();};
+      function tick(time){
+        const t=now();
+        worst=Math.max(worst,t-last);last=t;
+        // A RAF stamp can be much older than the callback when the renderer is
+        // busy. Only WAAPI travel must wait for the document timeline itself.
+        const elapsed=step.flight||step.kind==='RUNE_FLIGHT'?time:t;
+        if(elapsed<end||step.kind==='SCORE'&&safeCall(viewContext,'scorePending',time)){
+          id=win.requestAnimationFrame(tick);return;
+        }
+        if(worst>55||t-end>48){slow=true;healthy=0;}
+        else if(worst<34&&t-end<34&&++healthy>=4)slow=false;
+        wake();
+      }
+      id=win.requestAnimationFrame(tick);
+    });
+  }
   const checkBudget=()=>{
     const remaining=watchdogMs-(now()-started-viewWorkMs-paintOverrunMs);
     if(remaining<=0)interrupt('timeout');
@@ -150,14 +177,25 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
   try {
     invoke('setLocked', true);
     invoke('begin', resolution, { ...options, intensity, replaySessionId });
-    let scoreStep=0,lastLeadHz=440,previousPaintSlow=false;
-    for (const [timelineIndex,step] of timeline.entries()) {
+    let scoreStep=0,lastLeadHz=440;
+    for(let timelineIndex=0;timelineIndex<timeline.length;timelineIndex++){
       if (reason) break;
-      // Charge synchronous view work against this beat only. Never catch up by
-      // skipping a score or carrying a late frame into a later beat.
+      // A speed change applies to future beats. No replay/session restart,
+      // no rescaling of the elapsed timeline or of durations already scaled.
+      const speed=native&&options.readSpeed?.();
+      if(ALLOWED_SPEEDS.includes(speed)&&speed!==(options.speed??1)){
+        options.speed=speed;
+        timeline=buildPresentationTimeline(resolution,options);
+        plannedDuration=deadline-started+timeline.slice(timelineIndex).reduce((sum,step)=>sum+step.duration,0);
+        watchdogMs=budget();clearTimeout(watchdog);checkBudget();
+        if(reason)break;
+        invoke('setSpeed',speed);
+      }
+      const step=timeline[timelineIndex];
       const beatStart=now();
-      const remaining=()=>options.wait||options.guided?step.duration:step.duration-Math.max(0,now()-beatStart);
-      const cue=step.cue&&{...step.cue,replaySessionId,speed:options.speed??1,actualDurationMs:step.duration,lowBudget:previousPaintSlow};
+      deadline+=step.duration;
+      const remaining=()=>native?deadline-now():step.duration;
+      const cue=step.cue&&{...step.cue,replaySessionId,speed:options.speed??1,actualDurationMs:step.duration,lowBudget:slow,deadline:native?deadline:undefined};
       if (step.kind === 'SCORE') {
         if(cue.leadHz)lastLeadHz=cue.leadHz;
         invoke('clearHighlights');
@@ -170,15 +208,15 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
         if(resolution.finalPower>0)invoke('powerCue',{cueKind:'POWER',displayEventKey:'power',replaySessionId,leadHz:lastLeadHz,
           speed:options.speed??1,actualDurationMs:step.duration,pulsePeak:resolution.finalPower>=1000?1.10:1.05});
       }
-      else if (step.kind === 'CHARGE') invoke('charge', { duration: step.duration, intensity });
+      else if (step.kind === 'CHARGE') invoke('charge', { duration: step.duration, intensity, lowBudget:slow });
       else if (step.kind === 'LUNGE') invoke('lunge', { duration: step.duration, intensity });
       else if (step.kind === 'IMPACT') { impacted = true; invoke('impact', {...impact,duration:step.duration}); }
       if(step.kind==='TURN_END')invoke('turnEnd',step.receipt);
       if(step.kind==='RECOIL')invoke('recoil',{...impact,duration:step.duration});
       const flight=step.kind==='RUNE_FLIGHT'?step:step.flight;
-      let dwell=step.duration;
+      let dwell=step.duration,until=deadline;
       if(flight&&!reason){
-        const lead={...flight.cue,replaySessionId,speed:options.speed??1,actualDurationMs:flight.duration,lowBudget:previousPaintSlow};
+        const lead={...flight.cue,replaySessionId,speed:options.speed??1,actualDurationMs:flight.duration,lowBudget:slow};
         // Use the end of this beat for travel. On slow frames retain enough
         // time for the trail to be visible before the arrival cue.
         const budget=Math.max(Math.round(flight.duration*.6),remaining());
@@ -187,10 +225,15 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
         lead.actualDurationMs=duration;
         lead.launchDelayMs=delay;
         const launch=now();
+        if(native)lead.arrivalAt=until=launch+budget;
         invoke('pulseRune',flight.runeEvent.sourceId,flight.runeEvent,lead);
         if(!reason)invoke('flyRune',flight.runeEvent,{duration,delay,combo:flight.combo,cue:lead});
         dwell=options.wait||options.guided?budget:Math.max(32,budget-(now()-launch));
-      }else if(step.kind==='SCORE')dwell=step.duration?Math.max(32,remaining()):0;
+      }else if(native&&step.duration){
+        // Reserve the reading/physical portion if the previous frame ran late.
+        const fraction=step.kind==='SCORE'?.64:step.kind==='LOCK'?0:.88;
+        until=Math.max(deadline,beatStart+step.duration*fraction);
+      }
       if(reason)break;
       if(!dwell&&step.kind==='SCORE')continue;
       if(options.guided){
@@ -198,14 +241,14 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
         else await clock.wait(dwell);
       }else{
         const waiting=now();
-        await wait(dwell);
+        if(native)await displayUntil(until,step);
+        else await wait(dwell);
         if(!reason&&step.kind==='SCORE'&&step.duration&&!options.wait){
           // Only a completed native timer after a visible score can demonstrate
           // renderer lag. No credit for stalled waits, reading gates, silent
           // rows or custom schedulers. Bound each sample and total credit.
-          const overrun=Math.max(0,now()-waiting-dwell);
+          const overrun=Math.max(0,now()-Math.max(until,waiting));
           paintOverrunMs=Math.min(plannedDuration,paintOverrunMs+Math.min(250,overrun));
-          previousPaintSlow=now()-beatStart>step.duration+50;
         }
       }
       const cueId=step.kind==='SCORE'&&step.event.phase==='CARD_BASE'&&timeline[timelineIndex+1]?.event?.phase!=='CARD_BASE'?'T26':step.kind==='SCORE'&&step.event.phase==='COMPLETE_BONUS'?'T27':step.kind==='POWER'?'T28':null;
@@ -282,7 +325,14 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
   const pausedAnimations=new Set();
   let coreAnimations=[],viewportKey=null,viewportHost=null,errorTimer=null,gatherPoint=null,combatImpact=null,profile=null;
   const viewportSignature=()=>{const s=find(root,'sentence')?.getBoundingClientRect(),v=root.ownerDocument.defaultView?.visualViewport;return [s?.x,s?.y,s?.width,s?.height,v?.width,v?.height,v?.offsetLeft,v?.offsetTop].join('|');};
-  const text = (name, value,updateOverlay=true) => { if(updateOverlay)overlay.text(name,value);const node = find(root, name); if (node) {node.textContent = String(value);if(name==='score')node.style.setProperty('--score-digits',String(String(value).length));} };
+  const text = (name,value,updateOverlay=true)=>{
+    if(updateOverlay)overlay.text(name,value);
+    const node=find(root,name);if(!node)return;
+    const string=String(value);
+    if(node.childNodes.length===1&&node.firstChild.nodeType===3)node.firstChild.data=string;
+    else node.textContent=string;
+    if(name==='score')node.style.setProperty('--score-digits',String(string.length));
+  };
   const animate = (node, frames, duration, fill='none') => {
     if (!node?.animate || settings.effectsOff || settings.reducedMotion) return;
     try { const animation=node.animate(frames, { duration, easing: 'ease-out', fill });animations.push(animation);if(root.ownerDocument.hidden&&settings.guided)animation.pause();return animation; } catch { /* final DOM is independent */ }
@@ -326,7 +376,8 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     for(const [index,source] of sources.entries()){
       const box=boxes[index],copy=source.cloneNode(true);
       const originals=[source,...source.querySelectorAll('*')],copies=[copy,...copy.querySelectorAll('*')];
-      originals.forEach((node,i)=>{const style=getComputedStyle(node),target=copies[i];for(const key of paintKeys)target.style.setProperty(key,style.getPropertyValue(key));
+      originals.forEach((node,i)=>{const style=getComputedStyle(node),target=copies[i];
+        target.style.cssText+=';'+paintKeys.map(key=>key+':'+style.getPropertyValue(key)).join(';');
         for(const attr of [...target.attributes])if(attr.name==='id'||attr.name.startsWith('data-')||attr.name==='tabindex')target.removeAttribute(attr.name);
         target.removeAttribute('aria-label');if('tabIndex'in target)target.tabIndex=-1;target.style.animation='none';target.style.transition='none';target.style.transform='none';target.style.pointerEvents='none';
       });
@@ -575,6 +626,8 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
   };
   const adapter = {
     presentationRoot:root,
+    scorePending:time=>overlay.pending(time),
+    setSpeed(speed){settings.speed=speed;},
     setPaused(paused){scoreEffects.pause(paused);runeEffects.pause(paused);overlay.pause(paused);combatImpact?.pause(paused);monsterViewFor(find(root,'enemy'))?.pause(paused);
       if(paused){for(const a of animations)if(a.playState==='running'){pausedAnimations.add(a);a.pause();}audio?.resetImpact?.(settings.replaySessionId);}
       else{for(const a of pausedAnimations)if(a.playState==='paused')a.play();pausedAnimations.clear();}
@@ -709,7 +762,8 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       overlay.power(cue);
       sound('playPowerCue',current.finalPower,cue);
     },
-    charge({ duration, intensity }) {
+    charge({ duration, intensity, lowBudget=false }) {
+      settings.lowBudget=lowBudget;
       root.dataset.corePhase='CHARGE';
       text('label', '응축'); overlay.charge(duration);
       if(current.finalPower>0)sound('play','charge',{intensity,replaySessionId:settings.replaySessionId});
@@ -735,7 +789,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       const feedback=bossFeedback(current);
       combatImpact?.impact({dedicated:feedback?.dedicated});
       for(const id of current?.consumedTemporaryCardIds??[]){const card=findCard(root,id);if(card){card.dataset.shattered='true';animateCore(card,[{filter:'brightness(1)'},{filter:'brightness(2)',opacity:.5},{filter:'brightness(1)',opacity:.25}],280);}}
-      showHp(hpAfter); text('label', actualHpLoss === 0 ? (zeroReason==='INCOMPLETE_SENTENCE'?feedbackKo:zeroReason==='ACCURACY_ZERO'?'형태를 확인해 보세요 · 피해 0':'방어에 막힘 · 피해 0') : killed ? `격파! · ${actualHpLoss} 피해` : `${actualHpLoss} 피해!`);
+      showHp(hpAfter); text('label', actualHpLoss === 0 ? (zeroReason==='INCOMPLETE_SENTENCE'?feedbackKo:zeroReason==='ACCURACY_ZERO'?'형태를 확인해 보세요 · 피해 0':'방어에 막힘 · 피해 0') : killed ? `격파! · ${actualHpLoss} 피해` : `${actualHpLoss} 피해!`, !actualHpLoss);
       if(feedback?.label)text('label',feedback.label);
       if(current?.bossStateAfter?.id==='TIME_GOLEM'){
         showBossState(current.bossStateAfter);const effect=current.bossEffects.find(e=>e.phaseId);
@@ -743,7 +797,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
         if(current.phaseBreak){const layer=root.querySelector(`[data-phase-id="${current.phaseId}"]`);animate(layer,[{filter:'brightness(2)',transform:'scale(1.03)'},{filter:'brightness(.6)',transform:'scale(1)'}],800);}
       }
       if(current?.foresightResult?.blocked)text('label',effectLabel(current.foresightResult.labelKo));
-      if(killed&&overkill>0&&actualHpLoss>0){text('label',`격파! · ${actualHpLoss} 피해 · 초과 피해 +${overkill}`);find(root,'label')?.setAttribute('data-overkill-tier',feel.tier);}
+      if(killed&&overkill>0&&actualHpLoss>0){text('label',`격파! · ${actualHpLoss} 피해 · 초과 피해 +${overkill}`,false);find(root,'label')?.setAttribute('data-overkill-tier',feel.tier);}
       root.dataset.impactTier=feel.tier;
       overlay.damage(actualHpLoss,{killed,overkill,prevented:current.preventedDamage,mechanic:feedback?.progress});
       if(zeroReason==='INCOMPLETE_SENTENCE'){animate(attackBody,[{opacity:1},{opacity:.4},{opacity:1}],500);return;}

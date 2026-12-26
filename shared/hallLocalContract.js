@@ -1,4 +1,5 @@
 // Shared wire contract and pure transaction reducer. No game implementation or client secrets.
+export const isStarterDeckId=id=>['traveler','herald','editor','collector','storyteller'].includes(id);
 export const HALL_SCHEMA_VERSION=1;
 export const HALL_CURRENT_RULESET='syntax-atlas.0.15.0';
 // The old board remains addressable; old rows do not imply a difficulty.
@@ -11,7 +12,8 @@ const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const string=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.length<=max;
 const candidateFields=['schemaVersion','displayName','runId','rulesetId','clearedBattles','bestDamage','bestSentence','bestAttackId','bestAttackBattle'];
 export function validateHallCandidate(value,{currentOnly=false}={}){
- if(!own(value,candidateFields)||value.schemaVersion!==HALL_SCHEMA_VERSION)throw Error('랭킹 기록 형식이 잘못되었습니다.');
+ if(!own(value,[...candidateFields,'starterDeckId'])||
+    ('starterDeckId' in value&&(!DIFFICULTY_RULESETS.includes(value.rulesetId)||!isStarterDeckId(value.starterDeckId)))||value.schemaVersion!==HALL_SCHEMA_VERSION)throw Error('랭킹 기록 형식이 잘못되었습니다.');
  if(!string(value.displayName,30)||!string(value.runId,200)||!string(value.rulesetId,100))throw Error('랭킹 식별 정보가 잘못되었습니다.');
  if(currentOnly&&value.rulesetId!==HALL_CURRENT_RULESET)throw Error('현재 공용 랭킹과 다른 규칙입니다.');
  if(!integer(value.clearedBattles,0,50)||!integer(value.bestDamage,0,Number.MAX_SAFE_INTEGER))throw Error('랭킹 수치가 잘못되었습니다.');
@@ -27,7 +29,7 @@ export const scoreComparison=(a,b)=>b.clearedBattles-a.clearedBattles||b.bestDam
 export const compareHallRows=(a,b)=>scoreComparison(a,b)||a.acceptedAt-b.acceptedAt||(a.uid<b.uid?-1:a.uid>b.uid?1:0);
 export const hallRulesetPath=ruleset=>{if(ruleset!==HALL_CURRENT_RULESET)throw Error('지원하지 않는 공용 랭킹 규칙입니다.');return ruleset.replaceAll('.','_');};
 export const hallUidKey=uid=>encodeURIComponent(uid).replaceAll('.','%2E');
-export function hallRequestKey(candidate){validateHallCandidate(candidate);return JSON.stringify(candidateFields.map(k=>candidate[k]));}
+export function hallRequestKey(candidate){validateHallCandidate(candidate);const fields=candidate.starterDeckId?[...candidateFields,'starterDeckId']:candidateFields;return JSON.stringify(fields.map(k=>candidate[k]));}
 export function selectHallCandidate(previous,candidate){
  validateHallCandidate(candidate);if(!previous)return structuredClone(candidate);validateHallCandidate(previous);
  if(previous.rulesetId!==candidate.rulesetId)throw Error('다른 규칙 기록을 합칠 수 없습니다.');

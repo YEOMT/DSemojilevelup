@@ -91,6 +91,7 @@ export function targetSelector(run){
  return({1:'.enemy-hp',2:card(0),3:card(1),4:card(1),5:card(1),6:'.hand-cards',7:card(2,'.card-select'),8:'#discard-selected',9:card(6),10:card(6),11:'#attack-submit',13:'.enemy-hp',14:'.pile-discard',15:'[data-overlay=dictionary]' ,16:'.pile-button',17:'[data-overlay=dictionary]',18:'.rune-panel',19:'.turn-count',20:card([7,8,9][run.combat.sentenceSlots.length]??9),21:'.prepare-button',22:card(10),23:card(10,'.form-button'),24:card(10,'.form-button'),25:'#attack-submit',30:'.turn-count',31:'.enemy-hp'})[s]??'.score-stage';}
 /** Position against live DOM geometry; listeners belong to this one rendered cue. */
 function placeCoach(root,bubble,selector,destination=null){
+ root.classList.add('with-guided-coach');
  const ring=el('div',{class:'guided-spotlight','aria-hidden':'true'}),arrow=el('div',{class:'guided-arrow','aria-hidden':'true',text:'➜'});root.append(ring,arrow);
  const drop=destination?el('div',{class:'guided-destination','aria-hidden':'true'}):null;if(drop)root.append(drop);
  let frame=0;
@@ -162,7 +163,10 @@ function placeCoach(root,bubble,selector,destination=null){
  }
  const update=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(place);};
  place();const observer=new ResizeObserver(update);observer.observe(root);observer.observe(bubble);const hand=root.querySelector('.hand-cards'),mutation=new MutationObserver(update);mutation.observe(bubble,{attributes:true,attributeFilter:['hidden']});if(hand)mutation.observe(hand,{subtree:true,attributes:true,attributeFilter:['hidden','data-page']});window.addEventListener('resize',update);window.addEventListener('scroll',update,true);window.addEventListener('orientationchange',update);document.addEventListener('atlas:viewport',update);window.visualViewport?.addEventListener('resize',update);window.visualViewport?.addEventListener('scroll',update);
- return()=>{cancelAnimationFrame(frame);observer.disconnect();mutation.disconnect();window.removeEventListener('resize',update);window.removeEventListener('scroll',update,true);window.removeEventListener('orientationchange',update);document.removeEventListener('atlas:viewport',update);window.visualViewport?.removeEventListener('resize',update);window.visualViewport?.removeEventListener('scroll',update);ring.remove();arrow.remove();drop?.remove();};
+ return()=>{
+  if(![...root.querySelectorAll('.guided-coach')].some(n=>n!==bubble))root.classList.remove('with-guided-coach');
+  cancelAnimationFrame(frame);observer.disconnect();mutation.disconnect();window.removeEventListener('resize',update);window.removeEventListener('scroll',update,true);window.removeEventListener('orientationchange',update);document.removeEventListener('atlas:viewport',update);window.visualViewport?.removeEventListener('resize',update);window.visualViewport?.removeEventListener('scroll',update);ring.remove();arrow.remove();drop?.remove();
+ };
 }
 export function attachGuidedCoach(root,run,command,{onInterrupt}={}){
  if(!isGuided(run))return()=>{};const t=run.tutorialSession,s=t.step;

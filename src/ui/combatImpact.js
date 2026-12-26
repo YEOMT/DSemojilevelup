@@ -22,13 +22,13 @@ export function createCombatImpact(root,profile,settings={}){
  const doc=root.ownerDocument,win=doc.defaultView,stage=root.querySelector('.enemy-area'),enemy=root.querySelector('[data-presentation="enemy"]');
  let host=null,clip=null,field=null,geometry=null,phase='idle',alive=true,paused=false,resize=null,scenery=null;
  const animations=new Set(),pausedAnimations=new Set();
- let dedicated=false;
+ let dedicated=false,lastClip=null;
  const staticMode=()=>!!(settings.effectsOff||settings.reducedMotion||win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
  const valid=()=>alive&&stage?.isConnected&&root.isConnected;
  const defended=()=>profile.kind==='blocked'||profile.kind==='protected';
  const mobile=()=>doc.documentElement.dataset.handheld==='true';
  const shortLandscape=()=>mobile()&&doc.documentElement.dataset.portrait!=='true'&&(win.visualViewport?.height??win.innerHeight)<=340;
- const budget=()=>shortLandscape()?12:mobile()?24:48;
+ const budget=()=>settings.lowBudget||shortLandscape()?12:mobile()?24:48;
  const canHit=()=>profile.actualHpLoss>0&&profile.kind!=='grammar';
  const clearScenery=()=>{for(const a of scenery?.getAnimations({subtree:true})??[]){a.cancel();animations.delete(a);pausedAnimations.delete(a);}scenery?.remove();scenery=null;};
  const clearEffects=()=>{for(const a of animations)a.cancel();animations.clear();pausedAnimations.clear();field?.replaceChildren();clearScenery();};
@@ -51,7 +51,7 @@ export function createCombatImpact(root,profile,settings={}){
   const defs=doc.createElementNS(SVG,'svg');defs.setAttribute('class','combat-impact-clip');defs.setAttribute('width','0');defs.setAttribute('height','0');
   const definitions=doc.createElementNS(SVG,'defs');clip=doc.createElementNS(SVG,'clipPath');clip.id=`combat-impact-clip-${++nextClip}`;clip.setAttribute('clipPathUnits','userSpaceOnUse');definitions.append(clip);defs.append(definitions);
   field=doc.createElement('div');field.className='combat-impact-field';host.append(defs,field);stage.append(host);
-  host.style.clipPath=`url(#${clip.id})`;measure();
+  host.style.clipPath=`url(#${clip.id})`;
   return true;
  }
  function measure(){
@@ -65,7 +65,6 @@ export function createCombatImpact(root,profile,settings={}){
    const hole={left:h.left-r.left-3,top:h.top-r.top-3,right:h.right-r.left+3,bottom:h.bottom-r.top+3};
    safe=safe.flatMap(s=>subtract(s,hole));
   }
-  clip.replaceChildren(...safe.map(s=>{const rect=doc.createElementNS(SVG,'rect');rect.setAttribute('x',s.left);rect.setAttribute('y',s.top);rect.setAttribute('width',s.right-s.left);rect.setAttribute('height',s.bottom-s.top);return rect;}));
   let body=enemy?.getBoundingClientRect(),point=null;
   try{const view=monsterViewFor(enemy);body=view?.visibleRect()??body;point=view?.impactPoint();}catch{/* Image decode can lag the first frame; the fixed slot is the fallback. */}
   body??={left:r.left+r.width/2-20,top:r.top+r.height/2-20,width:40,height:40};
@@ -76,6 +75,11 @@ export function createCombatImpact(root,profile,settings={}){
   // enters it. The actual body anchor is shared by travel, core and burst.
   const origin={x:clamp(x-Math.min(radius*.25,6),2,r.width-2),y:clamp(y+Math.min(r.height*.34,body.height*.46),y,r.height-6)};
   geometry={x,y,bodyWidth:body.width,bodyHeight:body.height,radius:Math.max(5,radius),origin,width:r.width,height:r.height};
+  const key=JSON.stringify(safe);
+  if(key!==lastClip){
+   clip.replaceChildren(...safe.map(s=>{const rect=doc.createElementNS(SVG,'rect');rect.setAttribute('x',s.left);rect.setAttribute('y',s.top);rect.setAttribute('width',s.right-s.left);rect.setAttribute('height',s.bottom-s.top);return rect;}));
+   lastClip=key;
+  }
   return true;
  }
  function energy(at,size=1){return node('energy',at.x,at.y,geometry.radius*2*size);}

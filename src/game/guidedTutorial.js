@@ -1,5 +1,7 @@
 import {hasPartialCredit} from '../data/betaPolicy.js';
 import {validateStarterDeck} from './deck.js';
+import {STARTER_DECK_POLICY,starterDeckById,starterRunes} from '../data/starterDecks.js';
+import {getEncounter} from '../data/stages.js';
 import {hasPlayFeedback,COMBAT_FIRST_TUTORIAL} from '../data/playFeedbackPolicy.js';
 import {clone} from '../contracts.js';
 import {registry,registryForVersion} from '../data/language/index.js';
@@ -19,8 +21,11 @@ export const isMusicLesson=run=>run?.tutorialSession?.lesson===MUSIC_LESSON;
 const lessonCards=run=>isMusicLesson(run)?musicCards:TUTORIAL_CARDS;
 export const tutorialCardId=index=>`tutorial.021.${String(index).padStart(2,'0')}`;
 export const isGuided=run=>run?.tutorialSession?.active===true;
+const parkedKeys=run=>['activeCardIds','cardInstances','vocabulary','rng','openingFrames','stats',
+ ...(run.config.starterDeckPolicy===STARTER_DECK_POLICY?['runes']:[])];
 export function installTutorial(run,previous=null){
- const parked=previous?.parked??Object.fromEntries(['activeCardIds','cardInstances','vocabulary','rng','openingFrames','stats'].map(key=>[key,clone(run[key])]));
+ const parked=previous?.parked??Object.fromEntries(parkedKeys(run).map(key=>[key,clone(run[key])]));
+ if(parked.runes)run.runes=starterRunes('traveler');
  const attempt=(previous?.attempt??0)+1;
  run.tutorialSession={...((previous?previous.policy===COMBAT_FIRST_TUTORIAL:hasPlayFeedback(run))?{policy:COMBAT_FIRST_TUTORIAL}:{}),version:GUIDED_VERSION,active:true,attempt,sessionId:`${run.runId}:tutorial:${attempt}`,step:1,completedSteps:[],panel:null,selectedIds:[],attackId:null,attackCount:0,parked,drawStream:createStream(`${run.config.seed}:tutorial`)};
  if(previous?previous.lesson===MUSIC_LESSON:hasPartialCredit(run))
@@ -91,14 +96,32 @@ export function validateTutorial(run){
  if(run.activeCardIds.join('|')!==TUTORIAL_CARDS.map((_,i)=>id(i)).join('|'))fail();
  for(const [i,def]of lessonCards(run).entries()){const card=run.cardInstances[id(i)];if(card?.cardDefId!==def||card.polishLevel!==0)fail();}
  const parkedRegistry=run.vocabularyPolicy?registryForVersion(run):registry;
- const p=t.parked;if(p.activeCardIds.length!==28||new Set(p.activeCardIds).size!==28||p.activeCardIds.some(x=>!p.cardInstances[x]||TUTORIAL_CARDS.map((_,i)=>id(i)).includes(x)))fail();
+ const p=t.parked;
+ const loadout=run.config.starterDeckPolicy===STARTER_DECK_POLICY;
+ const starter=loadout?starterDeckById(run.config.starterDeckId):null;
+ if(loadout&&!starter||Object.keys(p).some(key=>!parkedKeys(run).includes(key)))fail();
+ const size=starter?.size??28;
+ if(p.activeCardIds.length!==size||new Set(p.activeCardIds).size!==size||p.activeCardIds.some(x=>!p.cardInstances[x]||x.startsWith('tutorial.021.')))fail();
  assertRng(p.rng);
- if(run.vocabularyPolicy&&!validateStarterDeck(p,{version:run.contentVersions.generator,mode:run.config.vocabularyMode}).valid)fail();
- if(Object.keys(p.cardInstances).length!==28||p.activeCardIds.some(x=>{const c=p.cardInstances[x];return c.instanceId!==x||!(run.vocabularyPolicy?parkedRegistry.cardById[c.cardDefId]?.runtimeReady:parkedRegistry.cardById[c.cardDefId]?.starterEligible)||c.polishLevel!==0||c.specialEffectId!==null;}))fail();
+ if(run.vocabularyPolicy&&!validateStarterDeck(p,{version:run.contentVersions.generator,mode:run.config.vocabularyMode,starterDeckId:starter?.id}).valid)fail();
+ if(starter){
+  if(JSON.stringify(p.runes)!==JSON.stringify(starterRunes(starter.id)))fail();
+  const roles=run.generationTrace?.slotRoles;
+  if(roles?.length!==size||p.activeCardIds.some((id,i)=>{
+   const c=p.cardInstances[id];
+   return roles[i].cardDefId!==c.cardDefId||(roles[i].polishLevel??0)!==c.polishLevel;
+  }))fail();
+ }else if(Object.keys(p.cardInstances).length!==28||p.activeCardIds.some(x=>{const c=p.cardInstances[x];return c.instanceId!==x||!(run.vocabularyPolicy?parkedRegistry.cardById[c.cardDefId]?.runtimeReady:parkedRegistry.cardById[c.cardDefId]?.starterEligible)||c.polishLevel!==0||c.specialEffectId!==null;}))fail();
  if(p.openingFrames.length||p.stats.attacks!==0||!Array.isArray(p.vocabulary.encounteredLexemeIds))fail();
  if(JSON.stringify(run.rng)!==JSON.stringify(p.rng))fail();
  const expected=isCombatFirst(run)?COMBAT_FIRST_STEPS.slice(0,COMBAT_FIRST_STEPS.indexOf(t.step)):Array.from({length:t.step-1},(_,i)=>i+1);
  if(isCombatFirst(run)&&!COMBAT_FIRST_STEPS.includes(t.step)||!Array.isArray(t.completedSteps)||JSON.stringify(t.completedSteps)!==JSON.stringify(expected))fail();
- if(t.step===1&&run.combat){if(t.attackCount!==0||t.attackId!==null||t.lastAttack||t.selectedIds?.length||t.panel!==null||JSON.stringify(t.drawStream)!==JSON.stringify(createStream(`${run.config.seed}:tutorial`)))fail();const expected=tutorialPiles(run);for(const key of ['handIds','drawIds','sentenceSlots','discardIds'])if(JSON.stringify(run.combat[key])!==JSON.stringify(expected[key]))fail();if(run.combat.enemyState.hp!==77||run.combat.turnsRemaining!==6||run.combat.exchangesRemaining!==1)fail();}
+ if(t.step===1&&run.combat){
+  if(t.attackCount!==0||t.attackId!==null||t.lastAttack||t.selectedIds?.length||t.panel!==null||JSON.stringify(t.drawStream)!==JSON.stringify(createStream(`${run.config.seed}:tutorial`)))fail();
+  const expected=tutorialPiles(run);
+  for(const key of ['handIds','drawIds','sentenceSlots','discardIds'])if(JSON.stringify(run.combat[key])!==JSON.stringify(expected[key]))fail();
+  const hp=getEncounter('stage.01',0,run.version,run.playFeedbackPolicy,run.config).hp;
+  if(run.combat.enemyState.hp!==hp||run.combat.turnsRemaining!==6||run.combat.exchangesRemaining!==1)fail();
+ }
  return true;
 }

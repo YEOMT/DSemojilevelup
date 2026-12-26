@@ -19,14 +19,26 @@ export function equippedRuneNode(root,event){
 }
 /** Clip against the viewport and actual scrollers; never invent an offscreen origin. */
 export function runeFxVisibleBox(node){
+ return visibleBox(node);
+}
+function visibleBox(node,clips){
  if(!node?.isConnected||node.hidden)return null;
  const win=node.ownerDocument.defaultView,r=node.getBoundingClientRect(),v=win.visualViewport;
  let l=Math.max(r.left,v?.offsetLeft??0),t=Math.max(r.top,v?.offsetTop??0),b=Math.min(r.bottom,(v?.offsetTop??0)+(v?.height??win.innerHeight)),right=Math.min(r.right,(v?.offsetLeft??0)+(v?.width??win.innerWidth));
  if(win.getComputedStyle(node).visibility==='hidden')return null;
- for(let p=node.parentElement;p;p=p.parentElement){const s=win.getComputedStyle(p);if(s.display==='none')return null;
-  // A display:contents ancestor has no clipping box (portrait HUD).
-  if(s.display==='contents')continue;
-  const q=p.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(s.overflowX)){l=Math.max(l,q.left);right=Math.min(right,q.right);}if(/auto|scroll|hidden|clip/.test(s.overflowY)){t=Math.max(t,q.top);b=Math.min(b,q.bottom);}}
+ for(let p=node.parentElement;p;p=p.parentElement){
+  let clip=clips?.get(p);
+  if(!clip){
+   const s=win.getComputedStyle(p);if(s.display==='none')return null;
+   // A display:contents ancestor has no clipping box (portrait HUD).
+   const x=s.display!=='contents'&&/auto|scroll|hidden|clip/.test(s.overflowX);
+   const y=s.display!=='contents'&&/auto|scroll|hidden|clip/.test(s.overflowY);
+   clip={x,y,q:(x||y)&&p.getBoundingClientRect()};
+   clips?.set(p,clip);
+  }
+  if(clip.x){l=Math.max(l,clip.q.left);right=Math.min(right,clip.q.right);}
+  if(clip.y){t=Math.max(t,clip.q.top);b=Math.min(b,clip.q.bottom);}
+ }
  return r.width&&r.height&&right>l&&b>t?{x:(l+right)/2,y:(t+b)/2,width:right-l,height:b-t}:null;
 }
 export function releasedRuneForAttack(resolution){
@@ -38,7 +50,13 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
  const doc=root.ownerDocument,win=doc.defaultView;let options={},nodes=new Set(),animations=new Set(),state={seen:new Set()};
  const staticMode=()=>options.effectsOff||options.reducedMotion||win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const flightNodes=new Set();
- let arrival=null;
+ let arrival=null,slots=[],cardsById=new Map(),launch=null;
+ const slot=event=>slots.find(n=>n.dataset.runeId===event.sourceId&&(!event.runeInstanceId||n.dataset.runeInstanceId===event.runeInstanceId));
+ const indexBoard=()=>{
+  slots=[...root.querySelectorAll('.rune-slot[data-rune-id]')];
+  cardsById=new Map([...root.querySelectorAll('.combat-sentence [data-card-id]')].map(n=>[n.dataset.cardId,n]));
+  launch=null;
+ };
  const retire=n=>{
   if(!n)return;
   for(const a of n.getAnimations({subtree:true}))a.cancel();
@@ -46,17 +64,42 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
  };
  const land=()=>{for(const n of flightNodes)retire(n);flightNodes.clear();};
  const remove=n=>{nodes.delete(n);n.remove();};
- const clear=()=>{for(const a of animations)a.cancel();animations.clear();for(const n of nodes)n.remove();nodes.clear();flightNodes.clear();arrival=null;};
- const dispose=()=>{clear();doc.removeEventListener('atlas:viewport',clear);doc.removeEventListener('fullscreenchange',clear);doc.removeEventListener('visibilitychange',hide);win.removeEventListener('resize',clear);};
+ const clear=()=>{for(const a of animations)a.cancel();animations.clear();for(const n of nodes)n.remove();nodes.clear();flightNodes.clear();arrival=launch=null;};
+ function refresh(){
+  const previous=launch;
+  clear();indexBoard();
+  // A rotating screen can move both ends while the rune is in flight.
+  // Keep the same absolute arrival, with no second awakening or sound.
+  if(previous?.arrivalAt==null||!previous.duration||doc.hidden)return;
+  launch=previous;
+  const rune=slot(launch.event);
+  const from=runeFxVisibleBox(rune?.querySelector('.rune-art')??rune)
+   ??runeFxVisibleBox(root.querySelector('.rune-title-action'))??runeFxVisibleBox(root.querySelector('.rune-panel'));
+  trail(launch.profile,from,runeFxVisibleBox(score()),launch.duration,true,launch.delay);
+ }
+ const listen=add=>{
+  const method=add?'addEventListener':'removeEventListener';
+  doc[method]('atlas:viewport',refresh);
+  doc[method]('fullscreenchange',refresh);
+  doc[method]('visibilitychange',hide);
+  doc[method]('scroll',refresh,true);
+  doc.fonts?.[method]('loadingdone',refresh);
+  win[method]('resize',refresh);
+  win.visualViewport?.[method]('resize',refresh);
+  win.visualViewport?.[method]('scroll',refresh);
+ };
+ const dispose=()=>{clear();listen(false);slots=[];cardsById.clear();};
  const hide=()=>{if(doc.hidden)clear();};
  function animate(n,frames,duration=300,{removeAfter=false,delay=0,actual=false}={}){
   if(!n?.animate||staticMode()){if(removeAfter)remove(n);return;}
   let a;
   try{
-   a=n.animate(frames,{duration:actual?duration:Math.max(65,duration/(options.speed??1)),delay:actual?delay:delay/(options.speed??1),easing:actual?'linear':'ease-out',fill:actual||removeAfter?'backwards':'none'});
-   if(actual&&a.startTime===null&&doc.timeline?.currentTime!=null)a.startTime=doc.timeline.currentTime;
+   a=n.animate(frames,{duration:actual?duration:Math.max(65,duration/(options.speed??1)),delay:actual?delay:delay/(options.speed??1),easing:actual?'linear':'ease-out',fill:actual?'both':removeAfter?'backwards':'none'});
+   if(actual&&doc.timeline?.currentTime!=null)a.startTime=launch?.arrivalAt!=null?launch.arrivalAt-delay-duration:doc.timeline.currentTime;
   }catch{a?.cancel();if(removeAfter)remove(n);return;}
-  animations.add(a);a.finished.catch(()=>{}).finally(()=>{animations.delete(a);a.cancel();if(removeAfter)remove(n);});
+  // A late frame must still have a carrier to hand to the arrival wave.
+  // Only land() / clear() retire an active transfer.
+  animations.add(a);a.finished.catch(()=>{}).finally(()=>{animations.delete(a);if(!actual){a.cancel();if(removeAfter)remove(n);}});
   if(doc.hidden&&options.guided)a.pause();return a;
  }
  function node(kind,p,point,essential=false){
@@ -75,8 +118,12 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
  function trail(p,a,b,duration,actual=false,delay=0){
   if(!a||!b)return;const n=node('trail',p,{x:0,y:0},actual);if(!n)return;
   if(actual){flightNodes.add(n);n.classList.add('rune-flight');}
-  n.style.width='100%';n.style.height='100%';n.dataset.trail=p.trail;
+  n.dataset.trail=p.trail;
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),arc=Math.min(40,len*.16);
+  const pad=arc+12,left=Math.min(a.x,b.x)-pad,top=Math.min(a.y,b.y)-pad;
+  const width=Math.abs(dx)+2*pad,height=Math.abs(dy)+2*pad;
+  Object.assign(n.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px',filter:'none'});
+  n.setAttribute('viewBox',[left,top,width,height].join(' '));
   const paths=['split','gather'].includes(p.trail)?[1,-1]:p.trail==='fan'?[0,1,-1]:[1];
   let motion;
   for(const side of paths){
@@ -113,7 +160,7 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
   if(cue&&!['ADD','MULTIPLY'].includes(cue.cueKind))return false;
   const key=cue?.displayEventKey??runeEventKey(event);
   const identified=key&&!event.eventId?{...event,eventId:key}:event;
-  if(!isRuneScoreEvent(identified)||state.seen.has(phase+key)||equippedRuneNode(root,event)?.classList.contains('rune-sealed'))return false;
+  if(!isRuneScoreEvent(identified)||state.seen.has(phase+key)||slot(event)?.classList.contains('rune-sealed'))return false;
   state.seen.add(phase+key);return true;
  }
  function release(resolution){
@@ -134,25 +181,34 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
   const p=profile({sourceId:rune.dataset.runeId},rune);if(!p)return;motif(p,runeFxVisibleBox(rune.querySelector('.rune-art')??rune),{release:true});audio?.playRune?.({...p,kind:'release',step:0,replaySessionId:options.replaySessionId});
  }
  return {
-  begin(settings={},resolution={}){dispose();options=settings;state=sessions.get(root);const id=settings.replaySessionId??resolution.attackId;if(!state||state.id!==id){state={id,seen:new Set()};sessions.set(root,state);}doc.addEventListener('atlas:viewport',clear);doc.addEventListener('fullscreenchange',clear);doc.addEventListener('visibilitychange',hide);win.addEventListener('resize',clear);release(resolution);},
-  awaken(event,cue){if(!consume(event,'awaken',cue))return;const rune=equippedRuneNode(root,event),p=profile(event,rune);if(!p)return;
+  begin(settings={},resolution={}){
+   dispose();options=settings;indexBoard();state=sessions.get(root);
+   const id=settings.replaySessionId??resolution.attackId;
+   if(!state||state.id!==id){state={id,seen:new Set()};sessions.set(root,state);}
+   listen(true);release(resolution);
+  },
+  awaken(event,cue){if(!consume(event,'awaken',cue))return;const rune=slot(event),p=profile(event,rune);if(!p)return;
    const delay=(cue?.launchDelayMs??0)*(options.speed??1);
-   const image=rune?.querySelector('.rune-art')??rune,point=runeFxVisibleBox(image);if(point){animate(image,[{filter:'brightness(1)',transform:'scale(1)'},{filter:`brightness(1.25) drop-shadow(0 0 6px ${p.color})`,transform:`scale(${1+.10*p.weight})`,offset:.4},{filter:'brightness(1)',transform:'scale(1)'}],240,{delay});motif(p,point,{delay});}
+   const clips=new Map();
+   const image=rune?.querySelector('.rune-art')??rune,point=visibleBox(image,clips);
+   launch={event,point,target:visibleBox(score(),clips),arrivalAt:cue?.arrivalAt};
+   const cards=cue?.lowBudget?[]:[...new Set(event.highlightCardIds??[])].map(id=>cardsById.get(id));
+   const boxes=cards.map(n=>visibleBox(n,clips));
+   if(point){animate(image,[{filter:'brightness(1)',transform:'scale(1)'},{filter:`brightness(1.25) drop-shadow(0 0 6px ${p.color})`,transform:`scale(${1+.10*p.weight})`,offset:.4},{filter:'brightness(1)',transform:'scale(1)'}],240,{delay});motif(p,point,{delay});}
    if(cue?.lowBudget)return;
-   const byId=new Map([...root.querySelectorAll('.combat-sentence [data-card-id]')].map(n=>[n.dataset.cardId,n]));
-   const cards=[...new Set(event.highlightCardIds??[])].map(id=>byId.get(id));
-   const boxes=cards.map(runeFxVisibleBox);
    let previous=null;
    for(const [i,card]of cards.entries()){const box=boxes[i];if(!box)continue;const body=card.querySelector('.card-motion')??card;animate(body,[{boxShadow:'0 0 0 transparent'},{boxShadow:`inset 0 0 0 2px ${p.color}, 0 0 ${5*p.weight}px ${p.color}`,offset:.4},{boxShadow:'0 0 0 transparent'}],260,{delay:delay+Math.min(70,i*12)});if(i<4)motif(p,box,{delay:delay+i*15});if(p.trail==='chain'&&previous)trail(p,previous,box,200,false,delay);previous=box;}
   },
   transfer(event,{duration=150,delay=0,cue}={}){
    if(!consume(event,'transfer',cue))return;land();
-   const rune=equippedRuneNode(root,event),p=profile(event,rune);if(!p)return;
-   const from=runeFxVisibleBox(rune?.querySelector('.rune-art')??rune)
+   const rune=slot(event),p=profile(event,rune);if(!p)return;
+   if(launch?.event!==event)launch=null;
+   if(launch)Object.assign(launch,{profile:p,duration,delay});
+   const from=launch?.point??runeFxVisibleBox(rune?.querySelector('.rune-art')??rune)
     ??runeFxVisibleBox(root.querySelector('.rune-title-action'))??runeFxVisibleBox(root.querySelector('.rune-panel'));
-   trail(p,from,runeFxVisibleBox(score()),duration,true,delay);
+   trail(p,from,launch?.target??runeFxVisibleBox(score()),duration,true,delay);
   },
-  amplify(event,cue){if(!consume(event,'amplify',cue))return;land();retire(arrival);const rune=equippedRuneNode(root,event),p=profile(event,rune),point=runeFxVisibleBox(score());if(!p||!point)return;
+  amplify(event,cue){if(!consume(event,'amplify',cue))return;land();launch=null;retire(arrival);const rune=slot(event),p=profile(event,rune),point=runeFxVisibleBox(score());if(!p||!point)return;
    const wave=node('wave',p,point,true);arrival=wave;
    if(wave){
     const w=point.width+20,h=point.height+5;

@@ -13,7 +13,7 @@ for(const engine of [chromium,webkit]){
   await boot(page);
   const ids=await page.evaluate(async()=>{
    const {newProfile}=await import('/src/services/localStore.js');
-   const {RunController}=await import('/src/game/runController.js');
+   const {Legacy095:RunController}=await import('/tests/helpers/legacy095.js');
    q.assignBoss=(d,n)=>{
     q.c=new RunController({profile:{...newProfile('QA'),guidedTutorialCompletedVersion:'0.2.1',firstRuneIntroSeen:true,storyClearCount:1}});
     q.f.checked(q.c,{type:'NEW_RUN',config:{seed:'qa-022-student-examples',difficulty:d,qaFixture:true}});

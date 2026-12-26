@@ -68,6 +68,34 @@ service cloud.firestore {
   function hallAccess(hall) {
    return hall in ['syntaxAtlasHall', 'syntaxAtlasHallD1', 'syntaxAtlasHallD2'] && anonymous();
   }
+  // Optional companion for clients >= 0.9.6. An existing acceptance can
+  // never be relabeled. Old clients still write just board and cut.
+  function deckAccess(hall) {
+   return anonymous() && hall in ['syntaxAtlasHallD1', 'syntaxAtlasHallD2'];
+  }
+  function pairedDeck(hall, old) {
+   let uid = request.auth.uid;
+   let path = /databases/$(database)/documents/$(hall)/board;
+   let board = getAfter(path).data;
+   let doc = request.resource.data;
+   let rows = doc.rows;
+   let tag = rows[uid];
+   let diff = rows.diff(old);
+   return (!exists(path) || get(path).data.revision < board.revision)
+    && board.rows[uid].acceptedOrder == board.revision
+    && doc.keys().hasOnly(['schemaVersion','rows']) && doc.schemaVersion == 1
+    && rows.keys().hasOnly(board.order) && rows.size() <= 50
+    && diff.addedKeys().hasOnly([uid]) && diff.changedKeys().hasOnly([uid])
+    && !diff.removedKeys().hasAny(board.order)
+    && tag is map && tag.keys().hasOnly(['acceptedOrder','starterDeckId'])
+    && tag.acceptedOrder is int && tag.acceptedOrder == board.revision
+    && tag.starterDeckId in ['traveler','herald','editor','collector','storyteller'];
+  }
+  match /{hall}/decks {
+   allow get: if deckAccess(hall);
+   allow create: if deckAccess(hall) && pairedDeck(hall, {});
+   allow update: if deckAccess(hall) && pairedDeck(hall, resource.data.rows);
+  }
   match /{hall}/board {
    allow get: if hallAccess(hall);
    allow create: if hallAccess(hall) && initialBoard(request.resource.data, hall);

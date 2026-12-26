@@ -11,7 +11,8 @@ export const packs=['pack.svoo','pack.clauseLink','pack.time.past','pack.time.pr
 export function baseline05(){
  const language=registryForVersion('0.5.0'),hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
  // Materialize the original profile's settings. New profiles now have two separate volume controls.
- const profile={...newProfile('baseline'),settings:{speed:1,sfxVolume:45,muted:false,effectsOff:false},playerId:'baseline',version:'0.5.0',guidedTutorialCompletedVersion:'0.2.1',unlocks:packs};
+ const {unlockedStarterDeckIds,starterDeckUnlocks,selectedStarterDeckId,...legacy}=newProfile('baseline');
+ const profile={...legacy,settings:{speed:1,sfxVolume:45,muted:false,effectsOff:false},playerId:'baseline',version:'0.5.0',guidedTutorialCompletedVersion:'0.2.1',unlocks:packs};
  const decks=[],rewards=[],shops=[];
  for(const vocabularyMode of ['BEGINNER','STANDARD','ADVANCED','FREE'])for(const i of [0,1]){
   const c=new RunController({profile});c.dispatch({type:'NEW_RUN',config:{seed:`polish.baseline.${i}`,vocabularyMode}});

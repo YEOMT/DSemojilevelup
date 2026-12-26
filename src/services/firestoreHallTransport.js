@@ -1,5 +1,7 @@
 import {createFirebaseAnonymousAuth} from './firebaseAnonymousAuth.js';
+import {DIFFICULTY_RULESETS,isStarterDeckId} from '../../shared/hallLocalContract.js';
 import {hallPaths,validateFirestoreHallCandidate,validateFirestoreHallBoard,validateFirestoreHallCut,makeFirestoreHallUpdate} from '../../shared/firestoreHallContract.js';
+const deckPath=rulesetId=>hallPaths(rulesetId).board.replace(/board$/,'decks');
 const failure=(code,message)=>Object.assign(Error(message),{code});
 const proceed=check=>{if(check&&!check())throw failure('hall/cancelled','현재 장면에서는 랭킹 요청을 하지 않습니다.');};
 // Deliberately project only three public fields. No sentence, run ID, save or attack receipt.
@@ -25,9 +27,24 @@ export function createFirestoreHallTransport({enabled=import.meta.env?.VITE_HALL
   async listTop({rulesetId,shouldContinue}={}){
    const {api,db}=await client({shouldContinue});proceed(shouldContinue);
    const snapshot=await api.getDocFromServer(api.doc(db,hallPaths(rulesetId).board));proceed(shouldContinue);
-   if(!snapshot.exists())return [];const board=snapshot.data();validateFirestoreHallBoard(board);return board.order.map(uid=>board.rows[uid]);
+   if(!snapshot.exists())return [];const board=snapshot.data();validateFirestoreHallBoard(board);// #84 readers expect an exact five-key public row. Never extend board
+   // or cut. Join labels only when the immutable acceptance order matches.
+   if(!DIFFICULTY_RULESETS.includes(rulesetId))return board.order.map(uid=>board.rows[uid]);
+   let labels;
+   try{
+    const ref=api.doc(db,deckPath(rulesetId));
+    labels=(await api.getDocFromServer(ref)).data();
+   }catch{/* Older servers can still show the verified board. */}
+   proceed(shouldContinue);
+   return board.order.map(uid=>{
+    const row=board.rows[uid],tag=labels?.rows?.[uid];
+    return labels?.schemaVersion===1&&tag?.acceptedOrder===row.acceptedOrder&&isStarterDeckId(tag.starterDeckId)
+      ?{...row,starterDeckId:tag.starterDeckId}:row;
+   });
   },
   async submit(candidate,{expectedUid,shouldContinue}={}){
+   const deck=candidate.starterDeckId;
+   if(deck!==undefined&&(!isStarterDeckId(deck)||!DIFFICULTY_RULESETS.includes(candidate.rulesetId)))throw failure('hall/invalid-argument','지원하지 않는 시작 덱입니다.');
    const compact=publicHallCandidate(candidate);validateFirestoreHallCandidate(compact);
    const {api,db,uid}=await client({expectedUid,shouldContinue});proceed(shouldContinue);
    const paths=hallPaths(candidate.rulesetId);
@@ -52,7 +69,20 @@ export function createFirestoreHallTransport({enabled=import.meta.env?.VITE_HALL
     // proceed only when this fresh transaction actually observes a newer revision.
     if(conflict&&observedRevision<=conflict.revision)throw conflict.error;
     const result=makeFirestoreHallUpdate(board,compact,uid);proceed(shouldContinue);
-    if(result.changed){transaction.set(boardRef,result.board);transaction.set(cutRef,result.cut);}
+    if(result.changed){
+     if(deck){
+      const ref=api.doc(db,deckPath(candidate.rulesetId));
+      const prior=(await transaction.get(ref)).data();
+      proceed(shouldContinue);
+      // A legacy writer can evict someone without updating the companion
+      // document. Prune only absent UIDs. Never relabel a tied record.
+      const rows=Object.fromEntries(Object.entries(prior?.rows??{}).filter(([id])=>Object.hasOwn(result.board.rows,id)));
+      rows[uid]={acceptedOrder:result.record.acceptedOrder,starterDeckId:deck};
+      transaction.set(ref,{schemaVersion:1,rows});
+     }
+     transaction.set(boardRef,result.board);
+     transaction.set(cutRef,result.cut);
+    }
     return {status:result.status,record:result.record};
     },{maxAttempts:1});}catch(error){
      proceed(shouldContinue);

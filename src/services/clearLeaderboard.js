@@ -1,5 +1,5 @@
-import {DIFFICULTY_RULESETS} from '../../shared/hallLocalContract.js';
-import {BOSS_POLICY} from '../data/bossPolicy.js';
+import {DIFFICULTY_RULESETS,isStarterDeckId} from '../../shared/hallLocalContract.js';
+import {isBattlePolicy} from '../data/bossPolicy.js';
 import {APP_VERSION} from '../appVersion.js';
 import {VOCABULARY_POLICY} from '../data/vocabularyPolicy.js';
 import {hasPlayFeedback,PLAY_FEEDBACK_RULESET} from '../data/playFeedbackPolicy.js';
@@ -9,7 +9,7 @@ import {assertSerializable,clone,requireId,requireInteger} from '../contracts.js
 export const FINALE_RULESET_ID='syntax-atlas.0.11.0';
 export const CLAUSE_RULESET_ID='syntax-atlas.0.14.0';
 export const rulesetForVersion=version=>version==='0.15.0'?PLAY_FEEDBACK_RULESET:version==='0.14.0'?CLAUSE_RULESET_ID:FINALE_RULESET_ID;
-export const rulesetForRun=run=>run?.config?.bossPolicy===BOSS_POLICY
+export const rulesetForRun=run=>isBattlePolicy(run?.config?.bossPolicy)
   ? DIFFICULTY_RULESETS[run.config.difficulty-1]
   : hasPlayFeedback(run)?PLAY_FEEDBACK_RULESET:rulesetForVersion(run?.version);
 export const LOCAL_LEADERBOARD_LABEL='이 기기의 클리어 랭킹';
@@ -69,14 +69,15 @@ export function validateBestAttackSnapshot(snapshot){
   text(snapshot.sentenceText,'sentenceText',2425);if(snapshot.sentenceText!==formatSentence(snapshot))throw Error('점수와 실제 제출 문장이 일치하지 않습니다.');
   return true;
 }
-export function buildClearRecord({runId,playerId,displayName,campaignVersion='0.11.0',rulesetId=rulesetForVersion(campaignVersion),bestAttackSnapshot,completionEvidence,eligible=false}){
+export function buildClearRecord({starterDeckId,runId,playerId,displayName,campaignVersion='0.11.0',rulesetId=rulesetForVersion(campaignVersion),bestAttackSnapshot,completionEvidence,eligible=false}){
   if(!eligible)return null;
-  const record={clearId:finaleClearId(runId,rulesetId),runId,playerId,displayName,rulesetId,campaignVersion,bestAttackSnapshot:clone(bestAttackSnapshot),completionEvidence:clone(completionEvidence),verificationLevel:'LOCAL_UNVERIFIED'};
+  const record={...(starterDeckId!==undefined?{starterDeckId}:{}),clearId:finaleClearId(runId,rulesetId),runId,playerId,displayName,rulesetId,campaignVersion,bestAttackSnapshot:clone(bestAttackSnapshot),completionEvidence:clone(completionEvidence),verificationLevel:'LOCAL_UNVERIFIED'};
   validateClearRecord(record);return record;
 }
 export function validateClearRecord(record){
-  assertSerializable(record);fields(record,['clearId','runId','playerId','displayName','rulesetId','campaignVersion','bestAttackSnapshot','completionEvidence','verificationLevel','storedSequence'],'클리어 기록');
+  assertSerializable(record);fields(record,['starterDeckId','clearId','runId','playerId','displayName','rulesetId','campaignVersion','bestAttackSnapshot','completionEvidence','verificationLevel','storedSequence'],'클리어 기록');
   for(const field of ['runId','playerId','rulesetId','campaignVersion'])requireId(record[field],field);text(record.displayName,'displayName',30);
+  if('starterDeckId' in record&&(!DIFFICULTY_RULESETS.includes(record.rulesetId)||!isStarterDeckId(record.starterDeckId)))throw Error('클리어 기록의 시작 덱이 다릅니다.');
   if(!['0.11.0','0.12.0','0.12.1','0.14.0'].includes(record.campaignVersion)||record.clearId!==finaleClearId(record.runId,record.rulesetId)||record.verificationLevel!=='LOCAL_UNVERIFIED')throw Error('지원하지 않는 클리어 기록입니다.');
   validateBestAttackSnapshot(record.bestAttackSnapshot);if(record.bestAttackSnapshot.qaFixture)throw Error('지정 덱 QA 기록은 랭킹에 등록하지 않습니다.');if(record.bestAttackSnapshot.runId!==record.runId||record.bestAttackSnapshot.rulesetId!==record.rulesetId||record.bestAttackSnapshot.campaignVersion!==record.campaignVersion)throw Error('대표 공격과 클리어 원정이 다릅니다.');
   const evidence=record.completionEvidence,receipts=evidence?.phaseClearReceipts;

@@ -1,4 +1,5 @@
 import {lastFeedback} from './creditFeedback.js';
+import {runBadge} from './starterDeckArt.js';
 import {canSaveRun} from '../services/localStore.js';
 import {nextVisualSceneForRun} from '../services/scenePreloadPlan.js';
 import {chooseServiceCard} from './servicePicker.js';
@@ -37,7 +38,7 @@ const nav = ({ onLobby, onSaves, onDictionary, onSettings, saveLabel='저장' } 
 const metric = (value, label) => el('div', {}, el('strong', { text: value }), el('span', { text: label }));
 
 export const HARBOR_BOSS_HINT = STAGE2_VEIL_HINT;
-export function renderIntro(root, state, { saveState=state, onStart, onLobby, onDictionary, onSaves, onChooseConnector, onChooseWaterways } = {}) {
+export function renderIntro(root, state, { viewer, saveState=state, onStart, onLobby, onDictionary, onSaves, onChooseConnector, onChooseWaterways } = {}) {
   applyStageTheme(state);
   const stage=stageForRun(state),stageId=state.progress.stageId;
   const choice=hasPolishCampaign(state)&&stageId==='stage.04'&&state.entryChoice?.pending?state.entryChoice:null;
@@ -69,7 +70,7 @@ export function renderIntro(root, state, { saveState=state, onStart, onLobby, on
   const canSave=canSaveRun(saveState);
   root.replaceChildren(nav({onLobby,onDictionary,onSaves:!canSave&&onSaves,saveLabel:'불러오기'}),el('main',{class:preparing?'shop-page harbor-page shop-entry-preparation':'intro-page'},
     preparing&&el('span',{class:'eyebrow',text:'행상인 · 다음 여정 준비'}),
-    el('h1',{dataset:preparing?undefined:{chapter:stageId==='stage.final'?'FINAL STAGE':'STAGE '+stageId.slice(-2)},text:preparing?stageDisplayName(place)+' · 상점 입장 준비':stageDisplayName(stage)}),el('p',{text:preparing?stageDisplayName(stage)+' 준비 · 입장 카드를 선택하면 상점의 상품을 확인할 수 있습니다.':introductions[stageId]}),
+    el('h1',{dataset:preparing?undefined:{chapter:stageId==='stage.final'?'FINAL STAGE':'STAGE '+stageId.slice(-2)},text:preparing?stageDisplayName(place)+' · 상점 입장 준비':stageDisplayName(stage)}),el('p',{text:preparing?stageDisplayName(stage)+' 준비 · 입장 카드를 선택하면 상점의 상품을 확인할 수 있습니다.':introductions[stageId]},runBadge(state,viewer)),
     el('div',{class:(preparing?'shop-footer':'intro-footer')+' flow-actions'},canSave&&saveAction(saveState,onSaves),button(choice||cityChoice?'입장 카드 선택':'입장하기',choice||cityChoice?openChoice:onStart,'primary start-button',{id:stageId==='stage.01'?'start-battle':'enter-stage'}))));
   if(!preparing)introViewport(root.querySelector('.intro-page'));
   const background=sceneBackdrop(root,placeId,'entry',{full:true,next:nextVisualSceneForRun(state)});return()=>background?.cleanup();
@@ -153,7 +154,7 @@ function renderLegacyReward(root, state, { command, onSaves, onDictionary, onLob
 }
 
 const preparationViews=new WeakMap();
-export function renderBetween(root, state, { onNext, onSaves, onDictionary, onSettings, onLobby, onBack, first=false, saveState=state, encounterIndex=state.progress.roundIndex+1 } = {}) {
+export function renderBetween(root, state, { viewer, onNext, onSaves, onDictionary, onSettings, onLobby, onBack, first=false, saveState=state, encounterIndex=state.progress.roundIndex+1 } = {}) {
   preparationViews.get(root)?.();
   applyStageTheme(state);
   const next=roundsForRun(state)[encounterIndex];
@@ -168,14 +169,14 @@ export function renderBetween(root, state, { onNext, onSaves, onDictionary, onSe
       el('div',{class:'preparation-links'},
         button('목표 문법',()=>openTargetGrammar(preview,{preview:true}),'secondary preparation-target'),
         describeBoss(next,{run:preview,preview:true})&&button('보스 공략',()=>openBossGuide(next,{run:preview,preview:true}),'secondary preparation-boss'))),
-      el('p',{class:'preparation-resources',text:`덱 ${state.activeCardIds.length}장 · 룬 ${state.runes.orderedInstanceIds.length}개 · ${state.economy.gold} 골드`})),
+      el('p',{class:'preparation-resources',text:`덱 ${state.activeCardIds.length}장 · 룬 ${state.runes.orderedInstanceIds.length}개 · ${state.economy.gold} 골드`},runBadge(state,viewer))),
     el('div',{class:'reward-footer preparation-actions flow-actions'},onBack&&button('지역 입장으로',onBack,'secondary',{id:'preparation-back'}),
       saveAction(saveState,onSaves),button(first?'전투 시작':'다음 전투',onNext,'primary',{id:first?'first-battle-start':'next-battle'}))));
   const cleanup=()=>{panorama.cleanup();if(preparationViews.get(root)===cleanup)preparationViews.delete(root);};
   preparationViews.set(root,cleanup);return cleanup;
 }
 
-export function renderResult(root, state, { onNew, onRetrySeed, onLoad, onSaves, onLobby, onRecords } = {}) {
+export function renderResult(root, state, { viewer, onNew, onRetrySeed, onLoad, onSaves, onLobby, onRecords } = {}) {
   applyStageTheme(state);
   const complete = state.status === 'CONTENT_COMPLETE',corridor=state.progress.contentBoundary==='STAGE10_END',library=state.progress.contentBoundary==='STAGE9_END',waterways=state.progress.contentBoundary==='STAGE8_END',ember=state.progress.contentBoundary==='STAGE7_END',snow=state.progress.contentBoundary==='STAGE6_END',desert=state.progress.contentBoundary==='STAGE5_END',sky=state.progress.contentBoundary==='STAGE4_END',harbor=state.progress.contentBoundary==='STAGE2_END',canyon=state.progress.contentBoundary==='STAGE3_END';
   const enemy = state.combat?.enemyState;
@@ -186,6 +187,7 @@ export function renderResult(root, state, { onNew, onRetrySeed, onLoad, onSaves,
       boss?.examples.length&&boss.sections.length?boss.strategy:null;
     root.replaceChildren(nav({onLobby}),el('main',{class:'result-page defeat-summary'},
       el('h1',{text:'이번 원정은 여기까지'}),
+      runBadge(state,viewer),
       el('div',{class:'record-grid'},metric(Math.max(0,state.progress.battleNumber-1),'클리어 전투 수'),metric(state.stats.bestAttack,'최고 위력')),
       best?.sentenceText&&el('section',{},el('h2',{text:'최고의 문장'}),el('p',{text:best.sentenceText})),
       lastFeedback(state,'result'),
@@ -268,7 +270,8 @@ export function renderReward(root,state,handlers={}){
       }))],{wide:true,actions:[saveAction(state,auxiliary(onSaves)),button('사전',auxiliary(onDictionary),'quiet'),button(`건너뛰기 · +${offer.skipGold} 골드`,()=>choose('SKIP'),'secondary flow-forward',{id:'skip-reward'})]});
     hint=null;
   }
-  showChoices();
+  if(handlers.reveals)void handlers.reveals.then(()=>{if(access.isConnected)showChoices();});
+  else showChoices();
   const stop=warmSceneImages(backdrop.element,nextVisualSceneForRun(state),backdrop.imagesReady);
   return ()=>{stop?.();backdrop.cleanup();};
 }

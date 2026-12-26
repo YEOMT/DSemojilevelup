@@ -66,6 +66,6 @@ export function validateBossPolicy(run){
      (m.brokenCardIds!==undefined)!==!!expected))fail();
   if(expected?.safeSealsMax===2)validateTurnHandSeal(run,{verifyChoices:true});
   if(expected?.mechanic&&m?.id!==expected.mechanic)fail();
-  if(expected?.hp&&expected.battle>=7&&expected.battle<=37&&run.status==='BATTLE')verifyActiveBoss(run);
+  if(e.kind==='REGIONAL_BOSS'&&expected?.hp&&expected.battle>=7&&expected.battle<=37&&run.status==='BATTLE')verifyActiveBoss(run);
   return true;
 }
