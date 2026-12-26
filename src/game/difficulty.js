@@ -1,6 +1,6 @@
 import {STARTER_DECK_POLICY,starterDeckById} from '../data/starterDecks.js';
 import {BOSS_POLICY,isBattlePolicy} from '../data/bossPolicy.js';
-import {GRADING_POLICY} from '../data/betaPolicy.js';
+import {GRADING_POLICY,hasGrammar095} from '../data/betaPolicy.js';
 
 // Profile evidence comes from settled final victories, never the selected option,
 // a progress number, a display name or a remote leaderboard.
@@ -24,7 +24,9 @@ export function validateDifficulty(run) {
   } else if ([config,manifest].some(v => v?.starterDeckId !== undefined || v?.starterDeckPolicy !== undefined)) {
     throw Error('이전 원정에 시작 덱을 추가할 수 없습니다.');
   }
-  if (run.gradingPolicy === GRADING_POLICY) {
+  if (hasGrammar095(run.gradingPolicy)) {
+    if (run.gradingPolicy === GRADING_POLICY && config.bossPolicy !== BOSS_POLICY)
+      throw Error('새 원정의 전투 정책이 일치하지 않습니다.');
     if (!isBattlePolicy(config.bossPolicy) || manifest?.bossPolicy !== config.bossPolicy ||
         ![1, 2].includes(config.difficulty) || config.difficulty !== manifest.difficulty)
       throw Error('원정의 난이도와 보스 규칙이 다릅니다.');

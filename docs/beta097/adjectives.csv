@@ -1,0 +1,206 @@
+word,pattern,text,allowed,grade,frame,issues
+good,COP,"It is good",,FULL,frame.svc.adj,
+good,TO,"It is good to help people",true,FULL,frame.svc.adj,
+good,FOR_TO,"It is good for people to help me",true,FULL,frame.svc.adj,
+good,OF_TO,"It is good of you to help me",true,FULL,frame.svc.adj,
+good,THAT,"It is good that he is happy",true,FULL,frame.svc.adj,
+bad,COP,"It is bad",,FULL,frame.svc.adj,
+bad,TO,"It is bad to help people",true,FULL,frame.svc.adj,
+bad,FOR_TO,"It is bad for people to help me",true,FULL,frame.svc.adj,
+bad,OF_TO,"It is bad of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+bad,THAT,"It is bad that he is happy",true,FULL,frame.svc.adj,
+big,COP,"It is big",,FULL,frame.svc.adj,
+big,TO,"It is big to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+big,FOR_TO,"It is big for people to help me",false,ZERO,,DUPLICATE_OBJECT
+big,OF_TO,"It is big of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+big,THAT,"It is big that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+small,COP,"It is small",,FULL,frame.svc.adj,
+small,TO,"It is small to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+small,FOR_TO,"It is small for people to help me",false,ZERO,,DUPLICATE_OBJECT
+small,OF_TO,"It is small of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+small,THAT,"It is small that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+happy,COP,"It is happy",,FULL,frame.svc.adj,
+happy,TO,"It is happy to help people",false,FULL,frame.svc.adj,
+happy,FOR_TO,"It is happy for people to help me",false,ZERO,,DUPLICATE_OBJECT
+happy,OF_TO,"It is happy of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+happy,THAT,"It is happy that he is happy",false,FULL,frame.svc.adj,
+sad,COP,"It is sad",,FULL,frame.svc.adj,
+sad,TO,"It is sad to help people",true,FULL,frame.svc.adj,
+sad,FOR_TO,"It is sad for people to help me",false,ZERO,,DUPLICATE_OBJECT
+sad,OF_TO,"It is sad of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+sad,THAT,"It is sad that he is happy",true,FULL,frame.svc.adj,
+kind,COP,"It is kind",,FULL,frame.svc.adj,
+kind,TO,"It is kind to help people",true,FULL,frame.svc.adj,
+kind,FOR_TO,"It is kind for people to help me",false,ZERO,,DUPLICATE_OBJECT
+kind,OF_TO,"It is kind of you to help me",true,FULL,frame.svc.adj,
+kind,THAT,"It is kind that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+young,COP,"It is young",,FULL,frame.svc.adj,
+young,TO,"It is young to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+young,FOR_TO,"It is young for people to help me",false,ZERO,,DUPLICATE_OBJECT
+young,OF_TO,"It is young of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+young,THAT,"It is young that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+old,COP,"It is old",,FULL,frame.svc.adj,
+old,TO,"It is old to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+old,FOR_TO,"It is old for people to help me",false,ZERO,,DUPLICATE_OBJECT
+old,OF_TO,"It is old of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+old,THAT,"It is old that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+new,COP,"It is new",,FULL,frame.svc.adj,
+new,TO,"It is new to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+new,FOR_TO,"It is new for people to help me",false,ZERO,,DUPLICATE_OBJECT
+new,OF_TO,"It is new of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+new,THAT,"It is new that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+easy,COP,"It is easy",,FULL,frame.svc.adj,
+easy,TO,"It is easy to help people",true,FULL,frame.svc.adj,
+easy,FOR_TO,"It is easy for people to help me",true,FULL,frame.svc.adj,
+easy,OF_TO,"It is easy of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+easy,THAT,"It is easy that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+hard,COP,"It is hard",,FULL,frame.svc.adj,
+hard,TO,"It is hard to help people",true,FULL,frame.svc.adj,
+hard,FOR_TO,"It is hard for people to help me",true,FULL,frame.svc.adj,
+hard,OF_TO,"It is hard of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+hard,THAT,"It is hard that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+tired,COP,"It is tired",,FULL,frame.svc.adj,
+tired,TO,"It is tired to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+tired,FOR_TO,"It is tired for people to help me",false,ZERO,,DUPLICATE_OBJECT
+tired,OF_TO,"It is tired of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+tired,THAT,"It is tired that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+interesting,COP,"It is interesting",,FULL,frame.svc.adj,
+interesting,TO,"It is interesting to help people",true,FULL,frame.svc.adj,
+interesting,FOR_TO,"It is interesting for people to help me",true,FULL,frame.svc.adj,
+interesting,OF_TO,"It is interesting of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+interesting,THAT,"It is interesting that he is happy",true,FULL,frame.svc.adj,
+difficult,COP,"It is difficult",,FULL,frame.svc.adj,
+difficult,TO,"It is difficult to help people",true,FULL,frame.svc.adj,
+difficult,FOR_TO,"It is difficult for people to help me",true,FULL,frame.svc.adj,
+difficult,OF_TO,"It is difficult of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+difficult,THAT,"It is difficult that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+beautiful,COP,"It is beautiful",,FULL,frame.svc.adj,
+beautiful,TO,"It is beautiful to help people",true,FULL,frame.svc.adj,
+beautiful,FOR_TO,"It is beautiful for people to help me",false,ZERO,,DUPLICATE_OBJECT
+beautiful,OF_TO,"It is beautiful of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+beautiful,THAT,"It is beautiful that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+ready,COP,"It is ready",,FULL,frame.svc.adj,
+ready,TO,"It is ready to help people",false,FULL,frame.svc.adj,
+ready,FOR_TO,"It is ready for people to help me",false,ZERO,,DUPLICATE_OBJECT
+ready,OF_TO,"It is ready of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+ready,THAT,"It is ready that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+useful,COP,"It is useful",,FULL,frame.svc.adj,
+useful,TO,"It is useful to help people",true,FULL,frame.svc.adj,
+useful,FOR_TO,"It is useful for people to help me",true,FULL,frame.svc.adj,
+useful,OF_TO,"It is useful of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+useful,THAT,"It is useful that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+safe,COP,"It is safe",,FULL,frame.svc.adj,
+safe,TO,"It is safe to help people",true,FULL,frame.svc.adj,
+safe,FOR_TO,"It is safe for people to help me",true,FULL,frame.svc.adj,
+safe,OF_TO,"It is safe of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+safe,THAT,"It is safe that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+strong,COP,"It is strong",,FULL,frame.svc.adj,
+strong,TO,"It is strong to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+strong,FOR_TO,"It is strong for people to help me",false,ZERO,,DUPLICATE_OBJECT
+strong,OF_TO,"It is strong of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+strong,THAT,"It is strong that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+important,COP,"It is important",,FULL,frame.svc.adj,
+important,TO,"It is important to help people",true,FULL,frame.svc.adj,
+important,FOR_TO,"It is important for people to help me",true,FULL,frame.svc.adj,
+important,OF_TO,"It is important of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+important,THAT,"It is important that he is happy",true,FULL,frame.svc.adj,
+necessary,COP,"It is necessary",,FULL,frame.svc.adj,
+necessary,TO,"It is necessary to help people",true,FULL,frame.svc.adj,
+necessary,FOR_TO,"It is necessary for people to help me",true,FULL,frame.svc.adj,
+necessary,OF_TO,"It is necessary of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+necessary,THAT,"It is necessary that he is happy",true,FULL,frame.svc.adj,
+possible,COP,"It is possible",,FULL,frame.svc.adj,
+possible,TO,"It is possible to help people",true,FULL,frame.svc.adj,
+possible,FOR_TO,"It is possible for people to help me",true,FULL,frame.svc.adj,
+possible,OF_TO,"It is possible of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+possible,THAT,"It is possible that he is happy",true,FULL,frame.svc.adj,
+different,COP,"It is different",,FULL,frame.svc.adj,
+different,TO,"It is different to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+different,FOR_TO,"It is different for people to help me",false,ZERO,,DUPLICATE_OBJECT
+different,OF_TO,"It is different of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+different,THAT,"It is different that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+clear,COP,"It is clear",,FULL,frame.svc.adj,
+clear,TO,"It is clear to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+clear,FOR_TO,"It is clear for people to help me",false,ZERO,,DUPLICATE_OBJECT
+clear,OF_TO,"It is clear of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+clear,THAT,"It is clear that he is happy",true,FULL,frame.svc.adj,
+serious,COP,"It is serious",,FULL,frame.svc.adj,
+serious,TO,"It is serious to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+serious,FOR_TO,"It is serious for people to help me",false,ZERO,,DUPLICATE_OBJECT
+serious,OF_TO,"It is serious of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+serious,THAT,"It is serious that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+fast,COP,"It is fast",,FULL,frame.svc.adj,
+fast,TO,"It is fast to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+fast,FOR_TO,"It is fast for people to help me",false,ZERO,,DUPLICATE_OBJECT
+fast,OF_TO,"It is fast of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+fast,THAT,"It is fast that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+well,COP,"It is well",,FULL,frame.svc.adj,
+well,TO,"It is well to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+well,FOR_TO,"It is well for people to help me",false,ZERO,,DUPLICATE_OBJECT
+well,OF_TO,"It is well of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+well,THAT,"It is well that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+nice,COP,"It is nice",,FULL,frame.svc.adj,
+nice,TO,"It is nice to help people",true,FULL,frame.svc.adj,
+nice,FOR_TO,"It is nice for people to help me",true,FULL,frame.svc.adj,
+nice,OF_TO,"It is nice of you to help me",true,FULL,frame.svc.adj,
+nice,THAT,"It is nice that he is happy",true,FULL,frame.svc.adj,
+clean,COP,"It is clean",,FULL,frame.svc.adj,
+clean,TO,"It is clean to help people",false,MINOR,frame.sv,AUXILIARY_FORM_REQUIRED
+clean,FOR_TO,"It is clean for people to help me",false,MINOR,frame.sv,AUXILIARY_FORM_REQUIRED
+clean,OF_TO,"It is clean of you to help me",false,MINOR,frame.sv,AUXILIARY_FORM_REQUIRED
+clean,THAT,"It is clean that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+bright,COP,"It is bright",,FULL,frame.svc.adj,
+bright,TO,"It is bright to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+bright,FOR_TO,"It is bright for people to help me",false,ZERO,,DUPLICATE_OBJECT
+bright,OF_TO,"It is bright of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+bright,THAT,"It is bright that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+honest,COP,"It is honest",,FULL,frame.svc.adj,
+honest,TO,"It is honest to help people",true,FULL,frame.svc.adj,
+honest,FOR_TO,"It is honest for people to help me",false,ZERO,,DUPLICATE_OBJECT
+honest,OF_TO,"It is honest of you to help me",true,FULL,frame.svc.adj,
+honest,THAT,"It is honest that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+brave,COP,"It is brave",,FULL,frame.svc.adj,
+brave,TO,"It is brave to help people",true,FULL,frame.svc.adj,
+brave,FOR_TO,"It is brave for people to help me",false,ZERO,,DUPLICATE_OBJECT
+brave,OF_TO,"It is brave of you to help me",true,FULL,frame.svc.adj,
+brave,THAT,"It is brave that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+healthy,COP,"It is healthy",,FULL,frame.svc.adj,
+healthy,TO,"It is healthy to help people",true,FULL,frame.svc.adj,
+healthy,FOR_TO,"It is healthy for people to help me",true,FULL,frame.svc.adj,
+healthy,OF_TO,"It is healthy of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+healthy,THAT,"It is healthy that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+careful,COP,"It is careful",,FULL,frame.svc.adj,
+careful,TO,"It is careful to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+careful,FOR_TO,"It is careful for people to help me",false,ZERO,,DUPLICATE_OBJECT
+careful,OF_TO,"It is careful of you to help me",true,FULL,frame.svc.adj,
+careful,THAT,"It is careful that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+simple,COP,"It is simple",,FULL,frame.svc.adj,
+simple,TO,"It is simple to help people",true,FULL,frame.svc.adj,
+simple,FOR_TO,"It is simple for people to help me",true,FULL,frame.svc.adj,
+simple,OF_TO,"It is simple of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+simple,THAT,"It is simple that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+valid,COP,"It is valid",,FULL,frame.svc.adj,
+valid,TO,"It is valid to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+valid,FOR_TO,"It is valid for people to help me",false,ZERO,,DUPLICATE_OBJECT
+valid,OF_TO,"It is valid of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+valid,THAT,"It is valid that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+stable,COP,"It is stable",,FULL,frame.svc.adj,
+stable,TO,"It is stable to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+stable,FOR_TO,"It is stable for people to help me",false,ZERO,,DUPLICATE_OBJECT
+stable,OF_TO,"It is stable of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+stable,THAT,"It is stable that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+equal,COP,"It is equal",,FULL,frame.svc.adj,
+equal,TO,"It is equal to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+equal,FOR_TO,"It is equal for people to help me",false,ZERO,,DUPLICATE_OBJECT
+equal,OF_TO,"It is equal of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+equal,THAT,"It is equal that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+logical,COP,"It is logical",,FULL,frame.svc.adj,
+logical,TO,"It is logical to help people",true,FULL,frame.svc.adj,
+logical,FOR_TO,"It is logical for people to help me",false,ZERO,,DUPLICATE_OBJECT
+logical,OF_TO,"It is logical of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+logical,THAT,"It is logical that he is happy",true,FULL,frame.svc.adj,
+sincere,COP,"It is sincere",,FULL,frame.svc.adj,
+sincere,TO,"It is sincere to help people",false,MINOR,frame.svc.adj,EXTRA_WORD
+sincere,FOR_TO,"It is sincere for people to help me",false,ZERO,,DUPLICATE_OBJECT
+sincere,OF_TO,"It is sincere of you to help me",false,ZERO,,MISSING_REQUIRED_COMPLEMENT
+sincere,THAT,"It is sincere that he is happy",false,ZERO,,MISSING_REQUIRED_COMPLEMENT

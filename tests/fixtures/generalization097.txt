@@ -1,0 +1,208 @@
+IMP LINK
+If they need a book, help them
+If the teacher is ready, come to school
+When he sees you, smile
+When the students are happy, give them books
+Help your friend if she needs you
+Go to the park if you have time
+Read the story when you are ready
+Come to school because we need you
+Be honest and she will help you
+Take the book and read it
+If you like games, play with us
+Make a plan if you have a problem
+If you are tired, go home with your friend
+If you see a student who needs help:help.noun.base, help him
+Go to school when your friends come
+Give the teacher a book and she will read it
+IMP PART
+If he have time, help him
+When she need a book, give her a book
+If they is tired, help them
+IMP ZERO
+If the teachers are tired, the books
+When a teacher comes, a game
+If you have a plan, the school
+IMP LINK
+Help me because I have a problem
+When we meet, give me the book
+WH NOM
+We know where they work and when they come
+She knows what he needs and who he is
+They know who I am and what I like
+I know where they live and who they help
+We know what the students read and when they play
+She remembers where we live and what we do
+They remember when he runs and where he works
+He discovered who they were and where they lived
+We can see who is reading and who is writing
+The teacher knows where I am and when I will come
+He knows what to read and where to go
+We know when to come and what to bring
+I remember where to live and when to work
+We know who to help and what to give him
+They know where to work or when to go
+I know what he is doing and where he is going
+The teacher has shown us where to go and what to do
+WH PART
+We know who she is and where he live
+He know what she wants and who she is
+We remember where he lives and when she work
+WH ZERO
+We know who and what
+She knows where and when
+They know what to and where to
+We know where to and when to
+INV NOM
+We know who is ready
+They know who is working
+She knows who is at home
+He remembers what is useful
+I remember who was tired
+We know who the teachers are
+I know who you are
+They know what I am
+I know who was reading a story
+We know who was helped:help.pp by the teacher
+She knows what is in the room
+They know what is necessary
+I can see who is helping the students
+He knows who was at school
+INV INV
+They know who was she
+He knows what was it
+I remember who are you
+We know who were they
+They know what are we
+She knows who is he
+I can see who is she
+INV ZERO
+We know who the
+I remember what a
+She knows who my
+SUB NOM
+It is necessary that she read the book
+It is important that the student write a story
+It is necessary that he help his friends
+It is important that she have time
+It was necessary that he be careful
+It is very important that she be ready
+It is necessary that the teacher give him a book
+It is important that he make a plan
+It is necessary that a student work at home
+It is important that we help people
+It is important that he is happy
+It is necessary that they are honest
+It is important that he goes home
+It was important that she come to school
+It is important that he be helped:help.pp
+It is necessary that she visit a school
+It is really necessary that a child be safe
+It is necessary that he help the student who is tired
+SUB PART
+It are necessary that he be happy
+It is possible that she go home
+We know that she be tired
+SUB ZERO
+It is necessary that the
+It is important that a
+It is necessary that very
+MORE FULL
+The more you read, the more you know
+The more he reads, the more he knows
+The more we read, the more we like stories
+The more they work, the more they know
+The more I run, the more I smile
+The more she works, the more she needs help:help.noun.base
+The more I know, the more I want to know
+The more you play, the more you like the game
+The more I read, the more I remember
+The more you help people, the more they like you
+The more she writes, the more she reads
+The more he works, the more he eats
+The faster we run, the faster they run
+The harder:hard.adverb.comparative he works, the better:well.comparative he plays
+The more books we read, the more we know
+The more I read, the easier it becomes
+The more they play, the happier they are
+MORE PART
+The more she play, the more she knows
+The more he works, the more he smile
+The more I read, the more he like books
+MORE ZERO
+The more you
+The more the
+The more she reads, the more
+The more, the more I play
+MIX LINK
+If a student needs a book, give him the book in the room
+When a friend comes to school, show her the picture
+MIX NOM
+The teacher has shown me what the students need
+I know who is running and where the teacher is
+It is really important to help a child reading a book
+I know where to go and when to help my friends
+The students have shown me that the work:work.noun.singular is important
+MIX FULL
+I will help a student who has finished:finish.pp the work:work.noun.singular
+The teacher who helped me will have read:read.pp the story
+I like:like.present students like:like.preposition you:you.object
+Helped:help.pp by his friends, he would finish the work:work.noun.singular
+The room is cleaner than the school
+My friend will have written a story
+I can read a book that you like
+I have a better plan than you
+She works very hard:hard.adverb.base at school
+They clean:clean.verb.present the room and I clean:clean.verb.present the school
+MIX PART
+He will has written a story
+We like really stories
+MIX ZERO
+The teacher who
+I have to the
+# Follow-up unseen input after fixing the first 141, using the same command path.
+IMP LINK
+When the students come, give them a story
+If she needs a friend, help her at school
+Come to school if you want to read
+Read the book and show me the picture
+IMP PART
+If my friend want a book, help him
+IMP ZERO
+If she comes home, the teacher
+WH NOM
+We remember where she works and what she likes
+I know who can help us and what we need
+The teacher knows what to write and who to help
+I can see who is playing and who is reading
+WH PART
+She know where they live and what they read
+WH ZERO
+He remembers who and where
+INV NOM
+The students know who is reading a book
+We know what was important
+You know who the teacher is
+INV INV
+He remembers who are they
+They know what was he
+INV ZERO
+They remember who a
+SUB NOM
+It is important that my friend be honest
+It was necessary that a teacher read this story
+It is necessary that the student make a plan
+It is important that she give them a book
+SUB PART
+It is possible that he write a story
+SUB ZERO
+It was important that my
+MORE FULL
+The more she reads, the more she remembers
+The faster he runs, the faster I run
+The more stories they read, the more they know
+The more books I read, the more I want to read
+MORE PART
+The more he work, the more he knows
+MORE ZERO
+The more the students read, the more

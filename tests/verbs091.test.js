@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {analyzeSentence,snapshotFromText} from '../src/engine/grammar/index.js';
-import {registryForVersion,makeToken} from '../src/data/language/index.js';
+import {grading095,registryForVersion,makeToken} from '../src/data/language/index.js';
 import {start,choose} from './helpers/grammar0244.js';
 
 // Each entry names a registered binding and an independent, constructible example.
@@ -48,7 +48,7 @@ const byLemma={
  watch:{svo:'She watches the game','svoc.bare':'I watch you play','svoc.ing':'She watches us playing'},
  notice:{svo:'I notice the change','svoc.bare':'I notice him smile','svoc.ing':'We noticed him running','svo.content':'We noticed that it was important','svo.wh':'I noticed where he worked'},
  allow:{svo:'I allow it','svoc.to':'We allow them to work'},
- try:{svo:'We try the game','svo.to':'I try to read','svo.gerund':'They tried running'},
+ try:{svo:'We try the game','svo.to':'I try to read','svo.gerund':'They tried running',sv:'We try'},
  remember:{svo:'We remember the book','svo.to':'I remember to smile','svo.gerund':'We remember reading the book','svo.content':'We remember that it was important','svo.wh':'We remember who came'},
  plan:{svo:'They plan a game','svo.to':'They plan to help'},
  smile:{sv:'We smile at them'},
@@ -132,8 +132,23 @@ function wrongAgreement(l){
  return ('We can '+third+' '+rest).trim();
 }
 
+test('0.9.6 • all 178 earlier readings remain in their original registry',()=>{
+ const previous=grading095.lexemes.filter(l=>l.runtimeReady&&l.pos==='VERB');
+ let total=0;
+ for(const l of previous){
+  const active=new Set(l.senseIds.flatMap(id=>grading095.senseById[id].frameBindings)
+   .filter(b=>b.runtimeReady).map(b=>b.frameId.slice(6)));
+  if(auxiliary[l.lemma])active.add('modal');
+  const expected=new Set(Object.keys(byLemma[l.lemma]));
+  if(l.lemma==='try')expected.delete('sv'); // New submission policy only.
+  assert.deepEqual(active,expected,l.id);
+  total+=active.size;
+ }
+ assert.equal(total,178);
+});
+
 test('0.9.1 • runtime primary bindings per lexical verb and auxiliaries',()=>{
- assert.equal(registry.gradingPolicy,'grading.095.v1');
+ assert.equal(registry.gradingPolicy,'grading.097.v1');
  assert.equal(verbs.length,65);
  const columns=['lemma','lexemeId','1·2형식','3·4형식','내용절·의문','준동사','5형식','조동사','대조문','대조 판정','실행 문장','비고',...extensionFields];
  const matrix=[columns];
@@ -157,7 +172,7 @@ test('0.9.1 • runtime primary bindings per lexical verb and auxiliaries',()=>{
   }
   const negative=wrongAgreement(l),a=parse(negative);
   assert.ok(['VALID_WITH_ISSUES','INVALID_CORE'].includes(a.status)&&a.issues.length,negative+' '+a.status);
-  if(process.argv.includes('--audit093')){
+  if(process.argv.includes('--audit093')||process.argv.includes('--audit097')){
    const def=registry.cards.find(c=>c.lexemeId===l.id||c.secondaryLexemeIds?.includes(l.id));
    const choices=l.formIds.map(formId=>{
     const t=makeToken('audit',def.id,formId,0,registry);
@@ -188,11 +203,11 @@ test('0.9.1 • runtime primary bindings per lexical verb and auxiliaries',()=>{
   matrix.push([l.lemma,l.id,matches(/^(sv|svc\..+|beLocative)$/),matches(/^svoo?$/),matches(/\.(content|wh)$/),matches(/^svo\.(gerund|to|bare)$/),matches(/^svoc\./),matches(/^modal$/),negative,a.status,probes.join(' / '),notes[l.lemma]||'등록 문형 검사']);
   if(process.argv.includes('--write-table'))matrix.at(-1).push(...extensions(l,frames));
  }
- assert.equal(total,178); // 174 historical bindings and four new content readings
- if(process.argv.includes('--audit093')){
+ assert.equal(total,179); // 178 historical readings and intransitive try
+ if(process.argv.includes('--audit093')||process.argv.includes('--audit097')){
   console.log('verbs',verbs.length,'forms',forms.size,'bindings including alternate prepositions',audit.length-1);
   const csv=audit.map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\n')+'\n';
-  writeFileSync(new URL('../docs/beta093/verbs.csv',import.meta.url),csv);
+  writeFileSync(new URL(process.argv.includes('--audit097')?'../docs/beta097/verbs.csv':'../docs/beta093/verbs.csv',import.meta.url),csv);
  }
  if(process.argv.includes('--write-table')){
   const csv=matrix.map(row=>row.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\n')+'\n';

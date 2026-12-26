@@ -15,7 +15,8 @@
 .combat-impact-particle{border-radius:35%;background:var(--impact-color);box-shadow:0 0 3px color-mix(in srgb,var(--impact-color) 65%,transparent)}
 .combat-impact-particle:nth-of-type(6n){background:#fff8da;border-radius:20%}
 .combat-impact-stage[data-phase=impact] .combat-impact-particle{border-radius:60% 0;background:#fff2ad;box-shadow:0 0 5px var(--impact-color)}
-.combat-impact-wave{border:1.5px solid var(--impact-color);border-radius:50%;box-shadow:inset 0 0 3px color-mix(in srgb,var(--impact-color) 35%,transparent);opacity:.8}
+.combat-impact-wave{border:2px solid color-mix(in srgb,var(--impact-color) 42%,#fffad6);border-radius:50%;box-shadow:0 0 4px var(--impact-color);opacity:.8}
+.combat-impact-streak{background:color-mix(in srgb,var(--impact-color) 45%,#fff9dc)}
 .combat-impact-static{background:none;border:1px solid var(--impact-color);border-radius:50%;opacity:.45;box-shadow:none}
 .combat-impact-stage[data-static=true] :is(.combat-impact-energy,.combat-impact-trail,.combat-impact-particle,.combat-impact-wave){display:none}
 @media(prefers-reduced-motion:reduce){.combat-impact-stage :is(.combat-impact-energy,.combat-impact-trail,.combat-impact-particle,.combat-impact-wave){display:none}.combat-impact-stage .combat-impact-core{background:none;border:1px solid var(--impact-color);opacity:.4}}

@@ -1,0 +1,4 @@
+12 [ 'will' ] false
+27 [ 'twice' ] undefined
+37 [ 'that' ] undefined
+47 [ 'if', 'will' ] true

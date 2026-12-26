@@ -85,7 +85,7 @@ console.log(JSON.stringify(series));
 if(!process.argv.includes('--timing-only')){
  const traces=[],sync=[],signals=[],original=[],audio=[];
  for(const scene of ['harbor','long']){
-  for(const path of ['A','B'])for(const layer of ['score','runes','sound','trace']){
+  if(!process.argv.includes('--audio-only'))for(const path of ['A','B'])for(const layer of ['score','runes','sound','trace']){
    const t=await read(diagnostics+'/'+path+'/'+scene+'/'+layer);
    original.push(JSON.stringify({path,...t}));
    const byCallback={};
@@ -138,9 +138,10 @@ assert(Number.isFinite(cap.samples.rate)&&cap.samples.rate>0);
    ...errors(samples,'call',s=>Math.abs(s.sfxCall-s.arrival))
   ]);
  }
- await writeFile(out+'/diagnostics.jsonl',original.join('\n')+'\n');
+ if(original.length)await writeFile(out+'/diagnostics.jsonl',original.join('\n')+'\n');
  await writeFile(out+'/audio.jsonl',audio.join('\n')+'\n');
- await save('traces',traces);await save('offsets',offsets);
+ if(traces.length)await save('traces',traces);
+ await save('offsets',offsets);
  await csv('sync',sync);await csv('signal',signals);
  console.log(offsets);
 }

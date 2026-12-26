@@ -7,8 +7,8 @@
 .rune-fx-trail .rune-fx-links{stroke:var(--rune-fx-core)}
 .rune-fx-spark{width:5px;height:5px;background:var(--rune-fx-color);border:1px solid var(--rune-fx-core);transform:rotate(45deg);}
 .rune-fx-carrier{width:25px;height:25px;margin:-12.5px;border:0;background:radial-gradient(closest-side,var(--rune-fx-color),transparent);border-radius:50%}
-.rune-fx-wave{border:2.5px solid var(--rune-fx-color);border-radius:50%;box-shadow:0 0 6px var(--rune-fx-color);}
-.rune-fx-wave[data-operation=ADD]{border-radius:4px;}
+.rune-fx-wave{overflow:visible;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.8;transform-origin:center}
+.rune-fx-wave path{pointer-events:none}
 .rune-sealed .rune-art{filter:grayscale(.8) brightness(.55);}
 @media(pointer:coarse){.rune-fx-node{filter:none}.rune-fx-motif[data-rarity=RARE]{filter:drop-shadow(0 0 3px var(--rune-fx-color))}}
 @media(prefers-reduced-motion:reduce){.rune-fx-node{display:none}}

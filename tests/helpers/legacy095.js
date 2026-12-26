@@ -3,6 +3,7 @@
 import {RunController} from '../../src/game/runController.js';
 export function as095(s){
   if(s.combat)throw Error('Use an unopened expedition');
+  s.gradingPolicy=s.contentManifest.gradingPolicy='grading.095.v1';
   for(const entry of [s.config,s.contentManifest]){
     entry.bossPolicy='boss.095.v1';
     delete entry.starterDeckId;

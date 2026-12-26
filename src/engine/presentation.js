@@ -15,6 +15,7 @@ import {createScoreEffects} from '../ui/scoreEffects.js';
 import {frameLabel} from './foresight.js';
 import {presentationClock} from './presentationClock.js';
 import {impactProfile} from './impactProfile.js';
+import {impactHaptics} from '../services/haptics.js';
 import {createCombatImpact} from '../ui/combatImpact.js';
 /** Presentation consumes a committed AttackResolution and never calculates score or mutates run state. */
 export const PRESENTATION_VERSION = '0.18.6';
@@ -195,7 +196,8 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
       const beatStart=now();
       deadline+=step.duration;
       const remaining=()=>native?deadline-now():step.duration;
-      const cue=step.cue&&{...step.cue,replaySessionId,speed:options.speed??1,actualDurationMs:step.duration,lowBudget:slow,deadline:native?deadline:undefined};
+      const lowBudget=slow||!!options.lowBudget;
+      const cue=step.cue&&{...step.cue,replaySessionId,speed:options.speed??1,actualDurationMs:step.duration,lowBudget,deadline:native?deadline:undefined};
       if (step.kind === 'SCORE') {
         if(cue.leadHz)lastLeadHz=cue.leadHz;
         invoke('clearHighlights');
@@ -208,7 +210,7 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
         if(resolution.finalPower>0)invoke('powerCue',{cueKind:'POWER',displayEventKey:'power',replaySessionId,leadHz:lastLeadHz,
           speed:options.speed??1,actualDurationMs:step.duration,pulsePeak:resolution.finalPower>=1000?1.10:1.05});
       }
-      else if (step.kind === 'CHARGE') invoke('charge', { duration: step.duration, intensity, lowBudget:slow });
+      else if (step.kind === 'CHARGE') invoke('charge', { duration: step.duration, intensity, lowBudget });
       else if (step.kind === 'LUNGE') invoke('lunge', { duration: step.duration, intensity });
       else if (step.kind === 'IMPACT') { impacted = true; invoke('impact', {...impact,duration:step.duration}); }
       if(step.kind==='TURN_END')invoke('turnEnd',step.receipt);
@@ -216,7 +218,7 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
       const flight=step.kind==='RUNE_FLIGHT'?step:step.flight;
       let dwell=step.duration,until=deadline;
       if(flight&&!reason){
-        const lead={...flight.cue,replaySessionId,speed:options.speed??1,actualDurationMs:flight.duration,lowBudget:slow};
+        const lead={...flight.cue,replaySessionId,speed:options.speed??1,actualDurationMs:flight.duration,lowBudget};
         // Use the end of this beat for travel. On slow frames retain enough
         // time for the trail to be visible before the arrival cue.
         const budget=Math.max(Math.round(flight.duration*.6),remaining());
@@ -629,7 +631,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     scorePending:time=>overlay.pending(time),
     setSpeed(speed){settings.speed=speed;},
     setPaused(paused){scoreEffects.pause(paused);runeEffects.pause(paused);overlay.pause(paused);combatImpact?.pause(paused);monsterViewFor(find(root,'enemy'))?.pause(paused);
-      if(paused){for(const a of animations)if(a.playState==='running'){pausedAnimations.add(a);a.pause();}audio?.resetImpact?.(settings.replaySessionId);}
+      if(paused){for(const a of animations)if(a.playState==='running'){pausedAnimations.add(a);a.pause();}audio?.resetImpact?.(settings.replaySessionId);impactHaptics.cancel(settings.replaySessionId);}
       else{for(const a of pausedAnimations)if(a.playState==='paused')a.play();pausedAnimations.clear();}
     },
     setLocked(locked) { root.dataset.presenting = String(locked); root.setAttribute('aria-busy', String(locked)); },
@@ -785,8 +787,8 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       // Freeze the existing copies at contact. Burst/recoil starts only in RECOIL.
       lungeAnimation?.finish();for(const a of coreAnimations)a?.finish();
       attackBody?.querySelector('.attack-core')?.classList.remove('in-flight');
-      if(actualHpLoss>0&&!lungeAnimation)animate(find(root,'enemy'),[{filter:'brightness(1.25)'},{filter:'brightness(1)'}],200);
       const feedback=bossFeedback(current);
+      if(actualHpLoss>0&&!feedback?.dedicated&&!monsterViewFor(find(root,'enemy')))animate(find(root,'enemy'),[{filter:'brightness(1.25)'},{filter:'brightness(1)'}],200);
       combatImpact?.impact({dedicated:feedback?.dedicated});
       for(const id of current?.consumedTemporaryCardIds??[]){const card=findCard(root,id);if(card){card.dataset.shattered='true';animateCore(card,[{filter:'brightness(1)'},{filter:'brightness(2)',opacity:.5},{filter:'brightness(1)',opacity:.25}],280);}}
       showHp(hpAfter); text('label', actualHpLoss === 0 ? (zeroReason==='INCOMPLETE_SENTENCE'?feedbackKo:zeroReason==='ACCURACY_ZERO'?'형태를 확인해 보세요 · 피해 0':'방어에 막힘 · 피해 0') : killed ? `격파! · ${actualHpLoss} 피해` : `${actualHpLoss} 피해!`, !actualHpLoss);
@@ -806,7 +808,10 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
         lungeAnimation.cancel();drawLunge(1);lungeAnimation?.finish();
       }
       bossViewFor(root)?.impact(current,feedback,bossMotion());
-      if(!silent)sound('playImpact',profile,settings.replaySessionId);
+      if(!silent){
+        sound('playImpact',profile,settings.replaySessionId);
+        if(active)impactHaptics.hit(current,profile,settings);
+      }
     },
     recoil({killed,feel,duration}){
       root.dataset.corePhase='RECOIL';
@@ -816,13 +821,14 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       clearCore(false);
       const enemy=find(root,'enemy');
       combatImpact?.recoil(duration);monsterViewFor(enemy)?.recoil({profile,duration});
-      if(feel.tier==='BLOCKED'||monsterViewFor(enemy))return;
-      animateCore(enemy,killed?[{transform:'translateX(0) rotate(0)',opacity:1},{transform:`translateX(${feel.recoil}px) rotate(8deg)`,opacity:.8},{transform:`translateX(${feel.recoil}px) rotate(12deg)`,opacity:0}]:[{transform:'translateX(0)'},{transform:'translateX('+feel.recoil+'px) scale(.94,1.05)'},{transform:'translateX(0) scale(1)'}],duration);
+      if(!profile.actualHpLoss||monsterViewFor(enemy)||settings.effectsOff||settings.reducedMotion)return;
+      const press={transform:`translateX(${profile.recoil}px) scaleY(${1-profile.compression})`};
+      animateCore(enemy,[{transform:'none'},press,killed?{opacity:0}:{transform:'none'}],duration);
     },
-    cancel(){active=false;syncArena(current);combatImpact?.cleanup();combatImpact=null;audio?.endAttack?.(settings.replaySessionId);visualSnapshot=null;overlay.clear();monsterViewFor(find(root,'enemy'))?.reset(current?.killed,current?.bossStateAfter);root.ownerDocument.removeEventListener('atlas:viewport',resizeEffects);root.ownerDocument.removeEventListener('fullscreenchange',resizeEffects);scoreEffects.clear();runeEffects.clear();for(const a of animations){try{a.cancel();}catch{}}animations=[];clearCore();effectNodes.forEach(n=>n.remove());effectNodes=[];clearHighlights();adapter.clearConnections();root.dataset.corePhase='CANCELLED';},
+    cancel(){active=false;impactHaptics.cancel(settings.replaySessionId);syncArena(current);combatImpact?.cleanup();combatImpact=null;audio?.endAttack?.(settings.replaySessionId);visualSnapshot=null;overlay.clear();monsterViewFor(find(root,'enemy'))?.reset(current?.killed,current?.bossStateAfter);root.ownerDocument.removeEventListener('atlas:viewport',resizeEffects);root.ownerDocument.removeEventListener('fullscreenchange',resizeEffects);scoreEffects.clear();runeEffects.clear();for(const a of animations){try{a.cancel();}catch{}}animations=[];clearCore();effectNodes.forEach(n=>n.remove());effectNodes=[];clearHighlights();adapter.clearConnections();root.dataset.corePhase='CANCELLED';},
     finish(resolution) {
       pausedAnimations.clear();
-      active=false;combatImpact?.cleanup();combatImpact=null;audio?.endAttack?.(settings.replaySessionId);
+      active=false;impactHaptics.cancel(settings.replaySessionId);combatImpact?.cleanup();combatImpact=null;audio?.endAttack?.(settings.replaySessionId);
       overlay.clear();visualSnapshot=null;root.ownerDocument.removeEventListener('atlas:viewport',resizeEffects);root.ownerDocument.removeEventListener('fullscreenchange',resizeEffects);
       scoreEffects.clear();runeEffects.clear();
       clearCore();root.dataset.corePhase='FINISHED';

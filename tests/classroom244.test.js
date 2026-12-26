@@ -56,9 +56,9 @@ test('v0.24.3 persisted encounter and receipt retain their original interpretati
  const c=new RunController({initialState:before,profile:start().getProfile()});
  const next=new RunController({initialState:before,profile:start().getProfile()});
  const attack=checked(next,{type:'SUBMIT',commandId:'new'}).resolution;
- assert.equal(attack.analysis.credit.policy,'grading.095.v1');
+ assert.equal(attack.analysis.credit.policy,'grading.097.v1');
  assert.equal(attack.status,'VALID');
- assert.equal(registryForReceipt(before,attack).gradingPolicy,'grading.095.v1');
+ assert.equal(registryForReceipt(before,attack).gradingPolicy,'grading.097.v1');
  replayPreCredit(c,view);
  const replay=checked(c,{type:'SUBMIT',commandId:'replay'}).resolution;
  assert.equal(replay.status,old.status);
