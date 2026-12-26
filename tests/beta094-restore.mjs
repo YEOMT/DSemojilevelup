@@ -4,7 +4,7 @@ import {chromium,webkit} from '@playwright/test';
 import {mkdir,writeFile} from 'node:fs/promises';
 const base=process.env.SB_BASE_URL??'http://127.0.0.1:5173/';
 const useWebKit=process.argv.includes('--webkit');
-const dir='.local-validation/beta094/ui'+(useWebKit?'-webkit':'');
+const dir=process.env.SB_RESTORE_DIR??('.local-validation/beta094/ui'+(useWebKit?'-webkit':''));
 await mkdir(dir,{recursive:true});
 const b=await (useWebKit?webkit:chromium).launch(),summary=[];
 try{
@@ -105,7 +105,7 @@ try{
    },data.id);
    assert.deepEqual(result.original,data.initial);assert.deepEqual(result.old,data.initial.stats.history[0]);
    assert.deepEqual(result.dom,result.receipt);assert.equal(result.dom[2].temporary,!!(n%2));
-   assert.equal(result.grade,'FULL');assert.equal(result.policy,'grading.095.v1');assert.deepEqual(result.goal,['NOMINAL_WHAT']);
+   assert.equal(result.grade,'FULL');assert.equal(result.policy,'grading.097.v1');assert.deepEqual(result.goal,['NOMINAL_WHAT']);
    assert.equal(result.hp,data.initial.combat.enemyState.hp-result.damage);assert.ok(result.damage>0);
    assert.equal(result.region.length,1);assert.equal(result.region[0].num/result.region[0].den,1.25);
    const row={tag,n,old:data.status,prior:data.power,current:result.power,hp:result.hp,policy:result.policy};

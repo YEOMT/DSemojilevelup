@@ -1,7 +1,7 @@
 /** Evidence derived from selected constituent/verb-chain bindings, never word spelling. */
 export function emberEvidence({tokens,nodes,clauses,clauseSources,vpRows,nonfiniteSources,grammarHits,issues,sourceNodes}){
  const at=i=>tokens[i]?.cardInstanceId??null,uses=[];
- const malformed=new Set(['AUXILIARY_FORM_REQUIRED','INFINITIVE_BASE_REQUIRED','BE_FORM_REQUIRED','SUBJECT_VERB_AGREEMENT','ASPECT_USAGE']);
+ const malformed=new Set(['AUXILIARY_FORM_REQUIRED','INFINITIVE_BASE_REQUIRED','BE_FORM_REQUIRED','SUBJECT_VERB_AGREEMENT','ASPECT_USAGE','EMBEDDED_QUESTION_ORDER']);
  const excluded=ids=>issues.filter(i=>malformed.has(i.code)&&i.cardIds.some(id=>ids.includes(id))).flatMap(i=>i.cardIds);
  const add=(index,morphology,fn,{phraseCardIds,headCardId=at(index),targetHeadCardId=null,parentClauseId,sourceVerbSenseId,invalid=[]})=>{
   const t=tokens[index],tense=morphology==='ING'?'PRESENT_PARTICIPLE':'PAST_PARTICIPLE';

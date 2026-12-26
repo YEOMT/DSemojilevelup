@@ -11,6 +11,9 @@ export function correction(tokens,registry,issue,indices,context={}){
   ...(registry.gradingPolicy&&issue.code==='SUBJECT_VERB_AGREEMENT'?{expected:form,subjectId:head.cardInstanceId}:{}),
   messageKo:`${i+1}번째 ${t.surface} → ${form} · ${reason}`}:issue;
  switch(issue.code){
+ case 'EMBEDDED_QUESTION_ORDER':
+  return {...issue,position:i,subjectEnd:context.end,
+   messageKo:`간접의문문에서는 ${span(context.start,context.end)}를 ${head.surface} 앞에 놓아요.`};
  case 'SUBJECT_VERB_AGREEMENT':{
   const {person,number}=context.features??{};
   const third=person===3&&number==='SINGULAR';

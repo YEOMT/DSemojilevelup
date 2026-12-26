@@ -156,7 +156,7 @@ test('0.22 G039 selects the base verb in active causatives only, including recei
    const resumed=new RunController({profile:original.getProfile(),initialState:save});
    assignSentence(resumed,'I make him work.');
    const newer=resumed.dispatch({type:'SUBMIT'}).resolution;
-   assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.095.v1');
+   assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.097.v1');
    assert.equal(newer.analysis.mainFrameId,'frame.svoc');
    assert.deepEqual(analyzeSentence(newer.sentenceSnapshot,registryForReceipt(save,newer)),newer.analysis);
   }
