@@ -239,6 +239,9 @@ const viewsByPolicy=new Map(Array.from(byPolicy.values(),rules=>[rules,new WeakM
 export function submissionRegistry(run,policy=GRADING_POLICY){
  const base=registryForVersion(run);
  if(run?.tutorialSession?.active||base.languagePolicyVersion!=='0.19.0'||!run?.contentManifest?.vocabularyPolicy)return base;
+ // The original partial-credit build also wrote a policy to battle 47's
+ // replay chain. It can only replay inside a run created with that policy.
+ if(policy===PREVIOUS_GRADING&&base===previousGrading)return base;
  const rules=byPolicy.get(policy);
  if(!rules)throw new TypeError('지원하지 않는 제출 정책입니다.');
  if(isBeta(run))return rules;

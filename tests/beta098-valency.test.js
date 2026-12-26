@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {grading097,gradingRegistry as current,makeToken,formsForCard} from '../src/data/language/index.js';
+import {grading097,gradingRegistry as current,makeToken,formsForCard,registryForVersion,submissionRegistry} from '../src/data/language/index.js';
 import {analyzeSentence,snapshotFromText} from '../src/engine/grammar/index.js';
 import {buildRuneEvidence} from '../src/engine/runeEvidence.js';
 import {libraryTargetEvidence} from '../src/engine/libraryEvidence.js';
@@ -9,6 +9,16 @@ import {visibleForms} from '../src/ui/formView.js';
 import {cardModel} from '../src/ui/models.js';
 import {start} from './helpers/grammar0244.js';
 import {assignSentence,checked} from './helpers/waterways-state.js';
+
+test('098 · the first partial-credit policy can replay its own receipt but cannot downgrade a later run',()=>{
+ const legacy=start().getState();
+ const recent=structuredClone(legacy);
+ legacy.gradingPolicy=legacy.contentManifest.gradingPolicy='grading.091.v1';
+ assert.equal(submissionRegistry(legacy,legacy.gradingPolicy),registryForVersion(legacy));
+ assert.equal(submissionRegistry(legacy),current);
+ assert.throws(()=>submissionRegistry(recent,legacy.gradingPolicy));
+ assert.throws(()=>submissionRegistry(legacy,'grading.unknown'));
+});
 
 function parse(text,{registry=current,prefix='word',forms={},grade='FULL'}={}){
  const snapshot=snapshotFromText(text,{registry,prefix});
