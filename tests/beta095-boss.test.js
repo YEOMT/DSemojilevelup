@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {bossRulesFor} from '../src/data/bossPolicy.js';
 import {stageForRun,getEncounter} from '../src/data/stages.js';
 import {registryForVersion} from '../src/data/language/index.js';
-import {RunController} from '../src/game/runController.js';
+import {Legacy095 as RunController} from './helpers/legacy095.js';
 import {newProfile,validateRunState} from '../src/services/localStore.js';
 import {validateBossPolicy} from '../src/game/bossPolicyState.js';
 import {resolveTimeGolem,validateTimeGolem} from '../src/engine/timeGolem.js';

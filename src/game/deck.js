@@ -1,4 +1,6 @@
-import {isOperation,cardKind} from '../data/cardCatalog.js';
+import { BETA_POLICY, hasFairness } from '../data/betaPolicy.js';
+import { operationCardsForVersion } from '../data/operationSpec.js';
+import { STARTER_DECK_POLICY, STARTER_POSITIONS, starterDeckById } from '../data/starterDecks.js';
 import { registry, registryForVersion, learning012Registry, polish0121Registry, campaign021Registry, campaign04Registry, formsForCard, lexemeForCard, createSentenceSnapshot } from '../data/language/index.js';
 import { analyzeSentence } from '../engine/grammar/index.js';
 import { createRng, createStream, pick, shuffle, weightedPick, assertStream } from './rng.js';
@@ -17,6 +19,16 @@ const stableSort = values => [...values].sort((a, b) => a.id < b.id ? -1 : a.id 
 const slot = (id, form) => ({ cardInstanceId: id, selection: { formId: form.id || form.formId } });
 const feature = (form, name) => form.grammaticalFeatures?.[name];
 const getFrames = row => row.lexeme.frameIds || [];
+
+/** Shared by SET_FORM and generated witnesses. Implicit/default forms remain unlocked. */
+export function explicitFormSelection(card, formId, language) {
+  const form = language.formById[formId];
+  const tense = form?.grammaticalFeatures.tense;
+  const fixedTense = tense && hasFairness(language.gradingPolicy) &&
+    formsForCard(card, { registry: language }).some(f => f.surface === form.surface &&
+      f.grammaticalFeatures.tense && f.grammaticalFeatures.tense !== tense);
+  return fixedTense ? { formId, fixedTense: true } : { formId };
+}
 
 function cardRows(ids, instances, language = registry) {
   return ids.filter(id=>language.cardById[instances[id].cardDefId]).map(id => {
@@ -83,17 +95,41 @@ export function findPlayableSentences(availableIds, cardInstances, options = {})
   const adjectives = rows.filter(row => row.lexeme.pos === 'ADJECTIVE');
   const results = [];
   const seen = new Set();
+  const fixedForms = hasFairness(language.gradingPolicy);
   let checks = 0;
+  function verify(slots, expectedFrame) {
+    checks += 1;
+    const snapshot = createSentenceSnapshot(slots, cardInstances, { sentenceId: `witness.${checks}`, registry:language, languageVersion:language.languagePolicyVersion??language.version });
+    const analysis = analyzeSentence(snapshot, language);
+    if (analysis.status !== 'VALID' || (fixedForms && analysis.credit?.grade !== 'FULL') ||
+        (expectedFrame && analysis.mainFrameId !== expectedFrame)) return null;
+    return { frameId: analysis.mainFrameId, slots, snapshot, analysis, text: snapshot.orderedTokens.map(t => t.surface).join(' ') };
+  }
   function consider(slots, expectedFrame) {
     if (!hasUniqueCards(slots) || slots.length > maxCards || checks >= maxChecks) return null;
     const key = slots.map(s => `${s.cardInstanceId}:${s.selection.formId}`).join('|');
     if (seen.has(key)) return null;
     seen.add(key);
-    checks += 1;
-    const snapshot = createSentenceSnapshot(slots, cardInstances, { sentenceId: `witness.${checks}`, registry:language, languageVersion:language.languagePolicyVersion??language.version });
-    const analysis = analyzeSentence(snapshot, language);
-    if (analysis.status !== 'VALID' || (expectedFrame && analysis.mainFrameId !== expectedFrame)) return null;
-    return { frameId: analysis.mainFrameId, slots, snapshot, analysis, text: snapshot.orderedTokens.map(t => t.surface).join(' ') };
+    if (!fixedForms) return verify(slots, expectedFrame);
+    const pinned = slots.map(({cardInstanceId, selection}) => ({
+      cardInstanceId, selection: explicitFormSelection(cardInstances[cardInstanceId], selection.formId, language),
+    }));
+    const candidate = verify(pinned, expectedFrame);
+    if (candidate || !options.preserveFormWeights) return candidate;
+    // The opening picker samples positions in the historical candidate list.
+    // Keep the same copies, surface and weight if a homograph can be pinned
+    // successfully. Never reinterpret a player's submitted form here.
+    const index = pinned.findIndex(s => s.selection.fixedTense);
+    if (index < 0) return null;
+    const {cardInstanceId, selection} = pinned[index];
+    const card = cardInstances[cardInstanceId], surface = language.formById[selection.formId].surface;
+    for (const form of formsForCard(card, { registry: language })) {
+      if (form.surface !== surface || form.id === selection.formId || checks >= maxChecks) continue;
+      pinned[index] = {cardInstanceId, selection: explicitFormSelection(card, form.id, language)};
+      const alternative = verify(pinned, expectedFrame);
+      if (alternative) return alternative;
+    }
+    return null;
   }
   for (const frame of frames) {
     let found = 0;
@@ -200,14 +236,23 @@ function instantiatePlan(plan) {
   const cardInstances = {};
   const activeCardIds = plan.map((entry, index) => {
     const instanceId = `starter.${String(index + 1).padStart(2, '0')}`;
-    cardInstances[instanceId] = { instanceId, cardDefId: entry.card.id, polishLevel: 0, specialEffectId: null };
+    cardInstances[instanceId] = { instanceId, cardDefId: entry.card.id, polishLevel: entry.polishLevel ?? 0, specialEffectId: null };
     return instanceId;
   });
   return { activeCardIds, cardInstances };
 }
 
 /** Check physical slots and actual parser-backed paths; coverage tags alone never suffice. */
-export function validateStarterDeck(deck,{version=deck.generationTrace?.generatorVersion,mode=deck.generationTrace?.vocabularyMode}={}) {
+export function validateStarterDeck(deck, {
+  version = deck.generationTrace?.generatorVersion,
+  mode = deck.generationTrace?.vocabularyMode,
+  starterDeckId = deck.generationTrace?.starterDeckId,
+} = {}) {
+  if (starterDeckId !== undefined) return validateLoadout(deck, version, mode, starterDeckId);
+  return validateBasicDeck(deck, version, mode);
+}
+
+function validateBasicDeck(deck, version, mode) {
   const learning=['0.12.0','0.12.1','0.19.0'].includes(version)&&mode!=='FREE',language=version==='0.19.0'?registryForVersion(version):version==='0.12.1'?polish0121Registry:learning?learning012Registry:campaign021Registry;
   const rows = cardRows(deck.activeCardIds, deck.cardInstances,language);
   const counts = Object.fromEntries(Object.keys(STARTER_SLOT_COUNTS).map(key => [key, rows.filter(r => r.lexeme.pos === key).length]));
@@ -258,9 +303,146 @@ function learningSlotPlan(mode,stream,trace,version){
     return {card,role:'FIXED_LEARNING_VERB'};
   });
 }
-/** Create a fresh 28-card deck. An optional RNG input is cloned; caller commits returned rng. */
-export function generateStarterDeck({ seed = 'sentence', vocabularyMode = 'BEGINNER', rng, version = GENERATOR_VERSION } = {}) {
+const degreeAdverb = lex => ['very', 'really'].includes(lex.lemma);
+const objectNoun = (lex, language) => lex.formIds.some(id =>
+  language.formById[id].grammaticalFeatures.number === 'PLURAL');
+const transitive = (lex, mode) => lex.frameIds.includes('frame.svo') &&
+  !['be', 'have', 'make'].includes(lex.lemma) && (mode === 'FREE' || LEARNING_VERBS[mode].includes(lex.lemma));
+
+function extraWordPool(mode, version, language) {
+  const pool = new Set(allStarterCards(version));
+  for (const lemma of LEARNING_VERBS[mode] ?? []) pool.add(language.cardById['card.' + lemma]);
+  return stableSort([...pool].filter(card => {
+    const band = language.lexemeById[card.lexemeId].vocabBand;
+    return band === 'CORE' || Object.hasOwn(WEIGHTS[mode], band);
+  }));
+}
+
+/** The original 28 slots are generated and checked before using this independent stream. */
+function loadoutPlan(base, deck, stream, trace) {
+  const { generatorVersion: version, vocabularyMode: mode } = trace;
+  const language = starterRegistry(version);
+  const plan = deck.id === 'storyteller' ? [] : [...base];
+  const counts = {};
+  for (const {card} of plan) counts[card.lexemeId] = (counts[card.lexemeId] ?? 0) + 1;
+  const pool = extraWordPool(mode, version, language);
+  function choose(pos, filter = () => true, role = pos) {
+    const choices = pool.filter(card => {
+      const lex = language.lexemeById[card.lexemeId];
+      return lex.pos === pos && filter(lex);
+    });
+    const distinct = choices.some(card => !counts[card.lexemeId]);
+    if (!distinct) trace.repairs.push({ role, reason: 'NO_NEW_LEXEME', slotIndex: plan.length });
+    const card = selectCard(choices, counts, mode, stream, trace, role, distinct, language);
+    plan.push({card, role});
+  }
+  function fixed(id, role) {
+    const card = language.cardById[id];
+    if (!card?.runtimeReady) throw new Error('Missing starter card: ' + id);
+    counts[card.lexemeId] = (counts[card.lexemeId] ?? 0) + 1;
+    plan.push({card, role});
+  }
+  if (deck.id === 'collector') {
+    const basic = starterDeckById('traveler');
+    STARTER_POSITIONS.forEach((pos, i) => {
+      for (let n = basic.words[i]; n < deck.words[i]; n++) choose(pos);
+    });
+  } else if (deck.id === 'storyteller') {
+    choose('NOUN', lex => objectNoun(lex, language), 'OBJECT_NOUN');
+    choose('NOUN');
+    choose('NOUN');
+    for (const id of ['card.i', 'card.you', pick(stream, ['card.he', 'card.she'])]) fixed(id, 'PRONOUN');
+    for (const id of ['card.be', 'card.be', 'card.have', 'card.make']) fixed(id, 'FIXED_LEARNING_VERB');
+    fixed(pick(stream, ['card.go', 'card.run']), 'SV');
+    if (mode === 'FREE') choose('VERB', lex => transitive(lex, mode), 'SVO');
+    else fixed('card.' + pick(stream, LEARNING_VERBS[mode]), 'SVO');
+    for (let n = 0; n < 4; n++) choose('ADJECTIVE');
+    choose('ADVERB', degreeAdverb, 'DEGREE_ADVERB');
+    for (let n = 0; n < 2; n++) choose('ADVERB', lex => !degreeAdverb(lex), 'CLAUSE_ADVERB');
+    fixed('card.a', 'DETERMINER');
+    fixed('card.the', 'DETERMINER');
+    choose('PREPOSITION');
+    for (const id of deck.connectors) fixed(id, 'FUNCTION');
+  }
+  for (const [id, polishLevel] of deck.operations) {
+    const card = operationCardsForVersion({betaPolicy: BETA_POLICY}).find(c => c.id === id);
+    if (!card?.runtimeReady || card.polishMax < polishLevel) throw Error('Invalid starter operation: ' + id);
+    plan.push({card, role: 'OPERATION', polishLevel});
+  }
+  return plan;
+}
+
+// Called only on freshly generated or parked decks. The permanent deck can
+// change size and composition as soon as the player earns the first reward.
+function validateLoadout(deck, version, mode, starterDeckId, checkedBase) {
+  const def = starterDeckById(starterDeckId);
+  const {activeCardIds: ids, cardInstances: cards} = deck;
+  const invalid = code => ({valid:false, errors:[code], counts:{}, witnesses:[]});
+  if (!def || version !== '0.19.0' || !VOCABULARY_MODES.includes(mode)) return invalid('STARTER_POLICY');
+  if (ids.length !== def.size || new Set(ids).size !== def.size || Object.keys(cards).length !== def.size ||
+      ids.some(id => cards[id]?.instanceId !== id || cards[id].temporary || cards[id].specialEffectId !== null))
+    return invalid('PHYSICAL_CARD_COUNT');
+  const language = starterRegistry(version);
+  const wordCount = def.size - def.operations.length;
+  if (def.operations.some(([name, level], i) => {
+    const card = cards[ids[wordCount + i]];
+    return card.cardDefId !== name || card.polishLevel !== level;
+  })) return invalid('STARTER_OPERATIONS');
+  const wordIds = ids.slice(0, wordCount);
+  if (wordIds.some(id => !language.cardById[cards[id].cardDefId]?.runtimeReady || cards[id].polishLevel !== 0))
+    return invalid('STARTER_WORDS');
+  const story = def.id === 'storyteller';
+  const basicSize = story ? 0 : BALANCE.combat.startingDeckSize;
+  const errors = [];
+  let witnesses;
+  if (!story) {
+    const base = checkedBase ?? validateBasicDeck({...deck, activeCardIds: ids.slice(0, basicSize)}, version, mode);
+    if (!base.valid) return base;
+    witnesses = base.witnesses;
+  }
+  const rows = cardRows(wordIds, cards, language);
+  const count = pos => rows.filter(row => row.lexeme.pos === pos).length;
+  const counts = Object.fromEntries(STARTER_POSITIONS.map((pos, i) => {
+    const n = count(pos);
+    if (n !== def.words[i]) errors.push('SLOT_' + pos);
+    return [pos, n];
+  }));
+  const copies = new Map();
+  for (const {lexeme} of rows) copies.set(lexeme.id, (copies.get(lexeme.id) ?? 0) + 1);
+  if ([...copies.values()].some(n => n > 2)) errors.push('COPY_LIMIT');
+  const encountered = deck.vocabulary?.encounteredLexemeIds;
+  if (deck.vocabulary && (!Array.isArray(encountered) || encountered.length !== copies.size ||
+      ![...copies.keys()].every(id => encountered.includes(id)))) errors.push('STARTER_VOCABULARY');
+  if (wordCount > basicSize) {
+    const allowed = new Set([...extraWordPool(mode, version, language).map(c => c.id), ...def.connectors]);
+    if (rows.slice(basicSize).some(r => !allowed.has(r.card.cardDefId))) errors.push('STARTER_SUPPLY_POLICY');
+  }
+  if (story) {
+    const words = pos => rows.map(r => r.lexeme).filter(lex => lex.pos === pos);
+    const lemmas = pos => words(pos).map(lex => lex.lemma.toLowerCase());
+    const hasEach = (pos, wanted) => wanted.every(name => lemmas(pos).includes(name));
+    if (!hasEach('PRONOUN', ['i','you']) || !lemmas('PRONOUN').some(n => ['he','she'].includes(n))) errors.push('FIXED_PRONOUNS');
+    if (!hasEach('VERB', ['have','make']) || lemmas('VERB').filter(n => n === 'be').length !== 2 ||
+        !lemmas('VERB').some(n => ['go','run'].includes(n)) ||
+        !words('VERB').some(lex => transitive(lex, mode))) errors.push('FIXED_STORY_VERBS');
+    if (!hasEach('DETERMINER', ['a','the'])) errors.push('FIXED_DETERMINERS');
+    if (!def.connectors.every(id => rows.some(r => r.card.cardDefId === id))) errors.push('FIXED_CONNECTORS');
+    if (new Set(lemmas('NOUN')).size !== 3 || !words('NOUN').some(lex => objectNoun(lex, language))) errors.push('DISTINCT_NOUN');
+    if (new Set(lemmas('ADJECTIVE')).size < 3 || !words('ADVERB').some(degreeAdverb)) errors.push('STORY_MODIFIERS');
+    witnesses = findPlayableSentences(ids, cards, {perFrame:1, registry:language});
+    for (const frame of BASIC_FRAMES) if (!witnesses.some(w => w.frameId === frame)) errors.push('MISSING_' + frame);
+  }
+  return { valid: !errors.length, errors, counts, witnesses };
+}
+
+/** An optional RNG input is cloned. Only the controller commits the returned streams. */
+export function generateStarterDeck({ seed = 'sentence', vocabularyMode = 'BEGINNER', rng, version = GENERATOR_VERSION,
+  starterDeckId, starterDeckPolicy = starterDeckId === undefined ? undefined : STARTER_DECK_POLICY } = {}) {
   if (!VOCABULARY_MODES.includes(vocabularyMode)) throw new RangeError('Unknown vocabulary mode');
+  const loadout = starterDeckById(starterDeckId);
+  if ((starterDeckId !== undefined || starterDeckPolicy !== undefined) &&
+      (starterDeckPolicy !== STARTER_DECK_POLICY || !loadout || version !== '0.19.0'))
+    throw new RangeError('Unknown starter deck or policy');
   const nextRng = rng ? structuredClone(rng) : createRng(seed);
   const trace = { generatorVersion:version, policy: 'ROLE_SLOTS_THEN_BAND_V2', vocabularyMode, bandFallbacks: [], repairs: [], fallbackUsed: false, attemptLimit: 32, startCursor: nextRng.deck.cursor };
   const makePlan=stream=>['0.12.0','0.12.1','0.19.0'].includes(version)?learningSlotPlan(vocabularyMode,stream,trace,version):buildSlotPlan(vocabularyMode,stream,trace,version);
@@ -296,9 +478,20 @@ export function generateStarterDeck({ seed = 'sentence', vocabularyMode = 'BEGIN
     trace.fallbackCursor = fallbackStream.cursor;
     if (!validation.valid) throw new Error(`Starter fallback failed validation: ${validation.errors.join(', ')}`);
   }
-  trace.slotRoles = plan.map(entry => ({ cardDefId: entry.card.id, role: entry.role }));
+  if (loadout) {
+    const stream = createStream(seed, starterDeckPolicy + ':' + starterDeckId);
+    if (loadout.operations.length || loadout.connectors.length) {
+      plan = loadoutPlan(plan, loadout, stream, trace);
+      deck = instantiatePlan(plan);
+    }
+    Object.assign(trace, { starterDeckId, starterDeckPolicy, starterCursor:stream.cursor });
+    validation = validateLoadout(deck, version, vocabularyMode, starterDeckId, validation);
+    if (!validation.valid) throw Error('Invalid starter deck: ' + validation.errors.join(', '));
+  }
+  trace.slotRoles = plan.map(({card, role, polishLevel}) => ({ cardDefId: card.id, role,
+    ...(polishLevel === undefined ? {} : {polishLevel}) }));
   trace.endCursor = nextRng.deck.cursor;
-  return { ...deck, rng: nextRng, vocabulary: { encounteredLexemeIds: [...new Set(plan.map(entry => entry.card.lexemeId))] }, generationTrace: trace, witnesses: validation.witnesses };
+  return { ...deck, rng: nextRng, vocabulary: { encounteredLexemeIds: [...new Set(plan.map(entry => entry.card.lexemeId).filter(Boolean))] }, generationTrace: trace, witnesses: validation.witnesses };
 }
 
 /**
@@ -311,7 +504,7 @@ export function createBattlePiles({ activeCardIds, cardInstances, stream, initia
   const startCursor = stream.cursor;
   const randomizedIds = shuffle(stream, activeCardIds);
   const searchIds = focusFrame || tutorial ? [...randomizedIds.filter(id=>language.cardById[cardInstances[id].cardDefId]&&lexemeForCard(cardInstances[id],language).pos==='PRONOUN'),...randomizedIds.filter(id=>!language.cardById[cardInstances[id].cardDefId]||lexemeForCard(cardInstances[id],language).pos!=='PRONOUN')] : randomizedIds;
-  const witnesses = findPlayableSentences(searchIds, cardInstances, { perFrame: 4, maxCards: initialHand, maxChecks: 768, registry: language });
+  const witnesses = findPlayableSentences(searchIds, cardInstances, { perFrame: 4, maxCards: initialHand, maxChecks: 768, registry: language, preserveFormWeights: true });
   const availableFrames = BASIC_FRAMES.filter(frame => witnesses.some(w => w.frameId === frame));
   let candidates = availableFrames.filter(frame => !previousOpeningFrames.includes(frame));
   if (!candidates.length) candidates = availableFrames;

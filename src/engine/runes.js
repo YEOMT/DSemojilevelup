@@ -1,4 +1,5 @@
-import {bossRulesFor,BOSS_POLICY} from '../data/bossPolicy.js';
+import {bossRulesFor,isBattlePolicy} from '../data/bossPolicy.js';
+import {STARTER_DECK_POLICY,starterDeckById} from '../data/starterDecks.js';
 import {hasStructure} from './clauseCredit.js';
 import {completeWordStructure} from './punctuation.js';
 import { COMBAT_BALANCE, scoreBalanceForVersion } from '../data/balance.js';
@@ -26,9 +27,18 @@ export function validateEquippedRunes(equippedRunes = [], {version=null,policy=v
  * @param {object} base @param {string|object} character @param {number} difficulty @param {object[]} equippedRunes
  */
 export function deriveCombatRules(base = COMBAT_BALANCE, character = 'traveler', difficulty = 1, equippedRunes = [], {version=null,policy=version,slotLimit}={}) {
-  if ((typeof character === 'object' ? character?.id : character) !== 'traveler' || (difficulty !== 1 && !(difficulty===2 && policy?.config?.bossPolicy===BOSS_POLICY)))
+  if ((typeof character === 'object' ? character?.id : character) !== 'traveler' || (difficulty !== 1 && !(difficulty===2 && isBattlePolicy(policy?.config?.bossPolicy))))
     throw new RangeError('Unsupported traveler or difficulty');
   const rules = { ...base };
+  if (policy?.tutorialSession?.active) {
+    rules.discardActions = 1;
+  } else if (policy?.config?.starterDeckPolicy === STARTER_DECK_POLICY) {
+    const deck = starterDeckById(policy.config.starterDeckId);
+    if (!deck) throw new RangeError('Unknown starter deck');
+    rules.startingDeckSize = deck.size;
+    rules.initialHand = deck.baseHand;
+    rules.discardActions = deck.discards;
+  }
   const bossRules = bossRulesFor(policy?.config, policy?.progress?.battleNumber);
   if (bossRules) {
     if (bossRules.difficulty !== difficulty) throw new RangeError('Difficulty mismatch');

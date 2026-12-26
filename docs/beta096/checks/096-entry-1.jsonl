@@ -1,0 +1,22 @@
+{"battle":1,"name":"풀잎 슬라임","hp":75,"mechanic":null}
+{"battle":2,"name":"숲 달팽이","hp":130,"mechanic":null}
+{"battle":3,"name":"초원 수호자","hp":380,"mechanic":null}
+{"battle":4,"name":"부두 갈매기","hp":190,"mechanic":null}
+{"battle":5,"name":"짐꾼 게","hp":260,"mechanic":null}
+{"battle":6,"name":"파도 문어","hp":345,"mechanic":null}
+{"battle":7,"name":"항구 수문장","hp":620,"mechanic":"SVOO_VEIL","veil":{"num":1,"den":2}}
+{"battle":8,"name":"고대의 거북이","hp":290,"mechanic":null}
+{"battle":9,"name":"질주하는 토끼","hp":310,"mechanic":null}
+{"battle":10,"name":"사냥을 완료한 늑대","hp":350,"mechanic":null}
+{"battle":11,"name":"미래를 보는 독수리","hp":390,"mechanic":null}
+{"battle":12,"name":"시간의 골렘","hp":600,"mechanic":"TIME_GOLEM","hpByPart":[200,200,200]}
+{"battle":17,"name":"하늘길의 문지기","hp":1000,"mechanic":"CLAUSE_LINK_SHIELD","veil":{"num":1,"den":2}}
+{"battle":22,"name":"소원의 스핑크스","hp":1300,"mechanic":"TURN_HAND_SEAL","sealed":1}
+{"battle":27,"name":"거울뿔 사슴","hp":1600,"mechanic":"FROST_CRYSTAL_LOCK","crystals":4}
+{"battle":32,"name":"잠든 잿불룡","hp":1900,"mechanic":"EMBER_SCALE_SHIELD","dust":5,"openingDust":1}
+{"battle":37,"name":"청동 수문장","hp":2200,"mechanic":"DUAL_RELATIVE_SEAL"}
+{"battle":42,"name":"도서관장","hp":3000,"mechanic":"LIBRARY_REGENERATION","regenCap":600}
+{"battle":47,"name":"운명의 직조자","hp":4500,"mechanic":"FATE_FORESIGHT_THREADS","threads":["COUNTERFACTUAL","PARTICIPIAL"]}
+{"battle":48,"name":"Surface Structure","hp":4500,"mechanic":"FINALE_SURFACE"}
+{"battle":49,"name":"Deep Structure","hp":5400,"mechanic":"FINALE_DEEP"}
+{"battle":50,"name":"Universal Grammar","hp":9000,"mechanic":"FINALE_UNIVERSAL"}

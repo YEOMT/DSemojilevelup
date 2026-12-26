@@ -99,7 +99,7 @@ html body[data-stage-theme] .practice-overlay .practice-board .game-shell.respon
   white-space:nowrap; touch-action:manipulation;
 }
 /* Keep the selection exercise accessible even on short PC/tablet layouts. */
-html[data-handheld=false] body[data-stage-theme]:has(.guided-coach) #app .game-shell.responsive-battle {
+html[data-handheld=false] body[data-stage-theme] #app.with-guided-coach .game-shell.responsive-battle {
   --hand-foot:clamp(44px,4.2vh,46px);
   @media (min-height:550px) { --hand-height:max(156px,var(--field)*.24); }
 }

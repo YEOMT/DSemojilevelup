@@ -82,20 +82,26 @@ export function createScoreOverlay(root){
  const doc=root.ownerDocument,win=doc.defaultView,heat=createScoreHeat();let host=null,number=null,label=null,settings={},geometry=null,value=0,observer=null;
  const animations=new Set(),particles=new Set();
  let digitAnimation=null,peakLimit=1,confirmed=false,delta=null,counter=null,fromValue=0;
+ let bounds=null,base=0,digits=null,lastCountFrame=-1;
+ const widths=new Map();
+ const setDigits=next=>{const text=String(next);if(digits.data!==text)digits.data=text;};
  const settleCount=()=>{
   if(!counter)return;
   win.cancelAnimationFrame(counter.frame);counter=null;
-  number.textContent=String(value);
+  setDigits(value);
  };
  function count(from,duration){
   if(staticMode()||Math.abs(from-value)<3||!duration)return;
   const run={start:win.performance.now()};
-  counter=run;number.textContent=String(from);
+  // Start moving on the contact frame itself. A stale RAF timestamp must
+  // never put the preceding score back after this first visible step.
+  counter=run;setDigits(from+Math.sign(value-from));
   const frame=now=>{
    if(counter!==run)return;
-   const t=clamp((now-run.start)/duration,0,1);
-   if(t>=1){settleCount();return;}
-   number.textContent=String(Math.round(from+(value-from)*(1-(1-t)**3)));
+   const t=clamp((win.performance.now()-run.start)/duration,0,1);
+   if(t>=1){settleCount();lastCountFrame=now;return;}
+   const change=Math.max(1,Math.round(Math.abs(value-from)*(1-(1-t)**3)));
+   setDigits(from+Math.sign(value-from)*change);
    run.frame=win.requestAnimationFrame(frame);
   };
   run.frame=win.requestAnimationFrame(frame);
@@ -120,7 +126,7 @@ export function createScoreOverlay(root){
   const emphasis=(burst&&bonus ? .02 : 0)+(bonus&&rune ? (rune.weight-1)*.02 : 0);
   const peak=Math.min(1.18,peakLimit,cue.pulsePeak+emphasis);
   const duration=cue.actualDurationMs??cue.baseDurationMs/(settings.speed??1);
-  const glow=rune?` drop-shadow(0 0 5px ${rune.color})`:'';
+  const glow=rune&&!cue.lowBudget?` drop-shadow(0 0 5px ${rune.color})`:'';
   const progress=bonus&&cue.bonusCount?cue.bonusOrdinal/cue.bonusCount:0;
   const rest={transform:'scale(1)',filter:'brightness(1)',easing:'ease-out'};
   const frames=loss?[rest,{transform:host.dataset.feedback==='defense'?'scale(.94)':'scale(.93)',offset:.45},rest]:[
@@ -133,19 +139,25 @@ export function createScoreOverlay(root){
  }
  function fit(){
   if(!host||!geometry)return;
-  const style=win.getComputedStyle(host),base=parseFloat(style.getPropertyValue('--heat-base'))||46,natural=base*scoreHeatVisual(value).scale;
+  base||=parseFloat(win.getComputedStyle(host).getPropertyValue('--heat-base'))||46;
+  const natural=base*scoreHeatVisual(value).scale;
   // Layout dimensions exclude transient WAAPI transforms. Allow for stroke and
   // integer offset rounding. Only shrink the type if the resting text won't fit.
   const room=()=>Math.min((geometry.maxWidth-5)/(number.offsetWidth+.5),(geometry.maxHeight-2)/(number.offsetHeight+.5));
   // Measure the longest integer before starting a count, including the source
   // of a defense reduction. Cinzel can have proportional digits on fallback.
-  number.style.width='max-content';
+  // Retain a single text node through the whole count. Cache the widest
+  // digit at each heat size, also for fallback fonts without tabular figures.
+  if(!widths.has(natural)){
+   const style=win.getComputedStyle(number);
+   const ctx=doc.createElement('canvas').getContext('2d');
+   ctx.font=style.fontWeight+' '+natural+'px '+style.fontFamily;
+   const tracking=parseFloat(style.letterSpacing)||0;
+   widths.set(natural,Math.max(...Array.from('0123456789',n=>ctx.measureText(n).width))+tracking);
+  }
+  const count=Math.max(String(fromValue).length,String(value).length);
+  number.style.width=(count*widths.get(natural)/natural+.05)+'em';
   number.style.fontSize=natural+'px';
-  const sample=number.textContent;
-  number.textContent='8'.repeat(Math.max(String(fromValue).length,String(value).length));
-  const width=number.offsetWidth;
-  number.textContent=sample;
-  number.style.width=(Math.max(width,number.offsetWidth)/natural+.05)+'em';
   const ratio=room();
   if(ratio<1)number.style.fontSize=Math.max(1,natural*ratio*.96)+'px';
   const limit=Math.max(1,Math.min(1.18,room()));
@@ -173,7 +185,7 @@ export function createScoreOverlay(root){
  }
  function position(){if(!host)return;if(!root.isConnected){clear();return;}
   const parent=doc.fullscreenElement??doc.body;if(host.parentNode!==parent)parent.append(host);
-  const bounds=availableBounds(root,host.dataset.launched==='true');if(!bounds)return;
+  bounds??=availableBounds(root,host.dataset.launched==='true');if(!bounds)return;
   label.style.maxWidth=Math.max(1,bounds.labelMax)+'px';
   delta.style.fontSize='';
   if(delta.offsetWidth>bounds.maxWidth)delta.style.fontSize=Math.max(8,parseFloat(win.getComputedStyle(delta).fontSize)*bounds.maxWidth/delta.offsetWidth*.95)+'px';
@@ -192,32 +204,45 @@ export function createScoreOverlay(root){
   }
   Object.assign(host.style,{left:geometry.x+'px',top:geometry.y+'px'});host.dataset.anchor=geometry.portrait?'portrait-guide':'row-top';fit();
  }
- function viewport(){stopEffects();position();}
+ function invalidate(){bounds=null;base=0;widths.clear();position();}
+ function viewport(){stopEffects();invalidate();}
+ function listen(enabled){
+  const method=enabled?'addEventListener':'removeEventListener';
+  doc[method]('fullscreenchange',viewport);
+  doc[method]('atlas:viewport',viewport);
+  doc[method]('visibilitychange',hide);
+  doc[method]('scroll',invalidate,true);
+  win[method]('resize',viewport);
+  win.visualViewport?.[method]('resize',viewport);
+  win.visualViewport?.[method]('scroll',invalidate);
+  doc.fonts?.[method]('loadingdone',invalidate);
+ }
  function hide(){if(doc.hidden)stopEffects();}
  function tier(next,from=next){
   settleCount();fromValue=from;value=next;
   const p=scoreHeatVisual(value);
   Object.assign(host.dataset,{value,heat:p.heat,tier:p.tier,flame:p.flame,whiteHot:p.whiteHot});
   host.style.setProperty('--heat-scale',p.scale);host.style.setProperty('--heat-glow',`${4+p.tier}px`);host.style.setProperty('--heat-color',p.color);host.style.setProperty('--heat-neon',p.glow);
-  number.textContent=String(value);
+  setDigits(value);
  }
  function embers(state){
   if(staticMode()||state.delta<=0||(!state.burst&&state.value<1000))return;
   const room=runeFxRoom(doc),count=Math.min(room,doc.documentElement.dataset.portable==='true'?2:state.tier>=8?5:3),r=number.getBoundingClientRect();
   for(let i=0;i<count;i++){const n=doc.createElement('i');n.className='combo-particle score-heat-ember';n.setAttribute('aria-hidden','true');n.style.pointerEvents='none';n.style.background=scoreHeatVisual(state.value).glow;n.style.left=(r.left+r.width*(i+1)/(count+1))+'px';n.style.top=(r.bottom-4)+'px';(doc.fullscreenElement??doc.body).append(n);particles.add(n);animate(n,[{opacity:.9,transform:'translateY(0) scale(1)'},{opacity:0,transform:`translate(${i%2?6:-6}px,-${12+state.tier*2}px) scale(.2)`}],380/(settings.speed??1),true);}
  }
- function clear(){heat.reset();stopEffects();observer?.disconnect();observer=null;host?.remove();host=number=label=delta=null;geometry=null;root.classList.remove('has-score-overlay');doc.removeEventListener('fullscreenchange',viewport);doc.removeEventListener('atlas:viewport',viewport);doc.removeEventListener('visibilitychange',hide);win.removeEventListener('resize',viewport);doc.fonts?.removeEventListener('loadingdone',position);}
+ function clear(){heat.reset();stopEffects();observer?.disconnect();observer=null;host?.remove();host=number=label=delta=digits=null;geometry=bounds=null;base=0;widths.clear();root.classList.remove('has-score-overlay');listen(false);}
  return {
   get number(){return number;},get label(){return label;},
+  pending(time){return counter!==null||time<=lastCountFrame;},
   begin(id,options={}){
    if(host&&host.dataset.attackId===String(id)&&settings.replaySessionId===options.replaySessionId)return;
    clear();heat.begin(options.replaySessionId??id);settings=options;confirmed=false;
    host=doc.createElement('div');host.className='score-overlay';host.setAttribute('aria-hidden','true');host.inert=true;host.dataset.attackId=id;host.dataset.static=String(!!staticMode());host.dataset.bursts='0';host.style.setProperty('--heat-duration',(800/(options.speed??1))+'ms');
    number=doc.createElement('strong');number.className='score-overlay-number';label=doc.createElement('span');label.className='score-overlay-label';host.append(number,label);(doc.fullscreenElement??doc.body).append(host);root.classList.add('has-score-overlay');
    delta=doc.createElement('span');delta.className='score-overlay-delta';host.append(delta);
-   doc.fonts?.addEventListener('loadingdone',position);
-   doc.addEventListener('fullscreenchange',viewport);doc.addEventListener('atlas:viewport',viewport);doc.addEventListener('visibilitychange',hide);win.addEventListener('resize',viewport);tier(0);position();
-   if(win.ResizeObserver){observer=new win.ResizeObserver(position);for(const n of [root.querySelector('.combat-sentence'),root.querySelector('.enemy-area')])if(n)observer.observe(n);}
+   digits=doc.createTextNode('0');number.append(digits);
+   listen(true);tier(0);position();
+   if(win.ResizeObserver){observer=new win.ResizeObserver(invalidate);for(const n of [root,root.querySelector('.combat-sentence'),root.querySelector('.enemy-area'),root.querySelector('.combat-sentence .word-card')])if(n)observer.observe(n);}
   },
   text(name,next){
    if(!host)return;
@@ -252,12 +277,15 @@ export function createScoreOverlay(root){
    }
    position();
    if(!host||cue.cueKind==='NEUTRAL')return;
-   if(cue.actualDurationMs)count(event.before,Math.min(cue.actualDurationMs*.46,(resonance?130:102)/(settings.speed??1)));
+   // Keep the final integer visible even when a slow paint has consumed
+   // the period normally available for the intermediate count.
+   const remaining=cue.deadline==null?Infinity:cue.deadline-win.performance.now();
+   if(cue.actualDurationMs&&!cue.lowBudget&&remaining>50)count(event.before,Math.min(remaining-34,cue.actualDurationMs*.46,(resonance?130:102)/(settings.speed??1)));
    if(state.burst&&!staticMode())host.dataset.bursts=String(Number(host.dataset.bursts)+1);
    pulse(cue,state.burst,resonance);
    if(!cue.lowBudget)embers(state);
   },
-  launched(){if(host){host.dataset.launched='true';position();}},
+  launched(){if(host){host.dataset.launched='true';invalidate();}},
   power(cue){
    if(!host||confirmed||stale(cue)||value<=0)return;
    confirmed=true;settleCount();label.textContent='최종 위력';delta.textContent='';position();pulse(cue);
@@ -267,7 +295,7 @@ export function createScoreOverlay(root){
    host.dataset.charging='true';
    digitAnimation?.cancel();
    digitAnimation=animate(number,[{transform:'scale(1)'},{transform:'scale(.8)',offset:.68},{transform:'scale(.92)'}],duration);
-   const n=Math.min(12,runeFxRoom(doc)),r=number.getBoundingClientRect();
+   const n=Math.min(settings.lowBudget?4:12,runeFxRoom(doc)),r=number.getBoundingClientRect();
    for(let i=0;i<n;i++){
     const spark=doc.createElement('i');spark.className='combo-particle score-heat-ember';
     spark.style.left=r.left+r.width/2+'px';spark.style.top=r.top+r.height/2+'px';

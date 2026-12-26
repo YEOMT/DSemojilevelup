@@ -37,7 +37,7 @@ export function buildHallCandidate(run,profile,options={}){
  }
  const best=run.finale?.bestAttackSnapshot??null,rulesetId=rulesetForRun(run);
  if(best){validateBestAttackSnapshot(best);if(best.qaFixture||best.runId!==run.runId||best.rulesetId!==rulesetId||best.campaignVersion!==run.version)throw Error('다른 원정의 최고 공격입니다.');}
- const candidate={schemaVersion:HALL_SCHEMA_VERSION,displayName:String(profile.displayName??'').trim().slice(0,30),runId:run.runId,rulesetId,clearedBattles,bestDamage:best?.finalPower??0,bestSentence:best?.sentenceText??null,bestAttackId:best?.attackId??null,bestAttackBattle:best?.battleNumber??null};
+ const candidate={schemaVersion:HALL_SCHEMA_VERSION,...(run.config?.starterDeckId?{starterDeckId:run.config.starterDeckId}:{}),displayName:String(profile.displayName??'').trim().slice(0,30),runId:run.runId,rulesetId,clearedBattles,bestDamage:best?.finalPower??0,bestSentence:best?.sentenceText??null,bestAttackId:best?.attackId??null,bestAttackBattle:best?.battleNumber??null};
  validateHallCandidate(candidate);return candidate;
 }
 export function mergeHallCapture(state,candidate,playerId,uid=null){
@@ -89,7 +89,7 @@ export function summarizeDevice(playerId,{state,rows,clears}){
   const {record}=row;
   if(record.playerId!==playerId)continue;
   const best=record.bestAttackSnapshot;
-  add({schemaVersion:HALL_SCHEMA_VERSION,displayName:record.displayName,runId:record.runId,
+  add({schemaVersion:HALL_SCHEMA_VERSION,...(record.starterDeckId?{starterDeckId:record.starterDeckId}:{}),displayName:record.displayName,runId:record.runId,
    rulesetId:record.rulesetId,clearedBattles:50,bestDamage:best.finalPower,bestSentence:best.sentenceText,
    bestAttackId:best.attackId,bestAttackBattle:best.battleNumber},row,record.storedSequence);
  }

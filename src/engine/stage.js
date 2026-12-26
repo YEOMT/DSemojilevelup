@@ -17,6 +17,7 @@ import {resolveTimeGolem} from './timeGolem.js';
 import { STAGE1, STAGE_BY_ID, STAGE_VERSION } from '../data/stages.js';
 import { RUNE_VERSION } from '../data/runes.js';
 import { safeInteger, scoreEvent } from './numeric.js';
+import {creditedWords,contributorVersion} from './wordEvidence.js';
 import { scoreAttack, attackableAnalysis, mainFrameHit, validateCardScoringSnapshot, BALANCE_VERSION } from './scoring.js';
 import {buildRuneEvidence} from './runeEvidence.js';
 import { applyRunes } from './runes.js';
@@ -117,7 +118,7 @@ export function resolveEncounter(analysis, postRuneScore, enemy, {
  * Integrates already computed Grammar evidence. No state mutation, RNG, DOM, or network access.
  * @param {object} input Required analysis/cards/enemy plus immutable attack context.
  */
-export function resolveAttack({ analysis, cards, equippedRunes = [], enemy, stage = STAGE1,
+export function resolveAttack({ trackContributions=false, analysis, cards, equippedRunes = [], enemy, stage = STAGE1,
   attackId = 'attack.sandbox', runId = null, battleId = null, expectedRevision = 0,
   sentenceSnapshot = null, syntheticBossFixture = null, policyVersion = null, comboEligibility = null,temporaryCardMeta={},wordPolishPolicy,
 }) {
@@ -167,6 +168,8 @@ export function resolveAttack({ analysis, cards, equippedRunes = [], enemy, stag
     scoreableHitIds:eligibleAnalysis.grammarHits.map(h=>h.id),...(['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?{runeEvidence}:{}),
     ...(['0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?{suppressedScoreEvidence:eligibleAnalysis.suppressedScoreEvidence??[],resistanceResult:encounter.resistanceResult,preResistancePower:encounter.preResistancePower,postResistancePower:encounter.postResistancePower,preventedByResistance:encounter.preventedByResistance,...(encounter.foresightResult?{foresightResult:encounter.foresightResult}:{})}:{}),
     zeroReason:encounter.relativeSealResult&&encounter.actualHpLoss===0&&encounter.finalPower>0?'BOSS_BLOCKED':encounter.finalPower===0?(encounter.bossEffects.length?'BOSS_BLOCKED':'ACCURACY_ZERO'):null,
+    ...(trackContributions && analysis.credit ? {wordEvidence:{version:contributorVersion,
+      ids:creditedWords(analysis,sentenceSnapshot,scoring.contributingCardIds,scoring.preRuneScore)}}:{}),
     scoreTimeline: [...scoring.events, ...runeResult.runeEvents, ...punctuation.events, ...encounter.events],
     ...(scoring.credit?{credit:scoring.credit}:{}),preRuneScore: scoring.preRuneScore, postRuneScore: runeResult.postRuneScore,...(version==='0.14.0'?{postPunctuationScore:punctuation.postPunctuationScore}:{}),
     postRegionScore: encounter.postRegionScore, preBossScore: encounter.preBossScore, bossEffects: encounter.bossEffects,

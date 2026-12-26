@@ -4,6 +4,9 @@ import {showTransactionFeedback} from './ui/transactionFeedback.js';
 import './ui/playFeedback.css';
 import {openClearLeaderboard,renderFinalClear} from './ui/finale.js';
 import {canSelectDifficulty} from './game/difficulty.js';
+import {acknowledgeStarterDecks,mergeStarterDecks,pendingStarterDeckIds,unlockedStarterDeckIds} from './game/starterUnlocks.js';
+import {warmStarterArt} from './ui/starterDeckArt.js';
+import {showStarterReveals} from './ui/starterReveal.js';
 import {LocalLeaderboardRepository,MemoryLeaderboardRepository,rulesetForRun} from './services/clearLeaderboard.js';
 import {DIFFICULTY_RULESETS,publicRuleset} from '../shared/hallLocalContract.js';
 import {HallOfFameService,isEndedHallRun,shouldCaptureHallResult} from './services/hallOfFame.js';
@@ -62,6 +65,8 @@ import './ui/atlasType.css';
 import './ui/opening.css';
 import './ui/bossStage.css';
 import './ui/recovery.css';
+import './ui/starterDecks.css';
+import './ui/starterReveal.css';
 import {resourceRuneCues,entryRuneTargets,handAnchor,drawRuneCue,victoryRuneCue} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
 import {usesShopBeforeEntry} from './game/shopFlow.js';
@@ -86,6 +91,7 @@ import {checkpoint,unsaved} from './ui/saveSummary.js';
 import { LocalStore, newProfile, applyProfileEvent, canSaveRun } from './services/localStore.js';
 
 installViewport();syncFullscreenButtons();installOrientationGate();watchTitleWeight();
+warmStarterArt();
 const musicDirector=createMusicDirector(audio);
 const root=document.querySelector('#app');
 const firstPreparation=createFirstPreparationGate();
@@ -110,6 +116,69 @@ function updateSettings(patch,persist=true){
  applySettings();if(persist&&profile)return persistProfile(profile);
 }
 configureSoundControls(settings,updateSettings);
+let revealAbort=null;
+function updateDeckProfile(saved){
+  if(!saved||profile?.playerId!==saved.playerId)return;
+  profile=mergeStarterDecks(saved,profile);
+  profiles=profiles.map(p=>p.playerId===profile.playerId?profile:p);
+  controller?.setProfile(profile);
+}
+// Use the committed profile to decide what to reveal. Attacks, tutorial steps
+// and reward preview renders must never trigger another gameplay command.
+function revealPendingDecks(lobby=false){
+  if(!pendingStarterDeckIds(profile).length)return;
+  const playerId=profile.playerId,owner=controller,route=location.hash;
+  const {signal}=revealAbort=new AbortController();
+  const current=()=>!signal.aborted&&playerId===profile?.playerId&&owner===controller&&route===location.hash;
+  root.inert=true;
+  const acknowledge=async ids=>{
+    if(!current())throw Error('원정이 변경되었습니다.');
+    const write=saveQueue.catch(()=>{}).then(()=>store.available?store.ackStarterDecks(playerId,ids):acknowledgeStarterDecks(profile,ids));
+    saveQueue=write.catch(()=>{});
+    const saved=await write;
+    if(current())updateDeckProfile(saved);
+    return saved;
+  };
+  return saveQueue.then(async()=>{
+    const saved=store.available?await store.getProfile(playerId):profile;
+    if(!current()||!saved)return;
+    updateDeckProfile(saved);
+    if(pendingStarterDeckIds(saved).length&&!store.available)toast('이 탭에서만 시작 덱을 사용할 수 있습니다.');
+    await showStarterReveals({profile:saved,acknowledge,audio,effectsOff:settings().effectsOff,signal,lobby});
+  }).catch(()=>{if(current())toast('시작 덱 기록을 확인하지 못했습니다. 다음에 다시 확인합니다.');})
+    .finally(()=>{
+      if(signal.aborted)return;
+      revealAbort=null;
+      root.inert=false;
+      if(current()&&document.activeElement===document.body){
+        const target=root.querySelector('#choose-starter,main h1,main h2,header .brand-small');
+        if(target){if(target.tabIndex<0)target.tabIndex=-1;target.focus({preventScroll:true});}
+      }
+    });
+}
+async function recoverDecks(owner){
+  if(!owner||!store.available)return owner;
+  try{
+    const saved=await store.recoverStarterDecks(owner.playerId);
+    return saved?{...owner,...saved}:owner;
+  }
+  catch{toast('시작 덱 해금 기록을 확인하지 못했습니다. 기존 설정을 유지합니다.');return owner;}
+}
+async function selectLobbyProfile(id){
+  const epoch=++hallNetworkEpoch;
+  const form=root.querySelector('.setup-card');
+  if(form)form.inert=true;
+  await saveQueue.catch(()=>{});
+  const owner=await recoverDecks(profiles.find(p=>p.playerId===id));
+  if(form)form.inert=false;
+  if(epoch!==hallNetworkEpoch||starting)return;
+  profile=owner??null;
+  if(!profile)sessionSettings={...defaultSettings};
+  else profiles=profiles.map(p=>p.playerId===profile.playerId?profile:p);
+  applySettings();
+  controller=null;
+  render();
+}
 function persistProfile(next){profile=next;profiles=profiles.filter(p=>p.playerId!==next.playerId).concat(next);applySettings();if(!store.available)return Promise.resolve();const frozen=structuredClone(next);saveQueue=saveQueue.catch(()=>{}).then(()=>store.saveProfile(frozen)).catch(error=>{toast(`개인 기록을 저장하지 못했습니다. 플레이는 계속할 수 있습니다. ${error.message}`);});return saveQueue;}
 function persistFinalClear(next,record,{restored=false}={}){
  profile=next;profiles=profiles.filter(p=>p.playerId!==next.playerId).concat(next);applySettings();
@@ -254,21 +323,26 @@ window.addEventListener('online',flushHall);
 function changeRoute(route){hallNetworkEpoch++;if(route==='lobby'){savedCheckpoint=checkpoint(controller?.getState());void clearCompletionReturn();}if(location.hash===`#${route}`)render();else location.hash=route;}
 async function startRun(config,{sameSeed=false}={}){
   if(starting||presenting)return;
+  const starterDeckId=config.starterDeckId??'traveler';
+  if(config.profileId!==profile?.playerId||!unlockedStarterDeckIds(profile).includes(starterDeckId)){
+    toast('이 프로필에서 사용할 수 없는 시작 덱입니다.');return;
+  }
   if(!canSelectDifficulty(config.profileId===profile?.playerId?profile:null,config.difficulty??1)){
-    toast('난이도 1에서 마지막 50번째 전투를 클리어하면 열립니다.');return;
+    toast('난이도 1에서 50번째 전투를 클리어하면 열립니다.');return;
   }
   starting=true;hallNetworkEpoch++;void audio.unlock();
   try{
     await clearCompletionReturn();
     if(!profile||config.profileId!==profile.playerId){const p=newProfile(config.displayName||'여행자');p.settings={...sessionSettings,vocabularyMode:config.vocabularyMode||'BEGINNER'};await persistProfile(p);}
     else {profile={...profile,displayName:profile.displayName?.trim()?profile.displayName:(config.displayName||'여행자'),settings:{...profile.settings,vocabularyMode:config.vocabularyMode||profile.settings.vocabularyMode}};await persistProfile(profile);}
-    newController();localOnlyRun=!!config.localOnly;
+    const candidate=makeController(profile);
+    const result=candidate.dispatch({type:'NEW_RUN',playerId:profile.playerId,config:{character:'traveler',starterDeckId,difficulty:config.difficulty??1,vocabularyMode:config.vocabularyMode||'BEGINNER',...(debugSession?{debug:true}:{}),...(config.seed?{seed:config.seed}:{})},profile});
+    if(!result.ok){toast(result.message);return;}
+    newController(candidate);localOnlyRun=!!config.localOnly;
     if(hall.configured&&config.participate!==undefined){
       try{await hall.setParticipation(profile.playerId,config.participate);}
       catch{localOnlyRun=true;toast('참여 설정을 저장하지 못해 이번 기록은 이 기기에만 남겨요.');}
     }
-    const result=controller.dispatch({type:'NEW_RUN',config:{character:'traveler',difficulty:config.difficulty??1,vocabularyMode:config.vocabularyMode||'BEGINNER',...(debugSession?{debug:true}:{}),...(config.seed?{seed:config.seed}:{})},profile});
-    if(!result.ok){toast(result.message);return;}
     recovery=await inspectProgress(profile.playerId);
     savedCheckpoint=checkpoint(controller.getState());selected.clear();changeRoute('game');
   }finally{starting=false;}
@@ -408,7 +482,7 @@ async function presentResolution(before,resolution){
  }:undefined;
  let outcome;
  try{
-  outcome=await playAttack(resolution,createDOMPresentation(combatView.element,{audio,hpMax:before.combat.enemyState.maxHp}),{guided,waitForGate,signal,speed:guided?1:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+  outcome=await playAttack(resolution,createDOMPresentation(combatView.element,{audio,hpMax:before.combat.enemyState.maxHp}),{guided,waitForGate,signal,speed:guided?1:settings().speed,readSpeed:()=>guided?1:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
  }finally{
   signal.removeEventListener('abort',releaseSkip);
   releaseSkip();
@@ -452,13 +526,15 @@ function showSaves(leaveAfterSave=false){
      if(leaveAfterSave&&!unsaved(controller.getState(),savedCheckpoint)){view.close();changeRoute('lobby');}
    },
    onLoad:async(loaded,owner,current,recent)=>{
+     await saveQueue.catch(()=>{});
+     owner=await recoverDecks(owner);
+     if(!current()||session!==controller||location.hash!==route)throw Error('화면이 변경되었습니다.');
      const candidate=makeController(owner);
      const result=continueJourney(candidate,{type:'RESUME_RUN',state:loaded});
      if(!result.ok)throw Error(result.message);
      const record=loaded.finale?.clearRecord;
      if(record&&record.playerId!==owner.playerId)throw Error('다른 여행자의 완료 기록입니다.');
      const next=record?applyProfileEvent(owner,{type:'FINAL50_CLEAR',clearRecord:record}):owner;
-     await saveQueue.catch(()=>{});
      let progress=null;
      if(!current()||session!==controller||location.hash!==route)throw Error('화면이 변경되었습니다.');
      if(recent){
@@ -470,7 +546,8 @@ function showSaves(leaveAfterSave=false){
        if(progress)progress.last=checkpoint(loaded);
      }
      if(!current()||session!==controller||location.hash!==route)throw Error('화면이 변경되었습니다.');
-     profile=next;newController(candidate);selected.clear();
+     profile=next;profiles=profiles.map(p=>p.playerId===owner.playerId?next:p);
+     newController(candidate);selected.clear();
      recovery=progress;
      if(recent)localOnlyRun=!!recent.localOnly;
      if(!finalClear(loaded))void clearCompletionReturn();
@@ -484,11 +561,11 @@ function openOverlay(kind){
   if(kind==='dictionary'&&isGuided(state)&&!isCombatFirst(state)&&tutorialPanel(state.tutorialSession.step)==='deck')kind='deck';
   if(isGuided(state)&&!isCombatFirst(state)&&['dictionary','deck','draw','discard'].includes(kind)){
    const result=controller.dispatch(tutorialCommand(state,{type:'TUTORIAL_PANEL_OPEN',kind}));if(!result.ok){toast(result.message);return;}
-   const panel=kind==='dictionary'?openDictionary(state):openDeck(state,kind==='deck'?'all':kind);
+   const panel=kind==='dictionary'?openDictionary(state):openDeck(state,kind==='deck'?'all':kind,profile);
    const opened=controller.getState();panel.dialog.addEventListener('close',()=>{const r=controller.dispatch(tutorialCommand(opened,{type:'TUTORIAL_PANEL_CLOSE',kind}));if(r.ok)render();},{once:true});return panel;
   }
   if(kind==='dictionary')return openDictionary(state);
-  if(kind==='deck'||kind==='draw'||kind==='discard'||kind==='exhausted')return openDeck(state,kind==='deck'?'all':kind);
+  if(kind==='deck'||kind==='draw'||kind==='discard'||kind==='exhausted')return openDeck(state,kind==='deck'?'all':kind,profile);
   if(kind==='leaderboard')return showClearLeaderboard();
   if(kind==='records'||kind==='recent'){
     const route=location.hash,run=route==='#game'?state:null;
@@ -518,6 +595,7 @@ function openOverlay(kind){
 function render(){
   if(presenting){if(location.hash!=='#game')location.hash='game';return;}
   if(endingOwner&&endingOwner===controller&&location.hash==='#game')return;
+  if(revealAbort){revealAbort.abort();revealAbort=null;root.inert=false;}
   if(controller?.operationRequest)controller.dispatch({type:'CANCEL_OPERATION'});
   const state=controller?.getState();
   if(location.hash!=='#game')firstPreparation.clear();
@@ -535,10 +613,11 @@ function render(){
   });
   if(location.hash==='#game'&&state){
     rememberProgress(savePoint(state));
+    const reveals=state.status!=='BATTLE'&&!isGuided(state)&&revealPendingDecks();
     if(state.status==='STAGE_INTRO'){
       const owner=controller,valid=()=>owner===controller&&location.hash==='#game'&&controller.getState().runId===state.runId&&controller.getState().revision===state.revision;
-      if(preparation){cleanup=renderBetween(root,state,{first:true,saveState:savePoint(state),encounterIndex:preparation.encounterIndex,onNext:()=>{if(!valid())return;const cmd=firstPreparation.take(owner,controller.getState());if(cmd)runCommand(cmd);},onBack:()=>{if(valid()){firstPreparation.clear();render();}},onDictionary:()=>openOverlay('dictionary'),onSettings:()=>openOverlay('settings'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby});return;}
-      cleanup=renderIntro(root,state,{saveState:savePoint(state),onStart:()=>{if(!valid())return;if(firstPreparationContext(state)){firstPreparation.open(owner,state);render();}else runCommand({type:state.progress.stageId==='stage.01'?'START_BATTLE':'ENTER_STAGE'});},onLobby:leaveToLobby,onDictionary:()=>openOverlay('dictionary'),onSaves:()=>openOverlay('saves'),onChooseConnector:payload=>runCommand({type:'CHOOSE_STAGE4_CONNECTOR',...payload}),onChooseWaterways:payload=>runCommand({type:'CHOOSE_STAGE8_WORD',...payload})});return;
+      if(preparation){cleanup=renderBetween(root,state,{viewer:profile,first:true,saveState:savePoint(state),encounterIndex:preparation.encounterIndex,onNext:()=>{if(!valid())return;const cmd=firstPreparation.take(owner,controller.getState());if(cmd)runCommand(cmd);},onBack:()=>{if(valid()){firstPreparation.clear();render();}},onDictionary:()=>openOverlay('dictionary'),onSettings:()=>openOverlay('settings'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby});return;}
+      cleanup=renderIntro(root,state,{viewer:profile,saveState:savePoint(state),onStart:()=>{if(!valid())return;if(firstPreparationContext(state)){firstPreparation.open(owner,state);render();}else runCommand({type:state.progress.stageId==='stage.01'?'START_BATTLE':'ENTER_STAGE'});},onLobby:leaveToLobby,onDictionary:()=>openOverlay('dictionary'),onSaves:()=>openOverlay('saves'),onChooseConnector:payload=>runCommand({type:'CHOOSE_STAGE4_CONNECTOR',...payload}),onChooseWaterways:payload=>runCommand({type:'CHOOSE_STAGE8_WORD',...payload})});return;
     }
     if(state.status==='SHOP'){cleanup=renderShop(root,state,{command:runCommand,onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onRecords:()=>openOverlay('records'),onLobby:leaveToLobby});return;}
     if(state.status==='BATTLE'){showCombat(state);return;}
@@ -557,17 +636,20 @@ function render(){
       };
       const saveHint=state.progress.battleNumber===1&&!shownSaveHint.has(controller);
       shownSaveHint.add(controller);
-      cleanup=renderReward(root,state,{command:runCommand,onSaves:restore=>auxiliary('saves',restore),
+      cleanup=renderReward(root,state,{reveals,command:runCommand,onSaves:restore=>auxiliary('saves',restore),
         saveHint:saveHint&&(store.available&&canSaveRun(state)?'수업을 멈출 땐 여기에 저장하세요. 같은 기기와 브라우저에서 이어 할 수 있어요.':'지금은 저장할 수 없습니다. 창을 닫으면 진행이 사라질 수 있습니다.'),
         onDictionary:restore=>auxiliary('dictionary',restore),onLobby:leaveToLobby});
       return;
     }
-    if(state.status==='BETWEEN_BATTLES'){cleanup=renderBetween(root,state,{onNext:()=>runCommand({type:'NEXT_BATTLE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
-    if(state.clearKind==='FINAL_CLEAR'&&state.status==='CONTENT_COMPLETE'){musicDirector.endingResult(state,controller);cleanup=renderFinalClear(root,state,{playerName:state.finale?.clearRecord?.displayName||profile?.displayName,sessionOnly:!store.available||rankingSessionFallback,localSaved:store.available&&persistedEndingRunId===state.runId,onRetryLocal:()=>retryEndingSave(state),onLobby:leaveToLobby,onSaves:()=>openOverlay('saves'),onLeaderboard:showClearLeaderboard,onHallOfFame:showHallOfFame,onReplayEnding:()=>replayEnding(state),registrationStatus:'등록 상태 확인 중…'});refreshHallStatus();return;}
-    if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,difficulty:state.config.difficulty,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});showDeviceRetry();return;}
+    if(state.status==='BETWEEN_BATTLES'){cleanup=renderBetween(root,state,{viewer:profile,onNext:()=>runCommand({type:'NEXT_BATTLE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
+    if(state.clearKind==='FINAL_CLEAR'&&state.status==='CONTENT_COMPLETE'){musicDirector.endingResult(state,controller);cleanup=renderFinalClear(root,state,{viewer:profile,playerName:state.finale?.clearRecord?.displayName||profile?.displayName,sessionOnly:!store.available||rankingSessionFallback,localSaved:store.available&&persistedEndingRunId===state.runId,onRetryLocal:()=>retryEndingSave(state),onLobby:leaveToLobby,onSaves:()=>openOverlay('saves'),onLeaderboard:showClearLeaderboard,onHallOfFame:showHallOfFame,onReplayEnding:()=>replayEnding(state),registrationStatus:'등록 상태 확인 중…'});refreshHallStatus();return;}
+    if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{viewer:profile,onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,starterDeckId:state.config.starterDeckId,difficulty:state.config.difficulty,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});showDeviceRetry();return;}
   }
   renderLobby(root,{storageAvailable:store.available,profiles,activeProfile:profile,hall,hasSaves:availableSaves,
-    onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,onProfile:id=>{profile=profiles.find(p=>p.playerId===id)||null;if(!profile)sessionSettings={...defaultSettings};applySettings();controller=null;render();},onCreateProfile:()=>{profile=null;sessionSettings={...defaultSettings};applySettings();controller=null;render();}});
+    onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,
+    onStarterChoice:id=>{if(profile)void persistProfile({...profile,selectedStarterDeckId:id});},
+    onProfile:selectLobbyProfile,onCreateProfile:()=>{profile=null;sessionSettings={...defaultSettings};applySettings();controller=null;render();}});
+  void revealPendingDecks(true);
 }
 window.addEventListener('hashchange',event=>{
   // Browser back must pass the same guard as the lobby button, without remounting the battle.
@@ -584,7 +666,8 @@ installInputGuard();
 window.addEventListener('error',event=>{console.error('Application error',event.error);toast('화면 처리에 문제가 생겼습니다. 로비로 돌아가 다시 시도할 수 있습니다.');});
 if(import.meta.env.DEV&&new URLSearchParams(location.search).get('debug')==='1')Object.defineProperty(window,'__SB_DEV__',{value:{getState:()=>controller?.getState(),getProfile:()=>profile},writable:false});
 root.replaceChildren(el('main',{class:'intro-page'},el('h1',{text:'신택스 아틀라스'}),el('p',{text:'원정 기록을 불러오고 있습니다…'})));
-try{await store.init();profiles=await store.listProfiles();profile=profiles[0]||null;
+try{await store.init();profiles=await store.listProfiles();profile=await recoverDecks(profiles[0]||null);
+ if(profile)profiles[0]=profile;
  if(location.hash==='#game'){const saved=await store.getCompletedReturn();if(saved){const p=profiles.find(p=>p.playerId===saved.playerId);if(p){profile=p;newController();const restored=continueJourney(controller,{type:'RESUME_RUN',state:saved.run});if(!restored.ok)controller=null;else persistedEndingRunId=saved.run.runId;}}}
 }catch(error){memoryWarning=true;console.warn('Local persistence unavailable',error);}
 render();if(memoryWarning)toast('로컬 저장소를 사용할 수 없습니다. 현재 탭에서 플레이는 계속할 수 있습니다.');

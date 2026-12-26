@@ -50,9 +50,8 @@ import { clone, requireInteger, assertSerializable,POLISH_VERSIONS,EMBER_VERSION
 import { assertRng } from '../game/rng.js';
 import { runeForVersion,runesForVersion, RUNE_SLOT_LIMIT } from '../data/runes.js';
 import {registryForVersion,submissionRegistry,makeToken} from '../data/language/index.js';
-import {scoreAttack} from '../engine/scoring.js';
-import {scoreableAnalysis} from '../engine/comboEligibility.js';
-import {scoreBalanceForVersion} from '../data/balance.js';
+import {receiptScore} from '../engine/wordEvidence.js';
+import {grantStarterDecks,mergeStarterDecks,acknowledgeStarterDecks,awardsFromSave,profileAwards} from '../game/starterUnlocks.js';
 import {analyzeSentence as verifyAnalysis} from '../engine/grammar/index.js';
 import {stageForRun,getEncounter,isCurrentCampaign} from '../data/stages.js';
 
@@ -62,12 +61,13 @@ export const STORE_NAME = 'sentence-balatro-v0-1';
 const uniqueId = prefix => `${prefix}.${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}.${++uniqueId.counter}`}`;
 uniqueId.counter = 0;
 export function newProfile(displayName) {
-  return {version:SAVE_VERSION,playerId:uniqueId('player'),displayName:String(displayName).trim().slice(0,30)||'여행자',settings:{speed:1,sfxVolume:60,bgmVolume:80,muted:false,effectsOff:false},firstRuneIntroSeen:false,guideSeen:false,qualifiedRunIds:[],appliedAttackIds:[],grammarRecords:{},bestAttack:0,totalActualDamage:0,unlocks:[],storyClearCount:0};
+  return {unlockedStarterDeckIds:['traveler'],selectedStarterDeckId:'traveler',starterDeckUnlocks:{},version:SAVE_VERSION,playerId:uniqueId('player'),displayName:String(displayName).trim().slice(0,30)||'여행자',settings:{speed:1,sfxVolume:60,bgmVolume:80,muted:false,effectsOff:false},firstRuneIntroSeen:false,guideSeen:false,qualifiedRunIds:[],appliedAttackIds:[],grammarRecords:{},bestAttack:0,totalActualDamage:0,unlocks:[],storyClearCount:0};
 }
 /** Display only the selected ruleset; historical aggregates are not upgraded. */
 export function profileRecordsForVersion(profile,version,playFeedbackPolicy){return version==='0.14.0'?{...profile,grammarRecords:{},nominalRecords:{},recentSubmissions:[],bestAttack:0,totalActualDamage:0,...profile.rulesetRecords?.[hasPlayFeedback({version,playFeedbackPolicy})?PLAY_FEEDBACK_RULESET:CLAUSE_RULESET_ID]}:profile;}
 /** Profile events are idempotent; replay/sandbox never calls this reducer. */
 export function applyProfileEvent(profile,event) {
+  if(event.type==='STARTER_DECKS')return grantStarterDecks(profile,event.awards);
   if(event.type==='GUIDED_TUTORIAL_SKIPPED'&&event.version==='0.2.1')return {...clone(profile),guidedTutorialSkippedVersion:event.version};
   const p=clone(reviewProfileLearning(profile));
   if(event.type==='GUIDED_TUTORIAL_COMPLETED'&&event.version==='0.2.1')p.guidedTutorialCompletedVersion=event.version;
@@ -152,9 +152,8 @@ function verifyCredit(run,r,analysis,registry){
   if(r.credit||r.preRuneScore||r.finalPower||r.scoreTimeline.length)mismatch();
   return;
  }
- const eligibleAnalysis=scoreableAnalysis(analysis,r.comboEligibility);
- const score=scoreAttack(analysis,cards,{attackId:r.attackId,balance:scoreBalanceForVersion(run.version),eligibleAnalysis,
-  wordPolishPolicy:r.wordPolishPolicy,sentenceSnapshot:r.sentenceSnapshot,comboEligibility:r.comboEligibility});
+ const {score,eligibleAnalysis,evidence}=receiptScore(run,r,analysis);
+ if((run.config.starterDeckPolicy||r.wordEvidence!==undefined)&&!equal(r.wordEvidence,evidence))mismatch();
  if(!equal(score.credit,r.credit)||score.preRuneScore!==r.preRuneScore||
     !equal(score.events,r.scoreTimeline.slice(0,score.events.length))||
     !equal(eligibleAnalysis.grammarHits.map(h=>h.id),r.scoreableHitIds))mismatch();
@@ -280,7 +279,7 @@ export function validateRunState(run,registry) {
     validateBossPolicy(run);
     if(!['EDIT','EXCHANGE_SELECT','RESOLVING','PRESENTING','OPERATION_PRESENTING','VICTORY','DEFEAT','TURN_START'].includes(c.phase))fail('잘못된 전투 단계입니다.');
     const rules=record(c.rulesSnapshot,'전투 규칙');
-    const allowed={initialHand:[6,8,9,10],handLimit:[10,12,13,14],turnDraw:[3],discardActions:run.tutorialSession&&run.tutorialSession.endReason!=='SKIPPED'&&progress.battleNumber===1?[1]:[4,5,6,7],turnLimit:[6],sentenceLimit:[['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)?24:16]};
+    const allowed={initialHand:[6,8,9,10],handLimit:[10,12,13,14],turnDraw:[3],discardActions:run.tutorialSession&&run.tutorialSession.endReason!=='SKIPPED'&&progress.battleNumber===1?[1]:['editor','herald'].includes(run.config.starterDeckId)?[3,4,5,6]:[4,5,6,7],turnLimit:[6],sentenceLimit:[['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)?24:16]};
     if(isBeta(run)){
       const drawn=rules.turnDraw-3,extra=rules.taaffeiteExtraTurns??0,gold=rules.taaffeiteVictoryGold??0;
       if(![0,1,2,3].includes(drawn)||![0,1,2].includes(extra)||![0,1].includes(gold)||
@@ -290,7 +289,7 @@ export function validateRunState(run,registry) {
       if(!c.settled){
         const expected=deriveCombatRules(baseCombat(run.version),run.config.character,run.config.difficulty,
           runes.orderedInstanceIds.map(id=>runes.instances[id]),{version:run.version,policy:run,slotLimit:runes.slotLimit});
-        for(const key of ['turnLimit','turnDraw','taaffeiteVictoryGold','taaffeiteExtraTurns'])
+        for(const key of ['turnLimit','turnDraw','taaffeiteVictoryGold','taaffeiteExtraTurns',...(run.config.starterDeckPolicy?['initialHand','handLimit','discardActions','startingDeckSize']:[])])
           if(rules[key]!==expected[key])fail('장착 룬과 전투 규칙이 다릅니다.');
       }
       if(c.victorySummary){
@@ -500,6 +499,20 @@ function verifiedSlotWrite(slots,record,abort){
   };
  };
 }
+// Read and merge inside the same IndexedDB write transaction, including
+// terminal saves. An earlier tab cannot clear a grant acknowledged elsewhere.
+function putProfile(tx,id,reduce,done){
+  const profiles=tx.objectStore('profiles'),read=profiles.get(id);
+  read.onsuccess=()=>{
+    try{
+      const merged=mergeStarterDecks(read.result,reduce(read.result));
+      if(merged.playerId!==id)throw Error('여행자 정보가 다릅니다.');
+      profiles.put(merged);
+      done?.(merged);
+    }catch{tx.abort();}
+  };
+}
+
 export class LocalStore {
   constructor({indexedDB=globalThis.indexedDB,registry}={}){this.factory=indexedDB;this.registry=registry;this.db=null;this.available=false;}
   async init(){
@@ -529,7 +542,46 @@ export class LocalStore {
     return profiles;
   }
   async createProfile(name){const p=newProfile(name);await this.saveProfile(p);return p;}
-  async saveProfile(profile){assertSerializable(profile);if(!profile.playerId)throw Error('프로필 ID가 없습니다.');await this._transaction('profiles','readwrite',s=>s.put(clone(profile)));return clone(profile);}
+  async getProfile(playerId){
+    const row=await this._transaction('profiles','readonly',s=>s.get(playerId));
+    return row?.playerId===playerId?reviewProfileLearning(row):null;
+  }
+  async _changeProfile(playerId,reduce){
+    if(!this.db||!playerId)throw Error('여행자 정보를 저장할 수 없습니다.');
+    return new Promise((resolve,reject)=>{
+      const tx=this.db.transaction('profiles','readwrite');
+      let saved;
+      putProfile(tx,playerId,reduce,p=>{saved=p;});
+      tx.oncomplete=()=>resolve(clone(saved));
+      tx.onabort=()=>reject(tx.error??Error('여행자 정보를 저장하지 못했습니다.'));
+    });
+  }
+  async saveProfile(profile){
+    assertSerializable(profile);
+    const snapshot=clone(profile);
+    return this._changeProfile(profile.playerId,()=>snapshot);
+  }
+  async ackStarterDecks(playerId,ids){
+    return this._changeProfile(playerId,p=>acknowledgeStarterDecks(p,ids));
+  }
+  async recoverStarterDecks(playerId){
+    const p=await this.getProfile(playerId);
+    if(!p)return null;
+    const normalized=mergeStarterDecks(null,p);
+    if(normalized.unlockedStarterDeckIds.length===5)return normalized;
+    const device=await this.deviceSnapshot(playerId).catch(()=>null);
+    const awards=profileAwards(p,device);
+    const sources=[async()=>(await this.recentProgress(playerId))?.run,
+      ()=>this.getLatestCompletedRun(playerId),...[1,2,3].map(i=>()=>this.loadRun(playerId,i))];
+    for(const read of sources){
+      try{
+        const run=await read();
+        if(run)awards.push(...awardsFromSave(p,run));
+      }catch{/* One unavailable or damaged save is not evidence. */}
+    }
+    if(!awards.some(a=>!normalized.unlockedStarterDeckIds.includes(a.id)))return normalized;
+    return this._changeProfile(playerId,old=>grantStarterDecks(reviewProfileLearning(old),awards));
+  }
   async getHallState(){const row=await this._transaction('slots','readonly',s=>s.get('hall:state:v1'));return row?.state??{schemaVersion:1,best:{},pending:{},statuses:{}};}
   async updateHallState(reducer,{profile,completedRun,deviceRun}={}){
     if(completedRun){
@@ -556,7 +608,7 @@ export class LocalStore {
           }else append(metadataOf(deviceRun));
         }
         slots.put({key:'hall:state:v1',kind:'HALL_STATE',state:result});
-        if(completedRun){slots.put({key:`hall:completed:${profile.playerId}`,kind:'HALL_COMPLETED_RUN',playerId:profile.playerId,run:clone(completedRun)});slots.put({key:'hall:completed-return',playerId:profile.playerId});tx.objectStore('profiles').put(clone(profile));}
+        if(completedRun){slots.put({key:`hall:completed:${profile.playerId}`,kind:'HALL_COMPLETED_RUN',playerId:profile.playerId,run:clone(completedRun)});slots.put({key:'hall:completed-return',playerId:profile.playerId});putProfile(tx,profile.playerId,()=>profile);}
       }catch(error){failure=error;tx.abort();}};
       tx.oncomplete=()=>resolve(clone(result));tx.onerror=()=>reject(failure??tx.error??Error('명예의 전당 기록을 저장하지 못했습니다.'));tx.onabort=()=>reject(failure??tx.error??Error('명예의 전당 기록을 저장하지 못했습니다.'));
     });
@@ -581,9 +633,9 @@ export class LocalStore {
     return new Promise((resolve,reject)=>{
       const tx=this.db.transaction(['profiles','slots'],'readwrite'),slots=tx.objectStore('slots');let result,failure;
       const stamp=restored?null:{appVersion:APP_VERSION,endedAt:Date.now()};
+      putProfile(tx,profile.playerId,()=>profile);
       writeClear(slots,record,stamp,saved=>{
         result=saved;
-        tx.objectStore('profiles').put(clone(profile));
       },error=>{failure=error;tx.abort();});
       tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(failure??tx.error??Error('클리어 기록을 저장하지 못했습니다.'));tx.onabort=()=>reject(failure??tx.error??Error('클리어 기록을 저장하지 못했습니다.'));
     });
@@ -710,5 +762,5 @@ export class LocalStore {
     });
     return record;
   }
-  async loadRun(playerId,slot){requireInteger(slot,'slot',1,3);const row=await this._transaction('slots','readonly',s=>s.get(`${playerId}:${slot}`));if(!row)throw Error('비어 있는 슬롯입니다.');if(!supportedVersion(row.version))throw Error('지원하지 않는 저장 버전입니다.');validateRunState(row.run,this.registry);if(!canSaveRun(row.run))throw Error('안전 지점 저장이 아닙니다.');return clone(row.run);}
+  async loadRun(playerId,slot){requireInteger(slot,'slot',1,3);const row=await this._transaction('slots','readonly',s=>s.get(`${playerId}:${slot}`));if(!row)throw Error('비어 있는 슬롯입니다.');if(row.playerId!==playerId||row.slot!==slot||!supportedVersion(row.version))throw Error('지원하지 않는 저장 버전입니다.');validateRunState(row.run,this.registry);if(!canSaveRun(row.run))throw Error('안전 지점 저장이 아닙니다.');return clone(row.run);}
 }

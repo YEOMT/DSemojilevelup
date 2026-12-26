@@ -93,4 +93,4 @@ const result=playRoute('school-wednesday',input,{origin,observe:(before,r)=>{
 }});
 assert.equal(result.settlements,50);
 console.log(rows.length)
-writeFileSync('docs/beta095/targets.csv',[['battle','target','cards','frame','hits','regionCount','power','hpLoss','boss','recovery'],...rows].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n')+'\n')
+writeFileSync('docs/beta096/targets.csv',[['battle','target','cards','frame','hits','regionCount','power','hpLoss','boss','recovery'],...rows].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n')+'\n')

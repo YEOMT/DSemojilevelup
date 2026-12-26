@@ -85,6 +85,7 @@ export function validateFinaleRun(run,{verifyWitnesses=true}={}){
  if(f.bestAttackSnapshot?.qaFixture||f.qaBestAttackSnapshot&&(!run.config.qaFixture||f.qaBestAttackSnapshot.qaFixture!==true))fail('mixed QA evidence');
  if(f.clearRecord){
   validateClearRecord(f.clearRecord);
+  if(f.clearRecord.starterDeckId!==run.config?.starterDeckId)fail('starting deck');
   if(!isRecordEligibleRun(run)||run.status!=='CONTENT_COMPLETE'||run.clearKind!=='FINAL_CLEAR'||run.progress.contentBoundary!=='FINAL50_CLEAR'||f.clearRecord.runId!==run.runId||!same(f.clearRecord.bestAttackSnapshot,f.bestAttackSnapshot)||!same(f.clearRecord.completionEvidence.phaseClearReceipts,f.phaseClearReceipts))fail('clear record reference');
  }
  if(run.progress.stageId!=='stage.final'){if(f.phaseClearReceipts.length||f.phaseIndex!==undefined)fail('premature finale');return true;}

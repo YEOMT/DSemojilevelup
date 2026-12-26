@@ -6,7 +6,7 @@ import {comboFeel,meaningfulComboEvent,runeFeel} from '../engine/comboFeel.js';
 /** Bounded WAAPI overlays. Only physical evidence IDs from the committed score event are read. */
 export function createScoreEffects(root,display=()=>({})){
  let settings={},seen=new Set(),animations=new Set(),particles=new Set();
- const pool=[];
+ const pool=[],cards=new Map();
  const staticMode=()=>settings.effectsOff||settings.reducedMotion||root.ownerDocument.defaultView.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const release=n=>{particles.delete(n);n.remove();if(pool.length<48&&!pool.includes(n))pool.push(n);};
  const animate=(node,frames,options)=>{
@@ -19,14 +19,18 @@ export function createScoreEffects(root,display=()=>({})){
  };
  const clear=()=>{for(const a of animations)a.cancel();animations.clear();for(const n of particles)n.remove();particles.clear();root.querySelectorAll('.evidence-static,.combo-static').forEach(n=>n.classList.remove('evidence-static','combo-static'));root.querySelectorAll('[data-feedback]').forEach(n=>{delete n.dataset.feedback;delete n.dataset.comboTier;n.style.removeProperty('color');n.style.removeProperty('text-shadow');});};
  return {
-  begin(options){clear();seen.clear();settings=options;},
+  begin(options){
+   clear();seen.clear();settings=options;
+   cards.clear();
+   for(const n of root.querySelectorAll('.combat-sentence [data-card-id]'))cards.set(n.dataset.cardId,n);
+  },
   score(event,count,cue){
    const key=cue?.displayEventKey??event.eventId;
    if((cue?.replaySessionId!=null&&cue.replaySessionId!==settings.replaySessionId)||seen.has(key))return;
    seen.add(key);
    const feedback=scoreFeedback(event),meaningful=meaningfulComboEvent(event),feel=comboFeel(cue?.bonusOrdinal??count);
    const score=display().score??root.querySelector('[data-presentation="score"]'),label=display().label??root.querySelector('[data-presentation="label"]');
-   const rune=equippedRuneNode(root,event),color=feedback.kind==='rune'?(runeFxProfile(event.sourceId,event)?.color??getComputedStyle(rune??root).getPropertyValue('--rune-color').trim())||feedback.color:feedback.color;
+   const rune=feedback.kind==='rune'&&equippedRuneNode(root,event),color=feedback.kind==='rune'?(runeFxProfile(event.sourceId,event)?.color??getComputedStyle(rune??root).getPropertyValue('--rune-color').trim())||feedback.color:feedback.color;
    // Both tags stay at their measured size. Only the overlay pulses the digits.
    if(label){
     const weight=rune?runeFeel(event.runeRarity??rune.dataset.rarity,event.runeLevel):1;
@@ -37,7 +41,7 @@ export function createScoreEffects(root,display=()=>({})){
    if(feedback.delta<=0)return;
    let hidden=0;const ids=[...new Set(event.highlightCardIds??[])];
    ids.forEach((id,i)=>{
-    const card=[...root.querySelectorAll('.combat-sentence [data-card-id]')].find(n=>n.dataset.cardId===id);
+    const card=cards.get(id);
     if(!card||card.hidden){hidden++;return;}
     const visual=card.querySelector('.card-motion')??card;visual.classList.add('evidence-static');
     if(feedback.kind==='rune')card.style.setProperty('--evidence-rune',color);
@@ -49,10 +53,10 @@ export function createScoreEffects(root,display=()=>({})){
    if(feedback.kind==='rune')return;
    // Only a positive, committed physical WORD contribution can produce polish feedback.
    if(event.phase==='CARD_BASE'&&event.polishLevel>0&&event.polishBonus>0&&event.after>event.before){
-    const level=Math.min(3,event.polishLevel),target=score?.getBoundingClientRect();
-    for(const id of ids){const card=[...root.querySelectorAll('.combat-sentence [data-card-id]')].find(n=>n.dataset.cardId===id);if(!card)continue;
+    const level=Math.min(3,event.polishLevel),target=!cue?.lowBudget&&score?.getBoundingClientRect();
+    for(const id of ids){const card=cards.get(id);if(!card)continue;
      const badge=card.querySelector('.polish-badge'),visual=card.querySelector('.card-motion')??card;
-     animate(visual,[{filter:'brightness(1)'},{filter:`brightness(${1.2+level*.12})`,boxShadow:`0 0 ${6+level*3}px #e8c579`,offset:.4},{filter:'brightness(1)'}],{duration:240});
+     if(!cue?.lowBudget)animate(visual,[{filter:'brightness(1)'},{filter:`brightness(${1.2+level*.12})`,boxShadow:`0 0 ${6+level*3}px #e8c579`,offset:.4},{filter:'brightness(1)'}],{duration:240});
      animate(badge,[{filter:'brightness(1)'},{filter:'brightness(1.8)',textShadow:'0 0 6px #f5d78d',offset:.4},{filter:'brightness(1)'}],{duration:260});
      if(!target||staticMode()||cue?.lowBudget)continue;
      const from=card.getBoundingClientRect(),available=Math.min(level,runeFxRoom(root.ownerDocument));

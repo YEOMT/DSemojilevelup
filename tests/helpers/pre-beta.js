@@ -1,12 +1,33 @@
 import {installTutorial,isMusicLesson} from '../../src/game/guidedTutorial.js';
+import {getEncounter} from '../../src/data/stages.js';
 import {campaignCards} from '../../src/data/cardCatalog.js';
 import {runesForVersion} from '../../src/data/runes.js';
 
+export function removeStarterPolicy(state){
+ for(const source of [state.config,state.contentManifest,state.generationTrace]){
+  if(!source)continue;
+  delete source.starterDeckId;
+  delete source.starterDeckPolicy;
+  delete source.starterCursor;
+ }
+ if(state.tutorialSession?.parked)delete state.tutorialSession.parked.runes;
+}
+
 // Keep pre-095 fixtures on the actual legacy encounters and board.
 export function useLegacyBossRules(state){
+ // Some tests construct a legacy opener from a freshly dealt first turn.
+ // Materialize that encounter before their first action, never alter a receipt.
+ const pristine=state.config.starterDeckPolicy&&state.progress?.battleNumber===1&&
+  state.combat?.turnIndex===1&&state.combat.enemyState.hp===state.combat.enemyState.maxHp;
+ removeStarterPolicy(state);
  delete state.config.bossPolicy;
  delete state.contentManifest.bossPolicy;
  delete state.contentManifest.difficulty;
+ if(pristine){
+  const {stageId,roundIndex}=state.progress;
+  const {hpMax}=getEncounter(stageId,roundIndex,state.version,state.playFeedbackPolicy,state.config);
+  Object.assign(state.combat.enemyState,{hp:hpMax,maxHp:hpMax});
+ }
  if(state.combat?.rulesSnapshot)delete state.combat.rulesSnapshot.bossRules;
  return state;
 }

@@ -145,6 +145,43 @@ try{
   for(const [i,id] of DIFFICULTY_RULESETS.entries())
     assert.equal((await getDoc(doc(db,hallPaths(id).board))).data().rows.owner.bestDamage,300+i);
  });
+ await flow('096 deck tags: old clients, paired acceptance, strict metadata and stale joins',async()=>{
+  const rulesetId=DIFFICULTY_RULESETS[0],{board,cut}=hallPaths(rulesetId);
+  const labels='syntaxAtlasHallD1/decks',db=dbFor('a');
+  const value=(damage,id)=>({...candidate(50,damage),rulesetId,...(id?{starterDeckId:id}:{})});
+  await assertSucceeds(submitClient('a',value(100,'collector')));
+  const old=await getDoc(doc(db,board));
+  assert.deepEqual(old.data(),makeFirestoreHallUpdate(null,candidate(50,100),'a').board);
+  assert.deepEqual((await getDoc(doc(db,cut))).data(),firestoreHallCut(old.data()));
+  const current=async()=> (await getDoc(doc(db,labels))).data();
+  const first=await current();
+  assert.deepEqual(first,{schemaVersion:1,rows:{a:{acceptedOrder:1,starterDeckId:'collector'}}});
+  await submitClient('a',value(100,'herald'));
+  assert.deepEqual(await current(),first);
+  await assertFails(setDoc(doc(db,labels),{schemaVersion:1,rows:{a:{acceptedOrder:1,starterDeckId:'editor'}}}));
+  await assertFails(getDoc(doc(environment.unauthenticatedContext().firestore(),labels)));
+  await assertFails(deleteDoc(doc(db,labels)));
+  await assertFails(setDoc(doc(db,'syntaxAtlasHall/decks'),first));
+  const b=dbFor('b'),newer=makeFirestoreHallUpdate(old.data(),candidate(50,200),'b');
+  for(const change of [d=>d.schemaVersion++,d=>d.rows.a.starterDeckId='editor',d=>delete d.rows.a,
+      d=>d.rows.b.acceptedOrder--,d=>d.rows.b.starterDeckId='bad',d=>d.rows.b.seed='leak',d=>d.other=1]){
+   const next=structuredClone(first);
+   next.rows.b={acceptedOrder:2,starterDeckId:'editor'};
+   change(next);
+   const tx=writeBatch(b);
+   tx.set(doc(b,board),newer.board);tx.set(doc(b,cut),newer.cut);tx.set(doc(b,labels),next);
+   await assertFails(tx.commit());
+  }
+  await assertSucceeds(submitClient('b',value(200,'editor')));
+  const reader=createFirestoreHallTransport({enabled:true,auth:{configured:true,getClient:async()=>({uid:'a',app:db.app})},
+   loadFirestore:async()=>({...firestoreSDK,getFirestore:()=>db})});
+  const top=()=>reader.listTop({rulesetId});
+  assert.deepEqual((await top()).map(x=>x.starterDeckId),['editor','collector']);
+  await submitClient('a',value(300));
+  assert.equal((await top())[0].starterDeckId,undefined);
+  await submitClient('a',value(400,'herald'));
+  assert.deepEqual((await top()).map(x=>x.starterDeckId),['herald','editor']);
+ });
  const {testSoccerCoexistence}=await import('./firestore-soccer-coexistence.mjs');
  await testSoccerCoexistence({flow,environment,dbFor,firestoreSDK,assertFails,submitClient});
  const report={status:'PASS',ruleset,sha256,flows:results.length,projectId,results};

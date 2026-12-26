@@ -1,18 +1,25 @@
 /** Gesture ownership survives view replacement; it never mutates a run. */
 const guards=new WeakMap();
 const editable=n=>n?.closest?.('input,textarea,select,[contenteditable=true]');
-const scope=n=>n?.closest?.('#app,.practice-overlay,.toast,dialog.app-dialog,dialog.classroom-dialog,dialog.orientation-gate,.fullscreen-help');
+const scope=n=>n?.closest?.('#app,.practice-overlay,.toast,dialog.app-dialog,dialog.starter-dialog,dialog.classroom-dialog,dialog.orientation-gate,.fullscreen-help');
 const action=n=>n?.closest?.('button,[role=button],a,summary')??n;
 export const inputRevision=n=>n.closest('[data-input-revision]')?.dataset.inputRevision;
 export function installInputGuard(doc=document,win=window){
  if(guards.has(doc))return guards.get(doc);
- const active=new Map(),ended=new Map();let multiple=false,lastEnd=null;
+ const active=new Map(),ended=new Map(),heldKeys=new Set();let multiple=false,lastEnd=null;
  const remember=(id,row)=>{ended.set(id,row);lastEnd=row;if(ended.size>32)ended.delete(ended.keys().next().value);};
  const suppress=id=>{const row=active.get(id)??ended.get(id);if(row)row.blocked=true;};
  const block=()=>{for(const row of active.values())row.blocked=true;};
  const cancel=()=>{block();doc.dispatchEvent(new Event('atlas:cancel-drag'));};
- const releaseAll=()=>{cancel();for(const [id,row]of active)remember(id,row);active.clear();multiple=false;};
+ const releaseAll=()=>{cancel();for(const [id,row]of active)remember(id,row);active.clear();heldKeys.clear();multiple=false;};
  const stop=e=>{if(e.cancelable)e.preventDefault();e.stopPropagation();};
+ // A key held past the confirmation must not activate the next focused reward.
+ const keyDown=e=>{
+  if(!['Enter',' '].includes(e.key))return;
+  if(e.repeat&&heldKeys.has(e.key)){stop(e);return;}
+  if(e.target?.closest?.('dialog.starter-dialog'))heldKeys.add(e.key);
+ };
+ const keyUp=e=>{if(heldKeys.delete(e.key)&&!e.target?.closest?.('dialog.starter-dialog'))stop(e);};
  const down=e=>{
   if((!scope(e.target)&&!active.size)||e.button!==0)return;
   ended.delete(e.pointerId);lastEnd=null;
@@ -45,7 +52,8 @@ export function installInputGuard(doc=document,win=window){
  const hidden=()=>{if(doc.hidden)releaseAll();};
  doc.addEventListener('pointerdown',down,true);doc.addEventListener('pointerup',end,true);doc.addEventListener('pointercancel',end,true);doc.addEventListener('click',click,true);
  doc.addEventListener('atlas:cancel-drag',block);doc.addEventListener('visibilitychange',hidden);
+ doc.addEventListener('keydown',keyDown,true);doc.addEventListener('keyup',keyUp,true);
  for(const t of ['blur','pagehide','pageshow','hashchange'])win.addEventListener(t,releaseAll);
- const guard={suppress,get blocked(){return multiple;},dispose(){releaseAll();for(const type of nativeEvents)doc.removeEventListener(type,nativeSelection,true);doc.removeEventListener('pointerdown',down,true);doc.removeEventListener('pointerup',end,true);doc.removeEventListener('pointercancel',end,true);doc.removeEventListener('click',click,true);doc.removeEventListener('atlas:cancel-drag',block);doc.removeEventListener('visibilitychange',hidden);for(const t of ['blur','pagehide','pageshow','hashchange'])win.removeEventListener(t,releaseAll);guards.delete(doc);}};
+ const guard={suppress,get blocked(){return multiple;},dispose(){releaseAll();for(const type of nativeEvents)doc.removeEventListener(type,nativeSelection,true);doc.removeEventListener('pointerdown',down,true);doc.removeEventListener('pointerup',end,true);doc.removeEventListener('pointercancel',end,true);doc.removeEventListener('click',click,true);doc.removeEventListener('atlas:cancel-drag',block);doc.removeEventListener('visibilitychange',hidden);doc.removeEventListener('keydown',keyDown,true);doc.removeEventListener('keyup',keyUp,true);for(const t of ['blur','pagehide','pageshow','hashchange'])win.removeEventListener(t,releaseAll);guards.delete(doc);}};
  guards.set(doc,guard);return guard;
 }

@@ -40,15 +40,15 @@ for(const phrase of ['She run','I am happy because','I like music','I like games
   n++;
  }
 }
-console.log('0.90.0 → 0.90.5 snapshots',n);
+console.log('0.90.0 → 0.90.6 snapshots',n);
 
 // Leave the vendor assertion untouched. A version mismatch is mandatory here,
 // and must be the only mismatch across the original 1,411 checks.
 const check=spawnSync(process.execPath,[resolve(kit,'prior/beta09/qa/check-data.mjs'),process.cwd()],{encoding:'utf8'});
 assert.equal(check.status,1);
 assert.deepEqual(JSON.parse(check.stderr.trim()),{checks:1411,failed:1});
-assert.deepEqual(JSON.parse(check.stdout.trim()),{key:'app',got:'0.90.5',want:'0.90.0'});
-assert.equal(APP_VERSION,'0.90.5');
+assert.deepEqual(JSON.parse(check.stdout.trim()),{key:'app',got:'0.90.6',want:'0.90.0'});
+assert.equal(APP_VERSION,'0.90.6');
 console.log('Legacy data unchanged, 1410 + app identity');
 const pool=[
  ['write','stories'],['visit','the school'],['finish','a book'],['enjoy','music'],

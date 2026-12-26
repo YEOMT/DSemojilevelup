@@ -1,0 +1,690 @@
+[
+  {
+    "scene": "harbor",
+    "path": "A",
+    "layer": "score",
+    "ms": 6168.6,
+    "plan": 5048,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.1,
+      "begin": 118.2,
+      "clearHighlights": 3.6,
+      "highlight": 3.7,
+      "onScore": 585,
+      "pulseRune": 0,
+      "flyRune": 0,
+      "setPower": 43.8,
+      "powerCue": 46.8,
+      "charge": 194,
+      "lunge": 173.7,
+      "impact": 312.5,
+      "recoil": 53.9,
+      "finish": 1.3
+    },
+    "eventLatency": [
+      220.7,
+      265,
+      265
+    ],
+    "longTaskCount": 12,
+    "longTasks": [
+      70,
+      312,
+      312
+    ]
+  },
+  {
+    "scene": "harbor",
+    "path": "A",
+    "layer": "runes",
+    "ms": 6136,
+    "plan": 5048,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.2,
+      "begin": 142.8,
+      "clearHighlights": 3.6,
+      "highlight": 3.6,
+      "onScore": 652.9,
+      "pulseRune": 77.7,
+      "flyRune": 77.5,
+      "setPower": 52.9,
+      "powerCue": 45.4,
+      "charge": 183.9,
+      "lunge": 173.4,
+      "impact": 319.1,
+      "recoil": 51.6,
+      "finish": 2.7
+    },
+    "eventLatency": [
+      247.8,
+      252.4,
+      252.4
+    ],
+    "longTaskCount": 13,
+    "longTasks": [
+      114,
+      319,
+      319
+    ]
+  },
+  {
+    "scene": "harbor",
+    "path": "A",
+    "layer": "sound",
+    "ms": 6169,
+    "plan": 5048,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.2,
+      "begin": 125.2,
+      "clearHighlights": 3.9,
+      "highlight": 3.9,
+      "onScore": 694.7,
+      "pulseRune": 81.1,
+      "flyRune": 77.8,
+      "setPower": 47.7,
+      "powerCue": 48.1,
+      "charge": 204.7,
+      "lunge": 181.5,
+      "impact": 311.8,
+      "recoil": 56.2,
+      "finish": 1.6
+    },
+    "eventLatency": [
+      235.8,
+      259.5,
+      259.5
+    ],
+    "longTaskCount": 14,
+    "longTasks": [
+      85,
+      311,
+      311
+    ]
+  },
+  {
+    "scene": "harbor",
+    "path": "A",
+    "layer": "trace",
+    "ms": 6140.9,
+    "plan": 5048,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.1,
+      "begin": 136.9,
+      "clearHighlights": 4.7,
+      "highlight": 6,
+      "onScore": 705.1,
+      "pulseRune": 84.5,
+      "flyRune": 70.4,
+      "setPower": 41,
+      "powerCue": 47.1,
+      "charge": 197.1,
+      "lunge": 195.9,
+      "impact": 300.1,
+      "recoil": 53.8,
+      "finish": 2.4
+    },
+    "eventLatency": [
+      225.7,
+      246.9,
+      246.9
+    ],
+    "longTaskCount": 14,
+    "longTasks": [
+      84,
+      300,
+      300
+    ],
+    "render": {
+      "RasterTask": {
+        "calls": 2489,
+        "ms": 6008.683999999992
+      },
+      "UpdateLayoutTree": {
+        "calls": 297,
+        "ms": 2614.7900000000022
+      },
+      "PrePaint": {
+        "calls": 192,
+        "ms": 41.784000000000006
+      },
+      "Layerize": {
+        "calls": 119,
+        "ms": 67.75200000000001
+      },
+      "Commit": {
+        "calls": 119,
+        "ms": 28.412000000000013
+      },
+      "Layout": {
+        "calls": 209,
+        "ms": 113.53899999999985
+      },
+      "Paint": {
+        "calls": 498,
+        "ms": 115.30700000000014
+      }
+    }
+  },
+  {
+    "scene": "harbor",
+    "path": "B",
+    "layer": "score",
+    "ms": 5135.7,
+    "plan": 5048,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.1,
+      "begin": 71.4,
+      "clearHighlights": 3.2,
+      "highlight": 3.9,
+      "onScore": 84.9,
+      "pulseRune": 0.1,
+      "flyRune": 0,
+      "setPower": 16.4,
+      "powerCue": 3.7,
+      "charge": 46.7,
+      "lunge": 22.5,
+      "impact": 40,
+      "recoil": 21.3,
+      "finish": 1.4
+    },
+    "eventLatency": [
+      30.8,
+      47.5,
+      47.5
+    ],
+    "longTaskCount": 4,
+    "longTasks": [
+      59,
+      212,
+      212
+    ],
+    "paintOverrun": 283.49999998509884
+  },
+  {
+    "scene": "harbor",
+    "path": "B",
+    "layer": "runes",
+    "ms": 5077.6,
+    "plan": 5048,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.1,
+      "begin": 75.7,
+      "clearHighlights": 2.8,
+      "highlight": 3.4,
+      "onScore": 97.4,
+      "pulseRune": 3.3,
+      "flyRune": 5.8,
+      "setPower": 16.2,
+      "powerCue": 3.1,
+      "charge": 47.6,
+      "lunge": 23.5,
+      "impact": 46.7,
+      "recoil": 22.8,
+      "finish": 1.1
+    },
+    "eventLatency": [
+      29.3,
+      48,
+      48
+    ],
+    "longTaskCount": 6,
+    "longTasks": [
+      54,
+      215,
+      215
+    ],
+    "paintOverrun": 288.2000000141561
+  },
+  {
+    "scene": "harbor",
+    "path": "B",
+    "layer": "sound",
+    "ms": 5110.3,
+    "plan": 5048,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0,
+      "begin": 75,
+      "clearHighlights": 2.9,
+      "highlight": 3.3,
+      "onScore": 101.9,
+      "pulseRune": 3.7,
+      "flyRune": 6.1,
+      "setPower": 16.8,
+      "powerCue": 3.1,
+      "charge": 49.7,
+      "lunge": 32.5,
+      "impact": 55.8,
+      "recoil": 21.1,
+      "finish": 1.1
+    },
+    "eventLatency": [
+      25.5,
+      53.5,
+      53.5
+    ],
+    "longTaskCount": 5,
+    "longTasks": [
+      75,
+      212,
+      212
+    ],
+    "paintOverrun": 262.7999999932945
+  },
+  {
+    "scene": "harbor",
+    "path": "B",
+    "layer": "trace",
+    "ms": 5162.7,
+    "plan": 5048,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.4,
+      "begin": 83.4,
+      "clearHighlights": 4.7,
+      "highlight": 7.4,
+      "onScore": 163.8,
+      "pulseRune": 18.5,
+      "flyRune": 9.5,
+      "setPower": 17.1,
+      "powerCue": 4.9,
+      "charge": 59.1,
+      "lunge": 25.1,
+      "impact": 50.2,
+      "recoil": 28,
+      "finish": 2
+    },
+    "eventLatency": [
+      32.5,
+      89.5,
+      89.5
+    ],
+    "longTaskCount": 14,
+    "longTasks": [
+      76,
+      278,
+      278
+    ],
+    "paintOverrun": 351.6000000052154,
+    "render": {
+      "RasterTask": {
+        "calls": 1288,
+        "ms": 7230.281000000013
+      },
+      "UpdateLayoutTree": {
+        "calls": 187,
+        "ms": 743.6000000000001
+      },
+      "PrePaint": {
+        "calls": 147,
+        "ms": 39.01599999999999
+      },
+      "Layerize": {
+        "calls": 100,
+        "ms": 56.74699999999996
+      },
+      "Commit": {
+        "calls": 100,
+        "ms": 25.46800000000001
+      },
+      "Layout": {
+        "calls": 104,
+        "ms": 118.20399999999997
+      },
+      "Paint": {
+        "calls": 398,
+        "ms": 96.64500000000005
+      }
+    }
+  },
+  {
+    "scene": "long",
+    "path": "A",
+    "layer": "score",
+    "ms": 17627.9,
+    "plan": 9312,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.3,
+      "begin": 415.9,
+      "clearHighlights": 27.4,
+      "highlight": 23.7,
+      "onScore": 8042.3,
+      "pulseRune": 0.9,
+      "flyRune": 1.4,
+      "setPower": 110.4,
+      "powerCue": 140.1,
+      "charge": 632.1,
+      "lunge": 616.2,
+      "impact": 799.3,
+      "recoil": 134.6,
+      "finish": 1.6
+    },
+    "eventLatency": [
+      3700.5,
+      5639.8,
+      5859.6
+    ],
+    "longTaskCount": 122,
+    "longTasks": [
+      121,
+      186,
+      802
+    ]
+  },
+  {
+    "scene": "long",
+    "path": "A",
+    "layer": "runes",
+    "ms": 23773.8,
+    "plan": 9312,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.3,
+      "begin": 464.9,
+      "clearHighlights": 26.9,
+      "highlight": 24.5,
+      "onScore": 10103.6,
+      "pulseRune": 1186.9,
+      "flyRune": 2334.1,
+      "setPower": 139.8,
+      "powerCue": 141.6,
+      "charge": 659.3,
+      "lunge": 733.4,
+      "impact": 900.9,
+      "recoil": 171.4,
+      "finish": 2.3
+    },
+    "eventLatency": [
+      4362.4,
+      11126.6,
+      11663.8
+    ],
+    "longTaskCount": 119,
+    "longTasks": [
+      132,
+      374,
+      961
+    ]
+  },
+  {
+    "scene": "long",
+    "path": "A",
+    "layer": "sound",
+    "ms": 24227.4,
+    "plan": 9312,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.1,
+      "begin": 446.2,
+      "clearHighlights": 28.4,
+      "highlight": 22.5,
+      "onScore": 10401.5,
+      "pulseRune": 1256.2,
+      "flyRune": 2555.9,
+      "setPower": 149.8,
+      "powerCue": 156.9,
+      "charge": 680.4,
+      "lunge": 635.6,
+      "impact": 965.8,
+      "recoil": 151.3,
+      "finish": 3
+    },
+    "eventLatency": [
+      3990.2,
+      11575.7,
+      12124.3
+    ],
+    "longTaskCount": 144,
+    "longTasks": [
+      58,
+      404,
+      966
+    ]
+  },
+  {
+    "scene": "long",
+    "path": "A",
+    "layer": "trace",
+    "ms": 24540.7,
+    "plan": 9312,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.4,
+      "begin": 396.3,
+      "clearHighlights": 32.5,
+      "highlight": 35.1,
+      "onScore": 11676.6,
+      "pulseRune": 1273,
+      "flyRune": 2660.8,
+      "setPower": 148.8,
+      "powerCue": 145.1,
+      "charge": 631.8,
+      "lunge": 709.3,
+      "impact": 923.5,
+      "recoil": 158.4,
+      "finish": 4.4
+    },
+    "eventLatency": [
+      4862.8,
+      11866.8,
+      12427.6
+    ],
+    "longTaskCount": 128,
+    "longTasks": [
+      80,
+      393,
+      923
+    ],
+    "render": {
+      "UpdateLayoutTree": {
+        "calls": 781,
+        "ms": 21854.11199999999
+      },
+      "PrePaint": {
+        "calls": 236,
+        "ms": 118.23399999999995
+      },
+      "Layerize": {
+        "calls": 121,
+        "ms": 237.70299999999992
+      },
+      "Commit": {
+        "calls": 121,
+        "ms": 72.101
+      },
+      "Layout": {
+        "calls": 677,
+        "ms": 642.4660000000003
+      },
+      "Paint": {
+        "calls": 975,
+        "ms": 626.7879999999979
+      },
+      "RasterTask": {
+        "calls": 6989,
+        "ms": 21048.74699999993
+      }
+    }
+  },
+  {
+    "scene": "long",
+    "path": "B",
+    "layer": "score",
+    "ms": 9452.9,
+    "plan": 9312,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.2,
+      "begin": 223.6,
+      "clearHighlights": 21.8,
+      "highlight": 23.1,
+      "onScore": 532.1,
+      "pulseRune": 0.9,
+      "flyRune": 1.1,
+      "setPower": 51.9,
+      "powerCue": 13.3,
+      "charge": 154.1,
+      "lunge": 57.7,
+      "impact": 110.3,
+      "recoil": 150,
+      "finish": 2.5
+    },
+    "eventLatency": [
+      17.9,
+      314.8,
+      343.1
+    ],
+    "longTaskCount": 16,
+    "longTasks": [
+      67,
+      684,
+      684
+    ],
+    "paintOverrun": 920.800000032038
+  },
+  {
+    "scene": "long",
+    "path": "B",
+    "layer": "runes",
+    "ms": 9561.2,
+    "plan": 9312,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.3,
+      "begin": 224.1,
+      "clearHighlights": 21,
+      "highlight": 22,
+      "onScore": 691.3,
+      "pulseRune": 84,
+      "flyRune": 87.1,
+      "setPower": 54.4,
+      "powerCue": 12.1,
+      "charge": 149.3,
+      "lunge": 57.6,
+      "impact": 102.5,
+      "recoil": 153.1,
+      "finish": 2.1
+    },
+    "eventLatency": [
+      26.6,
+      289.2,
+      330.5
+    ],
+    "longTaskCount": 17,
+    "longTasks": [
+      66,
+      686,
+      686
+    ],
+    "paintOverrun": 1089.6399999567875
+  },
+  {
+    "scene": "long",
+    "path": "B",
+    "layer": "sound",
+    "ms": 9464.9,
+    "plan": 9312,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.3,
+      "begin": 225.9,
+      "clearHighlights": 24.5,
+      "highlight": 25.7,
+      "onScore": 796.2,
+      "pulseRune": 111.9,
+      "flyRune": 114.1,
+      "setPower": 46.5,
+      "powerCue": 34.7,
+      "charge": 192.9,
+      "lunge": 79.8,
+      "impact": 110.3,
+      "recoil": 155,
+      "finish": 1.7
+    },
+    "eventLatency": [
+      29.9,
+      464.3,
+      466.4
+    ],
+    "longTaskCount": 22,
+    "longTasks": [
+      69,
+      229,
+      712
+    ],
+    "paintOverrun": 1445.8999999463576
+  },
+  {
+    "scene": "long",
+    "path": "B",
+    "layer": "trace",
+    "ms": 11972.6,
+    "plan": 9312,
+    "status": "FINISHED",
+    "callbackTotals": {
+      "setLocked": 0.9,
+      "begin": 275.5,
+      "clearHighlights": 22.6,
+      "highlight": 65.3,
+      "onScore": 1043.8,
+      "pulseRune": 156.2,
+      "flyRune": 73.9,
+      "setPower": 5.3,
+      "powerCue": 115.8,
+      "charge": 178.8,
+      "lunge": 64.1,
+      "impact": 128.9,
+      "recoil": 165.5,
+      "finish": 53.3
+    },
+    "eventLatency": [
+      458,
+      1036,
+      1497.8
+    ],
+    "longTaskCount": 45,
+    "longTasks": [
+      130,
+      542,
+      1034
+    ],
+    "paintOverrun": 4228.859999999957,
+    "render": {
+      "UpdateLayoutTree": {
+        "calls": 582,
+        "ms": 2446.7439999999974
+      },
+      "PrePaint": {
+        "calls": 349,
+        "ms": 178.22799999999998
+      },
+      "Layerize": {
+        "calls": 182,
+        "ms": 400.584
+      },
+      "Commit": {
+        "calls": 182,
+        "ms": 126.74
+      },
+      "Layout": {
+        "calls": 509,
+        "ms": 701.3739999999992
+      },
+      "Paint": {
+        "calls": 1611,
+        "ms": 597.824
+      },
+      "RasterTask": {
+        "calls": 3631,
+        "ms": 29749.744000000035
+      }
+    }
+  }
+]

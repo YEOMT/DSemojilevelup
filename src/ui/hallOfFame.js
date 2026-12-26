@@ -1,4 +1,5 @@
 import {el,button,modal} from './dom.js';
+import {starterBadge} from './starterDeckArt.js';
 import {recordTabs,trackRecordBack} from './recordTabs.js';
 import {renderClearLeaderboard,versionNote} from './finale.js';
 import {DIFFICULTY_RULESETS,difficultyLabel} from '../../shared/hallLocalContract.js';
@@ -13,7 +14,7 @@ const progress=record=>record.clearedBattles===50?'CLEAR':`${record.clearedBattl
 const rankingStats=(r,index)=>['이 브라우저 기록 · ',el('span',{text:index+1+'위'}),' · ',el('span',{text:progress(r)}),' · ',el('span',{text:'최고 위력 '+r.bestDamage.toLocaleString('ko-KR')})];
 const stats=record=>`${progress(record)} · 최고 위력 ${record.bestDamage.toLocaleString('ko-KR')}`;
 
-function entryRow(record,rank,own){
+function entryRow(record,rank,own,viewer=null){
   return el('div',{class:`hall-entry${own?' hall-own':''}`,dataset:{uid:record.uid,rank},role:'row'},
     el('div',{class:'hall-row',role:'presentation'},
       el('span',{role:'cell'},el('span',{class:'hall-rank',text:rank})),
@@ -25,7 +26,7 @@ function entryRow(record,rank,own){
           const name=event.currentTarget;
           name.setAttribute('aria-pressed',String(name.getAttribute('aria-pressed')!=='true'));
           name.focus({preventScroll:true});
-        },'hall-name',{title:record.displayName,'aria-pressed':'false'})),
+        },'hall-name',{title:record.displayName,'aria-pressed':'false'}),starterBadge(record.starterDeckId,viewer)),
       el('span',{role:'cell',text:progress(record)}),
       el('strong',{role:'cell',class:'hall-damage',text:record.bestDamage.toLocaleString('ko-KR')})));
 }
@@ -124,7 +125,7 @@ export function openHallOfFame(service,{profile,rulesetId=PLAY_FEEDBACK_RULESET,
         const {runs,best:own,clears}=await service.deviceSummary(profile?.playerId);
         if(!current()||request!==generation)return;
         footer.textContent=own?(profile.displayName||'여행자')+'의 최고 기록 · '+stats(own):'아직 이 기기에 남긴 원정 기록이 없습니다.';
-        if(own)local.append(el('h3',{text:'개인 최고'},versionNote(own.appVersion,own.rulesetId)),el('strong',{text:own.displayName+' · '+stats(own)}),el('p',{class:'hall-sentence',text:own.bestSentence||'아직 확정된 공격 문장이 없습니다.'}));
+        if(own)local.append(el('h3',{text:'개인 최고'},versionNote(own.appVersion,own.rulesetId,own.starterDeckId,profile)),el('strong',{text:own.displayName+' · '+stats(own)}),el('p',{class:'hall-sentence',text:own.bestSentence||'아직 확정된 공격 문장이 없습니다.'}));
         if(runs.length){
           const history=el('details',{class:'device-history'},el('summary',{text:'내 원정 기록 · '+runs.length+'회'}));
           let offset=0;
@@ -133,7 +134,7 @@ export function openHallOfFame(service,{profile,rulesetId=PLAY_FEEDBACK_RULESET,
             more.remove();
             for(const run of runs.slice(offset,offset+10)){
               const date=run.endedAt?new Date(run.endedAt).toLocaleDateString('ko-KR')+' · ':'';
-              history.append(el('p',{text:date+run.displayName+' · '+stats(run)},versionNote(run.appVersion,run.rulesetId)));
+              history.append(el('p',{text:date+run.displayName+' · '+stats(run)},versionNote(run.appVersion,run.rulesetId,run.starterDeckId,profile)));
             }
             offset+=10;
             if(offset<runs.length)history.append(more);
@@ -193,7 +194,7 @@ export function openHallOfFame(service,{profile,rulesetId=PLAY_FEEDBACK_RULESET,
       const rows=entries.slice(0,50);
       const index=uid?rows.findIndex(row=>row.uid===uid):-1;
       list.append(el('div',{class:'hall-columns',role:'row'},['순위','여행자','진행도','최고 위력'].map(text=>el('span',{text,role:'columnheader'}))),
-        ...rows.map((row,i)=>entryRow(row,i+1,i===index)));
+        ...rows.map((row,i)=>entryRow(row,i+1,i===index,profile)));
       if(!rows.length)list.append(el('p',{class:'hall-empty',text:'아직 등록된 기록이 없습니다.'}));
       if(index>=0)position.replaceChildren(...rankingStats(rows[index],index));
       else{

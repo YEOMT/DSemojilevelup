@@ -2,10 +2,11 @@ import {RunController as Current} from '../../src/game/runController.js';
 import {CLAUSE014_VERSIONS} from '../../src/contracts.js';
 import {generateStarterDeck} from '../../src/game/deck.js';
 import {SHOP_FLOW_POLICY} from '../../src/game/shopFlow.js';
-import {freezePreBeta} from './pre-beta.js';
+import {freezePreBeta,removeStarterPolicy} from './pre-beta.js';
 
 /** Only constructs pre-vocabulary-expansion test starts. Never migrates a loaded save. */
 export function freeze0186Start(s){
+ removeStarterPolicy(s);
  const deck=generateStarterDeck({...s.config,version:CLAUSE014_VERSIONS.generator});
  const target=s.tutorialSession?.parked??s;
  for(const key of ['activeCardIds','cardInstances','vocabulary','rng'])target[key]=structuredClone(deck[key]);

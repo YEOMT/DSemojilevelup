@@ -1,0 +1,2 @@
+chromium D2 seals 2, exchange retained, D1/D2 crystals 4/5
+webkit D2 seals 2, exchange retained, D1/D2 crystals 4/5

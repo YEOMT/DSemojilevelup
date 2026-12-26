@@ -64,10 +64,10 @@ function campaignStage(run) {
 }
 export const getStageForRun = stageForRun;
 export function roundsForRun(run) {
-  const stage=stageForRun(run);return stage.id === STAGE1.id ? stageRoundsForRun(run) : stage.rounds;
+  const stage=stageForRun(run);return stage.id === STAGE1.id && !run.config?.bossPolicy ? stageRoundsForRun(run) : stage.rounds;
 }
 export function getEncounter(stageId, roundIndex, gameVersion = '0.2.0', playFeedbackPolicy, config) {
-  if (stageId === STAGE1.id) return getStage1Encounter(roundIndex, gameVersion);
+  if (stageId === STAGE1.id && !config?.bossPolicy) return getStage1Encounter(roundIndex, gameVersion);
   const stage=stageForRun({version:gameVersion,playFeedbackPolicy,config,progress:{stageId}});
   if (!Number.isInteger(roundIndex) || roundIndex < 0 || roundIndex >= stage.rounds.length) throw new RangeError('Invalid stage round index');
   const round = clone(stage.rounds[roundIndex]);

@@ -6,22 +6,31 @@ import {readFileSync} from 'node:fs';
 import {registry} from '../src/data/language/index.js';
 import {canSelectDifficulty} from '../src/game/difficulty.js';
 import {canSaveRun,newProfile,validateRunState} from '../src/services/localStore.js';
+import {Legacy095} from './helpers/legacy095.js';
 import {playRoute} from './helpers/student091-route.js';
 
+const current=process.argv.includes('--096');
 const seed='school-wednesday';
 let profile=newProfile('Local');
 assert.equal(canSelectDifficulty(profile,2),false);
 for(const difficulty of [1,2]){
- const route=readFileSync(new URL('./fixtures/journey095-'+difficulty+'.txt',import.meta.url),'utf8');
+ const route=readFileSync(new URL('./fixtures/journey'+(current?'096':'095')+'-'+difficulty+'.txt',import.meta.url),'utf8');
  assert.equal(route.trim().split(/\r?\n/).length,50);
  const phases=[],released=[],visited=[],heals=[],battles=[];
- const result=playRoute(seed,route,{difficulty,profile,
+ const result=playRoute(seed,route,{origin:current?undefined:Legacy095,difficulty,profile,
   onBattle(s,player){
    const n=s.progress.battleNumber;
    battles.push(n);
    assert.equal(s.config.difficulty,difficulty);
    assert.equal(s.gradingPolicy,'grading.095.v1');
    assert.equal(s.config.qaFixture,undefined);
+   assert.equal(s.config.bossPolicy,current?'boss.096.v1':'boss.095.v1');
+   assert.equal(s.config.starterDeckId,current?'traveler':undefined);
+   if(current && n===1){
+    assert.equal(s.activeCardIds.length,28);
+    assert.equal(s.economy.gold,0);
+    assert.equal(s.runes.orderedInstanceIds.length,0);
+   }
    if(n<48)return;
    // T13 reload each phase without changing a single hand, task or RNG cursor.
    assert.ok(canSaveRun(s));
@@ -57,6 +66,8 @@ for(const difficulty of [1,2]){
    validateRunState(s,registry);
    profile=player.getProfile();
    assert.equal(profile.storyClearCount,difficulty);
+   if(current)for(const id of ['traveler','herald','editor','storyteller'])
+     assert.ok(profile.unlockedStarterDeckIds.includes(id),id);
    assert.equal(new Set(profile.finalClearIds).size,difficulty);
    assert.ok(canSelectDifficulty(profile,2));
    assert.ok(canSelectDifficulty(profile,1));
@@ -78,6 +89,6 @@ for(const difficulty of [1,2]){
  assert.equal(result.commands.LEAVE_SHOP,6);
  assert.equal(result.commands.SUBMIT,result.commands.FINISH_PRESENTATION);
  assert.equal(result.commands.USE_OPERATION,result.commands.FINISH_OPERATION);
- console.log({difficulty,seed,settlements:result.settlements,commands:result.commands,
+ console.log({unlocked:profile.unlockedStarterDeckIds,difficulty,seed,settlements:result.settlements,commands:result.commands,
   resumed:phases,heals,released:released.length,finalAttacks:visited});
 }

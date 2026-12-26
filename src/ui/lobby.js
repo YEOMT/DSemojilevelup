@@ -1,4 +1,5 @@
 import {canSelectDifficulty} from '../game/difficulty.js';
+import {starterChoice} from './starterPicker.js';
 import {openClassroom} from './classroom.js';
 import {lobbyDestination} from '../services/scenePreloadPlan.js';
 import {soundButton} from './soundControls.js';
@@ -9,7 +10,7 @@ import {fullscreenButton, appInstallButton} from './immersive.js';
 import {applyStageTheme} from './theme.js';
 import { el, button, modal, heading } from './dom.js';
 import './hallOfFame.css';
-export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfile,onStart,onLoad,onProfile,onCreateProfile,onSandbox,onSettings,onRecords,onHallOfFame,hall,hasSaves}={}){
+export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfile,onStart,onLoad,onProfile,onCreateProfile,onStarterChoice,onSandbox,onSettings,onRecords,onHallOfFame,hall,hasSaves}={}){
   applyStageTheme(null);
   const nameInput=el('input',{id:'player-name',type:'text',maxLength:24,placeholder:'닉네임을 입력하세요',value:activeProfile?.displayName||'',readOnly:!!activeProfile?.displayName?.trim(),'aria-label':'플레이어 이름',autocomplete:'off'});
   const vocabularyModes=[['BEGINNER','초급'],['STANDARD','중급'],['ADVANCED','고급'],['FREE','자유']];
@@ -35,7 +36,8 @@ export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfil
     note);
   const start=el('button',{type:'submit',class:'primary start-button',id:'start-run',text:'원정 시작하기 →'});
   const unlocked=canSelectDifficulty(activeProfile,2);
-  const difficulty=el('select',{id:'difficulty','aria-label':'보스 난이도'},
+  const deck=starterChoice(activeProfile,onStarterChoice);
+  const difficulty=el('select',{id:'difficulty','aria-label':'난이도','aria-describedby':unlocked?null:'difficulty-lock'},
     el('option',{value:'1',text:'난이도 1'}),
     el('option',{value:'2',text:unlocked?'난이도 2':'난이도 2 · 잠김',disabled:!unlocked}));
   const selectedMode=()=>modeGroup.querySelector('input:checked').value;
@@ -49,7 +51,7 @@ export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfil
   refresh();
   let touched=false,failed=false,confirmPrevious=false,waiting=false;
   const id=activeProfile?.playerId;
-  const disclosure='원정이 끝나면 닉네임, 클리어 전투 수, 최고 위력이 공개될 수 있어요.';
+  const disclosure='원정이 끝나면 닉네임, 시작 덱, 클리어 전투 수, 최고 위력이 공개될 수 있어요.';
   function notice(){
     note.textContent=!storageAvailable?'이 기기에 저장할 수 없습니다. 현재 화면에서만 기록을 확인할 수 있습니다.':
       failed?'참여 설정을 확인하지 못해 이 기기에만 기록합니다.':
@@ -102,14 +104,15 @@ export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfil
         ...(sharing&&!id&&!failed&&storageAvailable?{participate:publish.checked}:{}),
         ...(failed||!sharing||!publish.checked?{localOnly:true}:{}),
         displayName:activeProfile?.displayName?.trim()?activeProfile.displayName:(nameInput.value.trim()||'여행자'),
-        profileId:id,character:'traveler',difficulty:Number(difficulty.value),vocabularyMode:selectedMode(),seed:seedInput.value.trim()||undefined
+        profileId:id,character:'traveler',starterDeckId:deck.value(),difficulty:Number(difficulty.value),vocabularyMode:selectedMode(),seed:seedInput.value.trim()||undefined
       });
     }finally{waiting=start.disabled=false;}
   }
   const setup=el('form',{class:`setup-card lobby-compact${onHallOfFame?' has-hall':''}`,onsubmit:e=>{e.preventDefault();void startJourney();}},
     el('div',{class:'setup-fields'},
-    el('div',{class:'setup-heading'},el('div',{class:'expedition-title'},el('span',{class:'traveler-icon','aria-hidden':'true',text:'🧭'}),el('h2',{text:'새로운 원정'})),el('label',{class:'traveler-summary'},'여행자 · ',difficulty)),
-    !unlocked&&el('small',{class:'difficulty-lock',text:'난이도 1에서 마지막 50번째 전투를 클리어하면 열립니다.'}),
+    el('div',{class:'setup-heading'},el('div',{class:'expedition-title'},el('span',{class:'traveler-icon','aria-hidden':'true'}),el('h2',{text:'새로운 원정'}))),
+    el('div',{class:'starter-settings'},deck.trigger,difficulty),
+    !unlocked&&el('small',{id:'difficulty-lock',class:'difficulty-lock',text:'난이도 1에서 50번째 전투를 클리어하면 열립니다.'}),
     profiles.length?el('div',{class:'profile-row'},profileSelect,button('+',()=>{nameInput.value='';profileSelect.value='';onCreateProfile?.();root.querySelector('#player-name')?.focus();},'quiet new-profile',{'aria-label':'새 프로필',title:'새 프로필'})):null,
     !activeProfile?.displayName?.trim()?el('label',{class:'field profile-name-field'},el('span',{},'여행자 이름',el('small',{text:'실명 대신 별명을 써 주세요.'})),nameInput):null,
     modeGroup,sharing,

@@ -1,4 +1,5 @@
 import {el,button,modal} from './dom.js';
+import {starterBadge,runBadge} from './starterDeckArt.js';
 import {applyStageTheme} from './theme.js';
 import {finaleTaskLabel} from '../game/finaleTasks.js';
 import {runeForVersion} from '../data/runes.js';
@@ -26,13 +27,13 @@ export function finaleStatusText(bossState,run){
 
 import {versionLabel} from '../appVersion.js';
 import {difficultyLabel} from '../../shared/hallLocalContract.js';
-export function versionNote(version,rulesetId){
-  return el('small',{class:'device-version',text:(version?versionLabel(version)+' · ':'')+difficultyLabel(rulesetId)});
+export function versionNote(version,rulesetId,starterDeckId,viewer=null){
+  return el('small',{class:'device-version',text:(version?versionLabel(version)+' · ':'')+difficultyLabel(rulesetId)},starterBadge(starterDeckId,viewer));
 }
-function recordRow(record,rank,appVersion=null){
+function recordRow(record,rank,appVersion=null,viewer=null){
   const best=record.bestAttackSnapshot;
   return el('details',{class:'finale-ranking-entry',dataset:{playerId:record.playerId,clearId:record.clearId}},
-    el('summary',{},el('strong',{text:`${rank}  ${record.displayName}`},versionNote(appVersion,record.rulesetId)),el('span',{class:'finale-ranking-line',text:`${best.finalPower.toLocaleString()}점 · ${best.sentenceText}`})),
+    el('summary',{},el('strong',{text:`${rank}  ${record.displayName}`},versionNote(appVersion,record.rulesetId,record.starterDeckId,viewer)),el('span',{class:'finale-ranking-line',text:`${best.finalPower.toLocaleString()}점 · ${best.sentenceText}`})),
     el('p',{class:'finale-full-sentence',text:best.sentenceText}),el('small',{text:`달성 전투 ${best.battleNumber} · 실제 제출 문장`}));
 }
 
@@ -52,9 +53,9 @@ export async function renderClearLeaderboard(content,repository,{profile,memory=
       const position=entries.findIndex(row=>row.record.playerId===profile?.playerId);
       const best=own?.record.bestAttackSnapshot;
       result.replaceChildren(...[
-        own&&el('p',{class:'finale-own-rank',text:`클리어 완료 · ${position<0?'Top20 밖':(position+1)+'위'} · 개인 최고 ${best.finalPower.toLocaleString()}점`},position<0&&versionNote(own.appVersion,own.record.rulesetId)),
+        own&&el('p',{class:'finale-own-rank',text:`클리어 완료 · ${position<0?'Top20 밖':(position+1)+'위'} · 개인 최고 ${best.finalPower.toLocaleString()}점`},position<0&&versionNote(own.appVersion,own.record.rulesetId,own.record.starterDeckId,profile)),
         own&&position<0&&el('p',{class:'finale-full-sentence',text:best.sentenceText}),
-        entries.length?el('div',{class:'finale-ranking-list'},entries.map(({record,appVersion},i)=>recordRow(record,i+1,appVersion))):
+        entries.length?el('div',{class:'finale-ranking-list'},entries.map(({record,appVersion},i)=>recordRow(record,i+1,appVersion,profile))):
           el('p',{text:'아직 등록된 50전투 클리어 기록이 없습니다.'}),
       ].filter(Boolean));
     }catch(error){result.textContent='클리어 기록을 읽지 못했습니다. '+error.message;}
@@ -63,7 +64,7 @@ export async function renderClearLeaderboard(content,repository,{profile,memory=
   content.replaceChildren(result);
   try{
     const entries=await repository.listTop({rulesetId:rulesetForVersion(version),limit:20});
-    result.replaceChildren(...entries.slice(0,20).map((entry,index)=>recordRow(entry,index+1)));
+    result.replaceChildren(...entries.slice(0,20).map((entry,index)=>recordRow(entry,index+1,null,profile)));
   }catch{result.textContent='공용 클리어 기록을 읽지 못했습니다.';}
 }
 
@@ -132,7 +133,7 @@ function bestSentence(text){
   return {row,mount};
 }
 
-export function renderFinalClear(root,state,{onLobby,onSaves,onLeaderboard,onHallOfFame,onReplayEnding,registrationStatus,playerName,localSaved=false,sessionOnly=false,onRetryLocal}={}){
+export function renderFinalClear(root,state,{viewer,onLobby,onSaves,onLeaderboard,onHallOfFame,onReplayEnding,registrationStatus,playerName,localSaved=false,sessionOnly=false,onRetryLocal}={}){
   applyStageTheme(state);
   const qa=state.config?.qaFixture===true,best=qa?state.finale?.qaBestAttackSnapshot:state.finale?.bestAttackSnapshot;
   const clear=isFinalEndingResult(state);
@@ -145,7 +146,7 @@ export function renderFinalClear(root,state,{onLobby,onSaves,onLeaderboard,onHal
     el('span',{class:qa?'eyebrow finale-qa-notice':'eyebrow',text:qa?'지정 덱 QA · 랭킹 제외':clear&&localSaved?'✦ 50 / 50 CLEAR ✦':'원정 결과'}),
     el('h1',{text:'여정의 끝'}),
     el('p',{class:'finale-player',text:state.finale?.clearRecord?.displayName?.trim()||playerName?.trim()||'여행자'}),
-    el('p',{class:'finale-run-summary',text:`공격 ${state.stats?.attacks??0}회 · 최종 덱 ${endingPermanentDeck(state).length}장`}));
+    el('p',{class:'finale-run-summary',text:`공격 ${state.stats?.attacks??0}회 · 최종 덱 ${endingPermanentDeck(state).length}장`},runBadge(state,viewer)));
   const record=el('section',{class:'finale-best-attack'},
     el('h2',{text:'YOUR BEST SENTENCE'}),
     best?[sentence.row,el('strong',{class:'finale-best-power',text:best.finalPower.toLocaleString()}),
