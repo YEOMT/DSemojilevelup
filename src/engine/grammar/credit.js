@@ -1,7 +1,7 @@
 // Linguistic evidence only. The scorer owns all amounts, floors and rounding.
 // A trial never touches the editor, RNG or inventory. Insertions are unowned
 // grammatical slots (null), used only to prove a reading, never to score one.
-import {hasPropositions} from '../../data/betaPolicy.js';
+import {hasGrammar097,hasPropositions} from '../../data/betaPolicy.js';
 import {parseSupportedClause} from './parser.js';
 
 const id=t=>t.cardInstanceId;
@@ -14,8 +14,8 @@ const accepts=(t,frame)=>t?.senses.some(s=>s.frameBindings.some(b=>b.frameId===f
 const joins=t=>['and','but','or','because','if','that','when'].includes(word(t));
 const move=(arr,i,to)=>{const a=arr.slice();a.splice(to,0,...a.splice(i,1));return a;};
 const omit=(arr,i)=>arr.filter((_,k)=>k!==i);
-const sentence=ts=>{
- const s=ts.map(t=>t.surface).join(' ');
+const sentence=(ts,comma=null)=>{
+ const s=ts.map((t,i)=>t.surface+(i+1===comma?',':'')).join(' ');
  return s.charAt(0).toUpperCase()+s.slice(1)+'.';
 };
 const complete=a=>a?.status==='VALID'||a?.status==='VALID_WITH_ISSUES';
@@ -76,13 +76,15 @@ function attribute(a,tokens,extra,removed){
 function trials(tokens,registry,punctuation){
  const cache=new Map();
  let count=0,limited=false;
+ const remap=(list,p)=>list.filter(t=>t.position<p.gapIndex).length;
+ const example=list=>sentence(list,hasGrammar097(registry.gradingPolicy)&&punctuation.length?remap(list,punctuation[0]):null);
  function parse(list){
   if(!list.length||list.length>24)return;
   const key=JSON.stringify(list.map(t=>[t.position,t.selectionId]));
   if(cache.has(key))return cache.get(key);
   if(count>=32){limited=true;return;}
   count++;
-  const marks=punctuation.map(p=>({...p,gapIndex:list.filter(t=>t.position<p.gapIndex).length}));
+  const marks=punctuation.map(p=>({...p,gapIndex:remap(list,p)}));
   try{
    const result=parseSupportedClause(list.map((t,i)=>({...t,position:i})),registry,{punctuation:marks});
    cache.set(key,result);
@@ -104,7 +106,7 @@ function trials(tokens,registry,punctuation){
   const slot=form(surface,at-.5);
   return slot&&[...tokens.slice(0,at),slot,...tokens.slice(at)];
  }
- return {registry,parse,form,insert,superlative,attempts:()=>count,limited:()=>limited};
+ return {registry,parse,form,insert,superlative,example,attempts:()=>count,limited:()=>limited};
 }
 
 // One noun edit can resolve both number checks. Verify against the same
@@ -146,6 +148,26 @@ function corrections(a,ts,trial){
   const t=ts[issue.position];if(!t)return [];
   const expected=issue.expected??issue.messageKo.match(/→ ([a-zA-Z]+)/)?.[1]?.toLowerCase();
   if(issue.code==='FINITE_PAST_REQUIRED')continue;
+  if(hasGrammar097(trial.registry.gradingPolicy)&&issue.code==='EMBEDDED_QUESTION_ORDER'&&issue.cardIds.length===2){
+   const at=ts.findIndex(x=>id(x)===issue.cardIds[0]);
+   if(at<0||at>=t.position||t.position>=issue.subjectEnd)continue;
+   // Remove interrogative DO from the example, transferring its tense
+   // and agreement to the lexical verb. Only a clean reparse is shown.
+   const aux=ts[at],lexical=ts[issue.subjectEnd];
+   if(aux.lex.lemma==='do'&&verb(lexical)){
+    const tense=aux.forms.find(f=>['PRESENT','PAST'].includes(f.grammaticalFeatures.tense))?.grammaticalFeatures;
+    const form=tense&&lexical.lex.formIds.map(key=>trial.registry.formById[key]).find(f=>f.runtimeReady&&
+     f.grammaticalFeatures.tense===tense.tense&&(tense.tense==='PAST'||f.grammaticalFeatures.person===tense.person));
+    const replacement=form&&trial.form(word(form),lexical.position,lexical,tense.tense);
+    if(replacement){
+     edits.push({at:lexical.position,replacement},{at,remove:true});
+     issue.messageKo=`간접의문문에서는 조동사 ${aux.surface}를 빼고 주어 뒤에 ${replacement.surface}를 써요.`;
+     continue;
+    }
+   }
+   edits.push({at,after:issue.subjectEnd-1});
+   continue;
+  }
   if(['SUPERLATIVE_FORM_OR_DETERMINER','DOUBLE_COMPARISON_MARKING'].includes(issue.code)&&
      word(ts[t.position-1])==='most'&&word(ts[t.position-2])==='the'){
    const fixed=ts.slice();
@@ -179,10 +201,12 @@ function corrections(a,ts,trial){
  }
  if(!edits.length)return [];
  const changed=ts.slice();
- for(const {at,add,replacement} of edits.sort((a,b)=>b.at-a.at)){
-  if(add)changed.splice(at,0,add);else changed[at]=replacement;
+ for(const {at,add,replacement,after,remove} of edits.sort((a,b)=>b.at-a.at)){
+  if(remove)changed.splice(at,1);
+  else if(after!==undefined)changed.splice(after,0,...changed.splice(at,1));
+  else if(add)changed.splice(at,0,add);else changed[at]=replacement;
  }
- return trial.parse(changed)?.status==='VALID'?[sentence(changed)]:[];
+ return trial.parse(changed)?.status==='VALID'?[trial.example(changed)]:[];
 }
 
 // Prefer one missing infinitive marker over a second, defective finite

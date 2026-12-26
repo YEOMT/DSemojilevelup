@@ -1,4 +1,4 @@
-import {hasFairness,hasPropositions,GRADING_POLICY} from '../../data/betaPolicy.js';
+import {hasFairness,hasPropositions,hasGrammar095,hasGrammar097} from '../../data/betaPolicy.js';
 import {addClausePunctuationEvidence} from './clausePunctuationEvidence.js';
 import {addCorridorEvidence} from './corridorEvidence.js';
 import {emberEvidence} from './emberEvidence.js';
@@ -48,11 +48,26 @@ export function skyEvidence(best,{tokens,registry,candidateCount,workUnits,limit
  ...uniqueHits.map((h,i)=>{const node=nodes.find(n=>n.cardIds.length===h.cardIds.length&&n.cardIds.every((id,i)=>id===h.cardIds[i])&&(!h.linkRole||n.linkRole===h.linkRole)&&(!desert||!h.interpretation||n.type==='NONFINITE_PHRASE'));return {...h,id:`hit.structure.${i}`,scope:h.tag==='LINK.CLAUSE'?'CLAUSE':'PHRASE',scopeNodeId:node?.id??rootNodeId,linkNodeId:h.linkRole?node?.id:null,...(h.linkRole?{connectedNodeIds:h.linkRole==='CONTENT_CLAUSE'?[node?.scopeNodeId,...(node?.children??[])].filter(Boolean):(node?.children??[]).filter(id=>nodes.find(n=>n.id===id)?.type!=='CONNECTOR'),clauseIds:clauses.filter(c=>h.cardIds.some(id=>nodes.find(n=>n.id===c.nodeId)?.cardIds.includes(id))).map(c=>c.id)}:{}),validity:desert&&h.interpretation?h.validity:validity(h.cardIds)};})];
  if(snow)for(const h of grammarHits)if(/^(COMPARISON|DEGREE|QUANTIFIER|ADVERB)\./.test(h.tag)){const owner=clauses.filter(c=>h.cardIds.every(id=>nodes.find(n=>n.id===c.nodeId)?.cardIds.includes(id))).sort((a,b)=>b.level-a.level)[0];h.parentClauseId=owner?.id??'clause.main';h.markerCardIds??=[];h.range=[tokens.findIndex(t=>t.cardInstanceId===h.cardIds[0]),tokens.findIndex(t=>t.cardInstanceId===h.cardIds.at(-1))+1];}
  const verbPhrases=vpRows.map(({node,vp,clauseId},i)=>({id:`vp.${i}`,clauseId,nodeId:node.id,cardIds:node.cardIds,range:[vp.start,vp.end],finiteCardId:vp.finiteIndex===null?null:at(vp.finiteIndex),lexicalVerbCardId:at(vp.lexicalIndex),...(ember?{voice:vp.voice,sourceFrameId:vp.sourceFrameId,sourceVerbSenseId:vp.sourceSenseId}:{}),...(polish061?{finiteIndex:vp.finiteIndex,lexicalIndex:vp.lexicalIndex,verbCardIds:vp.verbIndices.map(at),interveningAdverbCardIds:vp.interveningAdverbIndices.map(at)}:{}),auxiliaries:vp.auxiliaries.map(a=>({cardInstanceId:at(a.index),role:a.role})),tenseFamily:vp.tenseFamily,aspects:vp.aspects,futureMarker:vp.futureMarker,...(corridor?{modal:vp.modal}:{}),chainWellFormed:vp.chainWellFormed,temporalEvidenceEligible:!vp.ellipsis&&vp.finiteIndex!==null&&vp.chainWellFormed,issueIds:issues.filter(x=>(polish061?['AUXILIARY_FORM_REQUIRED',...(registry.languageClassroom243?['INFINITIVE_BASE_REQUIRED']:[]),'ASPECT_USAGE','BE_FORM_REQUIRED','SUBJECT_VERB_AGREEMENT']:['AUXILIARY_FORM_REQUIRED','ASPECT_USAGE']).includes(x.code)&&x.cardIds.some(id=>node.cardIds.includes(id))).map(x=>x.id)}));
+ for(const [i,{vp}] of vpRows.entries()){
+  const row=verbPhrases[i];
+  if(vp.mood==='MANDATIVE'){
+   row.mood='MANDATIVE';
+   row.temporalEvidenceEligible=false;
+  }
+  const order=issues.find(e=>e.code==='EMBEDDED_QUESTION_ORDER'&&e.cardIds[0]===row.finiteCardId);
+  if(order){
+   row.issueIds.push(order.id);
+   row.temporalEvidenceEligible=false;
+  }
+ }
  for(const c of clauses){const vps=verbPhrases.filter(v=>v.clauseId===c.id);c.finiteVerbCardIds=vps.map(v=>v.finiteCardId).filter(Boolean);c.temporalEvidenceIds=vps.filter(v=>v.temporalEvidenceEligible).map(v=>v.id);if(desert)c.finite=c.finiteVerbCardIds.length>0;}
  for(const vp of verbPhrases.filter(v=>v.temporalEvidenceEligible))for(const tag of [...(vp.tenseFamily==='PAST'?['TIME.PAST']:[]),...vp.aspects.filter(a=>a!=='PROGRESSIVE'||!issues.some(i=>i.code==='ASPECT_USAGE'&&i.cardIds.includes(vp.lexicalVerbCardId))).map(a=>`TIME.${a}`),...(vp.futureMarker==='WILL'?['TIME.FUTURE_WILL']:[])])grammarHits.push({id:`hit.${vp.id}.${tag}`,tag,scope:'CLAUSE',scopeNodeId:vp.nodeId,cardIds:vp.cardIds,validity:'VALID',evidenceKey:`${tag}:${vp.id}`});
  for(const vp of verbPhrases)if(clauses.find(c=>c.id===vp.clauseId)?.mood==='IMPERATIVE')vp.mood='IMPERATIVE';
  const roles=[...new Map((best.tree.roles??[]).map(r=>[r.cardInstanceId,r])).values()];
- if(best.mood==='IMPERATIVE')for(const r of roles)if(r.cardInstanceId===at(mainVerb)){r.role='FINITE_VERB';r.labelKo='동사 V · 명령문';}
+ for(const c of clauses)if(c.mood==='IMPERATIVE'&&(hasGrammar097(registry.gradingPolicy)||c===main)){
+  const r=roles.find(r=>r.cardInstanceId===c.verbCardId);
+  if(r){r.role='FINITE_VERB';r.labelKo='동사 V · 명령문';}
+ }
  const structures=[];
  const binding=tokens[mainVerb].senses.flatMap(s=>s.frameBindings).find(b=>b.frameId==='frame.svoo'&&b.runtimeReady);
  const pp=best.internalFrame==='frame.svo'&&binding?best.suffix?.children.find(p=>p.kind==='PP'&&p.preposition===binding.dativePreposition):null;
@@ -97,6 +112,6 @@ export function skyEvidence(best,{tokens,registry,candidateCount,workUnits,limit
  }
  const formUses=ember?emberEvidence({tokens,nodes,clauses,clauseSources,vpRows,nonfiniteSources,grammarHits,issues,sourceNodes}):null;
  const result={...(library?{nominalStructures}:{}),...(waterways?{relativeClauses,questionClauses,embeddedQuestions}:{}),...(ember?{formUses}:{}),status:recovered?'VALID_WITH_ISSUES':'VALID',rootNodeId,mainClauseId:'clause.main',mainScoreClauseId:'clause.main',primaryScoringClauseId:'clause.main',mainFrameId:best.frameId,nodes,clauses,structures,...(desert?{nonfinitePhrases}:{}),resolvedTokenRoles:roles,grammarHits,issues,verbPhrases,evidenceMarks:grammarHits.map(h=>({evidenceKey:h.evidenceKey,cardIds:h.cardIds})),ambiguities:candidateCount>1?[{type:'EQUIVALENT_FULL_COVERAGE_ANALYSES',candidateCount,normalizedTo:best.frameId,selectionPolicy:'fewest-issues/outer-coordination/registered-content/fixed-school-frame',noteKo:'같은 카드를 모두 설명하는 문법 분석 중 고정된 구조 우선순위를 사용합니다.'}]:[],coverage:{consumedCardIds:tokens.map(t=>t.cardInstanceId),issueAffectedCardIds:[...new Set(issues.flatMap(i=>i.cardIds))],unlicensedCardIds:unlicensed},diagnostics:{workUnits,candidateCount,limits},messageKo:recovered?'문장 구조 확인':'완전한 문장!'};
- const analyzed=corridor?addCorridorEvidence(result,tokens,registry.gradingPolicy===GRADING_POLICY):result;
+ const analyzed=corridor?addCorridorEvidence(result,tokens,hasGrammar095(registry.gradingPolicy)):result;
  return registry.participialAdjunctPolicy?addClausePunctuationEvidence(analyzed,{tokens,sourceNodes,best,punctuation,r2:hasFairness(registry.gradingPolicy)}):analyzed;
 }

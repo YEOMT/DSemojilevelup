@@ -1,4 +1,5 @@
 import {vocabulary019Registry} from '../data/language/index.js';
+import {hasGrammar097} from '../data/betaPolicy.js';
 import {SKY_SHIELD_BLOCK,SKY_SHIELD_BREAK} from '../data/stage4.js';
 
 // These original campaigns persist LINK.CLAUSE receipt labels and highlights.
@@ -26,11 +27,18 @@ export function skyShieldReleaseHits(analysis, submittedCards) {
  const predicates=new Map(),used=new Set();
  for(const c of analysis.clauses??[]){
   const node=nodes.get(c.nodeId);
-  if(!c.finite||!selected.has(c.nodeId)||node.clauseId!==c.id||!node.cardIds.every(physical))continue;
+  // Commands have an actual predicate but no overt finite subject or
+  // tense. Do not promote infinitives, participles or a second VP to peers.
+  const command=hasGrammar097(analysis.credit?.policy)&&['MAIN','COORDINATE'].includes(c.role)&&
+   c.mood==='IMPERATIVE'&&c.implicitSubject?.verified===true&&c.implicitSubject.physical===false&&
+   c.implicitSubject.lemma==='you'&&!c.subjectNodeId;
+  if(!(c.finite||command)||!selected.has(c.nodeId)||node.clauseId!==c.id||!node.cardIds.every(physical))continue;
   const vp=analysis.verbPhrases?.find(v=>v.clauseId===c.id&&selected.has(v.nodeId)&&
-   c.finiteVerbCardIds.includes(v.finiteCardId)&&node.cardIds.includes(v.finiteCardId)&&node.cardIds.includes(v.lexicalVerbCardId));
-  if(!vp||used.has(vp.finiteCardId))continue;
-  used.add(vp.finiteCardId);
+   node.cardIds.includes(v.lexicalVerbCardId)&&(command?v.mood==='IMPERATIVE'&&v.lexicalVerbCardId===c.verbCardId:
+    c.finiteVerbCardIds.includes(v.finiteCardId)&&node.cardIds.includes(v.finiteCardId)));
+  const head=command?vp?.lexicalVerbCardId:vp?.finiteCardId;
+  if(!head||used.has(head))continue;
+  used.add(head);
   predicates.set(c.id,{...c,head:vp.lexicalVerbCardId});
  }
  const main=predicates.get(analysis.mainClauseId);
@@ -67,6 +75,13 @@ export function functionWitness(analysis,cards){
  const coverage=analysis.coverage,used=new Set(coverage?.consumedCardIds);
  const excluded=new Set([...(analysis.excludedCardIds??[]),...(coverage?.unlicensedCardIds??[]),
   ...(coverage?.issueAffectedCardIds??[]),...(analysis.credit?.excludedCardIds??[])]);
+ // A misplaced subject and verb are the two feedback targets, but their
+ // question marker cannot independently release the easier shield.
+ if(hasGrammar097(analysis.credit?.policy)){
+  for(const q of analysis.embeddedQuestions??[])if(q.inverted)excluded.add(q.markerCardId);
+  for(const node of analysis.nodes)if(node.type==='COORDINATED_CONTENT'&&
+    analysis.embeddedQuestions?.some(q=>q.inverted&&node.children.includes(q.nodeId)))excluded.add(node.connector);
+ }
  const nodes=new Map(analysis.nodes.map(n=>[n.id,n])),seen=new Set();
  function visit(id){
   const n=nodes.get(id);

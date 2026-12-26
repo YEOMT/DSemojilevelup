@@ -13,18 +13,18 @@ export async function mountAttackProbe(){
  // Keep that context independent of the app manager on both routes.
  q.audio.configure({bgmVolume:0,muted:true});
  const raf=()=>new Promise(resolve=>requestAnimationFrame(resolve));
- q.prepare=async({scene,source,difficulty=1,layer='full',restore=false})=>{
+ q.prepare=async({scene,source,difficulty=1,layer='full',restore=false,restorePolicy='boss.095.v1'})=>{
   const long=scene==='long',speed=long?2:1;
   audio.configure({volume:long?.6:1,bgmVolume:long?.8:0,muted:false});
   const visualAudio=['score','runes'].includes(layer)?null:audio;
   let c;
   if(source){
-   // Validate a separate legal, first-turn #84 save through RESUME_RUN, then
+   // Validate a separate legal, first-turn baseline save through RESUME_RUN, then
    // mount the assigned test board (skips campaign milestones), like assignSentence.
    c=new RunController({profile:source.profile});
    if(restore){
     checked(c,{type:'RESUME_RUN',state:source.safe});
-    if(c.getState().config.bossPolicy!=='boss.095.v1')throw Error('Wrong restored policy');
+    if(c.getState().config.bossPolicy!==restorePolicy||c.getState().gradingPolicy!==source.safe.gradingPolicy)throw Error('Wrong restored policy');
    }
    c._state=structuredClone(source.state);
   }else if(long){
@@ -179,7 +179,7 @@ export async function mountAttackProbe(){
     Number(root.dataset.presenting!=='false'),root.querySelectorAll('.combat-sentence .word-card[style*="opacity: 0"]').length];
    const clockEnd=clock();
    const samples=await q.audioProbe?.finish(start);
-   return {scene,layer,speed,policy:state.config.bossPolicy,deck:state.config.starterDeckId,seed:state.config.seed,
+   return {scene,layer,speed,grading:r.sentenceSnapshot.gradingPolicy,submission:result.sentenceSnapshot.gradingPolicy,policy:state.config.bossPolicy,deck:state.config.starterDeckId,seed:state.config.seed,
     words:state.combat.sentenceSlots.length,polish:state.combat.sentenceSlots.map(s=>state.cardInstances[s.cardInstanceId].polishLevel),
     gear:Object.values(state.runes.instances).map(x=>[x.runeId,x.level]),verdict:r.status,
     restore,attackId:r.attackId,watchdogWork:outcome.viewWorkMs,paintOverrun:outcome.paintOverrunMs,

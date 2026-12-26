@@ -119,7 +119,7 @@ export function attachMonster(element,enemy,name,prepared,settings){
       if(coordinated){
         pending={token,killed,bossStateAfter,phaseBreak,staticMotion};
         element.dataset.impactHold='true';motion.style.animationPlayState='paused';
-        if(!staticMotion&&!clock)reaction.style.filter=`brightness(${1.08+(profile?.tier??0)*.045})`;
+        if(!staticMotion&&!clock)reaction.style.filter=`brightness(${1.08+(profile?.bodyTier??0)*.045})`;
         return;
       }
       if(killed){motion.style.opacity='0';animation=motion.animate([{opacity:1},{opacity:0}],{duration:staticMotion?100:360});}
@@ -153,7 +153,8 @@ export function attachMonster(element,enemy,name,prepared,settings){
       const flash=reaction.style.filter||'brightness(1)';reaction.style.filter='';
       // One owner, one clock. Keep feet planted during compression, then let
       // light follow the alpha silhouette as it dissolves into the last motes.
-      const press=Math.min(.13,c*1.37);
+      // A tight horizontal fit limits lateral expansion, not compression.
+      const press=Math.min(.13,profile.compression*1.37);
       const compress=`translate(${x}px,0) scale(${1+c},${1-press})`;
       const rim=`brightness(1.36) drop-shadow(0 0 ${Math.min(14,4/scale)}px #fff0c0)`;
       const frames=p.killed?[
@@ -164,10 +165,14 @@ export function attachMonster(element,enemy,name,prepared,settings){
         {offset:.81,opacity:0,transform:'translate(0,0)',filter:rim+' blur(4px)'},
         {opacity:0,transform:'translate(0,0)',filter:rim}
       ]:
-       [{transform:'translate(0,0)',filter:flash},{offset:.18,transform:`translate(${x+s}px,0) scale(${1+c},${1-press})`,filter:'brightness(1)'},{offset:.4,transform:`translate(${-s}px,0)`},{offset:.65,transform:`translate(${s/2}px,0)`},{transform:'translate(0,0)',filter:'brightness(1)'}];
+       [{transform:'translate(0,0)',filter:flash},
+        {offset:.18,transform:`translate(${x+s}px,0) scale(${1+c},${1-press})`,filter:'brightness(1)'},
+        {offset:.4,transform:`translate(${-s}px,0)`},
+        {offset:.65,transform:`translate(${s/2}px,0) scaleY(${1-(profile.bodyTier===6?press*.28:0)})`},
+        {transform:'translate(0,0)',filter:'brightness(1)'}];
       try{
         animation=reaction.animate(frames,{duration,easing:p.killed?'linear':'ease-out',fill:'forwards'});
-        if(animation.startTime===null&&typeof doc.timeline?.currentTime==='number')animation.startTime=performance.now();
+        if(animation.startTime===null&&typeof doc.timeline?.currentTime==='number')animation.startTime=doc.timeline.currentTime;
         animation.finished.then(finish,()=>{});
       }catch{finish();}
     },

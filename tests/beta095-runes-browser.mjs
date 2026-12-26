@@ -138,7 +138,19 @@ try{
     check(Math.hypot(pt.x-at.x,pt.y-at.y)<1,'score endpoint '+id);
     overlay.score(event,undefined,event.labelKo);fx.amplify(event);
     const wave=document.querySelector('.rune-fx-wave');
-    check(+wave.dataset.after===event.after&&+wave.dataset.before===event.before&&hex(getComputedStyle(wave).borderTopColor)===p.color,'arrival '+id);
+    check(+wave.dataset.after===event.after&&+wave.dataset.before===event.before&&wave.dataset.operation===event.operation&&wave.dataset.eventId===event.eventId,'arrival '+id);
+    // Sample the first lit frame, including the actual open path. A hidden
+    // element, transparent outline or an empty metadata node must fail here.
+    const light=wave.querySelector('path'),animation=wave.getAnimations()[0];
+    animation.pause();animation.currentTime=65;
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const paint=getComputedStyle(light),style=getComputedStyle(wave),rect=light.getBoundingClientRect();
+    check(wave.isConnected&&style.visibility==='visible'&&+style.opacity>.5&&rect.width>1&&rect.height>1&&
+      rect.left>=0&&rect.right<=innerWidth&&rect.top>=0&&rect.bottom<=innerHeight,'visible frame '+id);
+    check(style.borderStyle==='none'&&style.boxShadow==='none'&&paint.fill==='none'&&
+      !/[zZ]/.test(light.getAttribute('d'))&&hex(paint.stroke)===p.color&&parseFloat(paint.strokeWidth)>0,'open light '+id);
+    const pieces=light.getAttribute('d').split('M').length-1;
+    check(event.operation==='ADD'?pieces>=3&&pieces<=6:pieces===2,'operation lighting '+id);
     rows.push({...row,destination:'score',amount:event.after-event.before});
     fx.clear();overlay.clear();
    }

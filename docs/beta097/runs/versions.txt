@@ -1,0 +1,6 @@
+base79 {"reward":10,"cancel":2,"shop":6,"golem":3,"waterways":1,"threads":3,"editor":2,"presentation":2,"after":2,"surface":1,"mixedSurface":1,"end":1}
+base80 {"reward":10,"cancel":2,"shop":6,"golem":3,"waterways":1,"threads":3,"editor":2,"presentation":2,"after":2,"surface":1,"mixedSurface":1,"end":1}
+base81 {"reward":10,"cancel":2,"shop":6,"golem":3,"waterways":1,"threads":3,"editor":2,"presentation":2,"after":2,"surface":1,"mixedSurface":1,"end":1}
+base82 {"reward":10,"cancel":2,"shop":6,"golem":3,"waterways":1,"threads":3,"editor":2,"presentation":2,"after":2,"surface":1,"mixedSurface":1,"end":1}
+base83 {"reward":10,"cancel":2,"shop":6,"golem":3,"waterways":1,"threads":3,"editor":2,"presentation":2,"after":2,"surface":1,"mixedSurface":1,"end":1}
+current {"reward":10,"cancel":2,"shop":6,"golem":3,"waterways":1,"threads":2,"editor":2,"presentation":2,"after":2,"surface":1,"mixedSurface":1,"end":1}

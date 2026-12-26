@@ -6,7 +6,7 @@ import {BETA_POLICY} from '../data/betaPolicy.js';
 import {runeForVersion,runesForVersion} from '../data/runes.js';
 import {comboEligibility} from '../engine/comboEligibility.js';
 import {runeDescription,runeCondition,runeValue} from './models.js';
-import {installInputGuard,inputRevision} from './inputGuard.js';
+import {installInputGuard,inputRevision,tapButton} from './inputGuard.js';
 const requiredPack={'rune.svoo':'pack.svoo','rune.past':'pack.time.past','rune.progressive':'pack.time.progressive','rune.svoc':'pack.svoc.basic','rune.presentPerfect':'pack.time.perfect','rune.clauseLink':'pack.clauseLink','rune.infinitive':'pack.infinitive','rune.gerund':'pack.gerund','rune.passive':'pack.passive','rune.relative':'pack.relative','rune.unrealPresent':'pack.corridor'};
 const grammarNames={svoo:'4형식',svoc:'5형식',past:'과거 시제',progressive:'진행형',presentPerfect:'현재완료',clauseLink:'절 연결',infinitive:'to부정사',gerund:'동명사',passive:'수동태',relative:'관계절',unrealPresent:'가정법 과거'};
 export function runeReadiness(id,run){
@@ -46,10 +46,10 @@ export function openEquippedRunes(run,{id,command,readonly=false,source}={}){
  const fromList=!id;
  const item=key=>run.runes.instances[key];
  const definition=key=>runeForVersion(item(key).runeId,run);
- const back=button('목록',()=>list(id),'quiet rune-back');
- const front=button('앞으로 이동',()=>move(-1),'secondary rune-forward');
- const rear=button('뒤로 이동',()=>move(1),'secondary rune-backward');
- const close=button('닫기',()=>view.close(),'quiet');
+ const back=tapButton('목록',()=>list(id),'quiet rune-back');
+ const front=tapButton('앞으로 이동',()=>move(-1),'secondary rune-forward');
+ const rear=tapButton('뒤로 이동',()=>move(1),'secondary rune-backward');
+ const close=tapButton('닫기',()=>view.close(),'quiet');
  const view=modal('나의 룬',[],{footerClose:true,actions:[front,rear,close],onClose:()=>{
   if(document.querySelector('dialog[open]'))return;
   const target=source?.isConnected?source:fromList?document.querySelector('.rune-title-action'):
@@ -68,7 +68,7 @@ export function openEquippedRunes(run,{id,command,readonly=false,source}={}){
   id=null;back.remove();front.hidden=rear.hidden=true;heading.textContent='나의 룬';
   const rows=order.map((key,i)=>{
    const rune=definition(key),{level}=item(key);
-   const row=button('',()=>{scroll=content.scrollTop;detail(key);},'equipped-row',{dataset:{instance:key}});
+   const row=tapButton('',()=>{scroll=content.scrollTop;detail(key);},'equipped-row',{dataset:{instance:key}});
    row.append(el('span',{text:i+1}),runeArt(rune),
     el('span',{},el('strong',{text:rune.nameKo+' · Lv.'+level}),el('small',{text:runeDescription(rune,level,version)})));
    if(sealed(key))row.append(el('strong',{class:'reader-sealed',text:'봉인 중'}));
@@ -77,7 +77,7 @@ export function openEquippedRunes(run,{id,command,readonly=false,source}={}){
   content.replaceChildren(...rows);
   if(rows.length){
    content.append(el('p',{class:'reader-help',text:'발동 조건을 만족하는 공격 룬은 번호 순서대로 발동합니다. 목록은 위에서 아래로 읽으세요. 룬을 눌러 순서를 바꿀 수 있습니다.'}),
-    button('룬 도감',()=>runeCatalog(run),'quiet'));
+    tapButton('룬 도감',()=>runeCatalog(run),'quiet'));
   }else content.append(el('p',{text:'아직 장착한 룬이 없습니다.'}));
   content.scrollTop=scroll;
   (rows.find(n=>n.dataset.instance===previous)??heading).focus({preventScroll:true});
@@ -126,7 +126,7 @@ export function runeView(instance,{index=0,total=1,onOrder,command,readonly=fals
  const rune=runeForVersion(instance.runeId,run??version);
  const node=el('div',{class:'rune-slot',dataset:{runeId:rune.id,runeInstanceId:instance.instanceId,runeIndex:String(index),rarity:rune.rarity,level:String(instance.level)},style:`--rune-color:${rune.color}`});
  const info=e=>openEquippedRunes(run,{id:instance.instanceId,source:e.currentTarget,command,readonly});
- const orderToggle=button('',()=>{
+ const orderToggle=tapButton('',()=>{
   const expanded=!node.classList.contains('rune-order-open');
   node.closest('.rune-panel')?.querySelectorAll('.rune-order-open').forEach(other=>{
    other.classList.remove('rune-order-open');other.querySelector('.rune-toggle-number')?.setAttribute('aria-expanded','false');
@@ -138,7 +138,7 @@ export function runeView(instance,{index=0,total=1,onOrder,command,readonly=fals
  orderToggle.textContent=String(index+1);
  const emblem=el('span',{class:'rune-order-toggle'},runeArt(rune),orderToggle,
   el('span',{class:'rune-toggle-number touch-number',text:index+1,'aria-hidden':'true'}));
- const infoButton=button('',info,'rune-info',{disabled:readonly,'aria-haspopup':'dialog','aria-label':rune.nameKo+' Lv.'+instance.level+' 상세'});
+ const infoButton=tapButton('',info,'rune-info',{disabled:readonly,'aria-haspopup':'dialog','aria-label':rune.nameKo+' Lv.'+instance.level+' 상세'});
  infoButton.append(el('span',{class:'rune-name',text:rune.nameKo}),el('span',{class:'rune-level',text:` · Lv.${instance.level}`}));
  node.append(el('div',{class:'rune-slot-head'},emblem,infoButton),el('div',{class:'rune-effect',text:runeDescription(rune,instance.level,version)}));
  const mechanic=run?.combat?.enemyState?.bossMechanic;
@@ -151,7 +151,7 @@ export function runeView(instance,{index=0,total=1,onOrder,command,readonly=fals
   emblem.prepend(frame);
  }
  const move=to=>{if(!readonly&&!document.querySelector('dialog[open]'))onOrder?.(index,to);};
- node.append(el('div',{class:'rune-order-controls'},button('▲',()=>move(index-1),'rune-up',{'aria-label':`${rune.nameKo} 위로`,disabled:readonly||index===0}),button('▼',()=>move(index+1),'rune-down',{'aria-label':`${rune.nameKo} 아래로`,disabled:readonly||index===total-1}),button('⠿',()=>{},'rune-drag-handle',{'aria-label':`${rune.nameKo} 끌어서 순서 변경 · 방향키도 사용 가능`,disabled:readonly,onkeydown:e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const to=index+(e.key==='ArrowUp'?-1:1);if(to>=0&&to<total)move(to);}}})));
+ node.append(el('div',{class:'rune-order-controls'},tapButton('▲',()=>move(index-1),'rune-up',{'aria-label':`${rune.nameKo} 위로`,disabled:readonly||index===0}),tapButton('▼',()=>move(index+1),'rune-down',{'aria-label':`${rune.nameKo} 아래로`,disabled:readonly||index===total-1}),button('⠿',()=>{},'rune-drag-handle',{'aria-label':`${rune.nameKo} 끌어서 순서 변경 · 방향키도 사용 가능`,disabled:readonly,onkeydown:e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const to=index+(e.key==='ArrowUp'?-1:1);if(to>=0&&to<total)move(to);}}})));
  return node;
 }
 /** Dedicated vertical handle; DOM order stays unchanged until controller acceptance. */

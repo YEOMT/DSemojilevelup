@@ -104,7 +104,7 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
  }
  function node(kind,p,point,essential=false){
   if(staticMode()||!point||!runeFxRoom(doc,essential))return null;
-  const n=kind==='motif'?runeGlyph(doc,p):kind==='trail'?doc.createElementNS(NS,'svg'):doc.createElement('i');
+  const n=kind==='motif'?runeGlyph(doc,p):kind==='trail'||kind==='wave'?doc.createElementNS(NS,'svg'):doc.createElement('i');
   n.classList.add('rune-fx-node','rune-fx-'+kind);
   n.dataset.runeId=p.id;n.dataset.rarity=p.rarity;n.dataset.level=p.level;
   n.setAttribute('aria-hidden','true');n.style.setProperty('--rune-fx-color',p.color);n.style.setProperty('--rune-fx-core',p.core);
@@ -208,16 +208,40 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
     ??runeFxVisibleBox(root.querySelector('.rune-title-action'))??runeFxVisibleBox(root.querySelector('.rune-panel'));
    trail(p,from,launch?.target??runeFxVisibleBox(score()),duration,true,delay);
   },
-  amplify(event,cue){if(!consume(event,'amplify',cue))return;land();launch=null;retire(arrival);const rune=slot(event),p=profile(event,rune),point=runeFxVisibleBox(score());if(!p||!point)return;
-   const wave=node('wave',p,point,true);arrival=wave;
-   if(wave){
-    const w=point.width+20,h=point.height+5;
-    Object.assign(wave.style,{marginLeft:-w/2+'px',marginTop:-h/2+'px',width:w+'px',height:h+'px'});
-    Object.assign(wave.dataset,{operation:event.operation,before:event.before,after:event.after});
-    animate(wave,[{opacity:.96,transform:'scale(.88)'},{opacity:1,offset:.46,transform:'scale(1.08)'},{opacity:0,transform:`scale(${1.15+.24*p.weight})`}],300,{removeAfter:true});
+  amplify(event,cue){
+   const displayEventKey=cue?.displayEventKey??runeEventKey(event);
+   if(arrival&&arrival.dataset.displayEventKey!==displayEventKey&&(!cue||cue.replaySessionId===state.id)){
+    retire(arrival);arrival=null;
    }
-   if(cue?.lowBudget)return;
-   const count=Math.min(runeFxRoom(doc),doc.documentElement.dataset.portable==='true'?2+p.level:3+2*p.level);for(let i=0;i<count;i++){const spark=node('spark',p,point);if(!spark)break;const angle=(i*137.5+(cue?.bonusOrdinal??1)*31)*Math.PI/180,dist=22+p.level*5;animate(spark,[{opacity:.9,transform:'translate(0,0) rotate(45deg)'},{opacity:0,transform:`translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) rotate(150deg)`}],320,{removeAfter:true});}
+   if(!consume(event,'amplify',cue))return;
+   land();launch=null;
+   const p=profile(event,slot(event)),point=runeFxVisibleBox(score());
+   if(!p||!point)return;
+   const wave=node('wave',p,point,true);if(!wave)return;
+   arrival=wave;
+   const {width:w,height:h}=point,add=event.operation==='ADD',low=cue?.lowBudget||options.lowBudget;
+   Object.assign(wave.style,{marginLeft:-w/2+'px',marginTop:-h/2+'px',width:w+'px',height:h+'px'});
+   Object.assign(wave.dataset,{eventId:event.eventId??displayEventKey,displayEventKey,operation:event.operation,before:event.before,after:event.after});
+   // One painted path per arrival. Leave the digits and the adjacent delta
+   // clear, and keep the only transform of the number in scoreOverlay.pulse.
+   const path=doc.createElementNS(NS,'path');
+   if(add){
+    const count=low?3:3+p.level;
+    path.setAttribute('d',Array.from({length:count},(_,i)=>{
+     const x=w*(i/(count-1)*1.12-.06),y=h*(.84-.13*(i*3%5));
+     return `M${x} ${y}l1 -${2+i%3}`;
+    }).join(''));
+   }else{
+    const reach=Math.min(20,h*.46),gap=w*.1+2;
+    path.setAttribute('d',[-1,1].map(side=>{
+     const x=(side<0?0:w)+side*(gap+reach);
+     return `M${x} 0q${-side*reach*1.85} ${h*.35} 0 ${h*.31}`;
+    }).join(''));
+   }
+   wave.append(path);
+   if(low)wave.style.filter='none';
+   const end=add?`translateY(${-h*.88}px)`:'scaleX(1.36)';
+   animate(wave,[{opacity:.95,transform:'none'},{opacity:1,offset:.38},{opacity:0,transform:end}],300,{removeAfter:true});
   },
   resource({runeId,instanceId,level,rarity,anchor,anchors=[anchor],property,delta}){
    const p=runeFxProfile(runeId,{runeRarity:rarity,runeLevel:level});if(!p?.resource)return;

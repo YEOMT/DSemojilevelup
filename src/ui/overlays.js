@@ -1,4 +1,5 @@
 import {BETA_POLICY} from '../data/betaPolicy.js';
+import {impactHaptics} from '../services/haptics.js';
 import {effectLabel} from './displayText.js';
 import {dativeExamples} from '../data/battleLearningGuide.js';
 import {runeCatalogBody} from './runes.js';
@@ -281,9 +282,9 @@ export function openSettings(settings = {}, onChange, onGuide) {
     const input=el('input',{type:'range',min:0,max:100,step:1,value:value[key],'aria-label':aria,oninput:e=>{const n=Number(e.target.value);output.textContent=`${n}%`;update({[key]:n});}});
     return el('label',{class:'settings-row'},el('span',{text:label}),input,output);
   };
-  const toggle=(key,label)=>{
-    const text=el('span',{class:'toggle-value',text:value[key]?'켜짐':'꺼짐','aria-hidden':'true'});
-    const input=el('input',{type:'checkbox',checked:!!value[key],'aria-label':label,onchange:e=>{text.textContent=e.target.checked?'켜짐':'꺼짐';update({[key]:e.target.checked});}});
+  const toggle=(key,label,checked=!!value[key],change=next=>update({[key]:next}))=>{
+    const text=el('span',{class:'toggle-value',text:checked?'켜짐':'꺼짐','aria-hidden':'true'});
+    const input=el('input',{type:'checkbox',checked,'aria-label':label,onchange:e=>{text.textContent=e.target.checked?'켜짐':'꺼짐';change(e.target.checked);}});
     return el('label',{class:'settings-row settings-toggle'},el('span',{text:label}),input,text);
   };
   const speed=el('select',{'aria-label':'연출 속도',onchange:e=>update({speed:Number(e.target.value)})},[1,1.5,2].map(n=>el('option',{value:String(n),text:`${n}×`,selected:value.speed===n})));
@@ -291,7 +292,10 @@ export function openSettings(settings = {}, onChange, onGuide) {
   let view;
   const groups=el('div',{class:'settings-groups'},
     el('section',{class:'settings-group'},el('h3',{text:'소리'}),volumeRow('bgmVolume','배경음악','배경음악 음량'),volumeRow('sfxVolume','효과음','효과음 음량'),toggle('muted','음소거')),
-    el('section',{class:'settings-group'},el('h3',{text:'화면·연출'}),el('div',{class:'settings-row'},el('span',{text:'화면'}),fullscreenButton()),el('label',{class:'settings-row'},el('span',{text:'연출 속도'}),speed),toggle('effectsOff','효과 감소'),small('공격·피격 표시는 유지됩니다.'),globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches&&small('기기의 동작 줄이기를 적용 중입니다.')));
+    el('section',{class:'settings-group'},el('h3',{text:'화면·연출'}),el('div',{class:'settings-row'},el('span',{text:'화면'}),fullscreenButton()),el('label',{class:'settings-row'},el('span',{text:'연출 속도'}),speed),
+      toggle('effectsOff','효과 감소',!!value.effectsOff,next=>{if(next)impactHaptics.cancel();update({effectsOff:next});}),
+      impactHaptics.supported()&&toggle(null,'타격 진동',impactHaptics.enabled(),impactHaptics.setEnabled),
+      small('공격·피격 표시는 유지됩니다.'),globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches&&small('기기의 동작 줄이기를 적용 중입니다.')));
   view=modal('설정',[groups,el('div',{class:'settings-footer'},onGuide&&button('튜토리얼 다시 보기',()=>{view.close();onGuide();},'secondary'),links,
     el('div',{class:'game-info',text:`게임 정보 · Syntax Atlas ${versionLabel(APP_VERSION)}`}))],{size:'settings'});return view;
 }

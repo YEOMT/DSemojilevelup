@@ -8,6 +8,9 @@ import {boot,settle,measure} from './helpers/battle024.js';
 const out=process.env.BETA096_UI_DIR??'.local-validation/beta096/ui';
 await mkdir(out,{recursive:true});
 const rows=[];
+// Optional extra checks reuse the same local page and run only after the
+// original edit scene. This avoids another WebKit startup on slower devices.
+const extra=process.argv.includes('--input097')?await import('./helpers/input097.js'):null;
 const dimensions=[[320,568],[360,800],[390,844],[667,375],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080]];
 const engines=process.argv.includes('--chromium')?[chromium]:process.argv.includes('--webkit')?[webkit]:[chromium,webkit];
 const center=b=>[b.x+b.width/2,b.y+b.height/2];
@@ -50,6 +53,7 @@ for(const engine of engines){
         await settle(p);
       }
       await boot(p);
+      if(extra)await p.evaluate(extra.mountInputScene);
       await p.evaluate(()=>{
         window.inputTrace=[];
         for(const type of ['pointerdown','pointerup','pointercancel','click','atlas:cancel-drag'])window.addEventListener(type,e=>{
@@ -77,6 +81,18 @@ for(const engine of engines){
             },current);
             await p.waitForFunction(()=>document.querySelector('.monster-image[data-ready=true]')&&q.art()?.height>1);
             await settle(p);
+            // Compare the same rendered pose. Three frames alone sample different
+            // points of the entrance and the infinite breathing animation.
+            await p.evaluate(async()=>{
+              const avatar=document.querySelector('.enemy-avatar');
+              await Promise.all(avatar.getAnimations().filter(a=>Number.isFinite(a.effect.getComputedTiming().endTime))
+                .map(a=>a.finished));
+              for(const a of avatar.querySelector('.monster-art-motion').getAnimations()){
+                if(a.effect.getComputedTiming().iterations!==Infinity)continue;
+                a.pause();
+                a.currentTime=0;
+              }
+            });
             return p.evaluate(measure);
           }
           const legacy=await assigned(false);
@@ -125,7 +141,9 @@ for(const engine of engines){
           await p.locator('.rune-reader').waitFor({state:'detached'});
           assert.deepEqual(errors,[]);
           if(width===390||width===1366)await shot('edits');
-          rows.push({tag,width,height,oldCoverage,covered,drag:cdp?'touch':'mouse',press:touch?'tap':'click',insertions:3,runes:true});
+          const input097=extra?await extra.checkInput(p,touch,width):undefined;
+          assert.deepEqual(errors,[]);
+          rows.push({tag,width,height,oldCoverage,covered,drag:cdp?'touch':'mouse',press:touch?'tap':'click',insertions:3,runes:true,input097});
           console.log(tag,'edits OK, 095 / 096 panel intersection (px²)',oldCoverage,covered);
         }catch(error){
           await shot('edits-failure').catch(()=>{});

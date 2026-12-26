@@ -32,9 +32,11 @@ export function createCombatImpact(root,profile,settings={}){
  const canHit=()=>profile.actualHpLoss>0&&profile.kind!=='grammar';
  const clearScenery=()=>{for(const a of scenery?.getAnimations({subtree:true})??[]){a.cancel();animations.delete(a);pausedAnimations.delete(a);}scenery?.remove();scenery=null;};
  const clearEffects=()=>{for(const a of animations)a.cancel();animations.clear();pausedAnimations.clear();field?.replaceChildren();clearScenery();};
- function animate(node,frames,duration,{remove=false,easing='cubic-bezier(.15,.7,.25,1)'}={}){
+ function animate(node,frames,duration,{remove=false,delay=0,easing='cubic-bezier(.15,.7,.25,1)'}={}){
   if(!node||staticMode())return null;
-  const a=node.animate(frames,{duration:Math.max(1,duration),easing,fill:'forwards'});animations.add(a);if(paused){pausedAnimations.add(a);a.pause();}
+  // A delayed ring must not show its resting CSS opacity before its cue.
+  if(delay)node.style.opacity='0';
+  const a=node.animate(frames,{duration:Math.max(1,duration),delay,easing,fill:'forwards'});animations.add(a);if(paused){pausedAnimations.add(a);a.pause();}
   if(!paused&&a.startTime===null&&typeof doc.timeline?.currentTime==='number')a.startTime=doc.timeline.currentTime;
   a.finished.catch(()=>{}).finally(()=>{animations.delete(a);pausedAnimations.delete(a);if(remove){a.cancel();node.remove();}});return a;
  }
@@ -70,7 +72,8 @@ export function createCombatImpact(root,profile,settings={}){
   body??={left:r.left+r.width/2-20,top:r.top+r.height/2-20,width:40,height:40};
   point??={x:body.left+body.width/2,y:body.top+body.height/2};
   const x=clamp(point.x-r.left,2,r.width-2),y=clamp(point.y-r.top,2,r.height-2);
-  const radius=Math.min(18+clamp(profile.tier??0,0,6)*5,r.height*.3,Math.max(12,body.width*.42),mobile()?42:78);
+  const tier=phase==='lunge'||phase==='charge'?profile.tier:profile.bodyTier;
+  const radius=Math.min(18+clamp(tier??0,0,6)*5,r.height*.3,Math.max(12,body.width*.42),mobile()?42:78);
   // The origin stays INSIDE the stage, where the pre-existing card attack
   // enters it. The actual body anchor is shared by travel, core and burst.
   const origin={x:clamp(x-Math.min(radius*.25,6),2,r.width-2),y:clamp(y+Math.min(r.height*.34,body.height*.46),y,r.height-6)};
@@ -101,7 +104,7 @@ export function createCombatImpact(root,profile,settings={}){
   Object.assign(copy.style,{left:`${b.left-r.left}px`,top:`${b.top-r.top}px`,width:`${b.width}px`,height:`${b.height}px`});
   for(const key of ['backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','backgroundColor','backgroundBlendMode','backgroundOrigin','backgroundClip','opacity'])copy.style[key]=style[key];
   layer.append(copy);stage.append(layer);scenery=layer;
-  const a=animate(copy,[{transform:'translateX(0)'},{offset:.14,transform:`translateX(${amount}px)`},{offset:.36,transform:`translateX(${-amount*.55}px)`},{offset:.64,transform:`translateX(${amount*.25}px)`},{transform:'translateX(0)'}],Math.min(duration,shortLandscape()?160:mobile()?200:260),{easing:'ease-out'});
+  const a=animate(copy,[{transform:'translateX(0)'},{offset:.14,transform:`translateX(${-amount}px)`},{offset:.36,transform:`translateX(${amount*.55}px)`},{offset:.64,transform:`translateX(${-amount*.25}px)`},{transform:'translateX(0)'}],duration*Math.min(1,(shortLandscape()?160:mobile()?200:260)/profile.settle),{easing:'ease-out'});
   a?.finished.then(()=>{if(scenery===layer)clearScenery();},()=>{});
  }
  function start(next){
@@ -110,7 +113,6 @@ export function createCombatImpact(root,profile,settings={}){
  function reposition(){
   if(!host)return;
   if(!valid()){cleanup();return;}
-  clearScenery();
   const previous=geometry;measure();
   if(previous&&geometry&&['x','y','radius','width','height'].every(key=>Math.abs(previous[key]-geometry[key])<.5)&&Math.abs(previous.origin.x-geometry.origin.x)<.5&&Math.abs(previous.origin.y-geometry.origin.y)<.5)return;
   // Stale WAAPI endpoints must not fly through a relocated HUD after rotation.
@@ -144,14 +146,6 @@ export function createCombatImpact(root,profile,settings={}){
    dedicated=!!options.dedicated||enemy?.dataset.monsterCoreState!==undefined;
    if(!start('impact'))return;
    if(canHit()||defended())core();
-   if(canHit()&&!staticMode()&&!dedicated){
-    const count=Math.min(6,budget(),profile.particles??0);
-    for(let i=0;i<count;i++){
-     const angle=2*Math.PI*i/count,distance=geometry.radius*.61;
-     const chip=node('particle',geometry.x+Math.cos(angle)*distance,geometry.y+Math.sin(angle)*distance,3.5);
-     chip.style.transform=`rotate(${angle}rad)`;
-    }
-   }
    // Deliberately no animation/timer here. The existing IMPACT clock holds
    // both the collision core and the real monster pose until recoil().
   },
@@ -160,8 +154,10 @@ export function createCombatImpact(root,profile,settings={}){
    if(staticMode()){if(canHit()||defended())core();return;}
    if(!canHit()&&!defended())return;
    shakeScenery(duration);
-   const n=core(),tail=Math.min(duration,shortLandscape()?230:mobile()?320:430);
-   animate(n,[{opacity:defended() ? .65 : .9,transform:'translate(-50%,-50%) scale(1)'},{opacity:0,transform:`translate(-50%,-50%) scale(${defended()?1.45:2.1})`}],Math.min(tail,Math.max(100,(profile.flash??30)*2)),{remove:true});
+   const scale=duration/profile.settle;
+   const n=core(),tail=Math.min(duration,(shortLandscape()?230:mobile()?320:430)*scale);
+   const flare=profile.bodyTier===6?280:Math.max(100,profile.flash*2);
+   animate(n,[{opacity:defended() ? .65 : .9,transform:'translate(-50%,-50%) scale(1)'},{opacity:0,transform:`translate(-50%,-50%) scale(${defended()?1.45:2.1})`}],Math.min(tail,flare*scale),{remove:true});
    if(defended())return;
    const count=Math.min(budget(),Math.max(0,profile.particles??0));host.dataset.particles=String(count);
    // Spend part of the existing particle budget on the trailing dissolve.
@@ -179,18 +175,28 @@ export function createCombatImpact(root,profile,settings={}){
      {opacity:0,transform:`translate(-50%,-50%) translate(${drift}px,${-rise}px) scale(.32)`}
     ],duration,{remove:true,easing:'linear'});
    }
-   const spread=Math.min(geometry.radius*(2.1+(profile.tier??0)*.1),geometry.height*.56,mobile()?86:150);
+   const spread=Math.min(geometry.radius*(2.1+profile.bodyTier*.1),geometry.height*.56,mobile()?86:150);
+   const streaks=profile.bodyTier>=5?Math.floor((count-motes)/3):0;
    for(let i=0;i<count-motes;i++){
     // Golden-angle sampling is deterministic and never consumes game RNG.
     const angle=i*2.3999632297,speed=.5+(i%7)/12,dx=Math.cos(angle)*spread*speed,dy=Math.sin(angle)*spread*speed;
     const size=i%6===0?4.5:2+(i%3)*.65,p=node('particle',geometry.x,geometry.y,size);
+    if(i<streaks){
+     // Divert one third of the burst to thin sparks as the body springs back.
+     const delay=duration*(.18+(i%4)*.025);
+     const ray=t=>`translate(-50%,-50%) translate(${dx*t}px,${dy*t}px) rotate(${angle}rad)`;
+     p.classList.add('combat-impact-streak');
+     animate(p,[{opacity:0,transform:ray(.1)},{opacity:.95,offset:.24,transform:ray(.65)+' scale(3,.48)'},{opacity:0,transform:ray(1.24)+' scale(1.4,.25)'}],Math.min(tail,duration-delay),{delay,remove:true,easing:'ease-out'});
+     continue;
+    }
     animate(p,[{opacity:1,transform:'translate(-50%,-50%) scale(1)'},{opacity:.8,offset:.25},{opacity:0,transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${i*31}deg) scale(.25)`}],tail*(.7+(i%4)*.1),{remove:true});
    }
-   if(profile.power>=300){
-    const rings=profile.power>=5000?2:1;host.dataset.shockwaves=String(rings);
+   if(profile.actualHpLoss>=300){
+    const rings=profile.actualHpLoss>=5000?2:1;host.dataset.shockwaves=String(rings);
     for(let i=0;i<rings;i++){
      const ring=node('wave',geometry.x,geometry.y,geometry.radius*1.3);
-     animate(ring,[{opacity:i ? .5 : .85,transform:'translate(-50%,-50%) scale(.45)'},{opacity:0,transform:`translate(-50%,-50%) scale(${(spread/geometry.radius)*(i ? .8 : 1.2)})`}],tail*(i ? .85 : 1),{remove:true});
+     const delay=i*Math.round(72*scale);
+     animate(ring,[{opacity:i ? .67 : .85,transform:'translate(-50%,-50%) scale(.45)'},{opacity:0,transform:`translate(-50%,-50%) scale(${(spread/geometry.radius)*(i ? .8 : 1.2)})`}],tail-delay,{delay,remove:true,easing:'ease-out'});
     }
    }
   },
