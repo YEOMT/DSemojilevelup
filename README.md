@@ -1,3 +1,5 @@
+**Syntax Atlas 0.9.8 베타** · [문법 판정·부분 점수·저장 호환 검증](docs/beta098/REPORT.md) · [오판 64건 비교](docs/beta098/review64.csv)
+
 **Syntax Atlas 0.9.7 베타** · [문법·터치·룬과 타격 검증](docs/beta097/REPORT.md) · [시작 덱과 공격 시간 검증](docs/beta096/REPORT.md) · [이전 난이도·문법·룬과 타격 검증](docs/beta095/REPORT.md) · [보스 공략과 문법 교정 검증](docs/beta094/REPORT.md) · [내용절·관계절 채점 검증](docs/beta093/REPORT.md) · [동사별 결합표](docs/beta093/verbs.csv) · [변경 내역](CHANGELOG.md)
 
 > 앱 **0.24.4** · [문법 연결과 모바일 조작 검증](docs/V0244_REPORT.md) · [이전 교실 검증](docs/V0243_REPORT.md) · [변경 내역](CHANGELOG.md)
