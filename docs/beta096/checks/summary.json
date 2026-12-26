@@ -1,0 +1,20 @@
+[
+  {
+    "difficulty": 1,
+    "total": 402,
+    "matchedExpectation": 402,
+    "differences": {
+      "hp": 156,
+      "actual": 7
+    }
+  },
+  {
+    "difficulty": 2,
+    "total": 402,
+    "matchedExpectation": 402,
+    "differences": {
+      "hp": 156,
+      "actual": 1
+    }
+  }
+]

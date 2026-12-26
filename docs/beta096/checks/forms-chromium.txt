@@ -1,0 +1,74 @@
+[
+  {
+    "tag": "chromium-develop-past",
+    "label": "과거",
+    "ids": [
+      "starter.04",
+      "starter.16",
+      "starter.10"
+    ],
+    "forms": [
+      "form.child.plural",
+      "form.develop.past",
+      "form.she.object"
+    ],
+    "grade": "FULL",
+    "issues": [],
+    "metadata": "최종 위력 146 · 실제 피해 75"
+  },
+  {
+    "tag": "chromium-develop-pp",
+    "label": "과거분사 · p.p.",
+    "ids": [
+      "starter.04",
+      "starter.16",
+      "starter.10"
+    ],
+    "forms": [
+      "form.child.plural",
+      "form.develop.pp",
+      "form.she.object"
+    ],
+    "grade": "MINOR",
+    "issues": [
+      "FINITE_PAST_REQUIRED"
+    ],
+    "metadata": "최종 위력 52 · 실제 피해 52"
+  },
+  {
+    "tag": "chromium-make-past",
+    "label": "과거",
+    "ids": [
+      "starter.04",
+      "starter.14",
+      "starter.05"
+    ],
+    "forms": [
+      "form.cat.plural",
+      "form.make.past",
+      "form.gift.plural"
+    ],
+    "grade": "FULL",
+    "issues": [],
+    "metadata": "최종 위력 157 · 실제 피해 75"
+  },
+  {
+    "tag": "chromium-make-pp",
+    "label": "과거분사 · p.p.",
+    "ids": [
+      "starter.04",
+      "starter.14",
+      "starter.05"
+    ],
+    "forms": [
+      "form.cat.plural",
+      "form.make.pp",
+      "form.gift.plural"
+    ],
+    "grade": "MINOR",
+    "issues": [
+      "FINITE_PAST_REQUIRED"
+    ],
+    "metadata": "최종 위력 56 · 실제 피해 56"
+  }
+]

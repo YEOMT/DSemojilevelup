@@ -1,0 +1,32 @@
+{
+  "base": {
+    "width": 1366,
+    "height": 768,
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/134.0.6998.35 Safari/537.36",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "chromium": "134.0.6998.35",
+    "node": "v24.19.0",
+    "os": [
+      "win32",
+      "10.0.26300"
+    ],
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1340P",
+    "playwright": "1.51.1"
+  },
+  "candidate": {
+    "width": 1366,
+    "height": 768,
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/134.0.6998.35 Safari/537.36",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "chromium": "134.0.6998.35",
+    "node": "v24.19.0",
+    "os": [
+      "win32",
+      "10.0.26300"
+    ],
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1340P",
+    "playwright": "1.51.1"
+  }
+}

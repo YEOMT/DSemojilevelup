@@ -1,0 +1,65 @@
+[
+  {
+    "tag": "webkit-320",
+    "width": 320,
+    "height": 568,
+    "engine": "18.4",
+    "errors": []
+  },
+  {
+    "tag": "webkit-360",
+    "width": 360,
+    "height": 800,
+    "engine": "18.4",
+    "errors": []
+  },
+  {
+    "tag": "webkit-390",
+    "width": 390,
+    "height": 844,
+    "engine": "18.4",
+    "errors": []
+  },
+  {
+    "tag": "webkit-667",
+    "width": 667,
+    "height": 375,
+    "engine": "18.4",
+    "errors": []
+  },
+  {
+    "tag": "webkit-844",
+    "width": 844,
+    "height": 390,
+    "engine": "18.4",
+    "errors": []
+  },
+  {
+    "tag": "webkit-768",
+    "width": 768,
+    "height": 1024,
+    "engine": "18.4",
+    "errors": []
+  },
+  {
+    "tag": "webkit-1024",
+    "width": 1024,
+    "height": 768,
+    "engine": "18.4",
+    "errors": []
+  },
+  {
+    "tag": "webkit-1366",
+    "width": 1366,
+    "height": 768,
+    "engine": "18.4",
+    "errors": []
+  },
+  {
+    "tag": "webkit-1920",
+    "width": 1920,
+    "height": 1080,
+    "engine": "18.4",
+    "errors": []
+  }
+]

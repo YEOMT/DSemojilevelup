@@ -1,0 +1,104 @@
+{
+  "A": {
+    "policy": "boss.095.v1",
+    "restore": false,
+    "seed": "095.harbor",
+    "gear": [
+      [
+        "rune.svoo",
+        1
+      ],
+      [
+        "rune.longSentence",
+        1
+      ]
+    ],
+    "plan": 5048,
+    "hpBefore": 800,
+    "hpAfter": 2,
+    "power": 798,
+    "loss": 798,
+    "overkill": 0,
+    "verdict": "VALID",
+    "hitCount": 1,
+    "status": "FINISHED",
+    "stable": true,
+    "once": true,
+    "residual": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "B": {
+    "policy": "boss.095.v1",
+    "restore": true,
+    "seed": "095.harbor",
+    "gear": [
+      [
+        "rune.svoo",
+        1
+      ],
+      [
+        "rune.longSentence",
+        1
+      ]
+    ],
+    "plan": 5048,
+    "hpBefore": 800,
+    "hpAfter": 2,
+    "power": 798,
+    "loss": 798,
+    "overkill": 0,
+    "verdict": "VALID",
+    "hitCount": 1,
+    "status": "FINISHED",
+    "stable": true,
+    "once": true,
+    "residual": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "C": {
+    "policy": "boss.096.v1",
+    "restore": false,
+    "seed": "095.harbor",
+    "gear": [
+      [
+        "rune.svoo",
+        1
+      ],
+      [
+        "rune.longSentence",
+        1
+      ]
+    ],
+    "plan": 5048,
+    "hpBefore": 750,
+    "hpAfter": 0,
+    "power": 798,
+    "loss": 750,
+    "overkill": 48,
+    "verdict": "VALID",
+    "hitCount": 1,
+    "status": "FINISHED",
+    "stable": true,
+    "once": true,
+    "residual": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

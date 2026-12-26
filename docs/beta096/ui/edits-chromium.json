@@ -1,0 +1,155 @@
+[
+  {
+    "tag": "chromium-320",
+    "width": 320,
+    "height": 568,
+    "oldCoverage": [
+      0,
+      0
+    ],
+    "covered": [
+      0,
+      0
+    ],
+    "drag": "touch",
+    "press": "tap",
+    "insertions": 3,
+    "runes": true
+  },
+  {
+    "tag": "chromium-360",
+    "width": 360,
+    "height": 800,
+    "oldCoverage": [
+      0,
+      2456.1600000000008
+    ],
+    "covered": [
+      0,
+      2391.680000000002
+    ],
+    "drag": "touch",
+    "press": "tap",
+    "insertions": 3,
+    "runes": true
+  },
+  {
+    "tag": "chromium-390",
+    "width": 390,
+    "height": 844,
+    "oldCoverage": [
+      0,
+      3326.049999999999
+    ],
+    "covered": [
+      0,
+      3134.560000000001
+    ],
+    "drag": "touch",
+    "press": "tap",
+    "insertions": 3,
+    "runes": true
+  },
+  {
+    "tag": "chromium-667",
+    "width": 667,
+    "height": 375,
+    "oldCoverage": [
+      0,
+      0
+    ],
+    "covered": [
+      0,
+      0
+    ],
+    "drag": "touch",
+    "press": "tap",
+    "insertions": 3,
+    "runes": true
+  },
+  {
+    "tag": "chromium-844",
+    "width": 844,
+    "height": 390,
+    "oldCoverage": [
+      0,
+      0
+    ],
+    "covered": [
+      0,
+      0
+    ],
+    "drag": "touch",
+    "press": "tap",
+    "insertions": 3,
+    "runes": true
+  },
+  {
+    "tag": "chromium-768",
+    "width": 768,
+    "height": 1024,
+    "oldCoverage": [
+      0,
+      0
+    ],
+    "covered": [
+      0,
+      0
+    ],
+    "drag": "touch",
+    "press": "tap",
+    "insertions": 3,
+    "runes": true
+  },
+  {
+    "tag": "chromium-1024",
+    "width": 1024,
+    "height": 768,
+    "oldCoverage": [
+      0,
+      0
+    ],
+    "covered": [
+      0,
+      0
+    ],
+    "drag": "touch",
+    "press": "tap",
+    "insertions": 3,
+    "runes": true
+  },
+  {
+    "tag": "chromium-1366",
+    "width": 1366,
+    "height": 768,
+    "oldCoverage": [
+      0,
+      0
+    ],
+    "covered": [
+      0,
+      0
+    ],
+    "drag": "mouse",
+    "press": "click",
+    "insertions": 3,
+    "runes": true
+  },
+  {
+    "tag": "chromium-1920",
+    "width": 1920,
+    "height": 1080,
+    "oldCoverage": [
+      0,
+      0
+    ],
+    "covered": [
+      0,
+      0
+    ],
+    "drag": "mouse",
+    "press": "click",
+    "insertions": 3,
+    "runes": true
+  }
+]
