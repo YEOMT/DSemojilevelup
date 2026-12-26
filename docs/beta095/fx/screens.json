@@ -1,0 +1,1070 @@
+[
+  {
+    "set": "chr",
+    "tag": "chromium-1366",
+    "width": 1366,
+    "height": 768,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 19.3,
+    "durationMs": 6318,
+    "p50Frame": 38,
+    "p95Frame": 160,
+    "maxFx": 35,
+    "voicePeak": 4,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.414918,
+      "bgmPeak": 0.370841,
+      "restored": 0.64
+    }
+  },
+  {
+    "set": "chr",
+    "tag": "chromium-1920",
+    "width": 1920,
+    "height": 1080,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 20.7,
+    "durationMs": 6415,
+    "p50Frame": 84,
+    "p95Frame": 235,
+    "maxFx": 38,
+    "voicePeak": 4,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.414947,
+      "bgmPeak": 0.370841,
+      "restored": 0.64
+    }
+  },
+  {
+    "set": "chr",
+    "tag": "chromium-1024",
+    "width": 1024,
+    "height": 768,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 19.6,
+    "durationMs": 6352,
+    "p50Frame": 32,
+    "p95Frame": 110,
+    "maxFx": 23,
+    "voicePeak": 3,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.414918,
+      "bgmPeak": 0.370841,
+      "restored": 0.64
+    }
+  },
+  {
+    "set": "chr",
+    "tag": "chromium-768",
+    "width": 768,
+    "height": 1024,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 19.4,
+    "durationMs": 6131,
+    "p50Frame": 27,
+    "p95Frame": 92,
+    "maxFx": 23,
+    "voicePeak": 3,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.443067,
+      "bgmPeak": 0.400051,
+      "restored": 0.64
+    }
+  },
+  {
+    "set": "chr",
+    "tag": "chromium-360",
+    "width": 360,
+    "height": 740,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 19.8,
+    "durationMs": 6138,
+    "p50Frame": 17,
+    "p95Frame": 65,
+    "maxFx": 23,
+    "voicePeak": 3,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.447746,
+      "bgmPeak": 0.400051,
+      "restored": 0.64
+    }
+  },
+  {
+    "set": "chr",
+    "tag": "chromium-390",
+    "width": 390,
+    "height": 844,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 18,
+    "durationMs": 6047,
+    "p50Frame": 17,
+    "p95Frame": 62,
+    "maxFx": 23,
+    "voicePeak": 3,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059924,
+      "mixPeak": 0.445409,
+      "bgmPeak": 0.398093,
+      "restored": 0.64
+    }
+  },
+  {
+    "set": "chr",
+    "tag": "chromium-844",
+    "width": 844,
+    "height": 390,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 19.5,
+    "durationMs": 6123,
+    "p50Frame": 17,
+    "p95Frame": 64,
+    "maxFx": 23,
+    "voicePeak": 3,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.4476,
+      "bgmPeak": 0.400051,
+      "restored": 0.64
+    }
+  },
+  {
+    "set": "chr",
+    "tag": "chromium-667",
+    "width": 667,
+    "height": 375,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 22,
+    "durationMs": 6119,
+    "p50Frame": 17,
+    "p95Frame": 62,
+    "maxFx": 23,
+    "voicePeak": 3,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.447746,
+      "bgmPeak": 0.400051,
+      "restored": 0.64
+    }
+  },
+  {
+    "set": "web",
+    "tag": "webkit-1366",
+    "width": 1366,
+    "height": 768,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 43,
+    "durationMs": 8274,
+    "p50Frame": 274,
+    "p95Frame": 409,
+    "maxFx": 13,
+    "voicePeak": 0,
+    "residue": 0,
+    "voices": 0,
+    "audio": "NOT RUN (no Web Audio API)"
+  },
+  {
+    "set": "web",
+    "tag": "webkit-1920",
+    "width": 1920,
+    "height": 1080,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 52,
+    "durationMs": 8555,
+    "p50Frame": 387,
+    "p95Frame": 593,
+    "maxFx": 12,
+    "voicePeak": 0,
+    "residue": 0,
+    "voices": 0,
+    "audio": "NOT RUN (no Web Audio API)"
+  },
+  {
+    "set": "web",
+    "tag": "webkit-1024",
+    "width": 1024,
+    "height": 768,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 31,
+    "durationMs": 8788,
+    "p50Frame": 234,
+    "p95Frame": 369,
+    "maxFx": 23,
+    "voicePeak": 0,
+    "residue": 0,
+    "voices": 0,
+    "audio": "NOT RUN (no Web Audio API)"
+  },
+  {
+    "set": "web",
+    "tag": "webkit-768",
+    "width": 768,
+    "height": 1024,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 33,
+    "durationMs": 8476,
+    "p50Frame": 222,
+    "p95Frame": 365,
+    "maxFx": 23,
+    "voicePeak": 0,
+    "residue": 0,
+    "voices": 0,
+    "audio": "NOT RUN (no Web Audio API)"
+  },
+  {
+    "set": "web",
+    "tag": "webkit-360",
+    "width": 360,
+    "height": 740,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 29,
+    "durationMs": 9515,
+    "p50Frame": 255,
+    "p95Frame": 738,
+    "maxFx": 12,
+    "voicePeak": 0,
+    "residue": 0,
+    "voices": 0,
+    "audio": "NOT RUN (no Web Audio API)"
+  },
+  {
+    "set": "web",
+    "tag": "webkit-390",
+    "width": 390,
+    "height": 844,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 31,
+    "durationMs": 8295,
+    "p50Frame": 183,
+    "p95Frame": 466,
+    "maxFx": 12,
+    "voicePeak": 0,
+    "residue": 0,
+    "voices": 0,
+    "audio": "NOT RUN (no Web Audio API)"
+  },
+  {
+    "set": "wland",
+    "tag": "webkit-844",
+    "width": 844,
+    "height": 390,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 26,
+    "durationMs": 6845,
+    "p50Frame": 123,
+    "p95Frame": 232,
+    "maxFx": 13,
+    "voicePeak": 0,
+    "residue": 0,
+    "voices": 0,
+    "audio": "NOT RUN (no Web Audio API)"
+  },
+  {
+    "set": "wland",
+    "tag": "webkit-667",
+    "width": 667,
+    "height": 375,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 31,
+    "durationMs": 6870,
+    "p50Frame": 114,
+    "p95Frame": 231,
+    "maxFx": 13,
+    "voicePeak": 0,
+    "residue": 0,
+    "voices": 0,
+    "audio": "NOT RUN (no Web Audio API)"
+  },
+  {
+    "set": "rot",
+    "tag": "chromium-390",
+    "width": 390,
+    "height": 844,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 17.4,
+    "durationMs": 6128,
+    "p50Frame": 17,
+    "p95Frame": 68,
+    "maxFx": 22,
+    "voicePeak": 4,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.415434,
+      "bgmPeak": 0.371185,
+      "restored": 0.64
+    },
+    "steps": [
+      {
+        "at": 309,
+        "name": "onScore",
+        "id": "assigned.word.28.0",
+        "after": 15,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 554,
+        "name": "onScore",
+        "id": "assigned.word.28.1",
+        "after": 30,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 799,
+        "name": "onScore",
+        "id": "assigned.word.28.2",
+        "after": 45,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 1045,
+        "name": "onScore",
+        "id": "assigned.word.28.3",
+        "after": 55,
+        "delta": "+10",
+        "gain": 0.64
+      },
+      {
+        "at": 1295,
+        "name": "onScore",
+        "id": "assigned.word.28.4",
+        "after": 65,
+        "delta": "+10",
+        "gain": 0.64
+      },
+      {
+        "at": 1547,
+        "name": "onScore",
+        "id": "COMPLETE_SENTENCE",
+        "after": 95,
+        "delta": "",
+        "gain": 0.64
+      },
+      {
+        "at": 1887,
+        "name": "onScore",
+        "id": "FRAME.SVOO",
+        "after": 209,
+        "delta": "+114",
+        "gain": 0.64
+      },
+      {
+        "at": 1964,
+        "name": "flyRune",
+        "id": "rune.svoo",
+        "after": 355,
+        "delta": "+114",
+        "gain": 0.64
+      },
+      {
+        "at": 2208,
+        "name": "onScore",
+        "id": "rune.svoo",
+        "after": 355,
+        "color": "#FFB21E",
+        "delta": "+146",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 2336,
+        "name": "flyRune",
+        "id": "rune.longSentence",
+        "after": 639,
+        "color": "#FFB21E",
+        "delta": "+146",
+        "duck": 0.7079457843841379,
+        "gain": 0.4899
+      },
+      {
+        "at": 2528,
+        "name": "onScore",
+        "id": "rune.longSentence",
+        "after": 639,
+        "color": "#51DBFF",
+        "delta": "+284",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 2895,
+        "name": "onScore",
+        "id": "stage.02",
+        "after": 798,
+        "color": "#51DBFF",
+        "delta": "+159",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3200,
+        "name": "onScore",
+        "id": "boss.svooVeil.release",
+        "after": 798,
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3561,
+        "name": "onScore",
+        "id": "FINAL_POWER",
+        "after": 798,
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3928,
+        "name": "charge",
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 4578,
+        "name": "lunge",
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 4996,
+        "name": "impact",
+        "delta": "",
+        "duck": 0.53,
+        "gain": 0.64
+      },
+      {
+        "at": 5331,
+        "name": "recoil",
+        "delta": "",
+        "duck": 0.53,
+        "gain": 0.4827
+      }
+    ]
+  },
+  {
+    "set": "rot",
+    "tag": "chromium-844",
+    "width": 844,
+    "height": 390,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 19.5,
+    "durationMs": 6293,
+    "p50Frame": 17,
+    "p95Frame": 80,
+    "maxFx": 22,
+    "voicePeak": 4,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.4476,
+      "bgmPeak": 0.400051,
+      "restored": 0.64
+    },
+    "steps": [
+      {
+        "at": 331,
+        "name": "onScore",
+        "id": "assigned.word.28.0",
+        "after": 15,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 577,
+        "name": "onScore",
+        "id": "assigned.word.28.1",
+        "after": 30,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 824,
+        "name": "onScore",
+        "id": "assigned.word.28.2",
+        "after": 45,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 1074,
+        "name": "onScore",
+        "id": "assigned.word.28.3",
+        "after": 55,
+        "delta": "+10",
+        "gain": 0.64
+      },
+      {
+        "at": 1321,
+        "name": "onScore",
+        "id": "assigned.word.28.4",
+        "after": 65,
+        "delta": "+10",
+        "gain": 0.64
+      },
+      {
+        "at": 1567,
+        "name": "onScore",
+        "id": "COMPLETE_SENTENCE",
+        "after": 95,
+        "delta": "",
+        "gain": 0.64
+      },
+      {
+        "at": 1973,
+        "name": "onScore",
+        "id": "FRAME.SVOO",
+        "after": 209,
+        "delta": "+114",
+        "gain": 0.64
+      },
+      {
+        "at": 2053,
+        "name": "flyRune",
+        "id": "rune.svoo",
+        "after": 355,
+        "delta": "+114",
+        "gain": 0.64
+      },
+      {
+        "at": 2293,
+        "name": "onScore",
+        "id": "rune.svoo",
+        "after": 355,
+        "color": "#FFB21E",
+        "delta": "+146",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 2433,
+        "name": "flyRune",
+        "id": "rune.longSentence",
+        "after": 639,
+        "color": "#FFB21E",
+        "delta": "+146",
+        "duck": 0.7079457843841379,
+        "gain": 0.4989
+      },
+      {
+        "at": 2613,
+        "name": "onScore",
+        "id": "rune.longSentence",
+        "after": 639,
+        "color": "#51DBFF",
+        "delta": "+284",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 2984,
+        "name": "onScore",
+        "id": "stage.02",
+        "after": 798,
+        "color": "#51DBFF",
+        "delta": "+159",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3282,
+        "name": "onScore",
+        "id": "boss.svooVeil.release",
+        "after": 798,
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3647,
+        "name": "onScore",
+        "id": "FINAL_POWER",
+        "after": 798,
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 4015,
+        "name": "charge",
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 4651,
+        "name": "lunge",
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 5079,
+        "name": "impact",
+        "delta": "",
+        "duck": 0.53,
+        "gain": 0.64
+      },
+      {
+        "at": 5469,
+        "name": "recoil",
+        "delta": "",
+        "duck": 0.53,
+        "gain": 0.4626
+      }
+    ]
+  },
+  {
+    "set": "capture",
+    "tag": "chromium-1366",
+    "width": 1366,
+    "height": 768,
+    "difficulty": 1,
+    "status": "FINISHED",
+    "actual": 650,
+    "hp": 0,
+    "overkill": 148,
+    "inputMs": 19,
+    "durationMs": 6426,
+    "p50Frame": 52,
+    "p95Frame": 205,
+    "maxFx": 35,
+    "voicePeak": 4,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059924,
+      "mixPeak": 0.416188,
+      "bgmPeak": 0.370841,
+      "restored": 0.64
+    },
+    "steps": [
+      {
+        "at": 392,
+        "name": "onScore",
+        "id": "assigned.word.28.0",
+        "after": 15,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 649,
+        "name": "onScore",
+        "id": "assigned.word.28.1",
+        "after": 30,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 898,
+        "name": "onScore",
+        "id": "assigned.word.28.2",
+        "after": 45,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 1145,
+        "name": "onScore",
+        "id": "assigned.word.28.3",
+        "after": 55,
+        "delta": "+10",
+        "gain": 0.64
+      },
+      {
+        "at": 1395,
+        "name": "onScore",
+        "id": "assigned.word.28.4",
+        "after": 65,
+        "delta": "+10",
+        "gain": 0.64
+      },
+      {
+        "at": 1645,
+        "name": "onScore",
+        "id": "COMPLETE_SENTENCE",
+        "after": 95,
+        "delta": "",
+        "gain": 0.64
+      },
+      {
+        "at": 1927,
+        "name": "onScore",
+        "id": "FRAME.SVOO",
+        "after": 209,
+        "delta": "+114",
+        "gain": 0.64
+      },
+      {
+        "at": 2066,
+        "name": "flyRune",
+        "id": "rune.svoo",
+        "after": 355,
+        "delta": "+114",
+        "gain": 0.64
+      },
+      {
+        "at": 2254,
+        "name": "onScore",
+        "id": "rune.svoo",
+        "after": 355,
+        "color": "#FFB21E",
+        "delta": "+146",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 2406,
+        "name": "flyRune",
+        "id": "rune.longSentence",
+        "after": 639,
+        "color": "#FFB21E",
+        "delta": "+146",
+        "duck": 0.7079457843841379,
+        "gain": 0.4967
+      },
+      {
+        "at": 2580,
+        "name": "onScore",
+        "id": "rune.longSentence",
+        "after": 639,
+        "color": "#51DBFF",
+        "delta": "+284",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 2943,
+        "name": "onScore",
+        "id": "stage.02",
+        "after": 798,
+        "color": "#51DBFF",
+        "delta": "+159",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3244,
+        "name": "onScore",
+        "id": "boss.svooVeil.release",
+        "after": 798,
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3610,
+        "name": "onScore",
+        "id": "FINAL_POWER",
+        "after": 798,
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 4002,
+        "name": "charge",
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 4689,
+        "name": "lunge",
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 5139,
+        "name": "impact",
+        "delta": "",
+        "duck": 0.53,
+        "gain": 0.64
+      },
+      {
+        "at": 5593,
+        "name": "recoil",
+        "delta": "",
+        "duck": 0.53,
+        "gain": 0.4827
+      }
+    ]
+  },
+  {
+    "set": "capture",
+    "tag": "chromium-390",
+    "width": 390,
+    "height": 844,
+    "difficulty": 2,
+    "status": "FINISHED",
+    "actual": 798,
+    "hp": 2,
+    "overkill": 0,
+    "inputMs": 19.9,
+    "durationMs": 6027,
+    "p50Frame": 19,
+    "p95Frame": 67,
+    "maxFx": 23,
+    "voicePeak": 3,
+    "residue": 0,
+    "voices": 0,
+    "audio": {
+      "sfxPeak": 0.059922,
+      "mixPeak": 0.41506,
+      "bgmPeak": 0.370841,
+      "restored": 0.64
+    },
+    "steps": [
+      {
+        "at": 323,
+        "name": "onScore",
+        "id": "assigned.word.28.0",
+        "after": 15,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 579,
+        "name": "onScore",
+        "id": "assigned.word.28.1",
+        "after": 30,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 827,
+        "name": "onScore",
+        "id": "assigned.word.28.2",
+        "after": 45,
+        "delta": "+15",
+        "gain": 0.64
+      },
+      {
+        "at": 1073,
+        "name": "onScore",
+        "id": "assigned.word.28.3",
+        "after": 55,
+        "delta": "+10",
+        "gain": 0.64
+      },
+      {
+        "at": 1326,
+        "name": "onScore",
+        "id": "assigned.word.28.4",
+        "after": 65,
+        "delta": "+10",
+        "gain": 0.64
+      },
+      {
+        "at": 1573,
+        "name": "onScore",
+        "id": "COMPLETE_SENTENCE",
+        "after": 95,
+        "delta": "",
+        "gain": 0.64
+      },
+      {
+        "at": 1860,
+        "name": "onScore",
+        "id": "FRAME.SVOO",
+        "after": 209,
+        "delta": "+114",
+        "gain": 0.64
+      },
+      {
+        "at": 1979,
+        "name": "flyRune",
+        "id": "rune.svoo",
+        "after": 355,
+        "delta": "+114",
+        "gain": 0.64
+      },
+      {
+        "at": 2181,
+        "name": "onScore",
+        "id": "rune.svoo",
+        "after": 355,
+        "color": "#FFB21E",
+        "delta": "+146",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 2301,
+        "name": "flyRune",
+        "id": "rune.longSentence",
+        "after": 639,
+        "color": "#FFB21E",
+        "delta": "+146",
+        "duck": 0.7079457843841379,
+        "gain": 0.4899
+      },
+      {
+        "at": 2501,
+        "name": "onScore",
+        "id": "rune.longSentence",
+        "after": 639,
+        "color": "#51DBFF",
+        "delta": "+284",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 2862,
+        "name": "onScore",
+        "id": "stage.02",
+        "after": 798,
+        "color": "#51DBFF",
+        "delta": "+159",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3157,
+        "name": "onScore",
+        "id": "boss.svooVeil.release",
+        "after": 798,
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3521,
+        "name": "onScore",
+        "id": "FINAL_POWER",
+        "after": 798,
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 3897,
+        "name": "charge",
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 4516,
+        "name": "lunge",
+        "delta": "",
+        "duck": 0.7079457843841379,
+        "gain": 0.64
+      },
+      {
+        "at": 4928,
+        "name": "impact",
+        "delta": "",
+        "duck": 0.53,
+        "gain": 0.64
+      },
+      {
+        "at": 5247,
+        "name": "recoil",
+        "delta": "",
+        "duck": 0.53,
+        "gain": 0.4626
+      }
+    ]
+  }
+]
