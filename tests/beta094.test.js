@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {useLegacyBossRules} from './helpers/pre-beta.js';
 import {choose,start} from './helpers/grammar0244.js';
 import {registryForVersion,makeToken} from '../src/data/language/index.js';
 import {analyzeSentence} from '../src/engine/grammar/index.js';
@@ -93,7 +94,11 @@ test('094 assessment is local and does not extend to equality or arbitrary peopl
 
 function encounter(n,keys){
  const c=start(),s=c.getState(),stage=n>=48?11:Math.floor((n+3)/5);
+ // The 094 fixtures below exercise the old five-crystal encounter and
+ // its original support receipts. New policy boundaries have their own tests.
  s.combat=null;
+ s.gradingPolicy=s.contentManifest.gradingPolicy='grading.094.v1';
+ useLegacyBossRules(s);
  s.eligibility.runOwnUnlocks=['pack.corridor','pack.relative','pack.participles','pack.time.past','pack.time.futureWill','pack.comparison','pack.degree'];
  s.progress={stageId:stage===11?'stage.final':'stage.'+String(stage).padStart(2,'0'),roundIndex:stage===11?n-48:4,battleNumber:n,contentBoundary:null};
  if(keys)s.activeCardIds=keys.map(k=>s.activeCardIds.find(id=>s.cardInstances[id].cardDefId==='card.'+k));

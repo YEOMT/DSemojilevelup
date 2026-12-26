@@ -1,4 +1,4 @@
-import {freezePreBeta} from './pre-beta.js';
+import {freezePreBeta,freeze094} from './pre-beta.js';
 import {RunController} from '../../src/game/runController.js';
 import {newProfile,validateRunState} from '../../src/services/localStore.js';
 import {registryForVersion} from '../../src/data/language/index.js';
@@ -15,6 +15,7 @@ export function skyBattle(roundIndex=4,legacy=false){
  checked(c,{type:'NEW_RUN',config:{seed:'sky.241'}});
  const s=c.getState();
  if(legacy)freezePreBeta(s);
+ else freeze094(s);
  s.milestoneIds=['STAGE1_CLEAR','STAGE2_CLEAR','STAGE3_CLEAR'];
  s.eligibility.runOwnUnlocks=['pack.svoo','rune.svoo','rune.humanSubject',...TIME_PACKS,'pack.clauseLink'];
  s.runes.slotLimit=4;

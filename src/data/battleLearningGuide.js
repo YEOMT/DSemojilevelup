@@ -94,6 +94,11 @@ export const bossLessons={
  49:'지정된 시제로 주절을 만들어 봉인된 룬을 되찾으세요.',
  50:'가장 자신 있는 문장으로 공격하세요.',
 };
+export function bossInstruction(n,m){
+ if(m?.roleEvidence)return '이번 전투에서 주격 관계절과 목적격 관계절을 한 번씩 사용하세요.';
+ if(m?.release==='validFunctionCardOrExistingClause')return '연결어 카드 한 장을 바르게 쓰거나 두 절을 이으세요.';
+ return bossLessons[n];
+}
 function forRun(run,key){
  const item=topics[key];
  const cards=registryForVersion(run).cardById;
@@ -110,7 +115,7 @@ export function battleLearningGuide(run,{preview=false}={}){
  const stage=stageForRun(run),i=run.progress.roundIndex,enemy=stage.rounds[i];
  const n=enemy.battleNumber,region=Number(stage.id.slice(6)),mechanic=enemy.bossMechanic?.id;
  const strategy=mechanic==='FATE_CLAUSE_THREADS'?'현재분사 분사구문, 과거분사 분사구문, 가정법으로 세 실을 푸세요.':
-  mechanic==='FATE_FORESIGHT'?'직전과 다른 주절 문형이나 가정법으로 공격하세요.':bossLessons[n];
+  mechanic==='FATE_FORESIGHT'?'직전과 다른 주절 문형이나 가정법으로 공격하세요.':bossInstruction(n,enemy.bossMechanic);
  if(stage.id==='stage.final')return {title:strategy,instruction:strategy,bonus:null,bonusHelp:[],topics:[],strategy};
  const [short,...ids]=paths[region-1];
  const legacy=region===10&&run.version!=='0.14.0';
@@ -124,7 +129,7 @@ export function battleLearningGuide(run,{preview=false}={}){
   return true;
  });
  const lessons=options.map(key=>forRun(run,key));
- const chosen=forRun(run,active);
+ const chosen=enemy.bossMechanic?.roleEvidence?{...forRun(run,active),instruction:strategy}:forRun(run,active);
  const slot=lessons.findIndex(t=>t.label===chosen.label);
  if(slot>=0)lessons[slot]=chosen;
  else if(n===37)lessons.push(chosen);

@@ -71,9 +71,9 @@ test('crescendo: contact floor, charge and confirmation are timed once, never on
       {...receipt(p,[mult]),...override},{speed,...opts}).map(s=>[s.kind,s.duration]));
     for(const p of [1,99,100,999,1000,4999,5000]){
       const t=steps(p);
-      assert.equal(t.SCORE,speed===1?296:Math.round(260/speed));
-      assert.equal(t.POWER,Math.round((p>=5000?700:p>=1000?620:420)/speed));
-      assert.equal(t.CHARGE,Math.max(250,Math.round((p>=5000?750:p>=1000?680:600)/speed)));
+      assert.equal(t.SCORE,Math.round(320/speed));
+      assert.equal(t.POWER,Math.round(325/speed));
+      assert.equal(t.CHARGE,Math.round(450/speed));
       assert.ok(t.IMPACT>=16);
       if(p<=100)assert.equal(t.IMPACT,Math.max(16,Math.round((p<100?24:25)/speed)));
       for(const mode of ['effectsOff','reducedMotion'])assert.equal(steps(p,{[mode]:true}).IMPACT,0);

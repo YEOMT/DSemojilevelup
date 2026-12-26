@@ -1,7 +1,7 @@
 import {start} from './helpers/grammar0244.js';
 import {assignSentence} from './helpers/waterways-state.js';
 import {replayPreCredit} from './helpers/historicalReceipt.js';
-import {freezePreBeta} from './helpers/pre-beta.js';
+import {freezePreBeta,freeze094} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {RunController} from '../src/game/runController.js';
@@ -30,6 +30,7 @@ function submit(n,text,{legacy=false,locked=false,permanent=false}={}) {
 
  const s=structuredClone(initial),i=starts.findLastIndex(x=>n>=x)
  s.progress={stageId:'stage.'+String(i+1).padStart(2,'0'),roundIndex:n-starts[i],battleNumber:n,contentBoundary:null}
+ if(!legacy&&n===27)freeze094(s); // historical five-core encounters
  if(legacy){freezePreBeta(s);delete s.contentManifest.causativeBarePolicy;}
  if(locked)s.eligibility.runOwnUnlocks=[];
  const snap=snapshotFromText(text,{registry:registryForVersion(s)})
@@ -155,7 +156,7 @@ test('0.22 G039 selects the base verb in active causatives only, including recei
    const resumed=new RunController({profile:original.getProfile(),initialState:save});
    assignSentence(resumed,'I make him work.');
    const newer=resumed.dispatch({type:'SUBMIT'}).resolution;
-   assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.094.v1');
+   assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.095.v1');
    assert.equal(newer.analysis.mainFrameId,'frame.svoc');
    assert.deepEqual(analyzeSentence(newer.sentenceSnapshot,registryForReceipt(save,newer)),newer.analysis);
   }

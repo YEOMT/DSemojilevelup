@@ -101,11 +101,12 @@ export function validateFinaleRun(run,{verifyWitnesses=true}={}){
   if(c.finaleDustTrace?.count!==f.fixedTaskPlan.dustCount)fail('dust plan');
   for(const [i,r]of m.layerReceipts.entries()){const a=run.stats.history.find(a=>a.attackId===r.attackId);if(r.taskIndex!==i||!a?.surfaceResult?.layerBroken||a.surfaceResult.bossStateAfter.taskCursor!==i+1)fail('layer attack reference');}
   for(const r of c.finaleFrostTrace??[])if(m.taskPlan[r.layerIndex]?.supportCardDefId!==r.cardDefId||r.layerIndex>m.taskCursor)fail('frost task');
-  let hp=5000;
+  const {maxHp}=c.enemyState;
+  let hp=maxHp;
   if(m.turnEndReceipts?.length!==c.rulesSnapshot.turnLimit-c.turnsRemaining)fail('turn receipt count');
   for(const [i,r]of m.turnEndReceipts.entries()){
    const a=run.stats.history.find(a=>a.attackId===r.actionId),before=a?a.enemyHpAfter:hp;
-   if(r.turnKey!==`${c.enemyState.id}:${i+1}`||r.hpBefore!==before||a&&a.enemyHpBefore!==hp||!a&&!r.actionId.includes(':prepare.')||r.actualHeal!==(before>0?Math.min(400,5000-before):0)||r.hpAfter!==before+r.actualHeal)fail('turn recovery receipt');hp=r.hpAfter;
+   if(r.turnKey!==`${c.enemyState.id}:${i+1}`||r.hpBefore!==before||a&&a.enemyHpBefore!==hp||!a&&!r.actionId.includes(':prepare.')||r.actualHeal!==(before>0?Math.min(400,maxHp-before):0)||r.hpAfter!==before+r.actualHeal)fail('turn recovery receipt');hp=r.hpAfter;
   }
   if(c.enemyState.hp!==hp)fail('surface HP history');
  }else if(index===1){

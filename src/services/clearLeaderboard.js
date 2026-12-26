@@ -1,3 +1,5 @@
+import {DIFFICULTY_RULESETS} from '../../shared/hallLocalContract.js';
+import {BOSS_POLICY} from '../data/bossPolicy.js';
 import {APP_VERSION} from '../appVersion.js';
 import {VOCABULARY_POLICY} from '../data/vocabularyPolicy.js';
 import {hasPlayFeedback,PLAY_FEEDBACK_RULESET} from '../data/playFeedbackPolicy.js';
@@ -7,13 +9,15 @@ import {assertSerializable,clone,requireId,requireInteger} from '../contracts.js
 export const FINALE_RULESET_ID='syntax-atlas.0.11.0';
 export const CLAUSE_RULESET_ID='syntax-atlas.0.14.0';
 export const rulesetForVersion=version=>version==='0.15.0'?PLAY_FEEDBACK_RULESET:version==='0.14.0'?CLAUSE_RULESET_ID:FINALE_RULESET_ID;
-export const rulesetForRun=run=>hasPlayFeedback(run)?PLAY_FEEDBACK_RULESET:rulesetForVersion(run?.version);
+export const rulesetForRun=run=>run?.config?.bossPolicy===BOSS_POLICY
+  ? DIFFICULTY_RULESETS[run.config.difficulty-1]
+  : hasPlayFeedback(run)?PLAY_FEEDBACK_RULESET:rulesetForVersion(run?.version);
 export const LOCAL_LEADERBOARD_LABEL='이 기기의 클리어 랭킹';
 export const LOCAL_LEADERBOARD_NOTICE='동일한 브라우저와 사이트의 프로필 기록만 표시합니다. 공용 랭킹과 별도로 집계합니다.';
 export const MEMORY_LEADERBOARD_NOTICE='이번 세션 기록 — 브라우저를 닫으면 사라질 수 있음';
 const text=(value,name,max)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw Error(`${name} 정보가 잘못되었습니다.`);return value;};
 const fields=(value,allowed,name)=>{if(!value||Object.getPrototypeOf(value)!==Object.prototype||Object.keys(value).some(key=>!allowed.includes(key)))throw Error(`${name} 형식이 잘못되었습니다.`);};
-export const isRecordEligibleRun=run=>['0.11.0','0.12.0','0.12.1','0.14.0'].includes(run?.version)&&!run.tutorialSession?.active&&!run.config?.qaFixture&&!run.config?.practice&&!run.config?.sandbox&&!run.qaFixture;
+export const isRecordEligibleRun=run=>['0.11.0','0.12.0','0.12.1','0.14.0'].includes(run?.version)&&!run.tutorialSession?.active&&!run.config?.qaFixture&&!run.config?.practice&&!run.config?.sandbox&&!run.qaFixture&&!run.config?.debug&&!run.config?.test&&!run.config?.replay&&!run.debug;
 export const finaleClearId=(runId,rulesetId=FINALE_RULESET_ID)=>`${requireId(runId,'runId')}:${requireId(rulesetId,'rulesetId')}:FINAL50_CLEAR`;
 export const clearStorageKey=clearId=>`finale:clear:${clearId}`;
 export const bestStorageKey=(playerId,rulesetId)=>`finale:best:${JSON.stringify([playerId,rulesetId])}`;
@@ -61,7 +65,7 @@ export function validateBestAttackSnapshot(snapshot){
          snapshot.submittedTokens.slice(0,index).some(t=>t.cardInstanceId===token.cardInstanceId))throw Error('겸용 카드의 기록이 잘못되었습니다.');
     }
     for(const field of ['cardDefId','lexemeId','selectedFormId'])requireId(token[field],field);text(token.surface,'surface',100);if(token.position!==index)throw Error('제출 카드 순서가 잘못되었습니다.');});
-  if(snapshot.campaignVersion==='0.14.0'){if(![CLAUSE_RULESET_ID,PLAY_FEEDBACK_RULESET].includes(snapshot.rulesetId)||snapshot.languageVersion!==(snapshot.vocabularyPolicy===VOCABULARY_POLICY?'0.19.0':'0.14.0'))throw Error('새 원정의 기록 정책이 다릅니다.');validatePunctuation(snapshot.punctuation,snapshot.submittedTokens.length);}else if(snapshot.punctuation!==undefined||[CLAUSE_RULESET_ID,PLAY_FEEDBACK_RULESET].includes(snapshot.rulesetId))throw Error('구원정 기록의 문장부호 정책이 다릅니다.');
+  if(snapshot.campaignVersion==='0.14.0'){if(![CLAUSE_RULESET_ID,PLAY_FEEDBACK_RULESET,...DIFFICULTY_RULESETS].includes(snapshot.rulesetId)||snapshot.languageVersion!==(snapshot.vocabularyPolicy===VOCABULARY_POLICY?'0.19.0':'0.14.0'))throw Error('새 원정의 기록 정책이 다릅니다.');validatePunctuation(snapshot.punctuation,snapshot.submittedTokens.length);}else if(snapshot.punctuation!==undefined||[CLAUSE_RULESET_ID,PLAY_FEEDBACK_RULESET,...DIFFICULTY_RULESETS].includes(snapshot.rulesetId))throw Error('구원정 기록의 문장부호 정책이 다릅니다.');
   text(snapshot.sentenceText,'sentenceText',2425);if(snapshot.sentenceText!==formatSentence(snapshot))throw Error('점수와 실제 제출 문장이 일치하지 않습니다.');
   return true;
 }

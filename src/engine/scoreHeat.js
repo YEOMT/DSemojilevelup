@@ -8,7 +8,8 @@ const blend=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)+(
 /** Only paint interpolates. Existing thresholds and gameplay remain independent. */
 export function scoreHeatVisual(value){
  const tier=scoreHeatTier(value),lower=tier?SCORE_HEAT_THRESHOLDS[tier-1]:0,upper=SCORE_HEAT_THRESHOLDS[tier]??lower,t=upper>lower?Math.min(1,Math.max(0,(value-lower)/(upper-lower))):0;
- return {tier,scale:SCORE_HEAT_SCALES[tier],color:blend(heatColors[tier],heatColors[tier===10?10:Math.min(11,tier+1)],t),glow:blend(glowColors[tier],glowColors[Math.min(11,tier+1)],t),flame:value>=2000,whiteHot:value>=10000};
+ const heat=value>=10000?'white':value>=2000?'blaze':value>=600?'fire':value>=300?'ember':value>=100?'warm':'cold';
+ return {tier,heat,scale:SCORE_HEAT_SCALES[tier],color:blend(heatColors[tier],heatColors[tier===10?10:Math.min(11,tier+1)],t),glow:blend(glowColors[tier],glowColors[Math.min(11,tier+1)],t),flame:value>=300,whiteHot:value>=10000};
 }
 export function createScoreHeat(){
  let attackId=null,value=0,seen=new Set(),events=new Set();

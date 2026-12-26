@@ -25,13 +25,14 @@ export function finaleStatusText(bossState,run){
 }
 
 import {versionLabel} from '../appVersion.js';
-export function versionNote(version){
-  return version?el('small',{class:'device-version',text:versionLabel(version)}):null;
+import {difficultyLabel} from '../../shared/hallLocalContract.js';
+export function versionNote(version,rulesetId){
+  return el('small',{class:'device-version',text:(version?versionLabel(version)+' · ':'')+difficultyLabel(rulesetId)});
 }
 function recordRow(record,rank,appVersion=null){
   const best=record.bestAttackSnapshot;
   return el('details',{class:'finale-ranking-entry',dataset:{playerId:record.playerId,clearId:record.clearId}},
-    el('summary',{},el('strong',{text:`${rank}  ${record.displayName}`},versionNote(appVersion)),el('span',{class:'finale-ranking-line',text:`${best.finalPower.toLocaleString()}점 · ${best.sentenceText}`})),
+    el('summary',{},el('strong',{text:`${rank}  ${record.displayName}`},versionNote(appVersion,record.rulesetId)),el('span',{class:'finale-ranking-line',text:`${best.finalPower.toLocaleString()}점 · ${best.sentenceText}`})),
     el('p',{class:'finale-full-sentence',text:best.sentenceText}),el('small',{text:`달성 전투 ${best.battleNumber} · 실제 제출 문장`}));
 }
 
@@ -51,7 +52,7 @@ export async function renderClearLeaderboard(content,repository,{profile,memory=
       const position=entries.findIndex(row=>row.record.playerId===profile?.playerId);
       const best=own?.record.bestAttackSnapshot;
       result.replaceChildren(...[
-        own&&el('p',{class:'finale-own-rank',text:`클리어 완료 · ${position<0?'Top20 밖':(position+1)+'위'} · 개인 최고 ${best.finalPower.toLocaleString()}점`},position<0&&versionNote(own.appVersion)),
+        own&&el('p',{class:'finale-own-rank',text:`클리어 완료 · ${position<0?'Top20 밖':(position+1)+'위'} · 개인 최고 ${best.finalPower.toLocaleString()}점`},position<0&&versionNote(own.appVersion,own.record.rulesetId)),
         own&&position<0&&el('p',{class:'finale-full-sentence',text:best.sentenceText}),
         entries.length?el('div',{class:'finale-ranking-list'},entries.map(({record,appVersion},i)=>recordRow(record,i+1,appVersion))):
           el('p',{text:'아직 등록된 50전투 클리어 기록이 없습니다.'}),

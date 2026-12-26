@@ -26,7 +26,9 @@ test('SCORE beat: frozen receipts keep every event, pitch and flight at all spee
   for(const pattern of ['ccccccaammrrr','caarrrrrrrrr','c'.repeat(24)+'aammmmm'+'r'.repeat(9),'rr','clrnrgdb','n']){
     const receipt=sequence(pattern),saved=structuredClone(receipt);
     for(const speed of [1,1.5,2]){
-      const beat=e=>speed!==1?Math.round(260/speed):e.phase==='CARD_BASE'?273:e.phase==='MAIN_FRAME'?286:['RUNE','GRAMMAR'].includes(e.sourceType)?296:286;
+      const firstRune=receipt.scoreTimeline.find(e=>e.sourceType==='RUNE');
+      const beat=e=>Math.round((e.before===e.after?0:e.phase==='CARD_BASE'?244:e.phase==='MAIN_FRAME'?320:
+        e.phase==='COMPLETE_BONUS'?280:e.sourceType==='RUNE'?e===firstRune?320:360:e.before>e.after?480:295)/speed);
       const travel=150/speed;
       let time=0,confirmed=0;
       const scores=[],flights=[],tones=[];
@@ -82,7 +84,6 @@ test('SCORE rhythm preserves POWER through recoil for protected and high scores'
     const timeline=buildPresentationTimeline(r,{speed});
     const tail=timeline.slice(timeline.findIndex(s=>s.kind==='POWER'));
     assert.deepEqual(tail.map(s=>s.kind),['POWER','CHARGE','LUNGE','IMPACT','RECOIL']);
-    assert.deepEqual(tail.slice(0,4).map(s=>s.duration),[Math.round((p>=5000?700:p>=1000?620:420)/speed),
-      Math.max(250,Math.round((p>=5000?750:p>=1000?680:600)/speed)),Math.max(200,Math.round(400/speed)),0]);
+    assert.deepEqual(tail.slice(0,4).map(s=>s.duration),[325,450,255,0].map(ms=>Math.round(ms/speed)));
   }
 });

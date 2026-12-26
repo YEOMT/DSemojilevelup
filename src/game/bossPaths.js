@@ -32,7 +32,7 @@ export function aidRecord(run,entry){
 export function buildBossPaths(run){
  const c=run.combat,enemy=c.enemyState,m=enemy.bossMechanic,registry=submissionRegistry(run);
  const inventory=[...run.activeCardIds,...(c.temporaryCardIds??[])].filter(id=>
-  !c.shatteredTemporaryIds?.includes(id)&&!c.exhaustedIds?.includes(id)&&!m.sealedWordIds?.includes(id)&&id!==m.sealedCardId);
+  !c.shatteredTemporaryIds?.includes(id)&&!c.exhaustedIds?.includes(id)&&!m.sealedWordIds?.includes(id)&&!m.sealedCardIds?.includes(id)&&id!==m.sealedCardId);
  const cards={...run.cardInstances},meta={...c.temporaryCardMeta},available=new Map(),forms=new Map();
  for(const id of inventory){
   const key=cards[id].cardDefId.slice(5);
@@ -189,7 +189,33 @@ export function buildBossPaths(run){
      }
     }
   }
-  search('RELATIVE',relatives(),(a,ctx)=>resolveDualRelativeSeal(a,1,enemy,ctx).unlockedNow&&['SUBJECT','OBJECT']);
+  const both=(a,ctx)=>resolveDualRelativeSeal(a,1,enemy,ctx).unlockedNow&&['SUBJECT','OBJECT'];
+  const remaining=['SUBJECT','OBJECT'].filter(key=>!m.roleEvidence?.[key]);
+  if(!m.roleEvidence||remaining.length===2&&c.turnsRemaining===1){
+   search('RELATIVE',relatives(),both);
+  }else if(remaining.length===1||!search('RELATIVE',relatives(),both,{optional:true,maxCost:0})){
+   // Each path has a separate target. The search reserves consumed copies
+   // between paths, while ordinary cards can return on a later turn.
+   for(const key of remaining){
+    function* singles(){
+     for(const noun of nouns.slice(0,4))for(const s of subjects.slice(0,4)){
+      const np=plural(noun);
+      if(key==='SUBJECT'){
+       for(const marker of ['that','who','which'])for(const sv of intransitive.slice(0,3)){
+        const phrase=[np,word(marker),role(sv,'present')];
+        for(const v of transitive.slice(0,4))yield recipe(s,present(v,s),phrase);
+        for(const p of predicates(np,'present').slice(0,6))yield recipe(phrase,p);
+       }
+      }else for(const gap of transitive.slice(0,4)){
+       const phrase=[np,s,present(gap,s)];
+       for(const p of predicates(np,'present').slice(0,6))yield recipe(phrase,p);
+       for(const other of subjects.slice(0,3))for(const v of transitive.slice(0,3))yield recipe(other,present(v,other),phrase);
+      }
+     }
+    }
+    search(key,singles(),(a,ctx)=>resolveDualRelativeSeal(a,1,enemy,ctx).bossStateAfter.roleEvidence[key]&&[key]);
+   }
+  }
  }
  if(m.id==='LIBRARY_REGENERATION'){
   const options=[];
@@ -275,7 +301,7 @@ export function buildBossPaths(run){
    }
    for(const p of predicates(s,'present'))options.push(recipe(s,p,marker('twice')));
   }
-  for(let step=0;step<5&&target.bossMechanic.crystalsRemaining;step++){
+  for(let step=0;step<m.crystalsMax&&target.bossMechanic.crystalsRemaining;step++){
    const key='CRYSTAL'+step;
    const path=search(key,options,(a,ctx)=>{
     const r=resolveFrostCrystalLock(a,1,target,ctx);

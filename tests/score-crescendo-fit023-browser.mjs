@@ -61,7 +61,7 @@ try{
     const event=scoreTimeline[entry.eventIndex],detail=scoreFeedbackLabel(event);
     const cue={...entry,...options,actualDurationMs:entry.baseDurationMs/speed};
     overlay.score(event,cue,detail);fx.score(event,cue.bonusOrdinal,cue);
-    check(number.textContent===String(event.after)&&label.textContent===detail&&label.querySelector('b')?.textContent==='×'+event.operand.num,'committed value/operand');
+    check(number.parentElement.dataset.value===String(event.after)&&label.textContent===detail&&label.querySelector('b')?.textContent==='×'+event.operand.num,'committed value/operand');
     const [a,...extra]=number.getAnimations();
     check(a&&extra.length===0&&!label.getAnimations().length&&getComputedStyle(number).scale==='none','multiple transforms');
     const duration=a.effect.getTiming().duration;
@@ -71,6 +71,8 @@ try{
     const peak=rect(number).width/resting;
     check(peak>=1&&peak<=1.1801,'peak '+peak);
     peaks.push(+peak.toFixed(4));
+    await new Promise(resolve=>setTimeout(()=>requestAnimationFrame(resolve),180));
+    check(number.textContent===String(event.after),'counter settled to exact committed value');
    }
    q.clean=()=>{fx.clear();overlay.clear();return layout()===before&&getComputedStyle(clear).visibility===initialVisibility;};
    const edges=node=>{const r=rect(node);return [r.left,r.top,r.right,r.bottom].map(v=>+v.toFixed(1));};

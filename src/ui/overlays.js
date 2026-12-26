@@ -271,7 +271,8 @@ export function openRecentAttack(state,profile,options){
 
 /** Emits a new settings value; caller owns profile persistence and AudioManager configuration. */
 export function openSettings(settings = {}, onChange, onGuide) {
-  let value={speed:1,sfxVolume:45,bgmVolume:100,muted:false,effectsOff:false,...settings};
+  // Profiles created before per-track volume used 100 for a missing BGM field.
+  let value={speed:1,sfxVolume:60,bgmVolume:'sfxVolume' in settings?100:80,muted:false,effectsOff:false,...settings};
   const update=patch=>{value={...value,...patch};try{Promise.resolve(onChange?.({...value})).catch(error=>toast(`설정을 저장하지 못했습니다: ${error.message}`));}catch(error){toast(`설정을 바꾸지 못했습니다: ${error.message}`);}};
   const volumeRow=(key,label,aria)=>{
     const output=el('output',{text:`${value[key]}%`});

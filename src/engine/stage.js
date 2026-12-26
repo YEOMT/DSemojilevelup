@@ -1,3 +1,4 @@
+import {hasFairness} from '../data/betaPolicy.js';
 import {validateWordPolishId} from '../data/wordPolishPolicy.js';
 import {resolveFateThreads} from './fateThreads.js';
 import {hasValidatedSubject,isVerifiedImperative} from './clauseSubject.js';
@@ -81,13 +82,13 @@ export function resolveEncounter(analysis, postRuneScore, enemy, {
     const releases = ['0.6.1','0.7.0','0.8.0','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(originalAnalysis.grammarVersion)?Boolean(rawHit?.frameId==='frame.svoo'&&rawClause?.frameId==='frame.svoo'&&hasValidatedSubject(rawClause)&&rawClause.verbCardId&&rawClause.indirectObjectNodeId&&rawClause.directObjectNodeId):frameHit && frameId === 'frame.svoo';
     if (releases) bossStateAfter.active = false;
     const sourceId = releases ? 'boss.svooVeil.release' : 'boss.svooVeil.reduce';
-    const labelKo = releases ? '4형식 적중 · 보호 장막 해제' : '보호 장막 · 피해 ×0.25';
+    const labelKo = releases ? '4형식 적중 · 보호 장막 해제' : '보호 장막 · 피해 ×'+(1/bossStateBefore.multiplier.den);
     bossEffects.push({ id: sourceId, synthetic: false, labelKo, preBossScore: score, bossStateBefore, bossStateAfter });
     emit({ phase: 'BOSS', sourceType: 'BOSS', sourceId, labelKo,
-      operation: releases ? 'SET' : 'MULTIPLY', operand: releases ? score : { num: 1, den: 4 },
+      operation: releases ? 'SET' : 'MULTIPLY', operand: releases ? score : bossStateBefore.multiplier,
       evidenceRefs: releases ? [veilHit.id] : [], highlightCardIds: releases ? veilHit.cardIds : [], bossStateBefore, bossStateAfter });
   }
-  if(stage.id==='stage.04'&&bossStateBefore?.id==='CLAUSE_LINK_SHIELD'&&bossStateBefore.active){const event=skyShieldEvent(originalAnalysis,score,bossStateBefore,skyHits);bossStateAfter=event.bossStateAfter;bossEffects.push({id:event.sourceId,synthetic:false,labelKo:event.labelKo,preBossScore:score,bossStateBefore,bossStateAfter});emit(event);}
+  if(stage.id==='stage.04'&&bossStateBefore?.id==='CLAUSE_LINK_SHIELD'&&bossStateBefore.active){const event=skyShieldEvent(originalAnalysis,score,bossStateBefore,skyHits,submittedCards);bossStateAfter=event.bossStateAfter;bossEffects.push({id:event.sourceId,synthetic:false,labelKo:event.labelKo,preBossScore:score,bossStateBefore,bossStateAfter});emit(event);}
   if(stage.id==='stage.07'&&bossStateBefore?.id==='EMBER_SCALE_SHIELD'&&bossStateBefore.active){const event=emberScaleEvent(originalAnalysis,score,bossStateBefore,{attackId,submittedCards});bossStateAfter=event.bossStateAfter;bossEffects.push({id:event.sourceId,synthetic:false,labelKo:event.labelKo,preBossScore:score,bossStateBefore,bossStateAfter});emit(event);}
   // Explicit test-only argument, never read from an enemy object or normal stage data.
   if (syntheticBossFixture !== null) {
@@ -98,7 +99,7 @@ export function resolveEncounter(analysis, postRuneScore, enemy, {
   const frost=bossStateBefore?.id==='FROST_CRYSTAL_LOCK'?resolveFrostCrystalLock(originalAnalysis,score,enemy,{attackId,submittedCards,temporaryCardMeta}):null;
   if(frost){bossStateAfter=frost.bossStateAfter;const labelKo=frost.brokenCrystalCount?`빙결핵 ${frost.brokenCrystalCount}개 파괴 · ${bossStateAfter.crystalsRemaining}개 남음`:bossStateAfter.crystalsRemaining?'빙결핵 · 체력 1 보호':'빙결핵 모두 파괴';bossEffects.push({id:'boss.frostCrystalLock',synthetic:false,labelKo,...frost});emit({phase:'BOSS',sourceType:'BOSS',sourceId:'boss.frostCrystalLock',labelKo,operation:'SET',operand:score,evidenceRefs:frost.eligibleFrostCardIds,highlightCardIds:frost.eligibleFrostCardIds,bossStateBefore,bossStateAfter});}
   const seal=bossStateBefore?.id==='DUAL_RELATIVE_SEAL'?resolveDualRelativeSeal(originalAnalysis,score,enemy,{attackId,submittedCards}):null;
-  if(seal){bossStateAfter=seal.bossStateAfter;const labelKo=seal.unlockedNow?'같은 문장의 두 관계절 · 이중 연결 인장 해제':bossStateAfter.unlocked?'이중 연결 인장 해제됨':'이중 연결 인장 · 체력 1 보호';bossEffects.push({id:'boss.dualRelativeSeal',synthetic:false,labelKo,...seal});emit({phase:'BOSS',sourceType:'BOSS',sourceId:'boss.dualRelativeSeal',labelKo,operation:'SET',operand:score,evidenceRefs:seal.unlockedNow?[bossStateAfter.unlockWitness.subjectRelativeId,bossStateAfter.unlockWitness.objectRelativeId]:[],highlightCardIds:seal.unlockedNow?[...new Set(originalAnalysis.relativeClauses.filter(r=>[bossStateAfter.unlockWitness.subjectRelativeId,bossStateAfter.unlockWitness.objectRelativeId].includes(r.id)).flatMap(r=>r.cardIds))]:[],bossStateBefore,bossStateAfter});}
+  if(seal){bossStateAfter=seal.bossStateAfter;const labelKo=seal.unlockedNow?(bossStateAfter.roleEvidence?'두 관계절 달성 · 이중 연결 인장 해제':'같은 문장의 두 관계절 · 이중 연결 인장 해제'):bossStateAfter.unlocked?'이중 연결 인장 해제됨':'이중 연결 인장 · 체력 1 보호';bossEffects.push({id:'boss.dualRelativeSeal',synthetic:false,labelKo,...seal});emit({phase:'BOSS',sourceType:'BOSS',sourceId:'boss.dualRelativeSeal',labelKo,operation:'SET',operand:score,evidenceRefs:bossStateAfter.roleEvidence?Object.values(bossStateAfter.roleEvidence).filter(r=>r.attackId===attackId).map(r=>r.relativeId):seal.unlockedNow?[bossStateAfter.unlockWitness.subjectRelativeId,bossStateAfter.unlockWitness.objectRelativeId]:[],highlightCardIds:bossStateAfter.roleEvidence?[...new Set(Object.values(bossStateAfter.roleEvidence).filter(r=>r.attackId===attackId).flatMap(r=>r.cardIds))]:seal.unlockedNow?[...new Set(originalAnalysis.relativeClauses.filter(r=>[bossStateAfter.unlockWitness.subjectRelativeId,bossStateAfter.unlockWitness.objectRelativeId].includes(r.id)).flatMap(r=>r.cardIds))]:[],bossStateBefore,bossStateAfter});}
   const foresight=bossStateBefore?.id==='FATE_FORESIGHT'?resolveForesight(originalAnalysis,score,enemy,{attackId,eligibleAnalysis:analysis}):null;
   if(foresight){bossStateAfter=foresight.bossStateAfter;bossEffects.push({id:'boss.foresight',synthetic:false,...foresight});emit({phase:'BOSS',sourceType:'BOSS',sourceId:'boss.foresight',labelKo:foresight.labelKo,operation:'SET',operand:foresight.finalPower,evidenceRefs:foresight.evidenceRefs,highlightCardIds:foresight.highlightCardIds,bossStateBefore,bossStateAfter});}
   const threads=bossStateBefore?.id==='FATE_FORESIGHT_THREADS'?resolveFateThreads(originalAnalysis,score,enemy,{attackId,eligibleAnalysis:analysis}):bossStateBefore?.id==='FATE_CLAUSE_THREADS'?resolveClauseThreads(originalAnalysis,score,enemy,{attackId,eligibleAnalysis:analysis}):null;
@@ -121,7 +122,7 @@ export function resolveAttack({ analysis, cards, equippedRunes = [], enemy, stag
   sentenceSnapshot = null, syntheticBossFixture = null, policyVersion = null, comboEligibility = null,temporaryCardMeta={},wordPolishPolicy,
 }) {
   validateWordPolishId(wordPolishPolicy);
-  const mirror=enemy.bossMechanic?.id==='FROST_CRYSTAL_LOCK'&&sentenceSnapshot?.gradingPolicy==='grading.094.v1';
+  const mirror=enemy.bossMechanic?.id==='FROST_CRYSTAL_LOCK'&&hasFairness(sentenceSnapshot?.gradingPolicy);
   const temporary=['0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(policyVersion)?{consumedTemporaryCardIds:cards.filter(c=>temporaryCardMeta[c.instanceId]?.battleId===battleId&&!(mirror&&temporaryCardMeta[c.instanceId]?.crystalBearing)).map(c=>c.instanceId)}:{};
   if (['0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(policyVersion) && analysis?.status === 'INVALID_CORE') {
     const cardScoringSnapshot=validateCardScoringSnapshot(cards,scoreBalanceForVersion(policyVersion),wordPolishPolicy);

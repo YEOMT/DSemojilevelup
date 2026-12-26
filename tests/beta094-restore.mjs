@@ -8,14 +8,14 @@ const dir='.local-validation/beta094/ui'+(useWebKit?'-webkit':'');
 await mkdir(dir,{recursive:true});
 const b=await (useWebKit?webkit:chromium).launch(),summary=[];
 try{
- for(const tag of [56,57,64,78,79,80,81,82,94]){
+ for(const tag of [56,57,64,78,79,80,81,82,83,95]){
   const context=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   const p=await context.newPage();
   p.on('console',m=>{if(m.type()==='error')console.log(m.text())});
   p.on('pageerror',e=>console.log(e.message));
   await p.route('**/legacy.html',r=>r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width"><div id="app"></div>'}));
   await p.goto(base+'legacy.html');
-  const prefix=tag===94?'':'/.local-validation/beta092/base'+tag;
+  const prefix=tag===95?'':'/.local-validation/beta092/base'+tag;
   const originals=await p.evaluate(async prefix=>{
    const {assignedLibrary,assignPiles,checked}=await import(prefix+'/tests/helpers/library-state.js');
    const {LocalStore}=await import(prefix+'/src/services/localStore.js');
@@ -105,7 +105,7 @@ try{
    },data.id);
    assert.deepEqual(result.original,data.initial);assert.deepEqual(result.old,data.initial.stats.history[0]);
    assert.deepEqual(result.dom,result.receipt);assert.equal(result.dom[2].temporary,!!(n%2));
-   assert.equal(result.grade,'FULL');assert.equal(result.policy,'grading.094.v1');assert.deepEqual(result.goal,['NOMINAL_WHAT']);
+   assert.equal(result.grade,'FULL');assert.equal(result.policy,'grading.095.v1');assert.deepEqual(result.goal,['NOMINAL_WHAT']);
    assert.equal(result.hp,data.initial.combat.enemyState.hp-result.damage);assert.ok(result.damage>0);
    assert.equal(result.region.length,1);assert.equal(result.region[0].num/result.region[0].den,1.25);
    const row={tag,n,old:data.status,prior:data.power,current:result.power,hp:result.hp,policy:result.policy};

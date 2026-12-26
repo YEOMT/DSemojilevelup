@@ -103,7 +103,8 @@ test('one context, SFX bus and bounded score voices keep the latest lead at 1, 2
       assert.equal(gains[next].frequency.value,880);
     }
     assert.deepEqual(audio.bgmSnapshot(),bgm);
-    assert.equal(audio.impactDuck,null);
+    close(audio.impactDuck.ratio,10**(-3/20));
+    close(audio.impactDuck.end-ctx.currentTime,.238);
     for(const voice of [...audio.voices])voice.oscillator.onended();
     assert.equal(audio.voices.size,0);
     assert.equal(audio.attackSounds.size,0);

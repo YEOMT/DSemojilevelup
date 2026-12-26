@@ -1,24 +1,36 @@
 import {runeFeel} from '../engine/comboFeel.js';
 /** Presentation palette/motifs only. Rarity and level come from the frozen event. */
 const entries=[
- ['taaffeite','#dc9dff','hourglass','arc','resource'],['malachite','#72ffc1','draw','fan','resource'],
- ['short','#d8a54f','square','gather','gem'],['sv','#eb5a72','line','straight','gem'],
- ['svc','#6ca6ff','triangle','arc','gem'],['svo','#50d5a3','arrow','straight','gem'],
- ['perfectSentence','#d8f6ff','check','halo','glass'],['adverbs','#7bcd9d','wind','wave','air'],
- ['polished','#b6c4d4','spark','straight','metal'],['openingHand','#efc75d','cards','fan','resource'],
- ['handSize','#67c69b','expand','halo','resource'],['past','#caaa79','spiral','arc','metal'],
- ['progressive','#c5a8e8','flow','wave','air'],['discards','#d09a72','rotate','arc','resource'],
- ['svoo','#edc56a','fork','split','gem'],['svoc','#db596f','diamond','arc','gem'],
- ['presentPerfect','#e5f5fa','timeline','straight','glass'],['clauseLink','#648def','chain','wave','glass'],
- ['infinitive','#5addd1','rise','arc','air'],['gerund','#b391ed','bolt','gather','gem'],
- ['longSentence','#d7f4ff','crystal','chain','glass'],['passive','#a584cf','shield','arc','deep'],
- ['relative','#5ed6c7','orbit','orbit','glass'],['unrealPresent','#76a5ff','converge','split','deep'],
+ ['short','호박 룬','#FF912E','#FFE0A0','square','gather','gem'],
+ ['sv','루비 룬','#FF3E59','#FFA4B6','line','straight','gem'],
+ ['svc','사파이어 룬','#3879FF','#9ACCFF','triangle','arc','gem'],
+ ['svo','에메랄드 룬','#0CDE8A','#A0FFD2','arrow','straight','gem'],
+ ['perfectSentence','수정 룬','#B7FDFF','#F8FFFF','check','halo','glass'],
+ ['adverbs','비취 룬','#8BDE73','#D6FFBC','wind','wave','air'],
+ ['polished','철 룬','#99B2D0','#E1EFFF','spark','straight','metal'],
+ ['openingHand','금빛 룬','#FFDC45','#FFF4B6','cards','fan','resource'],
+ ['handSize','옥 룬','#A1E64C','#EAFFB2','expand','halo','resource'],
+ ['discards','구리 룬','#E7834A','#FFD1AD','rotate','arc','resource'],
+ ['svoo','토파즈 룬','#FFB21E','#FFF3A2','fork','split','gem'],
+ ['longSentence','다이아몬드 룬','#51DBFF','#F1FDFF','crystal','chain','glass'],
+ ['past','화석 룬','#D19B5C','#FFE5BE','spiral','arc','metal'],
+ ['progressive','석영 룬','#C399FF','#F0DDFF','flow','wave','air'],
+ ['svoc','가넷 룬','#ED316D','#FF9CC8','diamond','arc','gem'],
+ ['presentPerfect','백금 룬','#D9DEFF','#FFFFFF','timeline','straight','glass'],
+ ['clauseLink','라피스 룬','#5868FF','#BCC6FF','chain','wave','glass'],
+ ['infinitive','아쿠아마린 룬','#29D6DC','#B2FEFF','rise','arc','air'],
+ ['gerund','자수정 룬','#AB58FF','#EACEFF','bolt','gather','gem'],
+ ['passive','흑요석 룬','#8154CB','#CFBFFF','shield','arc','deep'],
+ ['relative','아다만티움 룬','#21DEBE','#B3FFF1','orbit','orbit','glass'],
+ ['unrealPresent','미스릴 룬','#759FFF','#E2EDFF','converge','split','deep'],
+ ['taaffeite','타파이트 룬','#EA83FF','#FFE0FF','hourglass','arc','resource'],
+ ['malachite','공작석 룬','#00EAAB','#91FFD0','draw','fan','resource'],
 ];
-export const RUNE_FX_PROFILES=Object.freeze(Object.fromEntries(entries.map(([id,color,motif,trail,sound])=>['rune.'+id,Object.freeze({id:'rune.'+id,color,motif,trail,sound,resource:sound==='resource'})])));
+export const RUNE_FX_PROFILES=Object.freeze(Object.fromEntries(entries.map(([id,name,color,core,motif,trail,sound])=>['rune.'+id,Object.freeze({id:'rune.'+id,name,color,core,motif,trail,sound,resource:sound==='resource'})])));
 export function runeFxProfile(id,{runeRarity='COMMON',runeLevel=1}={}){
  const p=RUNE_FX_PROFILES[id];if(!p)return null;
  const rarity=['COMMON','UNCOMMON','RARE'].includes(runeRarity)?runeRarity:'COMMON',level=Math.max(1,Math.min(3,Number(runeLevel)||1));
- return {...p,rarity,level,weight:runeFeel(rarity,level),frame:rarity==='RARE'?'#efd18b':rarity==='UNCOMMON'?'#e3edf6':'#c9baa0'};
+ return Object.freeze({...p,rarity,level,weight:runeFeel(rarity,level),frame:rarity==='RARE'?'#efd18b':rarity==='UNCOMMON'?'#e3edf6':'#c9baa0'});
 }
 export const RUNE_MOTIFS=Object.freeze({
  hourglass:'M7 4H25L9 27H23L7 4Z M6 28H26',draw:'M7 8H25V27H7Z M10 4H22 M16 12V22 M11 17L16 22L21 17',

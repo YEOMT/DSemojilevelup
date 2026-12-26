@@ -1,10 +1,12 @@
+import {bossRulesFor} from '../data/bossPolicy.js';
+const dustCount=run=>run.progress.roundIndex===4?(bossRulesFor(run.config,32)?.blackDust??5):2;
 import {hasEmberCampaign} from '../data/campaignFeatures.js';
 import {BLACK_DUST} from '../data/obstacles.js';
 const dustId=(run,i)=>`dust.${run.runId}.battle.${run.progress.battleNumber}.${String(i).padStart(2,'0')}`;
 const fail=reason=>{throw Error(`Ember dust: ${reason}`);};
 export function createDustSupply(run){
  if(!hasEmberCampaign(run)||run.progress.stageId!=='stage.07')return null;
- const count=run.progress.roundIndex===4?5:2,battleId=`battle.07.0${run.progress.roundIndex+1}`,temporaryCardIds=[],temporaryCardMeta={};
+ const count=dustCount(run),battleId=`battle.07.0${run.progress.roundIndex+1}`,temporaryCardIds=[],temporaryCardMeta={};
  for(let i=0;i<count;i++){
   const id=dustId(run,i);if(run.cardInstances[id])fail('duplicate supply');
   temporaryCardIds.push(id);temporaryCardMeta[id]={source:'EMBER_CAVE',battleId,cardDefId:BLACK_DUST.id,cardKind:'OBSTACLE',lifetime:'BATTLE',supplyIndex:i};
@@ -34,7 +36,7 @@ export function cleanupDust(run){
 }
 export function validateDustCards(run){
  const c=run.combat;if(!hasEmberCampaign(run)||run.progress.stageId!=='stage.07'||!c)fail('outside ember battle');
- const count=run.progress.roundIndex===4?5:2,expected=Array.from({length:count},(_,i)=>dustId(run,i)),trace=c.dustSupplyTrace,equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const count=dustCount(run),expected=Array.from({length:count},(_,i)=>dustId(run,i)),trace=c.dustSupplyTrace,equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  if(c.frostSupplyTrace!==undefined||c.frostCleanup!==undefined)fail('foreign temporary source');
  if(!trace||trace.kind!=='DUST_SUPPLY'||trace.source!=='EMBER_CAVE'||trace.battleId!==c.enemyState.id||trace.count!==count||trace.cardDefId!==BLACK_DUST.id||!equal(trace.cardIds,expected)||!Array.isArray(trace.openingAdjustments))fail('supply manifest');
  if(new Set(trace.openingAdjustments.map(x=>x.dustId)).size!==trace.openingAdjustments.length)fail('duplicate opening adjustment');

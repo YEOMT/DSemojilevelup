@@ -60,6 +60,13 @@ body .lobby .lobby-compact .setup-heading {
 body .lobby .lobby-compact .expedition-title { display:flex; align-items:center; gap:9px; }
 body .lobby .lobby-compact .setup-heading h2 { margin:0; font-size:24px; }
 body .lobby .lobby-compact .traveler-icon { font-size:25px; }
+body .lobby #difficulty { width:7.4em;min-width:0;max-width:30vw; font:inherit; color:#ffe1a0; background:#122938; border:1px solid #c9af74a6; border-radius:6px; min-height:36px; padding:3px 5px; }
+body .lobby .difficulty-lock {grid-column:1/-1; font-size:clamp(10px,2.9vw,12px); line-height:1.35; color:#deebee; text-align:right; text-wrap:balance}
+body .lobby #start-run .departure-choice {color:inherit;font-size:.72em; font-weight:600; margin-right:.8em;white-space:nowrap}
+@media(max-width:500px){body .lobby .lobby-compact .traveler-icon {display:none}
+ body .lobby .lobby-compact .traveler-summary { font-size:12px; }
+ body .lobby .lobby-compact .setup-heading h2 {font-size:clamp(16px,5vw,20px);}
+}
 body .lobby .lobby-compact .traveler-summary { font-size:13px; line-height:1.4; color:#e0e7df; white-space:nowrap; }
 body .lobby .lobby-compact .field { gap:6px; min-width:0; margin:0; }
 body .lobby .lobby-compact .profile-row { display:flex; gap:8px; margin:0; }

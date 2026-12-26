@@ -1,3 +1,4 @@
+import {applyBossRules,bossRulesFor} from './bossPolicy.js';
 import {hasPlayFeedback} from './playFeedbackPolicy.js';
 import {initialFateThreads} from '../engine/fateThreads.js';
 import {STAGE_FINAL} from './finalePolicy.js';
@@ -29,7 +30,22 @@ const POLISH_STAGES=deepFreeze(Object.fromEntries([STAGE4,STAGE5].map(s=>[s.id,{
 const LIBRARY_STAGES=deepFreeze(Object.fromEntries(Object.values(STAGE_BY_ID).map(stage=>[stage.id,{...clone(POLISH_STAGES[stage.id]??stage),rounds:(POLISH_STAGES[stage.id]??stage).rounds.map(r=>{const n=Number(stage.id.slice(-2));if(!Number.isFinite(n)||n>8||r.kind!=='REGIONAL_BOSS')return clone(r);const next={...clone(r),hp:LIBRARY_CONFIRMED.existingBossHp[n-1]};if(n===3){next.bossMechanic.policyVersion='0.9.0';next.bossMechanic.phases=next.bossMechanic.phases.map(p=>({...p,hp:280,maxHp:280}));}return next;})}])));
 const PATCH0101_HP=deepFreeze({'stage.02':[200,270,360,750],'stage.03':[300,320,360,400,780],'stage.04':[500,530,570,600,1000],'stage.05':[640,680,740,800,1300]});
 const PATCH0101_STAGES=deepFreeze(Object.fromEntries(Object.entries(LIBRARY_STAGES).map(([id,s])=>[id,{...clone(s),rounds:s.rounds.map((r,i)=>{const next={...clone(r),hp:PATCH0101_HP[id]?.[i]??r.hp};if(id==='stage.03'&&r.kind==='REGIONAL_BOSS'){next.bossMechanic.policyVersion='0.10.1';next.bossMechanic.phases=next.bossMechanic.phases.map(p=>({...p,hp:260,maxHp:260}));}return next;})}])));
-export function stageForRun(run) {
+export function stageForRun(run){
+  const stage=campaignStage(run);
+  if(run.config?.bossPolicy===undefined)return stage;
+  const source=stage.id===STAGE1.id?stageRoundsForRun(run):stage.rounds;
+  const rounds=source.map(r=>applyBossRules(r,run.config));
+  const rules=bossRulesFor(run.config,rounds.at(-1).battleNumber);
+  let hint=stage.bossHintKo;
+  if(rules.veilReductionPct)hint=hint.replace('75%',rules.veilReductionPct+'%');
+  if(rules.release==='validFunctionCardOrExistingClause')hint='연결어 카드를 한 장 바르게 쓰거나 두 절을 이으세요. 해제 전에는 피해가 절반으로 줄어듭니다.';
+  if(rules.safeSealsMax===2)hint=hint.replace('1장','최대 2장');
+  if(rules.crystals)hint=hint.replace('5개',rules.crystals+'개');
+  if(rules.relativeRoles==='sameBattle')hint='이번 전투에서 주격과 목적격 관계절을 각각 사용하세요. 서로 다른 턴에 달성하거나 한 문장으로 인장을 풀 수 있습니다. 목적격 관계대명사는 생략할 수 있습니다.';
+  if(rules.regenCap)hint=hint.replace('1000',String(rules.regenCap));
+  return deepFreeze({...stage,rounds,...(hint?{bossHintKo:hint}:{})});
+}
+function campaignStage(run) {
   const stage = STAGE_BY_ID[run?.progress?.stageId ?? STAGE1.id];
   if(stage?.id===STAGE_FINAL.id){if(!hasFinaleCampaign(run))throw new RangeError('Finale requires a 0.11 campaign');return STAGE_FINAL;}
   if(stage?.id===STAGE10.id&&!hasCorridorCampaign(run))throw new RangeError('Stage 10 requires a 0.10 campaign');
@@ -50,9 +66,9 @@ export const getStageForRun = stageForRun;
 export function roundsForRun(run) {
   const stage=stageForRun(run);return stage.id === STAGE1.id ? stageRoundsForRun(run) : stage.rounds;
 }
-export function getEncounter(stageId, roundIndex, gameVersion = '0.2.0', playFeedbackPolicy) {
+export function getEncounter(stageId, roundIndex, gameVersion = '0.2.0', playFeedbackPolicy, config) {
   if (stageId === STAGE1.id) return getStage1Encounter(roundIndex, gameVersion);
-  const stage=stageForRun({version:gameVersion,playFeedbackPolicy,progress:{stageId}});
+  const stage=stageForRun({version:gameVersion,playFeedbackPolicy,config,progress:{stageId}});
   if (!Number.isInteger(roundIndex) || roundIndex < 0 || roundIndex >= stage.rounds.length) throw new RangeError('Invalid stage round index');
   const round = clone(stage.rounds[roundIndex]);
   return { ...round, hpMax: round.hp, stageId };

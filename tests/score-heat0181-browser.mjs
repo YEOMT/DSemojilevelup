@@ -29,11 +29,38 @@ try{
  await context.close();context=await browser.newContext({viewport:{width:1440,height:900},recordVideo:{dir:out+'/video',size:{width:1440,height:900}}});page=await context.newPage();await mount();
  await page.evaluate(()=>{
   q.attackHeat=async function(level,settings={}){q.reset();const ids=q.f.assignSentence(q.c,'I have read books and you have read books.'),s=q.c.getState();for(const id of ids)s.cardInstances[id].polishLevel=level;s.runes.orderedInstanceIds=['heat.svo','heat.polished'];s.runes.instances={'heat.svo':{instanceId:'heat.svo',runeId:'rune.svo',level:2},'heat.polished':{instanceId:'heat.polished',runeId:'rune.polished',level:1}};q.c._state=s;q.show();const before=q.c.getState(),baseline=JSON.stringify(q.rects()),r=q.f.checked(q.c,{type:'SUBMIT'});q.show(true,before);q.view.beginPresentation();q.presenting=true;q.heatEvents=[];q.heatFrames=[];q.polishSounds=[];q.impacts=0;const audio={play(){},playRune(){},playScoreCue:(e,cue)=>{if(cue.cueKind==='CARD'&&e.polishBonus>0)q.polishSounds.push(e.polishLevel);}},a=q.p.createDOMPresentation(q.view.element,{audio}),score=a.onScore,impact=a.impact;
-   a.onScore=(e,ctx)=>{score(e,ctx);const n=document.querySelector('.score-overlay-number');q.heatEvents.push({id:e.eventId,phase:e.phase,sourceType:e.sourceType,after:Number(n.textContent),expected:e.after,polishLevel:e.polishLevel,polishBonus:e.polishBonus,operand:e.operand,baseScore:e.baseScore,policy:e.wordPolishPolicy,rarity:r.resolution.cardScoringSnapshot.find(c=>c.instanceId===e.sourceId)?.rarity,particles:document.querySelectorAll('.polish-score-particle').length});};a.impact=x=>{q.impacts++;impact(x);};
+   a.onScore=(e,ctx)=>{score(e,ctx);const n=document.querySelector('.score-overlay-number');q.heatEvents.push({id:e.eventId,phase:e.phase,sourceType:e.sourceType,after:Number(n.parentNode.dataset.value),expected:e.after,polishLevel:e.polishLevel,polishBonus:e.polishBonus,operand:e.operand,baseScore:e.baseScore,policy:e.wordPolishPolicy,rarity:r.resolution.cardScoringSnapshot.find(c=>c.instanceId===e.sourceId)?.rarity,particles:document.querySelectorAll('.polish-score-particle').length});};a.impact=x=>{q.impacts++;impact(x);};
    const sampler=setInterval(()=>{const n=document.querySelector('.score-overlay-number'),b=n?.getBoundingClientRect(),copies=[...document.querySelectorAll('.core-attack-body>.word-card')].map(n=>n.getBoundingClientRect().toJSON());q.heatFrames.push({phase:q.view.element.dataset.corePhase,stable:JSON.stringify(q.rects())===baseline,effects:document.querySelectorAll('.combo-particle,.rune-fx-node').length,copies,score:b?.toJSON()});},16);
    q.heatResult=await q.p.playAttack(r.resolution,a,{speed:2,...settings});clearInterval(sampler);q.f.checked(q.c,{type:'FINISH_PRESENTATION',attackId:r.resolution.attackId});const once=JSON.stringify(q.c.getState());q.c.dispatch({type:'FINISH_PRESENTATION',attackId:r.resolution.attackId});q.heatDuplicate=once===JSON.stringify(q.c.getState());q.presenting=false;q.show();
   };
  });
+ // The committed data-value is available on arrival. Check the actual
+ // interpolated glyphs as well, after each rune has had its own beat.
+ const displayed=await page.evaluate(async()=>{
+  heatqa.reset();
+  const {buildScoreCrescendoPlan}=await import('/src/engine/scoreCrescendo.js');
+  const scoreTimeline=[
+   {eventId:'topaz',sourceType:'RUNE',sourceId:'rune.svoo',before:209,after:355,operation:'MULTIPLY'},
+   {eventId:'diamond',sourceType:'RUNE',sourceId:'rune.longSentence',before:355,after:639,operation:'MULTIPLY'}
+  ];
+  const plan=buildScoreCrescendoPlan({scoreTimeline}),out=[];
+  for(const [i,e] of scoreTimeline.entries()){
+   const cue=plan[i];
+   heatqa.overlay.score(e,{...cue,actualDurationMs:cue.baseDurationMs},e.sourceId);
+   const frames=[],start=performance.now();
+   do{
+    frames.push(Number(heatqa.overlay.number.textContent));
+    await new Promise(r=>requestAnimationFrame(r));
+   }while(performance.now()-start<cue.baseDurationMs);
+   frames.push(Number(heatqa.overlay.number.textContent));
+   out.push(frames);
+  }
+  heatqa.overlay.clear();
+  return out;
+ });
+ assert.deepEqual(displayed.map(v=>v.at(-1)),[355,639]);
+ for(const v of displayed)assert(v.every((n,i)=>!i||n>=v[i-1]));
+ pass('rune counters settle at exact rendered integers',{displayed});
  const attacks=[];
  for(const level of [1,3]){await page.evaluate(level=>{q.attackHeat(level);},level);await page.waitForFunction(()=>q.heatEvents.some(e=>e.sourceType==='RUNE'),{},{timeout:25000});if(level===3)await capture('actual-polish-attack');await page.waitForFunction(()=>!q.presenting,{},{timeout:30000});const a=await page.evaluate(()=>({result:q.heatResult,events:q.heatEvents,frames:q.heatFrames,sounds:q.polishSounds,impacts:q.impacts,duplicate:q.heatDuplicate}));assert.equal(a.result.status,'FINISHED');assert.equal(a.impacts,1);assert.equal(a.duplicate,true);assert.ok(a.events.every(e=>e.after===e.expected));const cards=a.events.filter(e=>e.phase==='CARD_BASE');assert.ok(cards.every(e=>e.polishLevel===level&&e.polishBonus===(level===1?10:45)&&e.policy==='word-polish.0.18.5'&&e.baseScore===({COMMON:10,UNCOMMON:15,RARE:20}[e.rarity])&&e.operand===({COMMON:10,UNCOMMON:15,RARE:20}[e.rarity])+(level===1?10:45)));assert.equal(a.sounds.length,cards.length);assert.ok(cards.some(e=>e.particles>0));assert.ok(a.frames.every(f=>f.stable));assert.ok(a.frames.some(f=>f.phase==='CHARGE'&&f.copies.length>0));assert.ok(a.frames.some(f=>f.phase==='LUNGE'&&f.copies.length>0));assert.ok(a.frames.every(f=>f.effects<=48));assert.equal(await page.locator('.score-overlay,.combo-particle,.rune-fx-node,.core-attack-layer').count(),0);attacks.push({level,...a});}
  pass('two physical-card controller attacks: real polish base/rune events, visible charge/lunge, stable regions, one settlement, no leaked FX',{attacks});

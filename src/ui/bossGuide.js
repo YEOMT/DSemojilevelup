@@ -6,6 +6,7 @@ import {createFrostSupply} from '../game/frostCards.js';
 import {teachingExample} from './targetGrammar.js';
 import {relativeExample,skyExamples} from '../data/battleLearningGuide.js';
 import {describeBoss} from './bossGuideModel.js';
+import {crystalOrder} from './bossLabels.js';
 import {bossImage} from './bossAssets.js';
 import {bookClosed} from './bossFeedback.js';
 
@@ -24,10 +25,10 @@ export function compactBossIcons(host,keys){
   if(!line)continue;
   const icon=bossImage(key);
   if(key==='frost_core'&&line.clientWidth>=158){
-    const broken=5-ctx.enemy.bossMechanic.crystalsRemaining;
-    const crystals=[0,4,1,3,2];
+    const crystals=crystalOrder(ctx.enemy.bossMechanic);
+    const broken=crystals.length-ctx.enemy.bossMechanic.crystalsRemaining;
     const strip=el('span',{class:'boss-compact-icons core-strip','aria-hidden':'true'});
-    for(let i=0;i<5;i++){
+    for(let i=0;i<crystals.length;i++){
       const cell=el('span',{class:crystals.indexOf(i)<broken?'broken':''});
       if(i===2)cell.append(icon);
       else cell.style.backgroundImage='url("'+icon.src+'")';
@@ -98,7 +99,7 @@ function exampleView(model,e){
  }
  return el('blockquote',{},model.mechanicId==='EMBER_SCALE_SHIELD'?['I see him ',el('b',{text:'running'}),'.']:e.text);
 }
-const goals={PAST:'과거 코어',PRESENT:'현재 코어',FUTURE:'미래 코어',RELATIVE:'한 문장에 두 관계절',NOMINAL:'회복 저지',
+const goals={PAST:'과거 코어',PRESENT:'현재 코어',FUTURE:'미래 코어',SUBJECT:'주격 관계절',OBJECT:'목적격 관계절',RELATIVE:'한 문장에 두 관계절',NOMINAL:'회복 저지',
  COUNTERFACTUAL:'가정법',PARTICIPIAL:'분사구문',ACTIVE:'현재분사',PASSIVE:'과거분사',BOTH:'두 실 동시 해제'};
 
 function pathsFor({run,preview}){
@@ -107,7 +108,7 @@ function pathsFor({run,preview}){
   const {stageId,roundIndex,battleNumber}=run.progress;
   // Never roll a future task, shuffle, or issue to the live expedition.
   if(![12,27,37,42,47].includes(battleNumber))return;
-  const enemyState=getEncounter(stageId,roundIndex,run.version,run.playFeedbackPolicy);
+  const enemyState=getEncounter(stageId,roundIndex,run.version,run.playFeedbackPolicy,run.config);
   run={...run,status:'BATTLE',cardInstances:{...run.cardInstances},combat:{enemyState,phase:'EDIT',commaUnlocked:battleNumber>=15,
    turnsRemaining:6,rulesSnapshot:{sentenceLimit:24}}};
   if(battleNumber===27)Object.assign(run.combat,createFrostSupply(run));
@@ -136,7 +137,7 @@ function supportView(plan,{run,preview,command},close){
 }
 function content(model,options={},close){
  const plan=pathsFor(options);
- if(plan&&model.mechanicId==='DUAL_RELATIVE_SEAL')model.cautions=['주격 관계절과 목적격 관계절을 같은 문장에 넣으세요. 목적격 관계대명사는 생략할 수 있습니다.'];
+ if(plan&&model.mechanicId==='DUAL_RELATIVE_SEAL')model.cautions=options.run?.config?.bossPolicy&&options.run.config.difficulty===1?['두 역할은 서로 다른 턴에 달성해도 됩니다. 목적격 관계대명사는 생략할 수 있습니다.']:['주격 관계절과 목적격 관계절을 같은 문장에 넣으세요. 목적격 관계대명사는 생략할 수 있습니다.'];
  return el('section',{class:'boss-guide',dataset:{bossMechanic:model.mechanicId,preview:String(model.preview)}},
   el('section',{class:'boss-guide-mechanism'},el('strong',{text:model.strategy}),
    model.sections.flatMap(s=>s.paragraphs.map(text=>el('p',{text})))),

@@ -83,14 +83,14 @@ const {RunController:origin}=await import('../.local-validation/beta092/base80/s
 const input=readFileSync('tests/fixtures/classroom091-route.txt','utf8');
 const result=playRoute('school-wednesday',input,{origin,observe:(before,r)=>{
  const n=before.progress.battleNumber;
- assert.equal(r.sentenceSnapshot.gradingPolicy,'grading.094.v1');
+ assert.equal(r.sentenceSnapshot.gradingPolicy,'grading.095.v1');
  if(n<48)return;
  const words=r.sentenceSnapshot.orderedTokens.map(t=>t.surface);
  const region=r.scoreTimeline.filter(e=>e.phase==='REGION');
  assert.equal(region.length,0);
- rows.push([n,'finale #80 to 094',words.join(' '),r.analysis.mainFrameId,r.analysis.grammarHits.map(h=>h.tag).join('|'),
+ rows.push([n,'finale #80 to 095',words.join(' '),r.analysis.mainFrameId,r.analysis.grammarHits.map(h=>h.tag).join('|'),
   region.length,r.finalPower,r.actualHpLoss,r.bossEffects.map(b=>b.id).join('|'),r.surfaceResult?.heal??'']);
 }});
 assert.equal(result.settlements,50);
 console.log(rows.length)
-writeFileSync('docs/beta094/targets.csv',[['battle','target','cards','frame','hits','regionCount','power','hpLoss','boss','recovery'],...rows].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n')+'\n')
+writeFileSync('docs/beta095/targets.csv',[['battle','target','cards','frame','hits','regionCount','power','hpLoss','boss','recovery'],...rows].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n')+'\n')

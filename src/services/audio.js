@@ -21,7 +21,7 @@ export function runeVoicePlan({rarity='COMMON',level=1,kind='multiply',sound='ge
     const bell=motif==='hourglass';
     return (bell?(victory?[1,1.5,2]:[1,1.5]):[1,1.25,1.5].slice(0,count)).map((ratio,i)=>({
       frequency:(bell?880:530)*ratio*pitch,wave:'sine',duration:bell?.27:.13,
-      delay:i*(bell?.055:.075)/speed,gain:.068/(1+i*.45)
+      delay:i*(bell?.055:.075)/speed,gain:.068/(1+i*.45),endRatio:1.02
     }));
   }
   const base=(kind==='release'?740:kind==='resource'?680:kind==='add'?560:sound==='deep'?220:sound==='metal'?480:620)*pitch;
@@ -50,12 +50,12 @@ export function scoreVoicePlan(event,cue={}) {
   const kind=cue.cueKind,profile=cue.runeProfile;
   if(kind==='LOSS'&&event.after<event.before){
     const defense=scoreFeedback(event).kind==='defense';
-    return fitCue([{...(defense?TYPES.blocked:TYPES.penalty),delay:0,endRatio:defense?1.12:.55}],cue);
+    return fitCue([{...(defense?TYPES.blocked:TYPES.penalty),delay:0,endRatio:defense?.72:.55}],cue);
   }
   if(!(event.after>event.before)||profile?.resource)return [];
   if(kind==='CARD'){
     const polished=event.polishLevel>0&&event.polishBonus>0;
-    return fitCue(polished?runeVoicePlan(polishVoiceOptions(event.polishLevel,'card')):[{...TYPES.card,delay:0,endRatio:1.12}],cue);
+    return fitCue(polished?runeVoicePlan(polishVoiceOptions(event.polishLevel,'card')):[{...TYPES.card,delay:0,endRatio:1.12,attack:.003,gain:.097}],cue);
   }
   const frequency=leadFrequency(cue);
   if(kind==='REGION')return fitCue([{...TYPES.score,frequency,gain:.065,delay:0,endRatio:1.01}],cue);
@@ -66,13 +66,15 @@ export function scoreVoicePlan(event,cue={}) {
   // never transpose the common lead, even after a much brighter rune.
   const rune=event.sourceType==='RUNE',rarity=profile?.rarity??event.runeRarity;
   const layers=rune?(rarity==='RARE'?3:rarity==='UNCOMMON'?2:1):2;
-  const wave=profile?.sound==='metal'?'triangle':'sine';
-  const tones=[{frequency,wave,gain:multiply?.085:.09,delay:0,duration:multiply?.22:.14,endRatio:1.01}];
+  const metallic=profile?.sound==='metal'||profile?.motif==='fork';
+  const wave=metallic?'triangle':'sine';
+  const tones=[{frequency,wave,gain:rune?.095:.09,delay:0,duration:multiply?.22:.14,endRatio:metallic?1.05:1.01}];
   if(multiply&&layers>1){
-    const ratio=profile?.sound==='deep'?.5:profile?.sound==='glass'?2:1.5;
-    tones.push({frequency:frequency*ratio,wave,gain:.021,delay:.012,duration:.18,endRatio:1.01});
-    if(layers===3)tones.push({frequency:frequency*2.5,wave:'sine',gain:.011,delay:.024,duration:.13,endRatio:1});
+    const ratio=profile?.sound==='deep'||!rune?.5:profile?.sound==='glass'?2:metallic?1.62:1.5;
+    tones.push({frequency:frequency*ratio,wave,gain:rune?.016:.028,delay:.012,duration:.18,endRatio:1.01});
+    if(layers===3)tones.push({frequency:frequency*2.5,wave:'sine',gain:.008,delay:.018,duration:.13,endRatio:1});
   }
+  for(const tone of tones)tone.sustain=rune?.24:.13;
   return fitCue(tones,cue);
 }
 
@@ -98,10 +100,10 @@ export function impactVoicePlan({power=0,tier=0,layers=1,kind='hit',actualHpLoss
   // The first transient stays clear; energy comes from spectrum and duration,
   // not unbounded amplitude. The whole four-layer plan peaks at 0.22 pre-bus.
   return [
-    {frequency:230-level*14,endRatio:.38,wave:'triangle',duration:.12+level*.014,attack:.003,delay:0,gain:.115},
-    {frequency:520+level*20,endRatio:.35,wave:'triangle',duration:.22,delay:.008,gain:.05},
-    {frequency:112,endRatio:.48,wave:'triangle',duration:.24,delay:0,gain:.037},
-    {frequency:780,endRatio:.68,wave:'sine',duration:.38,delay:.025,gain:.018},
+    {frequency:230-level*14,endRatio:.32,wave:'triangle',duration:.16+level*.014,attack:.003,delay:0,gain:.11,sustain:.27},
+    {frequency:650+level*23,endRatio:.26,wave:'sawtooth',duration:.085,attack:.002,delay:0,gain:.045,sustain:.27},
+    {frequency:110,endRatio:.44,wave:'sine',duration:.28,delay:0,gain:.05,sustain:.27},
+    {frequency:780,endRatio:.68,wave:'sine',duration:.38,delay:.025,gain:.015},
   ].slice(0,count);
 }
 
@@ -146,8 +148,15 @@ export class AudioManager {
           this.master = context.createGain(); this.sfx = context.createGain();
           this.master.gain.value = this.muted ? 0 : .7;
           this.sfx.gain.value = this.volume;
-          this.sfx.connect(this.master); this.master.connect(context.destination);
-          this.bgmBus=context.createGain();this.bgmBus.gain.value=this.muted?0:.8*this.bgmVolume;this.bgmBus.connect(context.destination);
+          // The two independently controllable buses share only an output limiter.
+          this.limiter=context.createDynamicsCompressor?.();
+          if(this.limiter){
+            const l=this.limiter;
+            l.threshold.value=-2;l.knee.value=1;l.ratio.value=20;l.attack.value=.001;l.release.value=.09;
+            l.connect(context.destination);
+          }
+          this.sfx.connect(this.master); this.master.connect(this.limiter??context.destination);
+          this.bgmBus=context.createGain();this.bgmBus.gain.value=this.muted?0:.8*this.bgmVolume;this.bgmBus.connect(this.limiter??context.destination);
         }
         if(['suspended','interrupted'].includes(this.context.state)){
           let timer;try{await Promise.race([this.context.resume(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Audio resume needs another tap')),1500);})]);}finally{clearTimeout(timer);}
@@ -244,7 +253,9 @@ export class AudioManager {
 
   playScoreCue(event,cue={}) {
     const key=cue.displayEventKey??event.eventId;
-    return this.playCue(cue.replaySessionId,'SCORE:'+key,scoreVoicePlan(event,cue));
+    const played=this.playCue(cue.replaySessionId,'SCORE:'+key,scoreVoicePlan(event,cue));
+    if(played&&event.sourceType==='RUNE'&&event.after>event.before)this.duckImpact({kind:'rune'},cue.replaySessionId);
+    return played;
   }
 
   playPowerCue(finalPower,cue={}) {
@@ -264,13 +275,19 @@ export class AudioManager {
   }
 
   /** Called once at LUNGE. Returned cancellation never touches other SFX/BGM. */
-  playRelease(profile={},replaySessionId) { return this.playAttackTones(releaseVoicePlan(profile),replaySessionId)??(()=>{}); }
+  playRelease(profile={},replaySessionId,duration=255) {
+    const plan=releaseVoicePlan(profile);
+    // Vacate the last 50ms before contact at each actual playback speed.
+    const tail=Math.max(.001,...plan.map(t=>t.duration+t.delay));
+    const scale=Math.max(.1,(duration-50)/1000/tail);
+    return this.playAttackTones(plan.map(t=>({...t,delay:t.delay*scale,duration:t.duration*scale})),replaySessionId)??(()=>{});
+  }
 
   /** Called once at IMPACT; all layers share the existing voice budget/SFX bus. */
   playImpact(profile={},replaySessionId) {
     if(replaySessionId!=null&&this.attackSession?.id!==replaySessionId)return ()=>{};
     const cancelSound=this.playAttackTones(impactVoicePlan(profile),replaySessionId);
-    const duck=this.duckImpact(profile,replaySessionId);
+    const duck=cancelSound&&this.duckImpact(profile,replaySessionId);
     return ()=>{cancelSound?.();this.resetImpactDuck(duck);};
   }
 
@@ -288,6 +305,8 @@ export class AudioManager {
         oscillator.type=tone.wave;oscillator.frequency.setValueAtTime(tone.frequency,now);
         oscillator.frequency.exponentialRampToValueAtTime(tone.frequency*tone.endRatio,now+tone.duration);
         gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(tone.gain,now+Math.min(tone.attack??.006,tone.duration/2));
+        if(tone.sustain&&tone.duration*tone.sustain>(tone.attack??.006))
+          gain.gain.exponentialRampToValueAtTime(tone.gain*.53,now+tone.duration*tone.sustain);
         gain.gain.exponentialRampToValueAtTime(.0001,now+tone.duration);
         oscillator.connect(gain);gain.connect(this.sfx);oscillator.onended=()=>this.stopVoice(voice);
         oscillator.start(now);oscillator.stop(now+tone.duration+.01);
@@ -297,16 +316,18 @@ export class AudioManager {
   }
 
   /** A short envelope on the existing bus, independent of per-track fades. */
-  duckImpact({power=0,actualHpLoss=0,kind='hit',duckGain}={},replaySessionId) {
-    if(!Number.isFinite(power)||!(power>=1000)||!(actualHpLoss>0)||kind==='grammar'||kind==='blocked'||this.muted||this.volume===0||!this.bgmBus||this.context?.state!=='running')return null;
+  duckImpact({power=0,actualHpLoss=0,kind='hit',duckGain,damageRatio=0,killed=false}={},replaySessionId) {
+    const rune=kind==='rune';
+    if((!rune&&(!(actualHpLoss>0)||kind==='grammar'||kind==='blocked'))||this.muted||this.volume===0||!this.bgmBus||this.context?.state!=='running')return null;
     const now=this.context.currentTime,previous=this.impactDuck;
-    const ratio=Number.isFinite(duckGain)?clamp(duckGain,.55,1):power>=5000?.6:power>=2000?.7:.8;
+    let ratio=rune?10**(-3/20):Number.isFinite(duckGain)?clamp(duckGain,.51,1):killed||damageRatio>=.5||power>=1000?.53:1;
     if(ratio>=1)return null;
     let from=1;
     if(previous&&now<previous.end){
-      from=now<previous.bottom?previous.from+(previous.ratio-previous.from)*clamp((now-previous.start)/.018,0,1):previous.ratio+(1-previous.ratio)*clamp((now-previous.bottom)/.32,0,1);
+      from=now<previous.bottom?previous.from+(previous.ratio-previous.from)*clamp((now-previous.start)/.018,0,1):previous.ratio+(1-previous.ratio)*clamp((now-previous.bottom)/(previous.end-previous.bottom),0,1);
+      ratio=Math.min(ratio,previous.ratio);
     }
-    const duck={start:now,bottom:now+.018,end:now+.338,from,ratio,replaySessionId};
+    const duck={start:now,bottom:now+.018,end:now+(rune?.238:.338),from,ratio,replaySessionId};
     try {
       const gain=this.bgmBus.gain,base=.8*this.bgmVolume;
       gain.cancelScheduledValues(now);gain.setValueAtTime(base*from,now);
@@ -450,7 +471,8 @@ export class AudioManager {
     this.cancelBgmTransition();
     this.bgmEpoch++;this.bgmLoad?.abort();this.bgmLoad=null;this.bgmLoadingEpoch=null;this.stopAll();
     for(const voice of [...this.bgmSources])this.releaseBgm(voice);
-    for(const node of [this.master,this.sfx,this.bgmBus])try{node?.disconnect();}catch{}
+    for(const node of [this.master,this.sfx,this.bgmBus,this.limiter])try{node?.disconnect();}catch{}
+    this.limiter=null;
     if(this.context)this.context.onstatechange=null;this.context=null;this.master=null;this.sfx=null;this.bgmBus=null;
     this.bgmStatus=this.bgm?'REQUESTED':'IDLE';
   }

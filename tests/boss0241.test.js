@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {useLegacyBossRules} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import {skyBattle} from './helpers/sky0241.js';
 import {stageForRun,getEncounter} from '../src/data/stages.js';
@@ -11,7 +12,7 @@ import {battleLearningGuide} from '../src/data/battleLearningGuide.js';
 
 // Retain the original zero-power control for the pre-credit campaign.
 const run=skyBattle().getState();
-delete run.gradingPolicy;delete run.contentManifest.gradingPolicy;
+useLegacyBossRules(run);delete run.gradingPolicy;delete run.contentManifest.gradingPolicy;
 const registry=registryForVersion(run);
 const stages=Array.from({length:11},(_,i)=>stageForRun({...run,progress:{stageId:i===10?'stage.final':'stage.'+String(i+1).padStart(2,'0')}}));
 const route=stages.flatMap(stage=>stage.rounds.map((r,i)=>[stage,i,r.battleNumber]));

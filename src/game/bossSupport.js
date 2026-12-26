@@ -1,10 +1,10 @@
 import {aidRecord,aidSources,buildBossPaths} from './bossPaths.js';
 import {submissionRegistry} from '../data/language/index.js';
-import {GRADING_POLICY} from '../data/betaPolicy.js';
+import {hasFairness} from '../data/betaPolicy.js';
 
 const goals={
  12:['PAST','PRESENT','FUTURE'],27:['CRYSTAL0','CRYSTAL1','CRYSTAL2','CRYSTAL3','CRYSTAL4'],
- 37:['RELATIVE'],42:['NOMINAL'],47:['COUNTERFACTUAL','ACTIVE','PASSIVE','PARTICIPIAL'],
+ 37:['RELATIVE','SUBJECT','OBJECT'],42:['NOMINAL'],47:['COUNTERFACTUAL','ACTIVE','PASSIVE','PARTICIPIAL'],
  48:['TASK0','TASK1'],49:['TASK0','TASK1']
 };
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -12,7 +12,7 @@ const check=ok=>{if(!ok)throw Error('전투 지원 빙정의 지급·소비 기�
 export function canSupport(run){
  const c=run.combat;
  return run.status==='BATTLE'&&c?.phase==='EDIT'&&c.enemyState.hp>0&&c.turnsRemaining>0&&
-  !!goals[run.progress.battleNumber]&&submissionRegistry(run).gradingPolicy===GRADING_POLICY;
+  !!goals[run.progress.battleNumber]&&hasFairness(submissionRegistry(run).gradingPolicy);
 }
 
 // An uncalled support is held outside the seeded draw, discard and hand.
@@ -25,7 +25,7 @@ export function supportReserve(c){
 function stillNeeded(c,id){
  const {goal}=c.temporaryCardMeta[id],m=c.enemyState.bossMechanic;
  if(m.threads&&goal in m.threads)return !m.threads[goal];
- if(m.id==='DUAL_RELATIVE_SEAL')return !m.unlocked;
+ if(m.id==='DUAL_RELATIVE_SEAL')return !m.unlocked&&!m.roleEvidence?.[goal];
  if(m.id==='FROST_CRYSTAL_LOCK')return m.crystalsRemaining>0;
  if(m.id==='FINALE_SURFACE')return goal==='TASK'+m.taskCursor;
  if(m.id==='FINALE_DEEP')return !!m.activeTask&&goal==='TASK'+m.completedRuneSeals;
@@ -55,7 +55,7 @@ export function recovery(run,plan){
 export function ensureBossSupport(run,{restoring=false}={}){
  if(!canSupport(run))return;
  const c=run.combat,plan=buildBossPaths(run);
- const rescue=restoring&&!c.aidReceipts&&run.contentManifest.gradingPolicy!==GRADING_POLICY&&
+ const rescue=restoring&&!c.aidReceipts&&!hasFairness(run.contentManifest.gradingPolicy)&&
   (c.turnsRemaining===1||c.turnsRemaining<plan.paths.filter(p=>p.goal!=='BOTH').length);
  for(const entry of plan.grants){
   const {id,meta,card}=aidRecord(run,entry);
@@ -93,7 +93,9 @@ export function withoutVerifiedSupport(run){
  const cards={...run.cardInstances};
  for(const [i,r] of c.aidReceipts.entries()){
   const {id,card,meta}=aidRecord(run,r);
-  if(r.recovery!==undefined)check(r.recovery===true&&run.contentManifest.gradingPolicy!==GRADING_POLICY&&r.turn===c.aidReceipts[0].turn);
+  if(['SUBJECT','OBJECT'].includes(r.goal))check(!!c.enemyState.bossMechanic?.roleEvidence);
+  if(r.goal.startsWith('CRYSTAL'))check(Number(r.goal.slice(7))<c.enemyState.bossMechanic?.crystalsMax);
+  if(r.recovery!==undefined)check(r.recovery===true&&!hasFairness(run.contentManifest.gradingPolicy)&&r.turn===c.aidReceipts[0].turn);
   check(r.ordinal===i&&r.id===id&&Number.isInteger(r.turn)&&r.turn>0&&r.turn<=c.turnIndex&&keys.includes(r.goal)&&
    r.crystal===(r.key==='twice'&&run.progress.battleNumber===27)&&c.temporaryCardIds.includes(id)&&!run.activeCardIds.includes(id)&&
    !c.exhaustedIds?.includes(id)&&same(meta,c.temporaryCardMeta[id])&&same(cards[id],card)&&!ids.has(id));

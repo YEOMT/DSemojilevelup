@@ -1,3 +1,4 @@
+import {veilLabel,relativeSealLabel,crystalLabel} from '../ui/bossLabels.js';
 import {effectLabel} from '../ui/displayText.js';
 import {fateStatusText} from './fateThreads.js';
 import {createScoreOverlay} from '../ui/scoreOverlay.js';
@@ -8,7 +9,7 @@ import {scoreFeedback,scoreFeedbackLabel} from './scoreFeedback.js';
 import {monsterViewFor} from '../ui/monsterArt.js';
 import {finaleStatusText} from '../ui/finale.js';
 import {buildScoreCrescendoPlan,RUNE_TRAVEL_MS} from './scoreCrescendo.js';
-import {runeFxProfile} from '../ui/runeFxProfiles.js';
+import {runeFxProfile,isRuneScoreEvent} from '../ui/runeFxProfiles.js';
 import {createRuneEffects} from '../ui/runeFX.js';
 import {createScoreEffects} from '../ui/scoreEffects.js';
 import {frameLabel} from './foresight.js';
@@ -61,12 +62,12 @@ export function buildPresentationTimeline(resolution, { speed = 1, effectsOff = 
   const turnEnd=resolution.turnEndReceipt&&!resolution.turnEndReceipt.killed?[{kind:'TURN_END',receipt:resolution.turnEndReceipt,duration:duration(850)}]:[];
   if(resolution.zeroReason==='INCOMPLETE_SENTENCE')return [{kind:'LOCK',duration:50},{kind:'POWER',duration:180},{kind:'IMPACT',duration:1200},...turnEnd];
   const scores=[];
-  for(const cue of buildScoreCrescendoPlan(resolution,speed)){
+  for(const cue of buildScoreCrescendoPlan(resolution)){
     if(cue.duplicate)continue;
     const event=resolution.scoreTimeline[cue.eventIndex];
     const meta={cue,combo:cue.bonusOrdinal};
-    const previous=scores.at(-1);
-    if(event.sourceType==='RUNE'){
+    const previous=scores.findLast(s=>s.duration>0);
+    if(isRuneScoreEvent({...event,eventId:cue.displayEventKey})){
       const flight={kind:'RUNE_FLIGHT',runeEvent:event,...meta,duration:duration(RUNE_TRAVEL_MS)};
       // A reading gate must close before its next rune can leave the slot.
       const gated=guided&&waitForGate&&['CARD_BASE','COMPLETE_BONUS'].includes(previous?.event.phase);
@@ -77,11 +78,10 @@ export function buildPresentationTimeline(resolution, { speed = 1, effectsOff = 
     const dwell=event.phase==='ACCURACY'&&event.causeIds?.length?Math.max(640,cue.baseDurationMs):cue.baseDurationMs;
     scores.push({kind:'SCORE',event,...meta,duration:duration(dwell)});
   }
-  const high=resolution.finalPower>=1000, peak=resolution.finalPower>=5000;
   const hold=profile.hitStop>0?Math.max(16,duration(profile.hitStop)):0;
-  return [{kind:'LOCK',duration:duration(50)},...scores,{kind:'POWER',duration:duration(peak?700:high?620:420)},
-    {kind:'CHARGE',duration:Math.max(250,duration(peak?750:high?680:600))},
-    {kind:'LUNGE',duration:Math.max(200,duration(400))},{kind:'IMPACT',duration:hold},{kind:'RECOIL',duration:duration(profile.settle)},...(resolution.phaseBreak?[{kind:'PHASE_BREAK_READ',duration:duration(1000)}]:[]),...turnEnd];
+  return [{kind:'LOCK',duration:duration(50)},...scores,{kind:'POWER',duration:duration(325)},
+    {kind:'CHARGE',duration:duration(450)},
+    {kind:'LUNGE',duration:duration(255)},{kind:'IMPACT',duration:hold},{kind:'RECOIL',duration:duration(profile.settle)},...(resolution.phaseBreak?[{kind:'PHASE_BREAK_READ',duration:duration(1000)}]:[]),...turnEnd];
 }
 
 // Session ownership is ephemeral. A guide may replay the same committed attack.
@@ -125,13 +125,14 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
   });
   const plannedDuration=timeline.reduce((sum,step)=>sum+step.duration,0);
   const watchdogMs=plannedDuration+Math.max(2000,Math.round(plannedDuration*.35));
+  let paintOverrunMs=0;
   // The timeline is time DISPLAYED after a synchronous view update. Returned
   // DOM work must not spend that same time a second time in the wait watchdog.
   // Credit is bounded (1s/callback, at most one timeline), never granted to an
   // async wait or a stalled phase; the original active-time allowance is intact.
   const started=now();let watchdog=null;
   const checkBudget=()=>{
-    const remaining=watchdogMs-(now()-started-viewWorkMs);
+    const remaining=watchdogMs-(now()-started-viewWorkMs-paintOverrunMs);
     if(remaining<=0)interrupt('timeout');
     else watchdog=setTimeout(checkBudget,remaining);
   };
@@ -149,14 +150,14 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
   try {
     invoke('setLocked', true);
     invoke('begin', resolution, { ...options, intensity, replaySessionId });
-    let scoreStep=0,lastLeadHz=440;
+    let scoreStep=0,lastLeadHz=440,previousPaintSlow=false;
     for (const [timelineIndex,step] of timeline.entries()) {
       if (reason) break;
       // Charge synchronous view work against this beat only. Never catch up by
       // skipping a score or carrying a late frame into a later beat.
       const beatStart=now();
       const remaining=()=>options.wait||options.guided?step.duration:step.duration-Math.max(0,now()-beatStart);
-      const cue=step.cue&&{...step.cue,replaySessionId,speed:options.speed??1,actualDurationMs:step.duration};
+      const cue=step.cue&&{...step.cue,replaySessionId,speed:options.speed??1,actualDurationMs:step.duration,lowBudget:previousPaintSlow};
       if (step.kind === 'SCORE') {
         if(cue.leadHz)lastLeadHz=cue.leadHz;
         invoke('clearHighlights');
@@ -177,23 +178,36 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
       const flight=step.kind==='RUNE_FLIGHT'?step:step.flight;
       let dwell=step.duration;
       if(flight&&!reason){
-        const lead={...flight.cue,replaySessionId,speed:options.speed??1,actualDurationMs:flight.duration};
-        invoke('pulseRune',flight.runeEvent.sourceId,flight.runeEvent,lead);
+        const lead={...flight.cue,replaySessionId,speed:options.speed??1,actualDurationMs:flight.duration,lowBudget:previousPaintSlow};
         // Use the end of this beat for travel. On slow frames retain enough
         // time for the trail to be visible before the arrival cue.
         const budget=Math.max(Math.round(flight.duration*.6),remaining());
         const duration=Math.min(flight.duration,budget);
         const delay=budget-duration;
         lead.actualDurationMs=duration;
+        lead.launchDelayMs=delay;
         const launch=now();
+        invoke('pulseRune',flight.runeEvent.sourceId,flight.runeEvent,lead);
         if(!reason)invoke('flyRune',flight.runeEvent,{duration,delay,combo:flight.combo,cue:lead});
         dwell=options.wait||options.guided?budget:Math.max(32,budget-(now()-launch));
-      }else if(step.kind==='SCORE')dwell=Math.max(32,remaining());
+      }else if(step.kind==='SCORE')dwell=step.duration?Math.max(32,remaining()):0;
       if(reason)break;
+      if(!dwell&&step.kind==='SCORE')continue;
       if(options.guided){
         if(options.wait)await Promise.race([Promise.resolve().then(()=>options.wait(dwell)),clock.wait(dwell+2000).then(()=>{if(!reason)interrupt('timeout');})]);
         else await clock.wait(dwell);
-      }else await wait(dwell);
+      }else{
+        const waiting=now();
+        await wait(dwell);
+        if(!reason&&step.kind==='SCORE'&&step.duration&&!options.wait){
+          // Only a completed native timer after a visible score can demonstrate
+          // renderer lag. No credit for stalled waits, reading gates, silent
+          // rows or custom schedulers. Bound each sample and total credit.
+          const overrun=Math.max(0,now()-waiting-dwell);
+          paintOverrunMs=Math.min(plannedDuration,paintOverrunMs+Math.min(250,overrun));
+          previousPaintSlow=now()-beatStart>step.duration+50;
+        }
+      }
       const cueId=step.kind==='SCORE'&&step.event.phase==='CARD_BASE'&&timeline[timelineIndex+1]?.event?.phase!=='CARD_BASE'?'T26':step.kind==='SCORE'&&step.event.phase==='COMPLETE_BONUS'?'T27':step.kind==='POWER'?'T28':null;
       if(options.guided&&options.waitForGate&&cueId&&!reason){
         clock.pause(true);
@@ -216,7 +230,7 @@ export async function playAttack(resolution, viewContext = {}, options = {}) {
     ]) { try { safeCall(viewContext, method, ...args); } catch { reason ??= 'view-error'; } }
     if(ownsView())playbacks.delete(owner);
   }
-  return { status: reason ? options.guided?'INTERRUPTED':'FAST_FORWARDED' : 'FINISHED', reason, attackId: resolution.attackId,plannedDuration,watchdogMs,viewWorkMs };
+  return { status: reason ? options.guided?'INTERRUPTED':'FAST_FORWARDED' : 'FINISHED', reason, attackId: resolution.attackId,plannedDuration,watchdogMs,viewWorkMs,paintOverrunMs };
 }
 
 const find = (root, name) => root.querySelector(`[data-presentation="${name}"]`);
@@ -387,9 +401,9 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     if(state?.id==='FATE_FORESIGHT')text('foresight-memory','예견 · 직전 문형 '+frameLabel(state.rememberedFrame));
     if(state?.id==='FATE_CLAUSE_THREADS')text('clause-threads',Object.entries({ACTIVE:'행동',PASSIVE:'흔적',COUNTERFACTUAL:'가능성'}).map(([key,label])=>`${label} ${state.threads[key]?'●':'○'}`).join(' · '));
     if(state?.id?.startsWith('FINALE_')){const n=find(root,'finale-status');if(n)n.textContent=finaleStatusText(state);}
-    if(state?.id==='DUAL_RELATIVE_SEAL'){const n=find(root,'relative-seal');if(n){n.dataset.unlocked=String(state.unlocked);n.textContent=state.unlocked?'이중 인장 해제':'이중 인장';}}
+    if(state?.id==='DUAL_RELATIVE_SEAL'){const n=find(root,'relative-seal');if(n){n.dataset.unlocked=String(state.unlocked);n.textContent=relativeSealLabel(state);}}
     if(state?.id==='EMBER_SCALE_SHIELD'){const n=find(root,'ember-scale');if(n){n.dataset.active=String(state.active);n.textContent=state.active?'검댕 비늘 · 피해 75% 감소':'검댕 비늘 해제';}}
-    if(state?.id==='FROST_CRYSTAL_LOCK'){const n=find(root,'frost-crystals');if(n){const changed=n.dataset.remaining!==undefined&&Number(n.dataset.remaining)>state.crystalsRemaining;n.dataset.remaining=String(state.crystalsRemaining);n.textContent='◆'.repeat(state.crystalsRemaining)+'◇'.repeat(5-state.crystalsRemaining)+' · 빙결핵 '+state.crystalsRemaining+' / 5 · '+(state.crystalsRemaining?'격파 방지':'모두 파괴');if(changed)animateCore(n,[{filter:'brightness(2)'},{filter:'brightness(1)'}],300);}}
+    if(state?.id==='FROST_CRYSTAL_LOCK'){const n=find(root,'frost-crystals');if(n){const changed=n.dataset.remaining!==undefined&&Number(n.dataset.remaining)>state.crystalsRemaining;n.dataset.remaining=String(state.crystalsRemaining);n.textContent=crystalLabel(state);if(changed)animateCore(n,[{filter:'brightness(2)'},{filter:'brightness(1)'}],300);}}
     if(state?.id==='TIME_GOLEM'){
       const phases=find(root,'golem-phases');
       for(const [i,p]of state.phases.entries()){
@@ -404,7 +418,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     if(node&&state?.id==='CLAUSE_LINK_SHIELD'){node.dataset.active=String(state.active);node.textContent=state.active?'연결 보호막 · 피해 50%':'연결 보호막 해제';}
     if(node&&state?.id==='SVOO_VEIL'){
       node.dataset.active=String(state.active);
-      node.textContent=state.active?'보호 장막 · 피해 ×¼ · 4형식으로 해제':'보호 장막 해제';
+      node.textContent=veilLabel(state);
     }
   };
   const resizeEffects=()=>{
@@ -594,6 +608,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       const key=cue?.displayEventKey??event.eventId??index;
       if(!currentCue(cue)||applied.has(key)||index<=lastIndex)return;
       applied.add(key);lastIndex=index;
+      if(cue?.actualDurationMs===0)return;
       event=polishPresentationEvent(event,current);
       effectNodes.forEach(n=>n.remove());effectNodes=[];
       if(event.sourceId==='CLAUSE.RELATIVE')for(const r of current.analysis.relativeClauses??[]){
@@ -628,7 +643,10 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       // The live visual label stays compact even on a rotated phone. The detailed
       // expression and full explanation also remain in the player's record.
       const creditLoss=feedback.kind==='grammar-loss'&&event.causeIds?.length&&feedback.delta<0;
-      overlay.score(event,cue,creditLoss?'✎ '+scoreFeedbackLabel(event,label):detail);
+      const token=event.phase==='CARD_BASE'&&current.sentenceSnapshot?.orderedTokens?.find(t=>t.cardInstanceId===event.sourceId);
+      const short=token?.surface?token.surface+(event.polishBonus>0?` · 연마 +${event.polishBonus} 포함`:'')
+        :feedback.kind==='defense'?label:creditLoss?'✎ '+scoreFeedbackLabel(event,label):detail;
+      overlay.score(event,cue,short);
       runeEffects.amplify(event,cue);
       if(cue&&cue.cueKind!=='NEUTRAL'){
         const tone=event.sourceType==='RUNE'?{...cue,runeProfile:runeFxProfile(event.sourceId,event)}:cue;
@@ -656,7 +674,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       for (const id of cardIds) {
         const card = findCard(root, id); if (!card) continue;
         card.classList.add('presentation-highlight');
-        animate(card, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.45)' }, { filter: 'brightness(1)' }], 180);
+        animate(card, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.025)' }, { filter: 'brightness(1)' }], 180/(settings.speed??1));
       }
       for (const role of roles) {
         const card = findCard(root, role.cardInstanceId ?? role.cardId); if (!card) continue;
@@ -693,7 +711,8 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     },
     charge({ duration, intensity }) {
       root.dataset.corePhase='CHARGE';
-      text('label', '힘을 모읍니다'); sound('play','charge',{intensity,replaySessionId:settings.replaySessionId});
+      text('label', '응축'); overlay.charge(duration);
+      if(current.finalPower>0)sound('play','charge',{intensity,replaySessionId:settings.replaySessionId});
       combatImpact?.charge(duration);
       if(settings.effectsOff||settings.reducedMotion){animateCore(overlay.number??find(root,'score'),[{opacity:1},{opacity:.7},{opacity:1}],duration);return;}
       drawCharge(duration);
@@ -701,8 +720,8 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     },
     lunge({ duration }) {
       root.dataset.corePhase='LUNGE';
-      text('label', '문장 공격!');
-      combatImpact?.lunge(duration);sound('playRelease',profile,settings.replaySessionId);
+      text('label', '발사');
+      combatImpact?.lunge(duration);sound('playRelease',profile,settings.replaySessionId,duration);
       if(settings.effectsOff||settings.reducedMotion)return;
       if(sourceStyles.size)overlay.launched();
       drawLunge(duration);
@@ -712,7 +731,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       // Freeze the existing copies at contact. Burst/recoil starts only in RECOIL.
       lungeAnimation?.finish();for(const a of coreAnimations)a?.finish();
       attackBody?.querySelector('.attack-core')?.classList.remove('in-flight');
-      if(settings.effectsOff||settings.reducedMotion||!lungeAnimation)animateCore(find(root,'enemy'),[{filter:'brightness(1.25)'},{filter:'brightness(1)'}],200);
+      if(actualHpLoss>0&&!lungeAnimation)animate(find(root,'enemy'),[{filter:'brightness(1.25)'},{filter:'brightness(1)'}],200);
       const feedback=bossFeedback(current);
       combatImpact?.impact({dedicated:feedback?.dedicated});
       for(const id of current?.consumedTemporaryCardIds??[]){const card=findCard(root,id);if(card){card.dataset.shattered='true';animateCore(card,[{filter:'brightness(1)'},{filter:'brightness(2)',opacity:.5},{filter:'brightness(1)',opacity:.25}],280);}}
@@ -726,6 +745,7 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
       if(current?.foresightResult?.blocked)text('label',effectLabel(current.foresightResult.labelKo));
       if(killed&&overkill>0&&actualHpLoss>0){text('label',`격파! · ${actualHpLoss} 피해 · 초과 피해 +${overkill}`);find(root,'label')?.setAttribute('data-overkill-tier',feel.tier);}
       root.dataset.impactTier=feel.tier;
+      overlay.damage(actualHpLoss,{killed,overkill,prevented:current.preventedDamage,mechanic:feedback?.progress});
       if(zeroReason==='INCOMPLETE_SENTENCE'){animate(attackBody,[{opacity:1},{opacity:.4},{opacity:1}],500);return;}
       const enemy=find(root,'enemy');monsterViewFor(enemy)?.impact({attackId:current.attackId,actualHpLoss,killed,bossStateAfter:current.bossStateAfter,phaseBreak:current.phaseBreak,staticMotion:settings.effectsOff||settings.reducedMotion,coordinated:true,profile});if(enemy)enemy.dataset.defeated=String(killed);
       if(current.phaseId==='PAST'&&actualHpLoss>0&&attackBody&&lungeAnimation){

@@ -7,6 +7,7 @@ import {CORRIDOR_PACK} from '../src/data/corridorPolicy.js';
 import {firstPreparationContext} from '../src/ui/firstPreparation.js';
 import {resolvePresentationRegion} from '../src/services/presentationRegion.js';
 import {bossReward,checked,chooseEntry} from './helpers/shop-flow-state.js';
+import {useLegacyBossRules} from './helpers/pre-beta.js';
 
 // Assigned boss endpoints only. Clone a single saved victory for equivalent seed and physical IDs.
 function reload(c,state=c.getState()){
@@ -106,6 +107,11 @@ test('v0.24 assigned victories traverse #1–50 once, six shops and no phase sho
   const profile={...newProfile('Progression QA'),guidedTutorialCompletedVersion:'0.2.1'};
   const c=new RunController({profile});
   checked(c,{type:'NEW_RUN',config:{seed:'region.transitions',qaFixture:true}});
+  // This historical transition fixture assigns five crystals and a one-sentence
+  // seal directly. Keep those exact policy snapshots for the six-shop route.
+  const initial=useLegacyBossRules(c.getState());
+  initial.gradingPolicy=initial.contentManifest.gradingPolicy='grading.094.v1';
+  c._state=initial;
   checked(c,{type:'START_BATTLE'});
   const shops=[];
   for(let n=1;n<=50;n++){

@@ -4,7 +4,8 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {resolve,dirname} from 'node:path';
-import {makeFirestoreHallUpdate,firestoreHallCut,compareFirestoreHallRows,HALL_BOARD_PATH,HALL_CUT_PATH} from '../shared/firestoreHallContract.js';
+import {DIFFICULTY_RULESETS} from '../shared/hallLocalContract.js';
+import {hallPaths,makeFirestoreHallUpdate,firestoreHallCut,compareFirestoreHallRows,HALL_BOARD_PATH,HALL_CUT_PATH} from '../shared/firestoreHallContract.js';
 import {createFirestoreHallTransport} from '../src/services/firestoreHallTransport.js';
 
 const host=process.env.FIRESTORE_EMULATOR_HOST;
@@ -123,6 +124,26 @@ try{
   const board=await read(dbFor('x'));assert.equal(board.order.length,50);assert.equal(Object.keys(board.rows).length,50);assert.deepEqual(board.order.slice(0,2),['y','x']);assert.equal(board.rows.u1,undefined);
   await Promise.all([submitClient('x',candidate(50,700)),submitClient('x',candidate(50,800))]);
   const latest=await read(dbFor('x'));assert.equal(latest.rows.x.bestDamage,800);assert.equal(latest.order[0],'x');assert.equal(latest.order.length,50);
+ });
+ await flow('Separate difficulty boards and cuts, no cross-board substitution',async()=>{
+  const db=dbFor('owner');
+  for(const [i,rulesetId] of DIFFICULTY_RULESETS.entries()){
+   const next=makeFirestoreHallUpdate(null,candidate(50,300+i),'owner');
+   const {board,cut}=hallPaths(rulesetId);
+   await assertFails(getDoc(doc(environment.unauthenticatedContext().firestore(),board)));
+   const wrong=writeBatch(db);
+   wrong.set(doc(db,board),next.board);
+   wrong.set(doc(db,hallPaths(DIFFICULTY_RULESETS[1-i]).cut),next.cut);
+   await assertFails(wrong.commit());
+   await assertSucceeds(submitClient('owner',{...candidate(50,300+i),rulesetId}));
+   await assertFails(deleteDoc(doc(db,board)));
+   await assertFails(setDoc(doc(dbFor('other'),board),next.board));
+   assert.deepEqual((await getDoc(doc(db,cut))).data(),next.cut);
+  }
+  await assertFails(getDoc(doc(db,'syntaxAtlasHallD3/board')));
+  assert.equal(await read(db),undefined);
+  for(const [i,id] of DIFFICULTY_RULESETS.entries())
+    assert.equal((await getDoc(doc(db,hallPaths(id).board))).data().rows.owner.bestDamage,300+i);
  });
  const {testSoccerCoexistence}=await import('./firestore-soccer-coexistence.mjs');
  await testSoccerCoexistence({flow,environment,dbFor,firestoreSDK,assertFails,submitClient});

@@ -15,7 +15,8 @@ test('0.18.1 legacy polish feedback reads committed contribution without rewriti
 test('0.18.1 heat preserves thresholds/scale while committed values paint persistent readable tiers',()=>{
  assert.deepEqual(SCORE_HEAT_THRESHOLDS,[100,300,600,1000,1500,2000,3000,4000,5000,6000,10000]);
  for(const [i,value]of SCORE_HEAT_THRESHOLDS.entries()){const p=scoreHeatVisual(value);assert.equal(p.tier,i+1);assert.equal(p.scale,SCORE_HEAT_SCALES[i+1]);assert.match(p.color,/^#[0-9a-f]{6}$/);}
- assert.equal(scoreHeatVisual(0).color,'#fff3db');assert.equal(scoreHeatVisual(1500).flame,false);assert.equal(scoreHeatVisual(2000).flame,true);
+ assert.equal(scoreHeatVisual(0).color,'#fff3db');assert.equal(scoreHeatVisual(1500).heat,'fire');assert.equal(scoreHeatVisual(2000).heat,'blaze');
+ assert.equal(scoreHeatVisual(299).flame,false);assert.equal(scoreHeatVisual(300).flame,true);
  assert.equal(scoreHeatVisual(8000).color,'#ff4140');assert.equal(scoreHeatVisual(9999).whiteHot,false);assert.equal(scoreHeatVisual(12000).whiteHot,true);assert.equal(scoreHeatVisual(12000).color,'#fff8ec');
 });
 test('0.18.1 heat leaps once, reduces with actual after, and never flashes a recrossed tier or duplicate event',()=>{

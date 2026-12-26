@@ -1,3 +1,4 @@
+import {canSelectDifficulty} from '../game/difficulty.js';
 import {openClassroom} from './classroom.js';
 import {lobbyDestination} from '../services/scenePreloadPlan.js';
 import {soundButton} from './soundControls.js';
@@ -33,6 +34,19 @@ export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfil
     el('label',{},publish,'공용 랭킹 참여'),
     note);
   const start=el('button',{type:'submit',class:'primary start-button',id:'start-run',text:'원정 시작하기 →'});
+  const unlocked=canSelectDifficulty(activeProfile,2);
+  const difficulty=el('select',{id:'difficulty','aria-label':'보스 난이도'},
+    el('option',{value:'1',text:'난이도 1'}),
+    el('option',{value:'2',text:unlocked?'난이도 2':'난이도 2 · 잠김',disabled:!unlocked}));
+  const selectedMode=()=>modeGroup.querySelector('input:checked').value;
+  const summary=el('small',{class:'departure-choice','aria-live':'polite'});
+  function refresh(){
+    summary.textContent='난이도 '+difficulty.value+' · '+vocabularyModes.find(([v])=>v===selectedMode())[1];
+  }
+  difficulty.addEventListener('change',refresh);
+  modeGroup.addEventListener('change',refresh);
+  start.prepend(summary);
+  refresh();
   let touched=false,failed=false,confirmPrevious=false,waiting=false;
   const id=activeProfile?.playerId;
   const disclosure='원정이 끝나면 닉네임, 클리어 전투 수, 최고 위력이 공개될 수 있어요.';
@@ -88,13 +102,14 @@ export function renderLobby(root,{storageAvailable=true,profiles=[],activeProfil
         ...(sharing&&!id&&!failed&&storageAvailable?{participate:publish.checked}:{}),
         ...(failed||!sharing||!publish.checked?{localOnly:true}:{}),
         displayName:activeProfile?.displayName?.trim()?activeProfile.displayName:(nameInput.value.trim()||'여행자'),
-        profileId:id,character:'traveler',difficulty:1,vocabularyMode:modeGroup.querySelector('input:checked').value,seed:seedInput.value.trim()||undefined
+        profileId:id,character:'traveler',difficulty:Number(difficulty.value),vocabularyMode:selectedMode(),seed:seedInput.value.trim()||undefined
       });
     }finally{waiting=start.disabled=false;}
   }
   const setup=el('form',{class:`setup-card lobby-compact${onHallOfFame?' has-hall':''}`,onsubmit:e=>{e.preventDefault();void startJourney();}},
     el('div',{class:'setup-fields'},
-    el('div',{class:'setup-heading'},el('div',{class:'expedition-title'},el('span',{class:'traveler-icon','aria-hidden':'true',text:'🧭'}),el('h2',{text:'새로운 원정'})),el('small',{class:'traveler-summary',text:'여행자 · 난이도 1'})),
+    el('div',{class:'setup-heading'},el('div',{class:'expedition-title'},el('span',{class:'traveler-icon','aria-hidden':'true',text:'🧭'}),el('h2',{text:'새로운 원정'})),el('label',{class:'traveler-summary'},'여행자 · ',difficulty)),
+    !unlocked&&el('small',{class:'difficulty-lock',text:'난이도 1에서 마지막 50번째 전투를 클리어하면 열립니다.'}),
     profiles.length?el('div',{class:'profile-row'},profileSelect,button('+',()=>{nameInput.value='';profileSelect.value='';onCreateProfile?.();root.querySelector('#player-name')?.focus();},'quiet new-profile',{'aria-label':'새 프로필',title:'새 프로필'})):null,
     !activeProfile?.displayName?.trim()?el('label',{class:'field profile-name-field'},el('span',{},'여행자 이름',el('small',{text:'실명 대신 별명을 써 주세요.'})),nameInput):null,
     modeGroup,sharing,

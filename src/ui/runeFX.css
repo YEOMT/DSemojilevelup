@@ -1,13 +1,17 @@
 /* Overlay geometry only: never changes rune rows or physical cards. */
 .rune-fx-node{position:fixed;pointer-events:none!important;z-index:10022;color:var(--rune-fx-color);contain:layout style;filter:drop-shadow(0 0 4px var(--rune-fx-color));}
-.rune-fx-motif{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible;}
-.rune-fx-motif[data-rarity=RARE]{filter:drop-shadow(0 0 5px var(--rune-fx-frame)) drop-shadow(0 0 8px var(--rune-fx-color));}
+.rune-glyph{fill:none;stroke:var(--rune-fx-core);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;filter:drop-shadow(0 0 3px var(--rune-fx-color))}
+.rune-fx-motif{width:36px;height:36px}
+.rune-fx-motif[data-rarity=RARE]{filter:drop-shadow(0 0 7px var(--rune-fx-color));}
 .rune-fx-trail{overflow:visible;fill:none;stroke:var(--rune-fx-color);stroke-width:2;stroke-linecap:round;}
-.rune-fx-trail .rune-fx-frame{stroke:var(--rune-fx-frame);stroke-width:1;}
-.rune-fx-spark{width:5px;height:5px;background:var(--rune-fx-color);border:1px solid var(--rune-fx-frame);transform:rotate(45deg);}
-.rune-fx-wave{width:28px;height:28px;border:1px solid var(--rune-fx-color);border-radius:50%;box-shadow:0 0 5px var(--rune-fx-frame);}
+.rune-fx-trail .rune-fx-links{stroke:var(--rune-fx-core)}
+.rune-fx-spark{width:5px;height:5px;background:var(--rune-fx-color);border:1px solid var(--rune-fx-core);transform:rotate(45deg);}
+.rune-fx-carrier{width:25px;height:25px;margin:-12.5px;border:0;background:radial-gradient(closest-side,var(--rune-fx-color),transparent);border-radius:50%}
+.rune-fx-wave{border:2.5px solid var(--rune-fx-color);border-radius:50%;box-shadow:0 0 6px var(--rune-fx-color);}
 .rune-fx-wave[data-operation=ADD]{border-radius:4px;}
 .rune-sealed .rune-art{filter:grayscale(.8) brightness(.55);}
-@media(pointer:coarse){.rune-fx-node{filter:none}.rune-fx-motif[data-rarity=RARE]{filter:drop-shadow(0 0 3px var(--rune-fx-frame))}}
+@media(pointer:coarse){.rune-fx-node{filter:none}.rune-fx-motif[data-rarity=RARE]{filter:drop-shadow(0 0 3px var(--rune-fx-color))}}
 @media(prefers-reduced-motion:reduce){.rune-fx-node{display:none}}
 .rune-fx-trail.rune-flight{background:transparent;border:0;box-shadow:none;}
+.word-card.presentation-highlight{box-shadow:0 0 0 2px var(--evidence-rune,#ffd676),0 0 10px color-mix(in srgb,var(--evidence-rune,#ffd676) 60%,transparent)!important}
+.word-card.presentation-highlight .evidence-static{outline-color:var(--evidence-rune,#ead38c)}

@@ -1,3 +1,4 @@
+import {crystalOrder} from './bossLabels.js';
 import {createBodyDefense} from './bodyDefense.js';
 import {bossImage} from './bossAssets.js';
 import {monsterViewFor} from './monsterArt.js';
@@ -5,7 +6,6 @@ import {monsterViewFor} from './monsterArt.js';
 const slots = {
   SVOO_VEIL:['tide_veil'],
   CLAUSE_LINK_SHIELD:['sky_link'],
-  FROST_CRYSTAL_LOCK:Array(5).fill('frost_core'),
   EMBER_SCALE_SHIELD:['ember_scale'],
   DUAL_RELATIVE_SEAL:['dual_seal'],
   FATE_FORESIGHT_THREADS:['thread_participle','thread_conditional'],
@@ -15,7 +15,7 @@ const slots = {
 // Stable physical positions. Depleting a row never reflows its survivors.
 function activeSlots(m){
   switch(m.id){
-    case 'FROST_CRYSTAL_LOCK': return [0,4,1,3,2].slice(5-m.crystalsRemaining);
+    case 'FROST_CRYSTAL_LOCK': return m.crystalsRemaining?crystalOrder(m).slice(-m.crystalsRemaining):[];
     case 'FINALE_SURFACE': return [0,1].slice(2-m.layersRemaining);
     case 'FATE_FORESIGHT_THREADS': return [0,1].filter(i=>!m.threads[i?'COUNTERFACTUAL':'PARTICIPIAL']);
     case 'DUAL_RELATIVE_SEAL': return m.unlocked?[]:[0];
@@ -94,12 +94,12 @@ function layout(stage,slot,reaction,key,nodes){
     return size>=(shield?20:17)&&placeOnBody(nodes[0],reaction,key,size);
   }
   if(key==='frost_core'){
-    // Once antlers reach the header, fan the five crystals across the
+    // Once antlers reach the header, fan the crystals across the
     // lower silhouette. Their indices remain stable as they shatter.
     const size=clamp(Math.floor(h*.108),12,32);
     const step=Math.min(.175*w,size*1.28);
     for(const [i,node] of nodes.entries()){
-      const x=i-2;
+      const x=i-(nodes.length-1)/2;
       position(node,.5+x*step/w,.91-.016*x*x,size);
     }
     return true;
@@ -160,7 +160,7 @@ function frostOrigin(stage,id){
 }
 
 export function createBossArena(stage,mechanic,{onCompact}={}){
-  const keys=slots[mechanic?.id],slot=stage.querySelector('.monster-slot'),reaction=slot?.querySelector('.monster-impact-motion');
+  const keys=mechanic?.id==='FROST_CRYSTAL_LOCK'?crystalOrder(mechanic).map(()=>'frost_core'):slots[mechanic?.id],slot=stage.querySelector('.monster-slot'),reaction=slot?.querySelector('.monster-impact-motion');
   if(!keys||!reaction)return {begin(){},impact(){},sync(){},cleanup(){}};
   const key=keys[0],host=bodyPoints[key]?reaction:slot,nodes=keys.map(makeSlot);
   const animations=new Set(),effects=new Set();

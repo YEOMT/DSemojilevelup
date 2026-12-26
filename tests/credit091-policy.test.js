@@ -1,5 +1,6 @@
 import {replayPreCredit} from './helpers/historicalReceipt.js';
 import test from 'node:test';
+import {useLegacyBossRules} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import {choose,start,submit} from './helpers/grammar0244.js';
 import {GRADING_POLICY} from '../src/data/betaPolicy.js';
@@ -10,7 +11,7 @@ import {skyShieldReleaseHits} from '../src/engine/skyShield.js';
 
 function previous(){
  const c=start(),run=c.getState();
- delete run.gradingPolicy;
+ useLegacyBossRules(run);delete run.gradingPolicy;
  delete run.contentManifest.gradingPolicy;
  c._state=run;
  // Replay the pre-credit resolver only for this historical control. Actual

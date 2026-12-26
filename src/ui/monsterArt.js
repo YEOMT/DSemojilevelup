@@ -153,17 +153,18 @@ export function attachMonster(element,enemy,name,prepared,settings){
       const flash=reaction.style.filter||'brightness(1)';reaction.style.filter='';
       // One owner, one clock. Keep feet planted during compression, then let
       // light follow the alpha silhouette as it dissolves into the last motes.
-      const compress=`translate(${x}px,0) scale(${1+c},${1-c})`;
+      const press=Math.min(.13,c*1.37);
+      const compress=`translate(${x}px,0) scale(${1+c},${1-press})`;
       const rim=`brightness(1.36) drop-shadow(0 0 ${Math.min(14,4/scale)}px #fff0c0)`;
       const frames=p.killed?[
         {opacity:1,transform:'translate(0,0)',filter:flash},
         {offset:.12,opacity:1,transform:compress,filter:'brightness(1.05)'},
         {offset:.26,opacity:1,transform:compress,filter:'brightness(1.05)'},
         {offset:.47,opacity:.86,transform:'translate(0,0)',filter:rim},
-        {offset:.89,opacity:0,transform:'translate(0,0)',filter:rim},
+        {offset:.81,opacity:0,transform:'translate(0,0)',filter:rim+' blur(4px)'},
         {opacity:0,transform:'translate(0,0)',filter:rim}
       ]:
-       [{transform:'translate(0,0)',filter:flash},{offset:.18,transform:`translate(${x+s}px,0) scale(${1+c},${1-c})`,filter:'brightness(1)'},{offset:.4,transform:`translate(${-s}px,0)`},{offset:.65,transform:`translate(${s/2}px,0)`},{transform:'translate(0,0)',filter:'brightness(1)'}];
+       [{transform:'translate(0,0)',filter:flash},{offset:.18,transform:`translate(${x+s}px,0) scale(${1+c},${1-press})`,filter:'brightness(1)'},{offset:.4,transform:`translate(${-s}px,0)`},{offset:.65,transform:`translate(${s/2}px,0)`},{transform:'translate(0,0)',filter:'brightness(1)'}];
       try{
         animation=reaction.animate(frames,{duration,easing:p.killed?'linear':'ease-out',fill:'forwards'});
         if(animation.startTime===null&&typeof doc.timeline?.currentTime==='number')animation.startTime=performance.now();

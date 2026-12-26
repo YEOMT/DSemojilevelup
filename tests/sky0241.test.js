@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {useLegacyBossRules} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {analyzeSentence,snapshotFromText} from '../src/engine/grammar/index.js';
@@ -10,7 +11,7 @@ import {getEncounter,STAGE4} from '../src/data/stages.js';
 
 // Preserve the original 32 checks against the 0.90.0 campaign.
 const previous=skyBattle().getState();
-delete previous.gradingPolicy;delete previous.contentManifest.gradingPolicy;
+useLegacyBossRules(previous);delete previous.gradingPolicy;delete previous.contentManifest.gradingPolicy;
 const registry=registryForVersion(previous);
 const rows=readFileSync(new URL('fixtures/sky0241.tsv',import.meta.url),'utf8').trim().split(/\r?\n/).slice(1);
 const cases=rows.map(line=>line.split('\t'));
