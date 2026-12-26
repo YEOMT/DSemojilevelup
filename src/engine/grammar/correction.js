@@ -108,7 +108,7 @@ export function parallelFeedback(analysis,tokens,clauses){
      const owner=analysis.clauses.find(c=>c.id===issue.clauseId);
      const subject=surface(nodes.get(owner?.subjectNodeId)?.cardIds??[issue.subjectId]);
      if(subject){
-      issue.messageKo=`${label} 부분에서는 주어 ${subject}에 맞춰 ${issue.expected} 형태를 써요.`;
+      issue.messageKo=`${label} 부분의 주어 ${subject}에 맞춰 바꿔요. ${surface(issue.cardIds)} → ${issue.expected}`;
       continue;
      }
     }
