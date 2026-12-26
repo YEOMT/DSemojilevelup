@@ -85,6 +85,46 @@ test('card polish, penalty, defense and silent corrections retain their distinct
   assert.equal(powerVoicePlan(60,cue)[0].frequency,880);
 });
 
+test('099 crystal cues keep the common lead and respond to actual family evidence',()=>{
+  const tones=(id,text)=>{
+    const event=actualRuneEvents('rune.'+id,3,{current:true,text}).runes.runeEvents[0];
+    return scoreVoicePlan(event,{...cue,leadHz:660,runeProfile:runeFxProfile(event.sourceId,event)});
+  };
+  const rose=tones('roseQuartz'),moon=tones('moonstone');
+  assert.equal(rose.length,1);
+  assert.equal(rose[0].frequency,660);
+  assert.deepEqual(moon.map(t=>t.frequency),[660,990]);
+  assert.ok(moon[1].duration>rose[0].duration);
+  for(const [text,frequency] of [
+    ['I see the book that was written.',1650],
+    ['I have read the book that was written by her.',1980],
+    [undefined,2640],
+  ]){
+    const layers=tones('pinkDiamond',text);
+    assert.equal(layers[0].frequency,660);
+    assert.equal(layers[2].frequency,frequency);
+    assert.ok(layers.reduce((sum,t)=>sum+t.gain,0)<=.12);
+  }
+});
+
+test('099 shield break sounds once during charge, with mute and attack-session guards',async()=>{
+  for(const kind of ['BREAK','PIERCE']){
+    const {audio,ctx}=fixture();
+    await audio.unlock();
+    assert.equal(audio.playBreakthrough(null,'a',200),false);
+    assert.equal(audio.playBreakthrough(kind,'stale',200),false);
+    assert.equal(audio.playBreakthrough(kind,'a',200),true);
+    assert.equal(audio.playBreakthrough(kind,'a',200),false);
+    assert.equal(ctx.oscillators.length,2);
+    assert.equal(ctx.oscillators[0].frequency.value,kind==='BREAK'?1580:1260);
+    assert.ok(ctx.oscillators.every(o=>o.stopTime<=ctx.currentTime+.2));
+    audio.beginAttack('b');
+    audio.configure({muted:true});
+    assert.equal(audio.playBreakthrough(kind,'b',200),false);
+    assert.equal(ctx.oscillators.length,2);
+  }
+});
+
 test('one context, SFX bus and bounded score voices keep the latest lead at 1, 2 and 8 voices',async()=>{
   for(const maxVoices of [1,2,undefined]){
     const {audio,ctx}=fixture(maxVoices);

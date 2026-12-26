@@ -1,5 +1,8 @@
-// Original supplied art: IDs and identity only; never a ruleset or effect table.
+// Art identity only. The run's frozen policy selects definitions and effects.
 export const RUNE_ART = Object.freeze({
+  "rune.roseQuartz":Object.freeze({"nameKo":"장미석 룬","rarity":"COMMON","file":"assets/runes/rune.roseQuartz.png"}),
+  "rune.moonstone":Object.freeze({"nameKo":"월장석 룬","rarity":"UNCOMMON","file":"assets/runes/rune.moonstone.png"}),
+  "rune.pinkDiamond":Object.freeze({"nameKo":"핑크다이아몬드 룬","rarity":"RARE","file":"assets/runes/rune.pinkDiamond.png"}),
   "rune.taaffeite":Object.freeze({"nameKo":"타파이트 룬","rarity":"RARE","file":"assets/runes/rune.taaffeite.png"}),
   "rune.malachite":Object.freeze({"nameKo":"공작석 룬","rarity":"UNCOMMON","file":"assets/runes/rune.malachite.png"}),
   "rune.short":Object.freeze({"nameKo": "호박 룬", "rarity": "COMMON", "file": "assets/runes/rune.short.png"}),

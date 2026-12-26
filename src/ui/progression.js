@@ -15,6 +15,7 @@ import {sceneBackdrop,warmSceneImages} from '../services/sceneAssets.js';
 import {enemyDisplayName,enemyEnglishName,stageDisplayName} from './displayText.js';
 import {usesPostBossShop,isPreparedShopIntro} from '../game/shopFlow.js';
 import {introViewport} from './viewport.js';
+import {hasBalance099} from '../data/betaPolicy.js';
 import {runeNotice} from './runes.js';
 import {WATERWAYS_HINT} from '../data/stage8.js';
 import {EMBER_HINT} from '../data/stage7.js';
@@ -80,7 +81,7 @@ export function renderStageClear(root,state,{onNext,onSaves,onDictionary,onLobby
   applyStageTheme(state);
   root.replaceChildren(nav({onLobby,onDictionary}),el('main',{class:'intro-page'},
     el('span',{class:'eyebrow',text:`CHAPTER ${state.progress.stageId.slice(-2)} COMPLETE`}),el('div',{class:'intro-art',text:'🌄'}),el('h1',{text:stageDisplayName(stageForRun(state))+' 클리어'}),
-    el('p',{text:state.progress.stageId==='stage.10'?'마지막 준비 상점과 최종 세 전투가 기다립니다.':state.progress.stageId==='stage.09'?'별의 회랑으로 향합니다. 상점과 일반전 보상으로 보스 공략을 준비하세요.':state.progress.stageId==='stage.08'?'몽환의 대서고로 향합니다. 일반전 보상으로 영구 덱을 준비하세요. 꿈의 도서관장 전투에는 빙정과 무료 지원이 없습니다.':state.progress.stageId==='stage.07'?'관계절 콤보와 수로도시 단어 보상 풀이 열렸습니다. 고대의 수로도시로 향합니다.':state.progress.stageId==='stage.06'?'분사 수식·수동태·사역과 지각 콤보가 열렸습니다. 잿불 동굴로 향합니다.':state.progress.stageId==='stage.05'?'비교·정도 콤보가 열렸습니다. 거울의 설원으로 향합니다.':state.progress.stageId==='stage.04'?'to부정사·동명사·기본5형식 콤보가 열렸습니다. 소원의 사막으로 향합니다.':state.progress.stageId==='stage.03'?'절 연결 콤보와 네 번째 룬 슬롯이 열렸습니다. 이음의 하늘섬으로 향합니다.':state.progress.stageId==='stage.02'?'과거·진행·완료·will 미래 콤보가 해금되었습니다. 시간의 협곡으로 향합니다.':'4형식 콤보가 활성화되고 토파즈 룬 후보가 열렸습니다.\n지금의 덱·룬·골드를 가지고 전달의 항구로 향합니다.'}),
+    el('p',{text:hasBalance099(state)&&state.progress.stageId!=='stage.10'?(state.progress.stageId==='stage.03'?'네 번째 룬 슬롯이 열렸습니다.':'현재 덱과 룬, 골드를 가지고 다음 지역으로 이동합니다.'):state.progress.stageId==='stage.10'?'마지막 준비 상점과 최종 세 전투가 기다립니다.':state.progress.stageId==='stage.09'?'별의 회랑으로 향합니다. 상점과 일반전 보상으로 보스 공략을 준비하세요.':state.progress.stageId==='stage.08'?'몽환의 대서고로 향합니다. 일반전 보상으로 영구 덱을 준비하세요. 꿈의 도서관장 전투에는 빙정과 무료 지원이 없습니다.':state.progress.stageId==='stage.07'?'관계절 콤보와 수로도시 단어 보상 풀이 열렸습니다. 고대의 수로도시로 향합니다.':state.progress.stageId==='stage.06'?'분사 수식·수동태·사역과 지각 콤보가 열렸습니다. 잿불 동굴로 향합니다.':state.progress.stageId==='stage.05'?'비교·정도 콤보가 열렸습니다. 거울의 설원으로 향합니다.':state.progress.stageId==='stage.04'?'to부정사·동명사·기본5형식 콤보가 열렸습니다. 소원의 사막으로 향합니다.':state.progress.stageId==='stage.03'?'절 연결 콤보와 네 번째 룬 슬롯이 열렸습니다. 이음의 하늘섬으로 향합니다.':state.progress.stageId==='stage.02'?'과거·진행·완료·will 미래 콤보가 해금되었습니다. 시간의 협곡으로 향합니다.':'4형식 콤보가 활성화되고 토파즈 룬 후보가 열렸습니다.\n지금의 덱·룬·골드를 가지고 전달의 항구로 향합니다.'}),
     el('div',{class:'record-grid'},metric(state.activeCardIds.length,'현재 덱'),metric(state.runes.orderedInstanceIds.length,'나의 룬'),metric(state.economy.gold,'골드')),
     el('div',{class:'reward-footer flow-actions stage-clear-actions'},saveAction(state,onSaves),button(state.progress.stageId==='stage.10'?'최종전으로':state.progress.stageId==='stage.09'?'별의 회랑으로':state.progress.stageId==='stage.08'?'몽환의 대서고로':state.progress.stageId==='stage.07'?'고대의 수로도시로':state.progress.stageId==='stage.06'?'잿불 동굴로':state.progress.stageId==='stage.05'?'거울의 설원으로':state.progress.stageId==='stage.04'?'소원의 사막으로':state.progress.stageId==='stage.03'?'이음의 하늘섬으로':state.progress.stageId==='stage.02'?'시간의 협곡으로':'전달의 항구로',onNext,'primary',{id:'next-stage'}))));
   return warmSceneImages(root.querySelector('.intro-page'),nextVisualSceneForRun(state))??(()=>{});
@@ -89,7 +90,7 @@ export function renderStageClear(root,state,{onNext,onSaves,onDictionary,onLobby
 /** Reward presentation reads frozen choices. All gameplay changes are controller commands. */
 function renderLegacyReward(root, state, { command, onSaves, onDictionary, onLobby } = {}) {
   applyStageTheme(state);
-  const runeDescription=(r,l)=>describeRuneForUI(r,l,state.version);
+  const runeDescription=(r,l)=>describeRuneForUI(r,l,state);
   const offer = state.reward;
   if (!offer) {
     root.replaceChildren(nav({ onLobby }), el('main', { class: 'reward-page' }, heading('REWARD', '보상 정보를 확인할 수 없습니다.', '저장한 원정을 불러오거나 로비에서 다시 시작할 수 있습니다.')));
@@ -212,7 +213,7 @@ export function renderResult(root, state, { viewer, onNew, onRetrySeed, onLoad, 
 /** Mixed reward UI holds only a temporary target view; frozen candidates stay in RunState. */
 export function renderReward(root,state,handlers={}){
   if(!isMixedOffer(state.reward)){renderLegacyReward(root,state,handlers);return warmSceneImages(root.lastElementChild,nextVisualSceneForRun(state))??(()=>{});}
-  const runeDescription=(r,l)=>describeRuneForUI(r,l,state.version);
+  const runeDescription=(r,l)=>describeRuneForUI(r,l,state);
   const {command,onSaves,onDictionary,onLobby}=handlers,offer=state.reward;
   const backdrop=renderCombat(root,state,{locked:true,openOverlay:()=>{}});
   backdrop.element.classList.remove('presentation-locked');
@@ -238,7 +239,7 @@ export function renderReward(root,state,handlers={}){
   }
   function runeCard(choice,action){
     const def=runeForVersion(choice.runeId,state),upgrade=choice.role==='OWNED_UPGRADE';
-    const info=choice.ownedLevel?runeUpgrade(def,choice.ownedLevel,choice.offeredLevel,state.version):runeDescription(def,choice.offeredLevel);
+    const info=choice.ownedLevel?runeUpgrade(def,choice.ownedLevel,choice.offeredLevel,state):runeDescription(def,choice.offeredLevel);
     return el('section',{class:'reward-choice',style:`--rune-color:${def.color}`,dataset:{choiceId:choice.choiceId,runeId:choice.runeId}},
       runeArt(def,{size:'offer'}),el('h3',{text:def.nameKo}),
       el('small',{text:upgrade?'보유 룬 강화':choice.ownedLevel?'룬 강화':'Lv.1 · 새 룬'}),
@@ -250,14 +251,14 @@ export function renderReward(root,state,handlers={}){
   }
   function showReplacement(choice){
     const next=runeForVersion(choice.runeId,state);
-    const view=modal('교체할 룬을 선택하세요',[el('p',{class:'rune-replacement',text:'교체 후 · '+next.nameKo+' Lv.'+choice.offeredLevel+' · '+runeDescription(next,choice.offeredLevel)}),el('p',{class:'helper',text:'현재 장착 중인 룬입니다. 취소하면 세 후보와 기존 룬이 그대로 유지됩니다.'}),el('div',{class:'reward-choices'},state.runes.orderedInstanceIds.map(id=>{const r=state.runes.instances[id],def=runeForVersion(r.runeId,state);return el('section',{class:'reward-choice'},runeArt(def,{size:'offer'}),el('h3',{text:`${def.nameKo} Lv.${r.level}`}),el('p',{text:runeDescription(def,r.level)}),button('이 룬과 교체',()=>choose(choice,{replaceRuneInstanceId:id}),'primary'));}))],{wide:true,onClose:()=>{if(view.wasDismissed()&&access.isConnected)showChoices();},actions:button('교체 취소',showChoices,'secondary')});}
+    const view=modal('교체할 룬을 선택하세요',[el('p',{class:'rune-replacement',text:'교체 후 · '+next.nameKo+' Lv.'+choice.offeredLevel+' · '+runeDescription(next,choice.offeredLevel)}),el('p',{class:'helper',text:'현재 장착 중인 룬입니다. 취소하면 보상 후보와 기존 룬이 그대로 유지됩니다.'}),el('div',{class:'reward-choices'},state.runes.orderedInstanceIds.map(id=>{const r=state.runes.instances[id],def=runeForVersion(r.runeId,state);return el('section',{class:'reward-choice'},runeArt(def,{size:'offer'}),el('h3',{text:`${def.nameKo} Lv.${r.level}`}),el('p',{text:runeDescription(def,r.level)}),button('이 룬과 교체',()=>choose(choice,{replaceRuneInstanceId:id}),'primary'));}))],{wide:true,onClose:()=>{if(view.wasDismissed()&&access.isConnected)showChoices();},actions:button('교체 취소',showChoices,'secondary')});}
   function showTargets(choice){
     chooseServiceCard(state,{kind:choice.serviceKind,ids:choice.targetCardIds,onBack:showChoices,
      commit:id=>choose(choice,{targetCardInstanceId:id,...(choice.serviceKind==='REMOVE'?{confirmRemoval:true}:{})})});
   }
   let hint=handlers.saveHint;
   function showChoices(){const summary=state.combat.victorySummary;
-    modal(offer.firstRuneIntro?'첫 룬을 선택하세요':'전투 승리 · 보상 하나를 선택하세요',[
+    modal(!offer.choices.length?'전투 승리 · 획득 가능한 룬이 없습니다':offer.firstRuneIntro?'첫 룬을 선택하세요':'전투 승리 · 보상 하나를 선택하세요',[
       el('p',{class:'victory-summary',text:summary?'taaffeiteVictoryGold' in summary?
         `기본 +${summary.baseGold} · 남은 턴 +${summary.turnBonusGold} · 타파이트 +${summary.taaffeiteVictoryGold} · 획득 골드 +${summary.totalGold}`:`획득 골드 +${summary.totalGold}`:'승리 골드 정산 완료'}),
       lastFeedback(state,'result'),

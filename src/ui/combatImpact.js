@@ -132,7 +132,28 @@ export function createCombatImpact(root,profile,settings={}){
  return {
   // The submitted cards already carry one light from the board. Do not
   // spawn a second charging projectile at the monster's feet.
-  charge(){start('charge');},
+  charge(duration,breakthrough){
+   if(!start('charge')||!breakthrough||staticMode())return;
+   // Two transparent facets open along a common fault. Reuse the live
+   // monster anchor and the impact layer's existing HUD/score clip.
+   const {x,y,height,bodyHeight}=geometry;
+   const size=Math.min(124,height*.7,Math.max(46,bodyHeight*.68));
+   const split=breakthrough==='BREAK';
+   for(const side of [-1,1]){
+    const piece=node('fracture',x,y,size),svg=doc.createElementNS(SVG,'svg'),path=doc.createElementNS(SVG,'path');
+    svg.setAttribute('viewBox','0 0 64 64');
+    path.setAttribute('d','M32 3L'+(32+side*24)+' 12Q'+(32+side*26)+' 45 32 61L37 37L28 32L38 20Z');
+    path.setAttribute('fill',split?'#91eeff38':'#98bfff36');
+    path.setAttribute('stroke',split?'#d7fbff':'#cadbff');
+    path.setAttribute('stroke-width','1.6');
+    path.setAttribute('stroke-linejoin','round');
+    svg.append(path);piece.append(svg);
+    const rest='translate(-50%,-50%)';
+    animate(piece,[{opacity:.92,transform:rest},{opacity:1,transform:rest,offset:.18},
+     {opacity:0,transform:rest+' translateX('+side*(split?47:20)+'%) rotate('+side*(split?22:9)+'deg)'}],
+     duration,{easing:'ease-out',remove:true});
+   }
+  },
   lunge(duration){
    if(!start('lunge')||staticMode()||profile.power<=0)return;
    const n=energy(geometry.origin,.55),dx=geometry.x-geometry.origin.x,dy=geometry.y-geometry.origin.y;

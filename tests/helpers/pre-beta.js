@@ -3,7 +3,19 @@ import {getEncounter} from '../../src/data/stages.js';
 import {campaignCards} from '../../src/data/cardCatalog.js';
 import {runesForVersion} from '../../src/data/runes.js';
 
+// Recreate the archived pre-balance run BEFORE the first action, without
+// changing the grading version or migrating any completed attack.
+export function as098(state){
+ delete state.balancePolicy;
+ delete state.contentManifest.balancePolicy;
+ const ids=runesForVersion(state).filter(r=>r.runtimeReady).map(r=>r.id);
+ state.contentManifest.runeIds=ids;
+ state.eligibility.runStartUnlockBaseline=state.eligibility.runStartUnlockBaseline.filter(id=>!id.startsWith('rune.')||ids.includes(id));
+ return state;
+}
+
 export function removeStarterPolicy(state){
+ as098(state);
  for(const source of [state.config,state.contentManifest,state.generationTrace]){
   if(!source)continue;
   delete source.starterDeckId;

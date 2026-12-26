@@ -69,10 +69,20 @@ export function scoreVoicePlan(event,cue={}) {
   const metallic=profile?.sound==='metal'||profile?.motif==='fork';
   const wave=metallic?'triangle':'sine';
   const tones=[{frequency,wave,gain:rune?.095:.09,delay:0,duration:multiply?.22:.14,endRatio:metallic?1.05:1.01}];
+  // Keep the planner's rising lead and the existing voice limit. Only the
+  // decay and colour respond to the event's committed structural evidence.
+  if(profile?.motif==='petals')Object.assign(tones[0],{attack:.002,endRatio:1.055,duration:.115});
+  if(profile?.motif==='wind'&&profile.level===3&&event.runeCount&&event.runeOrdinal===event.runeCount)
+    Object.assign(tones[0],{endRatio:1.14,duration:.19});
   if(multiply&&layers>1){
     const ratio=profile?.sound==='deep'||!rune?.5:profile?.sound==='glass'?2:metallic?1.62:1.5;
     tones.push({frequency:frequency*ratio,wave,gain:rune?.016:.028,delay:.012,duration:.18,endRatio:1.01});
     if(layers===3)tones.push({frequency:frequency*2.5,wave:'sine',gain:.008,delay:.018,duration:.13,endRatio:1});
+    if(profile?.motif==='crescent')Object.assign(tones[1],{frequency:frequency*1.5,endRatio:.95,duration:.28});
+    if(profile?.motif==='prism'&&layers===3){
+      const tier=clamp((event.runeCount??2)-2,0,2);
+      Object.assign(tones[2],{frequency:frequency*[2.5,3,4][tier],duration:.12+tier*.036});
+    }
   }
   for(const tone of tones)tone.sustain=rune?.24:.13;
   return fitCue(tones,cue);
@@ -260,6 +270,15 @@ export class AudioManager {
 
   playPowerCue(finalPower,cue={}) {
     return this.playCue(cue.replaySessionId,'POWER',powerVoicePlan(finalPower,cue));
+  }
+
+  playBreakthrough(kind,replaySessionId,duration) {
+    if(!['BREAK','PIERCE'].includes(kind))return false;
+    const frequency=kind==='BREAK'?1580:1260;
+    return this.playCue(replaySessionId,'BREAKTHROUGH',fitCue([
+      {frequency,wave:'triangle',attack:.001,gain:.043,delay:0,duration:.065,endRatio:.72},
+      {frequency:frequency*1.5,wave:'sine',attack:.002,gain:.029,delay:.012,duration:.146,endRatio:1.04},
+    ],{actualDurationMs:duration}));
   }
 
   playCue(replaySessionId,key,tones) {

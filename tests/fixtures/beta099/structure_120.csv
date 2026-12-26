@@ -1,0 +1,121 @@
+﻿id,battle,stage,sentence,grade,adjectives,adverbs,lapisFiniteCount,advancedFamilies,pinkBucket,expectedActiveIfEquipped,region,wordCards
+E001,1,1,I run.,FULL,0,0,0,,0,perfectSentence|short|sv,1,2
+E002,1,1,She is kind.,FULL,1,0,0,,0,perfectSentence|roseQuartz|short|svc,1,3
+E003,1,1,I read books.,FULL,0,0,0,,0,perfectSentence|short|svo,1,3
+E004,1,1,He works hard.,FULL,0,1,0,,0,adverbs|perfectSentence|short|sv,1,3
+E005,1,1,It is a hard game.,FULL,1,0,0,,0,longSentence|perfectSentence|roseQuartz|svc,1,5
+E006,1,1,She is really happy.,FULL,1,1,0,,0,adverbs|perfectSentence|roseQuartz|short|svc,1,4
+E007,1,1,I run very fast.,FULL,0,2,0,,0,adverbs|perfectSentence|short|sv,1,4
+E008,4,2,I give you a book.,FULL,0,0,0,,0,longSentence|perfectSentence|svoo,1,5
+E009,4,2,I give you a good book.,FULL,1,0,0,,0,longSentence|perfectSentence|roseQuartz|svoo,1,6
+E010,4,2,I give you a really good book.,FULL,1,1,0,,0,adverbs|longSentence|perfectSentence|roseQuartz|svoo,1,7
+E011,8,3,I ran.,FULL,0,0,0,,0,past|perfectSentence|short|sv,1,2
+E012,8,3,I am running.,FULL,0,0,0,,0,perfectSentence|progressive|short|sv,1,3
+E013,8,3,I have finished my work.,FULL,0,0,0,perfect,0,longSentence|perfectSentence|presentPerfect|svo,1,5
+E014,8,3,I will run.,FULL,0,0,0,,0,perfectSentence|short|sv,1,3
+E015,8,3,I have been running.,FULL,0,0,0,perfect,0,perfectSentence|presentPerfect|progressive|short|sv,1,4
+E016,8,3,I have a book.,FULL,0,0,0,,0,perfectSentence|short|svo,0,4
+E017,13,4,I run and you work.,FULL,0,0,2,,0,clauseLink|longSentence|perfectSentence|sv,1,5
+E018,13,4,I am tired but I run.,FULL,1,0,2,,0,clauseLink|longSentence|perfectSentence|roseQuartz|svc,1,6
+E019,13,4,I run because I am happy.,FULL,1,0,2,,0,clauseLink|longSentence|perfectSentence|roseQuartz|sv,1,6
+E020,13,4,I run and you work and they smile.,FULL,0,0,3,,0,clauseLink|longSentence|perfectSentence|sv,1,8
+E021,13,4,I run and you work and they smile and he reads.,FULL,0,0,4,,0,clauseLink|longSentence|perfectSentence|sv,1,11
+E022,13,4,I think that you work.,FULL,0,0,2,nominal,0,clauseLink|longSentence|perfectSentence|svo,1,5
+E023,18,5,I want to run.,FULL,0,0,0,infinitive,0,infinitive|perfectSentence|short|svo,1,4
+E024,18,5,I have a book to read.,FULL,0,0,0,infinitive,0,infinitive|longSentence|perfectSentence|svo,1,6
+E025,18,5,I like running.,FULL,0,0,0,gerund,0,gerund|perfectSentence|short|svo,1,3
+E026,18,5,I make you happy.,FULL,1,0,0,,0,perfectSentence|roseQuartz|short|svoc,1,4
+E027,18,5,I make you very happy.,FULL,1,1,0,,0,adverbs|longSentence|perfectSentence|roseQuartz|svoc,1,5
+E028,18,5,I go to school.,FULL,0,0,0,,0,perfectSentence|short|sv,0,4
+E029,18,5,I give a book to you.,FULL,0,0,0,,0,longSentence|perfectSentence|svo,0,6
+E030,18,5,I want to read a good book.,FULL,1,0,0,infinitive,0,infinitive|longSentence|perfectSentence|roseQuartz|svo,1,7
+E031,18,5,I like reading a good book.,FULL,1,0,0,gerund,0,gerund|longSentence|perfectSentence|roseQuartz|svo,1,6
+E032,18,5,She is honest and healthy.,FULL,2,0,0,,0,longSentence|perfectSentence|roseQuartz|svc,0,5
+E033,18,5,She is very honest and really healthy.,FULL,2,2,0,,0,adverbs|longSentence|perfectSentence|roseQuartz|svc,0,7
+E034,18,5,I have a very good book.,FULL,1,1,0,,0,adverbs|longSentence|perfectSentence|roseQuartz|svo,0,6
+E035,18,5,He really works very hard.,FULL,0,3,0,,0,adverbs|longSentence|perfectSentence|sv,0,5
+E036,18,5,I really like running very fast.,FULL,0,3,0,gerund,0,adverbs|gerund|longSentence|perfectSentence|svo,1,6
+E037,18,5,I really want to run very fast.,FULL,0,3,0,infinitive,0,adverbs|infinitive|longSentence|perfectSentence|svo,1,7
+E038,18,5,I run very fast and you work very hard.,FULL,0,4,2,,0,adverbs|clauseLink|longSentence|perfectSentence|sv,0,9
+E039,18,5,I see a good and honest student.,FULL,2,0,0,,0,longSentence|perfectSentence|roseQuartz|svo,0,7
+E040,18,5,I have a good book and a new book.,FULL,2,0,0,,0,longSentence|perfectSentence|roseQuartz|svo,0,9
+E041,23,6,I am bigger than you.,FULL,1,0,0,comparison,0,longSentence|perfectSentence|roseQuartz|svc,1,5
+E042,23,6,I have the biggest book.,FULL,1,0,0,comparison,0,longSentence|perfectSentence|roseQuartz|svo,1,5
+E043,23,6,I am as big as you.,FULL,1,0,0,comparison,0,longSentence|perfectSentence|roseQuartz|svc,1,6
+E044,23,6,I am old enough to read.,FULL,1,0,0,infinitive,0,infinitive|longSentence|perfectSentence|roseQuartz|svc,1,6
+E045,23,6,I am too tired to run.,FULL,1,0,0,infinitive,0,infinitive|longSentence|perfectSentence|roseQuartz|svc,1,6
+E046,28,7,I see a running dog.,FULL,0,0,0,,0,longSentence|perfectSentence|svo,1,5
+E047,28,7,The book was written by her.,FULL,0,0,0,passive,0,longSentence|passive|past|perfectSentence|sv,1,6
+E048,28,7,I make him run.,FULL,0,0,0,causativePerception,0,perfectSentence|short|svoc,1,4
+E049,28,7,I see him running.,FULL,0,0,0,causativePerception,0,perfectSentence|short|svoc,1,4
+E050,28,7,The book has been written by her.,FULL,0,0,0,passive|perfect,2,longSentence|passive|perfectSentence|pinkDiamond|presentPerfect|sv,1,7
+E051,28,7,I want to be helped by you.,FULL,0,0,0,passive|infinitive,2,infinitive|longSentence|passive|perfectSentence|pinkDiamond|svo,1,7
+E052,33,8,I see a dog that runs.,FULL,0,0,0,relative,0,longSentence|perfectSentence|relative|svo,1,6
+E053,33,8,I see the book that you read.,FULL,0,0,0,relative,0,longSentence|perfectSentence|relative|svo,1,7
+E054,33,8,I know the school where you work.,FULL,0,0,0,relative,0,longSentence|perfectSentence|relative|svo,1,7
+E055,33,8,I see the book that was written.,FULL,0,0,0,relative|passive,2,longSentence|passive|past|perfectSentence|pinkDiamond|relative|svo,1,7
+E056,33,8,I know the student who was helped by the teacher.,FULL,0,0,0,relative|passive,2,longSentence|passive|past|perfectSentence|pinkDiamond|relative|svo,1,10
+E057,33,8,I see the book that has been written.,FULL,0,0,0,relative|passive|perfect,3,longSentence|passive|perfectSentence|pinkDiamond|presentPerfect|relative|svo,1,8
+E058,33,8,I have read the book that was written by her.,FULL,0,0,0,relative|passive|perfect,3,longSentence|passive|past|perfectSentence|pinkDiamond|presentPerfect|relative|svo,1,10
+E059,33,8,I have seen the dog that was helped by you.,FULL,0,0,0,relative|passive|perfect,3,longSentence|passive|past|perfectSentence|pinkDiamond|presentPerfect|relative|svo,1,10
+E060,33,8,I know the student who wants to read a book.,FULL,0,0,0,relative|infinitive,2,infinitive|longSentence|perfectSentence|pinkDiamond|relative|svo,1,10
+E061,33,8,I want to read the book that was written by you.,FULL,0,0,0,relative|passive|infinitive,3,infinitive|longSentence|passive|past|perfectSentence|pinkDiamond|relative|svo,1,11
+E062,33,8,I have read the good book that was written by her.,FULL,1,0,0,relative|passive|perfect,3,longSentence|passive|past|perfectSentence|pinkDiamond|presentPerfect|relative|roseQuartz|svo,1,11
+E063,33,8,I have seen the student who was helped by the teacher.,FULL,0,0,0,relative|passive|perfect,3,longSentence|passive|past|perfectSentence|pinkDiamond|presentPerfect|relative|svo,1,11
+E064,33,8,I know that you have read the book that was written by her.,FULL,0,0,2,relative|passive|nominal|perfect,4,clauseLink|longSentence|passive|past|perfectSentence|pinkDiamond|presentPerfect|relative|svo,1,13
+E065,33,8,I have seen the book that you want to read.,FULL,0,0,0,relative|infinitive|perfect,3,infinitive|longSentence|perfectSentence|pinkDiamond|presentPerfect|relative|svo,1,10
+E066,33,8,I have seen the dog that has been helped by you.,FULL,0,0,0,relative|passive|perfect,3,longSentence|passive|perfectSentence|pinkDiamond|presentPerfect|relative|svo,1,11
+E067,38,9,I know what you like.,FULL,0,0,2,nominal,0,clauseLink|longSentence|perfectSentence|svo,1,5
+E068,38,9,I know where you live.,FULL,0,0,2,nominal,0,clauseLink|longSentence|perfectSentence|svo,1,5
+E069,38,9,I know whether you like books.,FULL,0,0,2,nominal,0,clauseLink|longSentence|perfectSentence|svo,1,6
+E070,38,9,It is easy to run.,FULL,1,0,0,infinitive,0,infinitive|longSentence|perfectSentence|roseQuartz|svc,1,5
+E071,38,9,I know what to do.,FULL,0,0,0,infinitive,0,infinitive|longSentence|perfectSentence|svo,1,5
+E072,38,9,I know who he is and where he lives.,FULL,0,0,3,nominal,0,clauseLink|longSentence|perfectSentence|svo,1,9
+E073,38,9,I know that she is happy.,FULL,1,0,2,nominal,0,clauseLink|longSentence|perfectSentence|roseQuartz|svo,1,6
+E074,38,9,I know where you live and what you like.,FULL,0,0,3,nominal,0,clauseLink|longSentence|perfectSentence|svo,1,9
+E075,38,9,I know that you work because you like books.,FULL,0,0,3,nominal,0,clauseLink|longSentence|perfectSentence|svo,1,9
+E076,38,9,I know that you have read the book.,FULL,0,0,2,nominal|perfect,2,clauseLink|longSentence|perfectSentence|pinkDiamond|presentPerfect|svo,1,8
+E077,38,9,I know what you want to read.,FULL,0,0,2,infinitive|nominal,2,clauseLink|infinitive|longSentence|perfectSentence|pinkDiamond|svo,1,7
+E078,38,9,I feel what people think.,FULL,0,0,2,nominal,0,clauseLink|longSentence|perfectSentence|svo,1,5
+E079,38,9,I know the school where you work.,FULL,0,0,0,relative,0,longSentence|perfectSentence|relative|svo,0,7
+E080,38,9,I read a book.,FULL,0,0,0,,0,perfectSentence|short|svo,0,4
+E081,38,9,I run.,FULL,0,0,0,,0,perfectSentence|short|sv,0,2
+E082,38,9,I have shown him that the courage is really important and healthy.,FULL,2,1,2,nominal|perfect,2,adverbs|clauseLink|longSentence|perfectSentence|pinkDiamond|presentPerfect|roseQuartz|svoo,1,12
+E083,46,10,"Seeing you, I smiled.",FULL,0,0,0,participleAdjunct,0,moonstone|past|perfectSentence|short|sv|unrealPresent,1,4
+E084,46,10,"Helped by you, I smiled.",FULL,0,0,0,participleAdjunct,0,longSentence|moonstone|past|perfectSentence|sv|unrealPresent,1,5
+E085,46,10,"If you run, I will run.",FULL,0,0,2,,0,clauseLink|longSentence|perfectSentence|sv,1,6
+E086,46,10,"If I had time, I would help you.",FULL,0,0,2,unreal,0,clauseLink|longSentence|perfectSentence|svo|unrealPresent,1,8
+E087,46,10,"If I had seen you, I would have helped you.",FULL,0,0,2,unreal,0,clauseLink|longSentence|perfectSentence|svo|unrealPresent,1,10
+E088,46,10,I had worked.,FULL,0,0,0,perfect,0,past|perfectSentence|short|sv|unrealPresent,1,3
+E089,46,10,"If I saw you, I would smile.",FULL,0,0,2,unreal,0,clauseLink|longSentence|perfectSentence|sv|unrealPresent,1,7
+E090,46,10,"If I had seen you, I would have smiled.",FULL,0,0,2,unreal,0,clauseLink|longSentence|perfectSentence|sv|unrealPresent,1,9
+E091,46,10,I am running.,FULL,0,0,0,,0,perfectSentence|progressive|short|sv,0,3
+E092,46,10,I like running.,FULL,0,0,0,gerund,0,gerund|perfectSentence|short|svo,0,3
+E093,46,10,"Having finished my work, I went home.",FULL,0,1,0,participleAdjunct,0,adverbs|longSentence|moonstone|past|perfectSentence|sv|unrealPresent,1,7
+E094,46,10,"Seeing you, I wanted to run.",FULL,0,0,0,infinitive|participleAdjunct,2,infinitive|longSentence|moonstone|past|perfectSentence|pinkDiamond|svo|unrealPresent,1,6
+E095,46,10,"Seeing you, I read a book.",FULL,0,0,0,participleAdjunct,0,longSentence|moonstone|perfectSentence|svo|unrealPresent,1,6
+E096,46,10,"Seeing you, I read the book that you like.",FULL,0,0,0,relative|participleAdjunct,2,longSentence|moonstone|perfectSentence|pinkDiamond|relative|svo|unrealPresent,1,9
+E097,46,10,"Seeing you, I have read the book that was written by her.",FULL,0,0,0,relative|passive|participleAdjunct|perfect,4,longSentence|moonstone|passive|past|perfectSentence|pinkDiamond|presentPerfect|relative|svo|unrealPresent,1,12
+E098,46,10,"Seeing you, I was helped by the teacher.",FULL,0,0,0,passive|participleAdjunct,2,longSentence|moonstone|passive|past|perfectSentence|pinkDiamond|sv|unrealPresent,1,8
+E099,46,10,"Seeing the dog, I ran very fast.",FULL,0,2,0,participleAdjunct,0,adverbs|longSentence|moonstone|past|perfectSentence|sv|unrealPresent,1,7
+E100,46,10,"Helped by the teacher, I finished my work.",FULL,0,0,0,participleAdjunct,0,longSentence|moonstone|past|perfectSentence|svo|unrealPresent,1,8
+E101,46,10,"Helped by you, I read the book that was written by her.",FULL,0,0,0,relative|passive|participleAdjunct,3,longSentence|moonstone|passive|past|perfectSentence|pinkDiamond|relative|svo|unrealPresent,1,12
+E102,46,10,"Helped by you, I wanted to read the book that was written by her.",FULL,0,0,0,relative|passive|infinitive|participleAdjunct,4,infinitive|longSentence|moonstone|passive|past|perfectSentence|pinkDiamond|relative|svo|unrealPresent,1,14
+E103,46,10,"Helped by you, I have finished my work.",FULL,0,0,0,participleAdjunct|perfect,2,longSentence|moonstone|perfectSentence|pinkDiamond|presentPerfect|svo|unrealPresent,1,8
+E104,46,10,"Seeing you, I would smile.",FULL,0,0,0,participleAdjunct,0,longSentence|moonstone|perfectSentence|sv|unrealPresent,1,5
+E105,46,10,I had seen the book that was written by her.,FULL,0,0,0,relative|passive|perfect,3,longSentence|passive|past|perfectSentence|pinkDiamond|relative|svo|unrealPresent,1,10
+E106,46,10,"If I had seen the book that was written by her, I would have helped you.",FULL,0,0,2,relative|passive|unreal,3,clauseLink|longSentence|passive|past|perfectSentence|pinkDiamond|relative|svo|unrealPresent,1,16
+E107,46,10,I saw the book that was written by her.,FULL,0,0,0,relative|passive,2,longSentence|passive|past|perfectSentence|pinkDiamond|relative|svo,0,9
+E108,46,10,I have read the book that was written by her.,FULL,0,0,0,relative|passive|perfect,3,longSentence|passive|past|perfectSentence|pinkDiamond|presentPerfect|relative|svo,0,10
+E109,46,10,I have read the book that you like because I want to be a good teacher.,FULL,1,0,2,relative|infinitive|perfect,3,clauseLink|infinitive|longSentence|perfectSentence|pinkDiamond|presentPerfect|relative|roseQuartz|svo,0,16
+E110,46,10,I have read the book that was written by her because I want to be a good teacher.,FULL,1,0,2,relative|passive|infinitive|perfect,4,clauseLink|infinitive|longSentence|passive|past|perfectSentence|pinkDiamond|presentPerfect|relative|roseQuartz|svo,0,18
+E111,13,4,I give you a book and you give me a book and they give her a book and we give him a good book.,FULL,1,0,4,,0,clauseLink|longSentence|perfectSentence|roseQuartz|svoo,1,24
+E112,46,10,"Seeing you, I give you a good book.",FULL,1,0,0,participleAdjunct,0,longSentence|moonstone|perfectSentence|roseQuartz|svoo|unrealPresent,1,8
+E113,46,10,"Seeing you, I really want to read a good book.",FULL,1,1,0,infinitive|participleAdjunct,2,adverbs|infinitive|longSentence|moonstone|perfectSentence|pinkDiamond|roseQuartz|svo|unrealPresent,1,10
+E114,46,10,"Seeing you, I really wanted to read a good book.",FULL,1,1,0,infinitive|participleAdjunct,2,adverbs|infinitive|longSentence|moonstone|past|perfectSentence|pinkDiamond|roseQuartz|svo|unrealPresent,1,10
+E115,46,10,"Seeing you, I know that you are very happy.",FULL,1,1,2,nominal|participleAdjunct,2,adverbs|clauseLink|longSentence|moonstone|perfectSentence|pinkDiamond|roseQuartz|svo|unrealPresent,1,9
+E116,46,10,"Seeing you, I have read the good book that was written by her.",FULL,1,0,0,relative|passive|participleAdjunct|perfect,4,longSentence|moonstone|passive|past|perfectSentence|pinkDiamond|presentPerfect|relative|roseQuartz|svo|unrealPresent,1,13
+E117,46,10,"Seeing the good student, I smiled.",FULL,1,0,0,participleAdjunct,0,longSentence|moonstone|past|perfectSentence|roseQuartz|sv|unrealPresent,1,6
+E118,38,9,I think that she is happy.,FULL,1,0,2,nominal,0,clauseLink|longSentence|perfectSentence|roseQuartz|svo,1,6
+E119,18,5,I really like this good book.,FULL,1,1,0,,0,adverbs|longSentence|perfectSentence|roseQuartz|svo,0,6
+E120,46,10,"Seeing you, I have read the book that you like.",FULL,0,0,0,relative|participleAdjunct|perfect,3,longSentence|moonstone|perfectSentence|pinkDiamond|presentPerfect|relative|svo|unrealPresent,1,10

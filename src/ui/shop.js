@@ -1,3 +1,4 @@
+import {shopRuneQuote} from '../game/shopRuneUpgrades.js';
 import {canSaveRun} from '../services/localStore.js';
 import {nextVisualSceneForRun} from '../services/scenePreloadPlan.js';
 import {chooseServiceCard} from './servicePicker.js';
@@ -17,7 +18,7 @@ import {canPolish} from '../data/cardCatalog.js';
 import {runeView,bindRuneDrag,runeNotice} from './runes.js';
 import { el, button, modal, confirmDialog } from './dom.js';
 import { wordCard } from './cards.js';
-import { cardModel, operationText, operationPolishSummary, runeUpgrade, runeDescription as describeRuneForUI } from './models.js';
+import { cardModel, operationText, operationPolishSummary, runeCondition, runeUpgrade, runeDescription as describeRuneForUI } from './models.js';
 import { runeForVersion } from '../data/runes.js';
 
 // This set controls only an entrance animation; the controller owns the persisted grant.
@@ -27,7 +28,7 @@ let commandSerial=0;
 /** Render a frozen shop. Opening/cancelling dialogs never dispatches a transaction. */
 export function renderShop(root,state,{command,onDictionary,onRecords,onSaves,onLobby}={}){
   applyStageTheme(state);
-  const runeDescription=(r,l)=>describeRuneForUI(r,l,state.version);
+  const runeDescription=(r,l)=>describeRuneForUI(r,l,state);
   const postBoss=usesPostBossShop(state),placeId=resolvePresentationRegion(state),place=stageForRun({...state,progress:{...state.progress,stageId:placeId}});
   const shop=state.shop,finale=shop.stageId==='stage.final',corridor=shop.stageId==='stage.10',waterways=shop.stageId==='stage.08',snow=shop.stageId==='stage.06',sky=shop.stageId==='stage.04',gold=state.economy.gold,grant=state.entryGrants?.[shop.stageId];
   const nextRegion={...state,combat:null,progress:{...state.progress,stageId:shop.stageId}},nextRounds=roundsForRun(nextRegion),nextBoss=finale?nextRounds[0]:nextRounds.at(-1);
@@ -60,35 +61,83 @@ export function renderShop(root,state,{command,onDictionary,onRecords,onSaves,on
     chooseServiceCard(state,{kind,ids,price:entry.price,
      commit:id=>transaction('SHOP_SERVICE',{serviceKind:kind,targetCardInstanceId:id,...(kind==='REMOVE'?{confirmRemoval:true}:{})})});
   }
+  const levelService=shop.services.RUNE_UPGRADE;
+  const quoted=levelService?state.runes.orderedInstanceIds.map(id=>shopRuneQuote(state,id)):[];
+  const sourceLabel=q=>q.item?'매물 강화 · 자유 강화 횟수 유지':'자유 강화 · 상점당 1회';
+  function upgradeDetail(q){
+    const {rune,definition:def}=q;
+    return el('div',{class:'shop-upgrade-info'},
+      el('strong',{text:def.nameKo}),
+      el('p',{text:runeCondition(def)}),
+      el('p',{class:'rune-steps',text:rune.level===3?'Lv.3 · 최고 레벨':runeUpgrade(def,rune.level,rune.level+1,state)}),
+      q.price&&el('small',{text:sourceLabel(q)}));
+  }
+  function confirmUpgrade(q,fromList){
+    if(pending||q.blocked)return;
+    const {rune,item,price}=q;
+    const commit=()=>transaction(item?'SHOP_BUY':'SHOP_SERVICE',{
+      ...(item?{itemId:item.itemId}:{serviceKind:'RUNE_UPGRADE'}),
+      targetRuneInstanceId:rune.instanceId,expectedLevel:rune.level,price});
+    const view=modal('룬 강화 확인',[
+      el('section',{class:'rune-upgrade-summary'},runeArt(q.definition,{size:'offer'}),upgradeDetail(q)),
+      el('p',{class:'shop-balance-preview',text:`보유 ${gold}골드 → 강화 후 ${gold-price}골드`})
+    ],{actions:[
+      button('취소',()=>{view.close();if(fromList)showUpgrades();},'secondary',{id:'cancel-rune-upgrade'}),
+      button(`강화 · ${price}골드`,commit,'primary',{id:'confirm-rune-upgrade'})
+    ]});
+  }
+  function showUpgrades(){
+    if(pending)return;
+    modal('룬 강화',[
+      el('p',{class:'helper',text:`보유 ${gold}골드 · 자유 강화 ${levelService.used?0:1}회 남음`}),
+      quoted.map(q=>el('section',{class:'rune-upgrade-option panel',dataset:{runeId:q.rune.runeId}},
+        runeArt(q.definition,{size:'offer'}),upgradeDetail(q),
+        el('div',{},q.blocked&&q.price&&el('small',{text:q.blocked}),
+          button(q.price?`강화 · ${q.price}골드`:q.blocked,()=>confirmUpgrade(q,true),'secondary',{disabled:!!q.blocked}))))
+    ]);
+  }
+  function description(text){
+    if(text.length<=26)return el('small',{text});
+    return el('details',{class:'shop-item-info'},el('summary',{title:'전체 설명 열기 · 접기'},el('small',{text})));
+  }
   const inventory=shop.inventory.map(item=>{
-    let detail;
+    const upgrade=!!item.targetRuneInstanceId;
+    const q=upgrade?shopRuneQuote(state,item.targetRuneInstanceId):null;
+    let detail,name;
     if(item.kind==='RUNE'){
-      const def=runeForVersion(item.runeId,state),owned=state.runes.orderedInstanceIds.map(id=>state.runes.instances[id]).find(r=>r.runeId===item.runeId);
-      const level=owned?.level??0,nextLevel=Math.min(3,level+1);
-      detail=[runeArt(def,{size:'offer'}),el('h2',{text:def.nameKo}),
-        el('strong',{text:item.purchased?'구매 완료 · Lv.'+item.offeredLevel:level?'룬 강화':'새 룬 · Lv.1'}),
-        el('p',{text:!item.purchased&&level?runeUpgrade(def,level,nextLevel,state.version):runeDescription(def,item.purchased?item.offeredLevel:nextLevel)}),runeNotice(item.runeId,state)];
+      const def=runeForVersion(item.runeId,state);
+      name=def.nameKo;
+      const level=item.ownedLevel,next=item.offeredLevel;
+      detail=[runeArt(def,{size:'offer'}),el('h2',{text:name}),
+        el('strong',{text:item.purchased?'구매 완료 · Lv.'+next:upgrade?sourceLabel({item}):level?'룬 강화':'새 룬 · Lv.1'}),
+        description(!item.purchased&&level?runeCondition(def)+' · '+runeUpgrade(def,level,next,state):runeDescription(def,next)),
+        runeNotice(item.runeId,state)];
     }else{
       const model=cardModel({instanceId:`shop.preview.${item.itemId}`,cardDefId:item.cardDefId,polishLevel:0},null,state,state.wordPolishPolicy);
-      // Supply belongs to the next stage, independently of the shop's art and music.
-      const use=item.role==='LOCAL_SYNTAX_RELEVANT'&&({
-        'stage.02':'항구 문장에 사용할 단어 카드 한 장',
-        'stage.04':'절 연결에 사용할 단어 카드 한 장',
-        'stage.06':'비교·정도에 사용할 단어 카드 한 장',
-      })[shop.stageId];
-      detail=[wordCard(model,{readonly:true}),el('p',{text:use||(model.cardKind==='OPERATION'?'손패에서 사용하는 운영 카드':'덱에 추가할 단어 카드')}),el('small',{text:model.cardKind==='OPERATION'?operationText(model).effect:model.glossKo})];
+      name=model.surface;
+      detail=[wordCard(model,{readonly:true}),description(model.cardKind==='OPERATION'?operationText(model).effect:model.glossKo)];
     }
-    const [art,...description]=detail;
-    return el('article',{class:'shop-item panel',dataset:{itemId:item.itemId,itemKind:item.kind,purchased:String(item.purchased)}},
-      el('div',{class:'shop-art'},art),...description,
-      gold<item.price&&!item.purchased&&el('strong',{class:'shop-price',text:`가격 ${item.price} 골드`}),
-      button(item.purchased?'구매 완료':gold<item.price?'골드 부족':`구매 · ${item.price} 골드`,()=>buy(item),'primary',{disabled:item.purchased||gold<item.price,'aria-label':`${item.kind==='RUNE'?runeForVersion(item.runeId,state).nameKo:cardModel({instanceId:'preview',cardDefId:item.cardDefId},null,state,state.wordPolishPolicy).surface} 구매`}));
+    const [art,...copy]=detail,action=upgrade?'강화':'구매';
+    const blocked=item.purchased?'구매 완료':q?.blocked??(gold<item.price?`${item.price-gold}골드 부족`:'');
+    return el('article',{class:'shop-item panel',dataset:{itemId:item.itemId,itemKind:item.kind,purchased:String(item.purchased),upgrade:String(upgrade)}},
+      el('div',{class:'shop-art'},art),...copy,
+      blocked&&el('strong',{class:'shop-price',text:`가격 ${item.price} 골드`}),
+      button(blocked||`${action} · ${item.price} 골드`,()=>upgrade?confirmUpgrade(q,false):buy(item),'primary',
+        {disabled:!!blocked,'aria-label':`${name} ${action}`}));
   });
   const polishSummary=operationPolishSummary(state);
-  const services=Object.entries(shop.services).map(([kind,entry])=>el('article',{class:'shop-service panel',dataset:{serviceKind:kind}},
+  const services=Object.entries(shop.services).filter(([kind])=>kind!=='RUNE_UPGRADE').map(([kind,entry])=>el('article',{class:'shop-service panel',dataset:{serviceKind:kind}},
     el('div',{},el('h2',{text:kind==='POLISH'?'카드 연마':'카드 제거'}),el('p',{text:kind==='POLISH'?(polishSummary?'단어 최대 +3 · '+polishSummary:'카드 최대 +3'):'카드 한 장을 덱에서 뺍니다.'}),
       el('strong',{text:entry.used?'사용 완료 · 상점당 1회':gold<entry.price?`${entry.price} 골드 · 상점당 1회`:'상점당 1회'})),
     button(entry.used?'사용 완료':gold<entry.price?'골드 부족':`${kind==='POLISH'?'연마':'제거'} · ${entry.price} 골드`,()=>targets(kind),'secondary',{disabled:entry.used||gold<entry.price,'aria-label':`${kind==='POLISH'?'연마':'제거'} 대상 선택`})));
+  if(levelService){
+    const summary=!quoted.length?'보유 룬 없음':quoted.every(q=>q.rune.level===3)?'모두 최고 레벨':
+      levelService.used?'자유 강화 사용 완료':quoted.some(q=>!q.blocked)?'자유 강화 1회 남음':
+      quoted.some(q=>q.blocked?.includes('골드 부족'))?'골드 부족':'이번 상점 강화 완료';
+    services.push(el('article',{class:'shop-service panel',dataset:{serviceKind:'RUNE_UPGRADE'}},
+      el('div',{},el('h2',{text:'룬 강화'}),el('p',{text:'보유 룬 한 개를 한 단계 강화합니다.'}),el('strong',{text:summary})),
+      button('룬 선택',showUpgrades,'secondary',{disabled:!quoted.length,'aria-label':'룬 강화 대상 선택'})));
+  }
   const animateGrant=grant&&!displayedGrants.has(grant.entryGrantId);
   if(grant)displayedGrants.add(grant.entryGrantId);
   root.replaceChildren(el('header',{class:'topbar shop-topbar'},el('span',{class:'brand-small',text:'SYNTAX ATLAS'}),

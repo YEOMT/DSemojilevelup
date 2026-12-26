@@ -8,6 +8,7 @@ export function scoreFeedback(event){
 
 /** Receipt numbers only; labels which already contain the loss must not print it twice. */
 export function scoreFeedbackLabel(event,label=event.labelKo??event.phase){
+ if(event.breakthrough)return event.labelKo;
  const {delta,kind,amount}=scoreFeedback(event);
  const detail=amount&&!label.includes(amount)?`${label} · ${amount}`:label;
  return delta<0?`${kind==='defense'?'🛡 ':''}${event.before} → ${event.after} · ${detail}`:detail;

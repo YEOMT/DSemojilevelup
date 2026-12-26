@@ -15,10 +15,11 @@ import {buildPresentationTimeline} from '../src/engine/presentation.js';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {generateStarterDeck} from '../src/game/deck.js';
+import {as098} from './helpers/pre-beta.js';
 export function controllerFixture(text,{turns=6,version='0.2.2',analyzer}={}) {
   const c=new RunController({profile:{...newProfile('검증'),guidedTutorialCompletedVersion:'0.2.1'},...(analyzer?{analyzer}:{})});
   assert.equal(c.dispatch({type:'NEW_RUN',config:{seed:'v022.fixture'}}).ok,true);
-  c.dispatch({type:'START_BATTLE'});const s=c.getState();s.version=version;s.contentManifest.id='campaign.0.2';s.contentManifest.stageIds=['stage.01','stage.02'];s.contentManifest.cardDefIds=registry.cards.filter(c=>c.runtimeReady).map(c=>c.id);s.contentManifest.runeIds=s.contentManifest.runeIds.filter(id=>id!=='rune.longSentence');
+  c.dispatch({type:'START_BATTLE'});const s=as098(c.getState());s.version=version;s.contentManifest.id='campaign.0.2';s.contentManifest.stageIds=['stage.01','stage.02'];s.contentManifest.cardDefIds=registry.cards.filter(c=>c.runtimeReady).map(c=>c.id);s.contentManifest.runeIds=s.contentManifest.runeIds.filter(id=>id!=='rune.longSentence');
   const snap=snapshotFromText(text);s.combat.handIds=[];s.combat.sentenceSlots=[];s.combat.discardIds=[];
   for(const [i,t] of snap.orderedTokens.entries()) {const id=s.activeCardIds[i];s.cardInstances[id].cardDefId=t.cardDefId;s.combat.sentenceSlots.push({cardInstanceId:id,selection:{formId:t.selectionId}});}
   s.combat.drawIds=s.activeCardIds.slice(snap.orderedTokens.length);s.combat.turnsRemaining=turns;s.combat.battleDirty=true;

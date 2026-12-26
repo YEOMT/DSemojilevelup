@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import {cpus,platform,release} from 'node:os';
 import {createRequire} from 'node:module';
 const arg=name=>process.argv.includes(name)?process.argv[process.argv.indexOf(name)+1]:null;
-const beta098=process.argv.includes('--098');
+const beta099=process.argv.includes('--099');
+const beta098=beta099||process.argv.includes('--098');
 const beta097=beta098||process.argv.includes('--097');
 const diagnostic=arg('--diagnose'),single=arg('--single');
 const path=process.env.SB_PERF_DIR??'.local-validation/beta096/performance';
@@ -114,14 +115,20 @@ async function attack(which,scene,round,layer='full',difficulty=1){
 function validate(row,which,long,difficulty){
  const standard=beta097||which==='C';
  const hp=long?(standard?75:77):difficulty===2?(standard?750:800):(standard?620:650);
- const power=long?102130:798;
+ // C starts a new expedition. 099 uses ×3.6 SVOO and ×3.1 four-clause
+ // Lapis. B keeps A's prior 098 levels and every committed score event.
+ const power=long?(beta099&&which==='C'?177735:102130):798;
  // The unmodified reference may hit its own watchdog. Preserve that failure
  // in the full series without dropping, repeating or counting it as FINISHED.
  assert.equal(row.status,'FINISHED');
  if(difficulty===1)assert.equal(row.plan,long?9312:5048);
  if(which==='C')assert.equal(row.deck,'traveler');
  assert.equal(row.policy,standard?'boss.096.v1':'boss.095.v1');
- if(beta098){
+ if(beta099){
+  assert.equal(row.grading,'grading.098.v1');
+  assert.equal(row.submission,'grading.098.v1');
+  if(long&&which==='C')assert.deepEqual([28,52,53,54].map(i=>row.events[i].after),[17629,17917,57334,177735]);
+ }else if(beta098){
   assert.equal(row.grading,which==='C'?'grading.098.v1':'grading.097.v1');
   assert.equal(row.submission,which==='A'?'grading.097.v1':'grading.098.v1');
  }else if(beta097){

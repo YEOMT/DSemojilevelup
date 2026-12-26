@@ -36,10 +36,12 @@ try{
       });
     }};
   },state);
-  for(const [stage,copy] of Object.entries({'02':'항구 문장','04':'절 연결','06':'비교·정도','08':'덱에 추가','10':'덱에 추가',final:'덱에 추가'})){
+  // 0.9.9 §6.3: keep the stage-specific selection role internal and show
+  // the actual meaning at every shop, regardless of the destination.
+  for(const stage of ['02','04','06','08','10','final']){
     await page.evaluate(stage=>shopQA.show('stage.'+stage),stage);
-    await expect(page.locator('.shop-item').filter({hasText:'question'}).locator('p').first()).toContainText(copy);
-    assert.equal((await page.locator('.shop-inventory').textContent()).includes('항구'),stage==='02');
+    await expect(page.locator('.shop-item').filter({hasText:'question'}).locator(':scope > small')).toHaveText('질문');
+    assert.doesNotMatch(await page.locator('.shop-inventory').textContent(),/항구 문장|절 연결에 사용할|비교·정도에 사용할|덱에 추가할 단어|손패에서 사용하는 운영/);
   }
   for(const [width,height,h=height] of [[1366,768],[1920,1080],[1024,768],[360,740],[390,844],[844,390],[390,844,690],[844,390,310]]){
     await page.setViewportSize({width,height});await visibleArea(page,h);
@@ -67,7 +69,10 @@ try{
         assert.ok(rows.length>0);
         for(const r of rows){
           assert.ok(r.fits);
-          if(variant==='unaffordable')assert.ok(r.price&&r.label==='골드 부족');
+          if(variant==='unaffordable'){
+            assert.equal(r.price,'가격 '+state.shop.inventory[count].price+' 골드');
+            assert.equal(r.label,state.shop.inventory[count].price+'골드 부족');
+          }
           if(variant==='bought'&&count===2)assert.equal(r.label,'구매 완료');
           for(const s of rows.filter(s=>Math.abs(s.top-r.top)<1)){
             maxOffset=Math.max(maxOffset,Math.abs(s.bottom-r.bottom));

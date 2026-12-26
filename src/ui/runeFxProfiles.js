@@ -25,6 +25,9 @@ const entries=[
  ['unrealPresent','미스릴 룬','#759FFF','#E2EDFF','converge','split','deep'],
  ['taaffeite','타파이트 룬','#EA83FF','#FFE0FF','hourglass','arc','resource'],
  ['malachite','공작석 룬','#00EAAB','#91FFD0','draw','fan','resource'],
+ ['roseQuartz','장미석 룬','#F09A96','#FFF0DD','petals','wave','glass'],
+ ['moonstone','월장석 룬','#91B8FF','#F0FBFF','crescent','arc','air'],
+ ['pinkDiamond','핑크다이아몬드 룬','#FE429D','#FFF0FC','prism','gather','glass'],
 ];
 export const RUNE_FX_PROFILES=Object.freeze(Object.fromEntries(entries.map(([id,name,color,core,motif,trail,sound])=>['rune.'+id,Object.freeze({id:'rune.'+id,name,color,core,motif,trail,sound,resource:sound==='resource'})])));
 export function runeFxProfile(id,{runeRarity='COMMON',runeLevel=1}={}){
@@ -33,6 +36,9 @@ export function runeFxProfile(id,{runeRarity='COMMON',runeLevel=1}={}){
  return Object.freeze({...p,rarity,level,weight:runeFeel(rarity,level),frame:rarity==='RARE'?'#efd18b':rarity==='UNCOMMON'?'#e3edf6':'#c9baa0'});
 }
 export const RUNE_MOTIFS=Object.freeze({
+ petals:'M16 26C8 18 11 10 16 4C21 10 24 18 16 26 M16 26Q3 26 3 11Q7 11 11 15 M16 26Q29 26 29 11Q25 11 21 15',
+ crescent:'M20 3C9 14 15 23 28 21C22 34 4 29 4 16Q4 3 20 3Z M23 7V16 M19 12H27',
+ prism:'M16 2L27 16L16 30L5 16Z M16 9Q16 16 22 16Q16 16 16 23Q16 16 10 16Q16 16 16 9 M27 3V9 M24 6H30',
  hourglass:'M7 4H25L9 27H23L7 4Z M6 28H26',draw:'M7 8H25V27H7Z M10 4H22 M16 12V22 M11 17L16 22L21 17',
  square:'M5 5H27V27H5Z M10 10H22V22H10Z',line:'M4 16H28 M4 12V20 M28 12V20',triangle:'M4 24L16 5L28 24Z M4 24H28',arrow:'M3 16H28 M19 7L28 16L19 25',
  check:'M5 17L12 24L27 8 M3 3H29V29H3Z',wind:'M3 10Q17 1 28 10 M3 17Q17 8 28 17 M3 24Q17 15 28 24',spark:'M16 2L19 12L29 16L19 20L16 30L13 20L3 16L13 12Z',

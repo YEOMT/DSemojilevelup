@@ -1,0 +1,259 @@
+﻿id,text,difficulty,level,slots,advanced,activated,hp,base,oldPowerEmptyForNew,hotPower,trace,postRune,postRegion,power,damage,overkill
+E004,He works hard.,1,1,adverbs perfectSentence short,,adverbs|perfectSentence|short,75,96,211,246,96 > 111 > 141 > 197,197,246,246,75,171
+E004,He works hard.,1,2,adverbs perfectSentence short,,adverbs|perfectSentence|short,75,96,312,428,96 > 131 > 191 > 343,343,428,428,75,353
+E004,He works hard.,1,3,adverbs perfectSentence short,,adverbs|perfectSentence|short,75,96,473,857,96 > 176 > 286 > 686,686,857,857,75,782
+E006,She is really happy.,1,1,adverbs roseQuartz short,,adverbs|roseQuartz|short,75,125,227,265,125 > 140 > 152 > 212,212,265,265,75,190
+E006,She is really happy.,1,2,adverbs roseQuartz short,,adverbs|roseQuartz|short,75,125,298,422,125 > 160 > 188 > 338,338,422,422,75,347
+E006,She is really happy.,1,3,adverbs roseQuartz short,,adverbs|roseQuartz|short,75,125,410,795,125 > 205 > 265 > 636,636,795,795,75,720
+E007,I run very fast.,1,1,adverbs perfectSentence short,,adverbs|perfectSentence|short,75,114,251,303,114 > 144 > 174 > 243,243,303,303,75,228
+E007,I run very fast.,1,2,adverbs perfectSentence short,,adverbs|perfectSentence|short,75,114,371,548,114 > 184 > 244 > 439,439,548,548,75,473
+E007,I run very fast.,1,3,adverbs perfectSentence short,,adverbs|perfectSentence|short,75,114,563,1151,114 > 274 > 384 > 921,921,1151,1151,75,1076
+E010,I give you a really good book.,1,1,roseQuartz adverbs svoo,,roseQuartz|adverbs|svoo,190,263,568,616,263 > 275 > 290 > 493,493,616,616,190,426
+E010,I give you a really good book.,1,2,roseQuartz adverbs svoo,,roseQuartz|adverbs|svoo,190,263,812,977,263 > 291 > 326 > 782,782,977,977,190,787
+E010,I give you a really good book.,1,3,roseQuartz adverbs svoo,,roseQuartz|adverbs|svoo,190,263,1100,1812,263 > 323 > 403 > 1450,1450,1812,1812,190,1622
+E011,I ran.,1,1,perfectSentence past sv,,perfectSentence|past|sv,290,85,270,290,85 > 115 > 145 > 232,232,290,290,290,0
+E011,I ran.,1,2,perfectSentence past sv,,perfectSentence|past|sv,290,85,467,536,85 > 145 > 195 > 429,429,536,536,290,246
+E011,I ran.,1,3,perfectSentence past sv,,perfectSentence|past|sv,290,85,717,927,85 > 195 > 265 > 742,742,927,927,290,637
+E014,I will run.,1,1,perfectSentence,,perfectSentence,290,109,161,173,109 > 139,139,173,173,173,0
+E014,I will run.,1,2,perfectSentence,,perfectSentence,290,109,180,211,109 > 169,169,211,211,211,0
+E014,I will run.,1,3,perfectSentence,,perfectSentence,290,109,198,273,109 > 219,219,273,273,273,0
+E015,I have been running.,1,1,presentPerfect,perfect,presentPerfect,290,210,367,420,210 > 336,336,420,420,290,130
+E015,I have been running.,1,2,presentPerfect,perfect,presentPerfect,290,210,446,551,210 > 441,441,551,551,290,261
+E015,I have been running.,1,3,presentPerfect,perfect,presentPerfect,290,210,525,708,210 > 567,567,708,708,290,418
+E020,I run and you work and they smile.,1,1,clauseLink,,clauseLink,500,259,452,582,259 > 466,466,582,582,500,82
+E020,I run and you work and they smile.,1,2,clauseLink,,clauseLink,500,259,550,743,259 > 595,595,743,743,500,243
+E020,I run and you work and they smile.,1,3,clauseLink,,clauseLink,500,259,647,906,259 > 725,725,906,906,500,406
+E021,I run and you work and they smile and he reads.,1,1,clauseLink,,clauseLink,500,321,561,842,321 > 674,674,842,842,500,342
+E021,I run and you work and they smile and he reads.,1,2,clauseLink,,clauseLink,500,321,681,1042,321 > 834,834,1042,1042,500,542
+E021,I run and you work and they smile and he reads.,1,3,clauseLink,,clauseLink,500,321,802,1243,321 > 995,995,1243,1243,500,743
+E023,I want to run.,1,1,infinitive,infinitive,infinitive,640,226,381,408,226 > 327,327,408,408,408,0
+E023,I want to run.,1,2,infinitive,infinitive,infinitive,640,226,465,592,226 > 474,474,592,592,592,0
+E023,I want to run.,1,3,infinitive,infinitive,infinitive,640,226,565,818,226 > 655,655,818,818,640,178
+E025,I like running.,1,1,gerund,gerund,gerund,640,176,296,362,176 > 290,290,362,362,362,0
+E025,I like running.,1,2,gerund,gerund,gerund,640,176,362,417,176 > 334,334,417,417,417,0
+E025,I like running.,1,3,gerund,gerund,gerund,640,176,440,495,176 > 396,396,495,495,495,0
+E032,She is honest and healthy.,1,1,roseQuartz,,roseQuartz,640,146,146,170,146 > 170,170,170,170,170,0
+E032,She is honest and healthy.,1,2,roseQuartz,,roseQuartz,640,146,146,202,146 > 202,202,202,202,202,0
+E032,She is honest and healthy.,1,3,roseQuartz,,roseQuartz,640,146,146,266,146 > 266,266,266,266,266,0
+E033,She is very honest and really healthy.,1,1,roseQuartz adverbs svc longSentence,,roseQuartz|adverbs|svc|longSentence,640,188,568,696,188 > 212 > 242 > 387 > 696,696,696,696,640,56
+E033,She is very honest and really healthy.,1,2,roseQuartz adverbs svc longSentence,,roseQuartz|adverbs|svc|longSentence,640,188,985,1518,188 > 244 > 314 > 690 > 1518,1518,1518,1518,640,878
+E033,She is very honest and really healthy.,1,3,roseQuartz adverbs svc longSentence,,roseQuartz|adverbs|svc|longSentence,640,188,1541,3406,188 > 308 > 468 > 1310 > 3406,3406,3406,3406,640,2766
+E035,He really works very hard.,1,1,adverbs,,adverbs,640,132,147,177,132 > 177,177,177,177,177,0
+E035,He really works very hard.,1,2,adverbs,,adverbs,640,132,156,237,132 > 237,237,237,237,237,0
+E035,He really works very hard.,1,3,adverbs,,adverbs,640,132,168,372,132 > 372,372,372,372,372,0
+E036,I really like running very fast.,1,1,adverbs gerund svo longSentence,gerund,adverbs|gerund|svo|longSentence,640,279,1423,1921,279 > 324 > 534 > 854 > 1537,1537,1921,1921,640,1281
+E036,I really like running very fast.,1,2,adverbs gerund svo longSentence,gerund,adverbs|gerund|svo|longSentence,640,279,3016,4407,279 > 384 > 729 > 1603 > 3526,3526,4407,4407,640,3767
+E036,I really like running very fast.,1,3,adverbs gerund svo longSentence,gerund,adverbs|gerund|svo|longSentence,640,279,5732,10617,279 > 519 > 1167 > 3267 > 8494,8494,10617,10617,640,9977
+E037,I really want to run very fast.,1,1,adverbs infinitive svo longSentence,infinitive,adverbs|infinitive|svo|longSentence,640,330,1673,1952,330 > 375 > 543 > 868 > 1562,1562,1952,1952,640,1312
+E037,I really want to run very fast.,1,2,adverbs infinitive svo longSentence,infinitive,adverbs|infinitive|svo|longSentence,640,330,3530,5521,330 > 435 > 913 > 2008 > 4417,4417,5521,5521,640,4881
+E037,I really want to run very fast.,1,3,adverbs infinitive svo longSentence,infinitive,adverbs|infinitive|svo|longSentence,640,330,6658,15040,330 > 570 > 1653 > 4628 > 12032,12032,15040,15040,640,14400
+E038,I run very fast and you work very hard.,1,1,adverbs clauseLink sv longSentence,,adverbs|clauseLink|sv|longSentence,640,320,1369,1641,320 > 380 > 570 > 912 > 1641,1641,1641,1641,640,1001
+E038,I run very fast and you work very hard.,1,2,adverbs clauseLink sv longSentence,,adverbs|clauseLink|sv|longSentence,640,320,2893,4452,320 > 460 > 920 > 2024 > 4452,4452,4452,4452,640,3812
+E038,I run very fast and you work very hard.,1,3,adverbs clauseLink sv longSentence,,adverbs|clauseLink|sv|longSentence,640,320,5356,11648,320 > 640 > 1600 > 4480 > 11648,11648,11648,11648,640,11008
+E046,I see a running dog.,1,1,roseQuartz moonstone unrealPresent,,,960,167,145,208,167 > 167 > 167 > 167,167,208,208,208,0
+E046,I see a running dog.,1,2,roseQuartz moonstone unrealPresent,,,960,167,145,208,167 > 167 > 167 > 167,167,208,208,208,0
+E046,I see a running dog.,1,3,roseQuartz moonstone unrealPresent,,,960,167,145,208,167 > 167 > 167 > 167,167,208,208,208,0
+E051,I want to be helped by you.,1,1,infinitive passive pinkDiamond,passive|infinitive,infinitive|passive|pinkDiamond,960,350,330,2166,350 > 507 > 963 > 1444,1444,1805,1805,960,845
+E051,I want to be helped by you.,1,2,infinitive passive pinkDiamond,passive|infinitive,infinitive|passive|pinkDiamond,960,350,403,5152,350 > 735 > 1874 > 3560,3560,4450,4450,960,3490
+E051,I want to be helped by you.,1,3,infinitive passive pinkDiamond,passive|infinitive,infinitive|passive|pinkDiamond,960,350,490,10555,350 > 1015 > 3248 > 7795,7795,9743,9743,960,8783
+E054,I know the school where you work.,1,1,relative,relative,relative,1280,450,365,1181,450 > 945,945,1181,1181,1181,0
+E054,I know the school where you work.,1,2,relative,relative,relative,1280,450,365,1575,450 > 1260,1260,1575,1575,1280,295
+E054,I know the school where you work.,1,3,relative,relative,relative,1280,450,365,2025,450 > 1620,1620,2025,2025,1280,745
+E055,I see the book that was written.,1,1,svo longSentence passive relative,relative|passive,svo|longSentence|passive|relative,1280,972,9072,13958,972 > 1555 > 2799 > 5318 > 11167,11167,13958,13958,1280,12678
+E055,I see the book that was written.,1,2,svo longSentence passive relative,relative|passive,svo|longSentence|passive|relative,1280,972,27281,41971,972 > 2138 > 4703 > 11992 > 33577,33577,41971,41971,1280,40691
+E055,I see the book that was written.,1,3,svo longSentence passive relative,relative|passive,svo|longSentence|passive|relative,1280,972,66209,101861,972 > 2721 > 7074 > 22636 > 81489,81489,101861,101861,1280,100581
+E055,I see the book that was written.,1,1,pinkDiamond longSentence passive relative,relative|passive,pinkDiamond|longSentence|passive|relative,1280,972,5669,15700,972 > 1458 > 2624 > 4985 > 10468,10468,13085,13085,1280,11805
+E055,I see the book that was written.,1,2,pinkDiamond longSentence passive relative,relative|passive,pinkDiamond|longSentence|passive|relative,1280,972,12400,41971,972 > 1846 > 4061 > 10355 > 28994,28994,36242,36242,1280,34962
+E055,I see the book that was written.,1,3,pinkDiamond longSentence passive relative,relative|passive,pinkDiamond|longSentence|passive|relative,1280,972,23650,94607,972 > 2332 > 6063 > 19401 > 69843,69843,87303,87303,1280,86023
+E064,I know that you have read the book that was written by her.,1,1,longSentence relative passive pinkDiamond,relative|passive|nominal|perfect,longSentence|relative|passive|pinkDiamond,1280,3661,28481,131456,3661 > 8786 > 18450 > 35055 > 87637,87637,109546,109546,1280,108266
+E064,I know that you have read the book that was written by her.,1,2,longSentence relative passive pinkDiamond,relative|passive|nominal|perfect,longSentence|relative|passive|pinkDiamond,1280,3661,59462,329332,3661 > 10250 > 28700 > 73185 > 215895,215895,269868,269868,1280,268588
+E064,I know that you have read the book that was written by her.,1,3,longSentence relative passive pinkDiamond,relative|passive|nominal|perfect,longSentence|relative|passive|pinkDiamond,1280,3661,109651,708518,3661 > 11715 > 42174 > 134956 > 472346,472346,590432,590432,1280,589152
+E068,I know where you live.,1,1,clauseLink,nominal,clauseLink,1700,180,135,337,180 > 270,270,337,337,337,0
+E068,I know where you live.,1,2,clauseLink,nominal,clauseLink,1700,180,135,450,180 > 360,360,450,450,450,0
+E068,I know where you live.,1,3,clauseLink,nominal,clauseLink,1700,180,135,562,180 > 450,450,562,562,562,0
+E072,I know who he is and where he lives.,1,1,clauseLink,nominal,clauseLink,1700,417,436,937,417 > 750,750,937,937,937,0
+E072,I know who he is and where he lives.,1,2,clauseLink,nominal,clauseLink,1700,417,531,1198,417 > 959,959,1198,1198,1198,0
+E072,I know who he is and where he lives.,1,3,clauseLink,nominal,clauseLink,1700,417,625,1458,417 > 1167,1167,1458,1458,1458,0
+E083,"Seeing you, I smiled.",1,1,unrealPresent moonstone,participleAdjunct,unrealPresent|moonstone,3800,211,184,948,211 > 422 > 633,633,791,791,791,0
+E083,"Seeing you, I smiled.",1,2,unrealPresent moonstone,participleAdjunct,unrealPresent|moonstone,3800,211,184,1742,211 > 569 > 1081,1081,1351,1351,1351,0
+E083,"Seeing you, I smiled.",1,3,unrealPresent moonstone,participleAdjunct,unrealPresent|moonstone,3800,211,184,2951,211 > 738 > 1734,1734,2167,2167,2167,0
+E083,"Seeing you, I smiled.",1,1,perfectSentence sv unrealPresent moonstone,participleAdjunct,perfectSentence|sv|unrealPresent|moonstone,3800,211,322,1732,211 > 241 > 385 > 770 > 1155,1155,1443,1443,1443,0
+E083,"Seeing you, I smiled.",1,2,perfectSentence sv unrealPresent moonstone,participleAdjunct,perfectSentence|sv|unrealPresent|moonstone,3800,211,473,4927,211 > 271 > 596 > 1609 > 3057,3057,3821,3821,3800,21
+E083,"Seeing you, I smiled.",1,3,perfectSentence sv unrealPresent moonstone,participleAdjunct,perfectSentence|sv|unrealPresent|moonstone,3800,211,638,12571,211 > 321 > 898 > 3143 > 7386,7386,9232,9232,3800,5432
+E084,"Helped by you, I smiled.",1,1,unrealPresent moonstone pinkDiamond,participleAdjunct,unrealPresent|moonstone,3800,245,214,1102,245 > 490 > 735 > 735,735,918,918,918,0
+E084,"Helped by you, I smiled.",1,2,unrealPresent moonstone pinkDiamond,participleAdjunct,unrealPresent|moonstone,3800,245,214,2023,245 > 661 > 1255 > 1255,1255,1568,1568,1568,0
+E084,"Helped by you, I smiled.",1,3,unrealPresent moonstone pinkDiamond,participleAdjunct,unrealPresent|moonstone,3800,245,214,3427,245 > 857 > 2013 > 2013,2013,2516,2516,2516,0
+E087,"If I had seen you, I would have helped you.",1,1,unrealPresent pinkDiamond,unreal,unrealPresent,3800,684,598,1710,684 > 1368 > 1368,1368,1710,1710,1710,0
+E087,"If I had seen you, I would have helped you.",1,2,unrealPresent pinkDiamond,unreal,unrealPresent,3800,684,598,2307,684 > 1846 > 1846,1846,2307,2307,2307,0
+E087,"If I had seen you, I would have helped you.",1,3,unrealPresent pinkDiamond,unreal,unrealPresent,3800,684,598,2992,684 > 2394 > 2394,2394,2992,2992,2992,0
+E088,I had worked.,1,1,unrealPresent,perfect,unrealPresent,3800,145,126,362,145 > 290,290,362,362,362,0
+E088,I had worked.,1,2,unrealPresent,perfect,unrealPresent,3800,145,126,488,145 > 391,391,488,488,488,0
+E088,I had worked.,1,3,unrealPresent,perfect,unrealPresent,3800,145,126,633,145 > 507,507,633,633,633,0
+E089,"If I saw you, I would smile.",1,1,unrealPresent,unreal,unrealPresent,3800,304,532,760,304 > 608,608,760,760,760,0
+E089,"If I saw you, I would smile.",1,2,unrealPresent,unreal,unrealPresent,3800,304,717,1025,304 > 820,820,1025,1025,1025,0
+E089,"If I saw you, I would smile.",1,3,unrealPresent,unreal,unrealPresent,3800,304,931,1330,304 > 1064,1064,1330,1330,1330,0
+E090,"If I had seen you, I would have smiled.",1,1,unrealPresent,unreal,unrealPresent,3800,442,386,1105,442 > 884,884,1105,1105,1105,0
+E090,"If I had seen you, I would have smiled.",1,2,unrealPresent,unreal,unrealPresent,3800,442,386,1491,442 > 1193,1193,1491,1491,1491,0
+E090,"If I had seen you, I would have smiled.",1,3,unrealPresent,unreal,unrealPresent,3800,442,386,1933,442 > 1547,1547,1933,1933,1933,0
+E091,I am running.,1,1,moonstone unrealPresent,,,3800,118,82,94,118 > 118 > 118,118,118,94,94,0
+E091,I am running.,1,2,moonstone unrealPresent,,,3800,118,82,94,118 > 118 > 118,118,118,94,94,0
+E091,I am running.,1,3,moonstone unrealPresent,,,3800,118,82,94,118 > 118 > 118,118,118,94,94,0
+E092,I like running.,1,1,moonstone unrealPresent,gerund,,3800,176,123,140,176 > 176 > 176,176,176,140,140,0
+E092,I like running.,1,2,moonstone unrealPresent,gerund,,3800,176,123,140,176 > 176 > 176,176,176,140,140,0
+E092,I like running.,1,3,moonstone unrealPresent,gerund,,3800,176,123,140,176 > 176 > 176,176,176,140,140,0
+E094,"Seeing you, I wanted to run.",1,1,moonstone unrealPresent pinkDiamond infinitive,infinitive|participleAdjunct,moonstone|unrealPresent|pinkDiamond|infinitive,3800,579,683,6797,579 > 868 > 1736 > 2604 > 3775,3775,4718,4718,3800,918
+E094,"Seeing you, I wanted to run.",1,2,moonstone unrealPresent pinkDiamond infinitive,infinitive|participleAdjunct,moonstone|unrealPresent|pinkDiamond|infinitive,3800,579,835,22105,579 > 1100 > 2970 > 5643 > 11850,11850,14812,14812,3800,11012
+E094,"Seeing you, I wanted to run.",1,3,moonstone unrealPresent pinkDiamond infinitive,infinitive|participleAdjunct,moonstone|unrealPresent|pinkDiamond|infinitive,3800,579,1012,61091,579 > 1360 > 4760 > 11424 > 33129,33129,41411,41411,3800,37611
+E102,"Helped by you, I wanted to read the book that was written by her.",1,1,moonstone unrealPresent relative pinkDiamond,relative|passive|infinitive|participleAdjunct,moonstone|unrealPresent|relative|pinkDiamond,3800,3758,6904,106530,3758 > 5637 > 11274 > 23675 > 59187,59187,73983,73983,3800,70183
+E102,"Helped by you, I wanted to read the book that was written by her.",1,2,moonstone unrealPresent relative pinkDiamond,relative|passive|infinitive|participleAdjunct,moonstone|unrealPresent|relative|pinkDiamond,3800,3758,9206,313208,3758 > 7140 > 19278 > 53978 > 159235,159235,199043,199043,3800,195243
+E102,"Helped by you, I wanted to read the book that was written by her.",1,3,moonstone unrealPresent relative pinkDiamond,relative|passive|infinitive|participleAdjunct,moonstone|unrealPresent|relative|pinkDiamond,3800,3758,11837,795442,3758 > 8831 > 30908 > 111268 > 389438,389438,486797,486797,3800,482997
+E111,I give you a book and you give me a book and they give her a book and we give him a good book.,1,1,roseQuartz longSentence svoo clauseLink,,roseQuartz|longSentence|svoo|clauseLink,500,1096,7823,11865,1096 > 1108 > 2659 > 4520 > 9492,9492,11865,11865,500,11365
+E111,I give you a book and you give me a book and they give her a book and we give him a good book.,1,2,roseQuartz longSentence svoo clauseLink,,roseQuartz|longSentence|svoo|clauseLink,500,1096,15646,24543,1096 > 1124 > 3147 > 7552 > 19635,19635,24543,24543,500,24043
+E111,I give you a book and you give me a book and they give her a book and we give him a good book.,1,3,roseQuartz longSentence svoo clauseLink,,roseQuartz|longSentence|svoo|clauseLink,500,1096,28055,51598,1096 > 1156 > 3699 > 13316 > 41279,41279,51598,51598,500,51098
+E113,"Seeing you, I really want to read a good book.",1,1,roseQuartz moonstone pinkDiamond unrealPresent,infinitive|participleAdjunct,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,654,571,5390,654 > 666 > 999 > 1498 > 2996,2996,3745,3745,3745,0
+E113,"Seeing you, I really want to read a good book.",1,2,roseQuartz moonstone pinkDiamond unrealPresent,infinitive|participleAdjunct,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,654,571,12398,654 > 682 > 1295 > 2460 > 6642,6642,8302,8302,3800,4502
+E113,"Seeing you, I really want to read a good book.",1,3,roseQuartz moonstone pinkDiamond unrealPresent,infinitive|participleAdjunct,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,654,571,25978,654 > 714 > 1677 > 4024 > 14084,14084,17605,17605,3800,13805
+E116,"Seeing you, I have read the good book that was written by her.",1,1,roseQuartz moonstone pinkDiamond unrealPresent,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,3491,3054,47287,3491 > 3503 > 5254 > 13135 > 26270,26270,32837,32837,3800,29037
+E116,"Seeing you, I have read the good book that was written by her.",1,2,roseQuartz moonstone pinkDiamond unrealPresent,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,3491,3054,104742,3491 > 3519 > 6686 > 19723 > 53252,53252,66565,66565,3800,62765
+E116,"Seeing you, I have read the good book that was written by her.",1,3,roseQuartz moonstone pinkDiamond unrealPresent,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,3491,3054,208792,3491 > 3551 > 8344 > 29204 > 102214,102214,127767,127767,3800,123967
+E116,"Seeing you, I have read the good book that was written by her.",1,1,moonstone unrealPresent relative pinkDiamond,relative|passive|participleAdjunct|perfect,moonstone|unrealPresent|relative|pinkDiamond,3800,3491,6414,98955,3491 > 5236 > 10472 > 21991 > 54977,54977,68721,68721,3800,64921
+E116,"Seeing you, I have read the good book that was written by her.",1,2,moonstone unrealPresent relative pinkDiamond,relative|passive|participleAdjunct|perfect,moonstone|unrealPresent|relative|pinkDiamond,3800,3491,8551,290933,3491 > 6632 > 17906 > 50136 > 147901,147901,184876,184876,3800,181076
+E116,"Seeing you, I have read the good book that was written by her.",1,3,moonstone unrealPresent relative pinkDiamond,relative|passive|participleAdjunct|perfect,moonstone|unrealPresent|relative|pinkDiamond,3800,3491,10995,738947,3491 > 8203 > 28710 > 103356 > 361746,361746,452182,452182,3800,448382
+E116,"Seeing you, I have read the good book that was written by her.",1,1,roseQuartz moonstone pinkDiamond,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond,3800,3491,3054,23643,3491 > 3503 > 5254 > 13135,13135,16418,16418,3800,12618
+E116,"Seeing you, I have read the good book that was written by her.",1,2,roseQuartz moonstone pinkDiamond,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond,3800,3491,3054,38793,3491 > 3519 > 6686 > 19723,19723,24653,24653,3800,20853
+E116,"Seeing you, I have read the good book that was written by her.",1,3,roseQuartz moonstone pinkDiamond,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond,3800,3491,3054,59655,3491 > 3551 > 8344 > 29204,29204,36505,36505,3800,32705
+E116,"Seeing you, I have read the good book that was written by her.",1,1,moonstone pinkDiamond roseQuartz,relative|passive|participleAdjunct|perfect,moonstone|pinkDiamond|roseQuartz,3800,3491,3054,23576,3491 > 5236 > 13090 > 13102,13102,16377,16377,3800,12577
+E116,"Seeing you, I have read the good book that was written by her.",1,2,moonstone pinkDiamond roseQuartz,relative|passive|participleAdjunct|perfect,moonstone|pinkDiamond|roseQuartz,3800,3491,3054,38518,3491 > 6632 > 19564 > 19592,19592,24490,24490,3800,20690
+E116,"Seeing you, I have read the good book that was written by her.",1,3,moonstone pinkDiamond roseQuartz,relative|passive|participleAdjunct|perfect,moonstone|pinkDiamond|roseQuartz,3800,3491,3054,58722,3491 > 8203 > 28710 > 28770,28770,35962,35962,3800,32162
+E116,"Seeing you, I have read the good book that was written by her.",1,1,unrealPresent passive relative pinkDiamond,relative|passive|participleAdjunct|perfect,unrealPresent|passive|relative|pinkDiamond,3800,3491,12185,104460,3491 > 6982 > 13265 > 27856 > 69640,69640,87050,87050,3800,83250
+E116,"Seeing you, I have read the good book that was written by her.",1,2,unrealPresent passive relative pinkDiamond,relative|passive|participleAdjunct|perfect,unrealPresent|passive|relative|pinkDiamond,3800,3491,21809,302813,3491 > 9425 > 24033 > 67292 > 198511,198511,248138,248138,3800,244338
+E116,"Seeing you, I have read the good book that was written by her.",1,3,unrealPresent passive relative pinkDiamond,relative|passive|participleAdjunct|perfect,unrealPresent|passive|relative|pinkDiamond,3800,3491,35187,738931,3491 > 12218 > 39097 > 140749 > 492621,492621,615776,615776,3800,611976
+E004,He works hard.,2,1,adverbs perfectSentence short,,adverbs|perfectSentence|short,77,96,211,246,96 > 111 > 141 > 197,197,246,246,77,169
+E004,He works hard.,2,2,adverbs perfectSentence short,,adverbs|perfectSentence|short,77,96,312,428,96 > 131 > 191 > 343,343,428,428,77,351
+E004,He works hard.,2,3,adverbs perfectSentence short,,adverbs|perfectSentence|short,77,96,473,857,96 > 176 > 286 > 686,686,857,857,77,780
+E006,She is really happy.,2,1,adverbs roseQuartz short,,adverbs|roseQuartz|short,77,125,227,265,125 > 140 > 152 > 212,212,265,265,77,188
+E006,She is really happy.,2,2,adverbs roseQuartz short,,adverbs|roseQuartz|short,77,125,298,422,125 > 160 > 188 > 338,338,422,422,77,345
+E006,She is really happy.,2,3,adverbs roseQuartz short,,adverbs|roseQuartz|short,77,125,410,795,125 > 205 > 265 > 636,636,795,795,77,718
+E007,I run very fast.,2,1,adverbs perfectSentence short,,adverbs|perfectSentence|short,77,114,251,303,114 > 144 > 174 > 243,243,303,303,77,226
+E007,I run very fast.,2,2,adverbs perfectSentence short,,adverbs|perfectSentence|short,77,114,371,548,114 > 184 > 244 > 439,439,548,548,77,471
+E007,I run very fast.,2,3,adverbs perfectSentence short,,adverbs|perfectSentence|short,77,114,563,1151,114 > 274 > 384 > 921,921,1151,1151,77,1074
+E010,I give you a really good book.,2,1,roseQuartz adverbs svoo,,roseQuartz|adverbs|svoo,200,263,568,616,263 > 275 > 290 > 493,493,616,616,200,416
+E010,I give you a really good book.,2,2,roseQuartz adverbs svoo,,roseQuartz|adverbs|svoo,200,263,812,977,263 > 291 > 326 > 782,782,977,977,200,777
+E010,I give you a really good book.,2,3,roseQuartz adverbs svoo,,roseQuartz|adverbs|svoo,200,263,1100,1812,263 > 323 > 403 > 1450,1450,1812,1812,200,1612
+E011,I ran.,2,1,perfectSentence past sv,,perfectSentence|past|sv,300,85,270,290,85 > 115 > 145 > 232,232,290,290,290,0
+E011,I ran.,2,2,perfectSentence past sv,,perfectSentence|past|sv,300,85,467,536,85 > 145 > 195 > 429,429,536,536,300,236
+E011,I ran.,2,3,perfectSentence past sv,,perfectSentence|past|sv,300,85,717,927,85 > 195 > 265 > 742,742,927,927,300,627
+E014,I will run.,2,1,perfectSentence,,perfectSentence,300,109,161,173,109 > 139,139,173,173,173,0
+E014,I will run.,2,2,perfectSentence,,perfectSentence,300,109,180,211,109 > 169,169,211,211,211,0
+E014,I will run.,2,3,perfectSentence,,perfectSentence,300,109,198,273,109 > 219,219,273,273,273,0
+E015,I have been running.,2,1,presentPerfect,perfect,presentPerfect,300,210,367,420,210 > 336,336,420,420,300,120
+E015,I have been running.,2,2,presentPerfect,perfect,presentPerfect,300,210,446,551,210 > 441,441,551,551,300,251
+E015,I have been running.,2,3,presentPerfect,perfect,presentPerfect,300,210,525,708,210 > 567,567,708,708,300,408
+E020,I run and you work and they smile.,2,1,clauseLink,,clauseLink,500,259,452,582,259 > 466,466,582,582,500,82
+E020,I run and you work and they smile.,2,2,clauseLink,,clauseLink,500,259,550,743,259 > 595,595,743,743,500,243
+E020,I run and you work and they smile.,2,3,clauseLink,,clauseLink,500,259,647,906,259 > 725,725,906,906,500,406
+E021,I run and you work and they smile and he reads.,2,1,clauseLink,,clauseLink,500,321,561,842,321 > 674,674,842,842,500,342
+E021,I run and you work and they smile and he reads.,2,2,clauseLink,,clauseLink,500,321,681,1042,321 > 834,834,1042,1042,500,542
+E021,I run and you work and they smile and he reads.,2,3,clauseLink,,clauseLink,500,321,802,1243,321 > 995,995,1243,1243,500,743
+E023,I want to run.,2,1,infinitive,infinitive,infinitive,640,226,381,408,226 > 327,327,408,408,408,0
+E023,I want to run.,2,2,infinitive,infinitive,infinitive,640,226,465,592,226 > 474,474,592,592,592,0
+E023,I want to run.,2,3,infinitive,infinitive,infinitive,640,226,565,818,226 > 655,655,818,818,640,178
+E025,I like running.,2,1,gerund,gerund,gerund,640,176,296,362,176 > 290,290,362,362,362,0
+E025,I like running.,2,2,gerund,gerund,gerund,640,176,362,417,176 > 334,334,417,417,417,0
+E025,I like running.,2,3,gerund,gerund,gerund,640,176,440,495,176 > 396,396,495,495,495,0
+E032,She is honest and healthy.,2,1,roseQuartz,,roseQuartz,640,146,146,170,146 > 170,170,170,170,170,0
+E032,She is honest and healthy.,2,2,roseQuartz,,roseQuartz,640,146,146,202,146 > 202,202,202,202,202,0
+E032,She is honest and healthy.,2,3,roseQuartz,,roseQuartz,640,146,146,266,146 > 266,266,266,266,266,0
+E033,She is very honest and really healthy.,2,1,roseQuartz adverbs svc longSentence,,roseQuartz|adverbs|svc|longSentence,640,188,568,696,188 > 212 > 242 > 387 > 696,696,696,696,640,56
+E033,She is very honest and really healthy.,2,2,roseQuartz adverbs svc longSentence,,roseQuartz|adverbs|svc|longSentence,640,188,985,1518,188 > 244 > 314 > 690 > 1518,1518,1518,1518,640,878
+E033,She is very honest and really healthy.,2,3,roseQuartz adverbs svc longSentence,,roseQuartz|adverbs|svc|longSentence,640,188,1541,3406,188 > 308 > 468 > 1310 > 3406,3406,3406,3406,640,2766
+E035,He really works very hard.,2,1,adverbs,,adverbs,640,132,147,177,132 > 177,177,177,177,177,0
+E035,He really works very hard.,2,2,adverbs,,adverbs,640,132,156,237,132 > 237,237,237,237,237,0
+E035,He really works very hard.,2,3,adverbs,,adverbs,640,132,168,372,132 > 372,372,372,372,372,0
+E036,I really like running very fast.,2,1,adverbs gerund svo longSentence,gerund,adverbs|gerund|svo|longSentence,640,279,1423,1921,279 > 324 > 534 > 854 > 1537,1537,1921,1921,640,1281
+E036,I really like running very fast.,2,2,adverbs gerund svo longSentence,gerund,adverbs|gerund|svo|longSentence,640,279,3016,4407,279 > 384 > 729 > 1603 > 3526,3526,4407,4407,640,3767
+E036,I really like running very fast.,2,3,adverbs gerund svo longSentence,gerund,adverbs|gerund|svo|longSentence,640,279,5732,10617,279 > 519 > 1167 > 3267 > 8494,8494,10617,10617,640,9977
+E037,I really want to run very fast.,2,1,adverbs infinitive svo longSentence,infinitive,adverbs|infinitive|svo|longSentence,640,330,1673,1952,330 > 375 > 543 > 868 > 1562,1562,1952,1952,640,1312
+E037,I really want to run very fast.,2,2,adverbs infinitive svo longSentence,infinitive,adverbs|infinitive|svo|longSentence,640,330,3530,5521,330 > 435 > 913 > 2008 > 4417,4417,5521,5521,640,4881
+E037,I really want to run very fast.,2,3,adverbs infinitive svo longSentence,infinitive,adverbs|infinitive|svo|longSentence,640,330,6658,15040,330 > 570 > 1653 > 4628 > 12032,12032,15040,15040,640,14400
+E038,I run very fast and you work very hard.,2,1,adverbs clauseLink sv longSentence,,adverbs|clauseLink|sv|longSentence,640,320,1369,1641,320 > 380 > 570 > 912 > 1641,1641,1641,1641,640,1001
+E038,I run very fast and you work very hard.,2,2,adverbs clauseLink sv longSentence,,adverbs|clauseLink|sv|longSentence,640,320,2893,4452,320 > 460 > 920 > 2024 > 4452,4452,4452,4452,640,3812
+E038,I run very fast and you work very hard.,2,3,adverbs clauseLink sv longSentence,,adverbs|clauseLink|sv|longSentence,640,320,5356,11648,320 > 640 > 1600 > 4480 > 11648,11648,11648,11648,640,11008
+E046,I see a running dog.,2,1,roseQuartz moonstone unrealPresent,,,960,167,145,176,167 > 167 > 167 > 167,167,208,176,176,0
+E046,I see a running dog.,2,2,roseQuartz moonstone unrealPresent,,,960,167,145,176,167 > 167 > 167 > 167,167,208,176,176,0
+E046,I see a running dog.,2,3,roseQuartz moonstone unrealPresent,,,960,167,145,176,167 > 167 > 167 > 167,167,208,176,176,0
+E051,I want to be helped by you.,2,1,infinitive passive pinkDiamond,passive|infinitive,infinitive|passive|pinkDiamond,960,350,330,1841,350 > 507 > 963 > 1444,1444,1805,1534,960,574
+E051,I want to be helped by you.,2,2,infinitive passive pinkDiamond,passive|infinitive,infinitive|passive|pinkDiamond,960,350,403,4379,350 > 735 > 1874 > 3560,3560,4450,3782,960,2822
+E051,I want to be helped by you.,2,3,infinitive passive pinkDiamond,passive|infinitive,infinitive|passive|pinkDiamond,960,350,490,8971,350 > 1015 > 3248 > 7795,7795,9743,8281,960,7321
+E054,I know the school where you work.,2,1,relative,relative,relative,1280,450,365,974,450 > 945,945,1181,974,974,0
+E054,I know the school where you work.,2,2,relative,relative,relative,1280,450,365,1299,450 > 1260,1260,1575,1299,1280,19
+E054,I know the school where you work.,2,3,relative,relative,relative,1280,450,365,1670,450 > 1620,1620,2025,1670,1280,390
+E055,I see the book that was written.,2,1,svo longSentence passive relative,relative|passive,svo|longSentence|passive|relative,1280,972,9072,11515,972 > 1555 > 2799 > 5318 > 11167,11167,13958,11515,1280,10235
+E055,I see the book that was written.,2,2,svo longSentence passive relative,relative|passive,svo|longSentence|passive|relative,1280,972,27281,34626,972 > 2138 > 4703 > 11992 > 33577,33577,41971,34626,1280,33346
+E055,I see the book that was written.,2,3,svo longSentence passive relative,relative|passive,svo|longSentence|passive|relative,1280,972,66209,84035,972 > 2721 > 7074 > 22636 > 81489,81489,101861,84035,1280,82755
+E055,I see the book that was written.,2,1,pinkDiamond longSentence passive relative,relative|passive,pinkDiamond|longSentence|passive|relative,1280,972,5669,12952,972 > 1458 > 2624 > 4985 > 10468,10468,13085,10795,1280,9515
+E055,I see the book that was written.,2,2,pinkDiamond longSentence passive relative,relative|passive,pinkDiamond|longSentence|passive|relative,1280,972,12400,34626,972 > 1846 > 4061 > 10355 > 28994,28994,36242,29899,1280,28619
+E055,I see the book that was written.,2,3,pinkDiamond longSentence passive relative,relative|passive,pinkDiamond|longSentence|passive|relative,1280,972,23650,78050,972 > 2332 > 6063 > 19401 > 69843,69843,87303,72024,1280,70744
+E064,I know that you have read the book that was written by her.,2,1,longSentence relative passive pinkDiamond,relative|passive|nominal|perfect,longSentence|relative|passive|pinkDiamond,1280,3661,28481,108451,3661 > 8786 > 18450 > 35055 > 87637,87637,109546,90375,1280,89095
+E064,I know that you have read the book that was written by her.,2,2,longSentence relative passive pinkDiamond,relative|passive|nominal|perfect,longSentence|relative|passive|pinkDiamond,1280,3661,59462,271698,3661 > 10250 > 28700 > 73185 > 215895,215895,269868,222641,1280,221361
+E064,I know that you have read the book that was written by her.,2,3,longSentence relative passive pinkDiamond,relative|passive|nominal|perfect,longSentence|relative|passive|pinkDiamond,1280,3661,109651,584527,3661 > 11715 > 42174 > 134956 > 472346,472346,590432,487106,1280,485826
+E068,I know where you live.,2,1,clauseLink,nominal,clauseLink,1700,180,135,269,180 > 270,270,337,269,269,0
+E068,I know where you live.,2,2,clauseLink,nominal,clauseLink,1700,180,135,360,180 > 360,360,450,360,360,0
+E068,I know where you live.,2,3,clauseLink,nominal,clauseLink,1700,180,135,449,180 > 450,450,562,449,449,0
+E072,I know who he is and where he lives.,2,1,clauseLink,nominal,clauseLink,1700,417,436,749,417 > 750,750,937,749,749,0
+E072,I know who he is and where he lives.,2,2,clauseLink,nominal,clauseLink,1700,417,531,958,417 > 959,959,1198,958,958,0
+E072,I know who he is and where he lives.,2,3,clauseLink,nominal,clauseLink,1700,417,625,1166,417 > 1167,1167,1458,1166,1166,0
+E083,"Seeing you, I smiled.",2,1,unrealPresent moonstone,participleAdjunct,unrealPresent|moonstone,3800,211,184,805,211 > 422 > 633,633,791,672,672,0
+E083,"Seeing you, I smiled.",2,2,unrealPresent moonstone,participleAdjunct,unrealPresent|moonstone,3800,211,184,1480,211 > 569 > 1081,1081,1351,1148,1148,0
+E083,"Seeing you, I smiled.",2,3,unrealPresent moonstone,participleAdjunct,unrealPresent|moonstone,3800,211,184,2508,211 > 738 > 1734,1734,2167,1841,1841,0
+E083,"Seeing you, I smiled.",2,1,perfectSentence sv unrealPresent moonstone,participleAdjunct,perfectSentence|sv|unrealPresent|moonstone,3800,211,322,1472,211 > 241 > 385 > 770 > 1155,1155,1443,1226,1226,0
+E083,"Seeing you, I smiled.",2,2,perfectSentence sv unrealPresent moonstone,participleAdjunct,perfectSentence|sv|unrealPresent|moonstone,3800,211,473,4187,211 > 271 > 596 > 1609 > 3057,3057,3821,3247,3247,0
+E083,"Seeing you, I smiled.",2,3,perfectSentence sv unrealPresent moonstone,participleAdjunct,perfectSentence|sv|unrealPresent|moonstone,3800,211,638,10685,211 > 321 > 898 > 3143 > 7386,7386,9232,7847,3800,4047
+E084,"Helped by you, I smiled.",2,1,unrealPresent moonstone pinkDiamond,participleAdjunct,unrealPresent|moonstone,3800,245,214,936,245 > 490 > 735 > 735,735,918,780,780,0
+E084,"Helped by you, I smiled.",2,2,unrealPresent moonstone pinkDiamond,participleAdjunct,unrealPresent|moonstone,3800,245,214,1719,245 > 661 > 1255 > 1255,1255,1568,1332,1332,0
+E084,"Helped by you, I smiled.",2,3,unrealPresent moonstone pinkDiamond,participleAdjunct,unrealPresent|moonstone,3800,245,214,2912,245 > 857 > 2013 > 2013,2013,2516,2138,2138,0
+E087,"If I had seen you, I would have helped you.",2,1,unrealPresent pinkDiamond,unreal,unrealPresent,3800,684,598,1453,684 > 1368 > 1368,1368,1710,1453,1453,0
+E087,"If I had seen you, I would have helped you.",2,2,unrealPresent pinkDiamond,unreal,unrealPresent,3800,684,598,1960,684 > 1846 > 1846,1846,2307,1960,1960,0
+E087,"If I had seen you, I would have helped you.",2,3,unrealPresent pinkDiamond,unreal,unrealPresent,3800,684,598,2543,684 > 2394 > 2394,2394,2992,2543,2543,0
+E088,I had worked.,2,1,unrealPresent,perfect,unrealPresent,3800,145,126,307,145 > 290,290,362,307,307,0
+E088,I had worked.,2,2,unrealPresent,perfect,unrealPresent,3800,145,126,414,145 > 391,391,488,414,414,0
+E088,I had worked.,2,3,unrealPresent,perfect,unrealPresent,3800,145,126,538,145 > 507,507,633,538,538,0
+E089,"If I saw you, I would smile.",2,1,unrealPresent,unreal,unrealPresent,3800,304,532,646,304 > 608,608,760,646,646,0
+E089,"If I saw you, I would smile.",2,2,unrealPresent,unreal,unrealPresent,3800,304,717,871,304 > 820,820,1025,871,871,0
+E089,"If I saw you, I would smile.",2,3,unrealPresent,unreal,unrealPresent,3800,304,931,1130,304 > 1064,1064,1330,1130,1130,0
+E090,"If I had seen you, I would have smiled.",2,1,unrealPresent,unreal,unrealPresent,3800,442,386,939,442 > 884,884,1105,939,939,0
+E090,"If I had seen you, I would have smiled.",2,2,unrealPresent,unreal,unrealPresent,3800,442,386,1267,442 > 1193,1193,1491,1267,1267,0
+E090,"If I had seen you, I would have smiled.",2,3,unrealPresent,unreal,unrealPresent,3800,442,386,1643,442 > 1547,1547,1933,1643,1643,0
+E091,I am running.,2,1,moonstone unrealPresent,,,3800,118,82,82,118 > 118 > 118,118,118,82,82,0
+E091,I am running.,2,2,moonstone unrealPresent,,,3800,118,82,82,118 > 118 > 118,118,118,82,82,0
+E091,I am running.,2,3,moonstone unrealPresent,,,3800,118,82,82,118 > 118 > 118,118,118,82,82,0
+E092,I like running.,2,1,moonstone unrealPresent,gerund,,3800,176,123,123,176 > 176 > 176,176,176,123,123,0
+E092,I like running.,2,2,moonstone unrealPresent,gerund,,3800,176,123,123,176 > 176 > 176,176,176,123,123,0
+E092,I like running.,2,3,moonstone unrealPresent,gerund,,3800,176,123,123,176 > 176 > 176,176,176,123,123,0
+E094,"Seeing you, I wanted to run.",2,1,moonstone unrealPresent pinkDiamond infinitive,infinitive|participleAdjunct,moonstone|unrealPresent|pinkDiamond|infinitive,3800,579,683,5777,579 > 868 > 1736 > 2604 > 3775,3775,4718,4010,3800,210
+E094,"Seeing you, I wanted to run.",2,2,moonstone unrealPresent pinkDiamond infinitive,infinitive|participleAdjunct,moonstone|unrealPresent|pinkDiamond|infinitive,3800,579,835,18789,579 > 1100 > 2970 > 5643 > 11850,11850,14812,12590,3800,8790
+E094,"Seeing you, I wanted to run.",2,3,moonstone unrealPresent pinkDiamond infinitive,infinitive|participleAdjunct,moonstone|unrealPresent|pinkDiamond|infinitive,3800,579,1012,51927,579 > 1360 > 4760 > 11424 > 33129,33129,41411,35199,3800,31399
+E102,"Helped by you, I wanted to read the book that was written by her.",2,1,moonstone unrealPresent relative pinkDiamond,relative|passive|infinitive|participleAdjunct,moonstone|unrealPresent|relative|pinkDiamond,3800,3758,6904,90550,3758 > 5637 > 11274 > 23675 > 59187,59187,73983,62885,3800,59085
+E102,"Helped by you, I wanted to read the book that was written by her.",2,2,moonstone unrealPresent relative pinkDiamond,relative|passive|infinitive|participleAdjunct,moonstone|unrealPresent|relative|pinkDiamond,3800,3758,9206,266226,3758 > 7140 > 19278 > 53978 > 159235,159235,199043,169186,3800,165386
+E102,"Helped by you, I wanted to read the book that was written by her.",2,3,moonstone unrealPresent relative pinkDiamond,relative|passive|infinitive|participleAdjunct,moonstone|unrealPresent|relative|pinkDiamond,3800,3758,11837,676125,3758 > 8831 > 30908 > 111268 > 389438,389438,486797,413777,3800,409977
+E111,I give you a book and you give me a book and they give her a book and we give him a good book.,2,1,roseQuartz longSentence svoo clauseLink,,roseQuartz|longSentence|svoo|clauseLink,500,1096,7823,11865,1096 > 1108 > 2659 > 4520 > 9492,9492,11865,11865,500,11365
+E111,I give you a book and you give me a book and they give her a book and we give him a good book.,2,2,roseQuartz longSentence svoo clauseLink,,roseQuartz|longSentence|svoo|clauseLink,500,1096,15646,24543,1096 > 1124 > 3147 > 7552 > 19635,19635,24543,24543,500,24043
+E111,I give you a book and you give me a book and they give her a book and we give him a good book.,2,3,roseQuartz longSentence svoo clauseLink,,roseQuartz|longSentence|svoo|clauseLink,500,1096,28055,51598,1096 > 1156 > 3699 > 13316 > 41279,41279,51598,51598,500,51098
+E113,"Seeing you, I really want to read a good book.",2,1,roseQuartz moonstone pinkDiamond unrealPresent,infinitive|participleAdjunct,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,654,571,4581,654 > 666 > 999 > 1498 > 2996,2996,3745,3183,3183,0
+E113,"Seeing you, I really want to read a good book.",2,2,roseQuartz moonstone pinkDiamond unrealPresent,infinitive|participleAdjunct,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,654,571,10538,654 > 682 > 1295 > 2460 > 6642,6642,8302,7056,3800,3256
+E113,"Seeing you, I really want to read a good book.",2,3,roseQuartz moonstone pinkDiamond unrealPresent,infinitive|participleAdjunct,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,654,571,22081,654 > 714 > 1677 > 4024 > 14084,14084,17605,14964,3800,11164
+E116,"Seeing you, I have read the good book that was written by her.",2,1,roseQuartz moonstone pinkDiamond unrealPresent,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,3491,3054,40193,3491 > 3503 > 5254 > 13135 > 26270,26270,32837,27911,3800,24111
+E116,"Seeing you, I have read the good book that was written by her.",2,2,roseQuartz moonstone pinkDiamond unrealPresent,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,3491,3054,89030,3491 > 3519 > 6686 > 19723 > 53252,53252,66565,56580,3800,52780
+E116,"Seeing you, I have read the good book that was written by her.",2,3,roseQuartz moonstone pinkDiamond unrealPresent,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond|unrealPresent,3800,3491,3054,177473,3491 > 3551 > 8344 > 29204 > 102214,102214,127767,108601,3800,104801
+E116,"Seeing you, I have read the good book that was written by her.",2,1,moonstone unrealPresent relative pinkDiamond,relative|passive|participleAdjunct|perfect,moonstone|unrealPresent|relative|pinkDiamond,3800,3491,6414,84111,3491 > 5236 > 10472 > 21991 > 54977,54977,68721,58412,3800,54612
+E116,"Seeing you, I have read the good book that was written by her.",2,2,moonstone unrealPresent relative pinkDiamond,relative|passive|participleAdjunct|perfect,moonstone|unrealPresent|relative|pinkDiamond,3800,3491,8551,247293,3491 > 6632 > 17906 > 50136 > 147901,147901,184876,157144,3800,153344
+E116,"Seeing you, I have read the good book that was written by her.",2,3,moonstone unrealPresent relative pinkDiamond,relative|passive|participleAdjunct|perfect,moonstone|unrealPresent|relative|pinkDiamond,3800,3491,10995,628104,3491 > 8203 > 28710 > 103356 > 361746,361746,452182,384354,3800,380554
+E116,"Seeing you, I have read the good book that was written by her.",2,1,roseQuartz moonstone pinkDiamond,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond,3800,3491,3054,20096,3491 > 3503 > 5254 > 13135,13135,16418,13955,3800,10155
+E116,"Seeing you, I have read the good book that was written by her.",2,2,roseQuartz moonstone pinkDiamond,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond,3800,3491,3054,32974,3491 > 3519 > 6686 > 19723,19723,24653,20955,3800,17155
+E116,"Seeing you, I have read the good book that was written by her.",2,3,roseQuartz moonstone pinkDiamond,relative|passive|participleAdjunct|perfect,roseQuartz|moonstone|pinkDiamond,3800,3491,3054,50706,3491 > 3551 > 8344 > 29204,29204,36505,31029,3800,27229
+E116,"Seeing you, I have read the good book that was written by her.",2,1,moonstone pinkDiamond roseQuartz,relative|passive|participleAdjunct|perfect,moonstone|pinkDiamond|roseQuartz,3800,3491,3054,20039,3491 > 5236 > 13090 > 13102,13102,16377,13920,3800,10120
+E116,"Seeing you, I have read the good book that was written by her.",2,2,moonstone pinkDiamond roseQuartz,relative|passive|participleAdjunct|perfect,moonstone|pinkDiamond|roseQuartz,3800,3491,3054,32740,3491 > 6632 > 19564 > 19592,19592,24490,20816,3800,17016
+E116,"Seeing you, I have read the good book that was written by her.",2,3,moonstone pinkDiamond roseQuartz,relative|passive|participleAdjunct|perfect,moonstone|pinkDiamond|roseQuartz,3800,3491,3054,49913,3491 > 8203 > 28710 > 28770,28770,35962,30567,3800,26767
+E116,"Seeing you, I have read the good book that was written by her.",2,1,unrealPresent passive relative pinkDiamond,relative|passive|participleAdjunct|perfect,unrealPresent|passive|relative|pinkDiamond,3800,3491,12185,88791,3491 > 6982 > 13265 > 27856 > 69640,69640,87050,73992,3800,70192
+E116,"Seeing you, I have read the good book that was written by her.",2,2,unrealPresent passive relative pinkDiamond,relative|passive|participleAdjunct|perfect,unrealPresent|passive|relative|pinkDiamond,3800,3491,21809,257391,3491 > 9425 > 24033 > 67292 > 198511,198511,248138,210917,3800,207117
+E116,"Seeing you, I have read the good book that was written by her.",2,3,unrealPresent passive relative pinkDiamond,relative|passive|participleAdjunct|perfect,unrealPresent|passive|relative|pinkDiamond,3800,3491,35187,628091,3491 > 12218 > 39097 > 140749 > 492621,492621,615776,523409,3800,519609

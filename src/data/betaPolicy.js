@@ -1,5 +1,7 @@
 // Content identity is explicit. Campaign 0.9.0 and historical 0.14.0 saves never opt in.
 export const BETA_POLICY = 'beta090.v1';
+export const BALANCE_099 = 'balance.099.v1';
+export const hasBalance099 = value => value?.balancePolicy === BALANCE_099;
 export const PREVIOUS_GRADING = 'grading.091.v1';
 export const GRADING_092 = 'grading.092.v1';
 export const GRADING_093 = 'grading.093.v1';
@@ -23,6 +25,9 @@ export const canFollowGrading = (previous,next) => isSubmissionPolicy(previous) 
 export const isBeta = value => value?.betaPolicy === BETA_POLICY;
 export function validateBetaPolicy(run) {
   const m = run.contentManifest;
+  if ((run.balancePolicy !== undefined || m?.balancePolicy !== undefined) &&
+      (!hasBalance099(run) || !hasBalance099(m) || run.gradingPolicy !== GRADING_POLICY || !isBeta(run)))
+    throw new TypeError('원정의 룬·저항 정책과 콘텐츠 목록이 다릅니다.');
   if ((run.gradingPolicy !== undefined || m?.gradingPolicy !== undefined) &&
       (!hasPartialCredit(run) || m?.gradingPolicy !== run.gradingPolicy || !isBeta(run)))
     throw new TypeError('원정의 부분 점수 정책과 콘텐츠 목록이 다릅니다.');

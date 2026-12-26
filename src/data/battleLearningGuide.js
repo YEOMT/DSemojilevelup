@@ -1,7 +1,7 @@
 import {SKY_GOAL,SKY_DETAIL} from './stage4.js';
 import {stageForRun} from './stages.js';
 import {registryForVersion} from './language/index.js';
-import {comboEligibility} from '../engine/comboEligibility.js';
+import {progressionEligibility} from '../engine/comboEligibility.js';
 
 // Reviewed classroom material. A chunk and its role always wrap together.
 // Never infer roles or bonus eligibility from the editable sentence.
@@ -121,7 +121,7 @@ export function battleLearningGuide(run,{preview=false}={}){
  const legacy=region===10&&run.version!=='0.14.0';
  const active=legacy?oldCorridor[i]:focus[n]??n;
  // Preview includes the new lesson, without granting a pack or drawing a task.
- const passive=preview?n>=44:run.eligibility?comboEligibility(run).unlocks.includes('pack.participial.passive'):n>=44;
+ const passive=preview?n>=44:run.eligibility?progressionEligibility(run).unlocks.includes('pack.participial.passive'):n>=44;
  const options=ids.filter(k=>{
   if(k===43)return !legacy;
   if(k===44)return !legacy&&passive;

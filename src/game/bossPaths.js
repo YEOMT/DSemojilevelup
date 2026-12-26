@@ -1,6 +1,6 @@
 import {formsForCard,createSentenceSnapshot,submissionRegistry} from '../data/language/index.js';
 import {analyzeSentence} from '../engine/grammar/index.js';
-import {eligibleGrammarAnalysis,comboEligibility} from '../engine/comboEligibility.js';
+import {eligibleGrammarAnalysis,progressionEligibility} from '../engine/comboEligibility.js';
 import {resolveTimeGolem} from '../engine/timeGolem.js';
 import {resolveFrostCrystalLock} from '../engine/frostCrystalLock.js';
 import {resolveDualRelativeSeal} from '../engine/dualRelativeSeal.js';
@@ -56,7 +56,7 @@ export function buildBossPaths(run){
  const third=s=>s.form!=='plural'&&['he','she','it'].includes(s.key);
  const be=s=>role('be',s.key==='i'?'am':third(s)?'is':'are');
  const present=(k,s)=>role(k,third(s)?'third':'present');
- const paths=[],issues=[],grants=[],spent=new Set(),eligibility=comboEligibility(run);
+ const paths=[],issues=[],grants=[],spent=new Set(),eligibility=progressionEligibility(run);
  let checks=0;
  const order=(a,b)=>Number(!available.has(a.key))-Number(!available.has(b.key));
  subjects.sort(order);objects.sort(order);

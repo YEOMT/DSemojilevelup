@@ -1,7 +1,7 @@
 import {start} from './helpers/grammar0244.js';
 import {assignSentence} from './helpers/waterways-state.js';
 import {replayPreCredit} from './helpers/historicalReceipt.js';
-import {freezePreBeta,freeze094} from './helpers/pre-beta.js';
+import {freezePreBeta,freeze094,as098} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {RunController} from '../src/game/runController.js';
@@ -32,7 +32,7 @@ function submit(n,text,{legacy=false,locked=false,permanent=false}={}) {
  s.progress={stageId:'stage.'+String(i+1).padStart(2,'0'),roundIndex:n-starts[i],battleNumber:n,contentBoundary:null}
  if(!legacy&&n===27)freeze094(s); // historical five-core encounters
  if(legacy){freezePreBeta(s);delete s.contentManifest.causativeBarePolicy;}
- if(locked)s.eligibility.runOwnUnlocks=[];
+ if(locked)as098(s).eligibility.runOwnUnlocks=[];
  const snap=snapshotFromText(text,{registry:registryForVersion(s)})
  assert(snap.orderedTokens.every(t=>!!t.cardDefId),'Unknown example word')
  const ids=snap.orderedTokens.map((t,index)=>{

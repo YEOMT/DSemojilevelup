@@ -1,7 +1,9 @@
 // Restore the policy on the pre-battle snapshot only, before any enemy, RNG
 // or damage exists. The 095 assertions intentionally exercise archived rules.
 import {RunController} from '../../src/game/runController.js';
+import {as098} from './pre-beta.js';
 export function as095(s){
+  as098(s);
   if(s.combat)throw Error('Use an unopened expedition');
   s.gradingPolicy=s.contentManifest.gradingPolicy='grading.095.v1';
   for(const entry of [s.config,s.contentManifest]){

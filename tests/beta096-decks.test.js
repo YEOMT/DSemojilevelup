@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {as098} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import { STARTER_DECK_POLICY, STARTER_DECKS, starterDeckById, starterRunes } from '../src/data/starterDecks.js';
 import { combatBalanceForVersion } from '../src/data/balance.js';
@@ -154,6 +155,7 @@ test('0.9.6 real guide completion restores exactly one loadout before reward and
 test('0.9.6 real past/participle controls retain explicit form, score and saved receipt', () => {
   for (const difficulty of [1,2]) for (const wrong of [false,true]) {
     const c = start('traveler',{difficulty,vocabularyMode:'FREE'});
+    c._commit(as098(c.getState()));
     send(c,'START_BATTLE');
     const s = c.getState(), w = s.combat.openingTrace.witnessSlots;
     assert.deepEqual(w.map(t => t.selection.formId),['form.child.plural','form.develop.past','form.she.object']);
@@ -237,7 +239,7 @@ test('0.9.6 amber four/five card boundary, growth and removal', () => {
 test('0.9.6 boss reward proposals upgrade and replace real starter instances with no extra copies', () => {
   for (const deck of ['herald','collector']) {
     const c = start(deck);
-    const s = c.getState(), original = s.runes.orderedInstanceIds[0], owned = s.runes.instances[original];
+    const s = as098(c.getState()), original = s.runes.orderedInstanceIds[0], owned = s.runes.instances[original];
     // Assigned encounter boundary. Exercise the ordinary proposal and target
     // checks directly without claiming a victory or changing any enemy HP.
     s.progress.roundIndex=2;

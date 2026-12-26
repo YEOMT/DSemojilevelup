@@ -1,4 +1,4 @@
-import {hasFairness} from '../data/betaPolicy.js';
+import {hasBalance099,hasFairness} from '../data/betaPolicy.js';
 import {validateWordPolishId} from '../data/wordPolishPolicy.js';
 import {resolveFateThreads} from './fateThreads.js';
 import {hasValidatedSubject,isVerifiedImperative} from './clauseSubject.js';
@@ -19,7 +19,7 @@ import { RUNE_VERSION } from '../data/runes.js';
 import { safeInteger, scoreEvent } from './numeric.js';
 import {creditedWords,contributorVersion} from './wordEvidence.js';
 import { scoreAttack, attackableAnalysis, mainFrameHit, validateCardScoringSnapshot, BALANCE_VERSION } from './scoring.js';
-import {buildRuneEvidence} from './runeEvidence.js';
+import {buildRuneEvidence,passiveInfinitiveEvidence} from './runeEvidence.js';
 import { applyRunes } from './runes.js';
 import { scoreableAnalysis } from './comboEligibility.js';
 
@@ -49,6 +49,7 @@ export function resolveEncounter(analysis, postRuneScore, enemy, {
   if(stage.id==='stage.08'){const evidence=(analysis.grammarHits??[]).filter(h=>h.tag.startsWith('CLAUSE.RELATIVE.')&&h.validity==='VALID'&&h.bonusEligible!==false);if(evidence.length)emit({phase:'REGION',sourceType:'STAGE',sourceId:stage.id,labelKo:stage.regionLabelKo,operation:'MULTIPLY',operand:stage.regionMultiplier,evidenceRefs:evidence.map(h=>h.id),highlightCardIds:[...new Set(evidence.flatMap(h=>h.cardIds))]});}
   if(stage.id==='stage.07'){
     const evidence=(analysis.grammarHits??[]).filter(h=>(h.tag==='VOICE.PASSIVE'||h.tag.startsWith('PARTICIPLE.')&&['NOUN_MODIFIER','OBJECT_COMPLEMENT'].includes(h.function)||h.tag.startsWith('CONSTRUCTION.'))&&h.validity==='VALID'&&h.bonusEligible!==false);
+    if(hasBalance099(comboEligibility))evidence.push(...passiveInfinitiveEvidence(originalAnalysis));
     if(evidence.length)emit({phase:'REGION',sourceType:'STAGE',sourceId:stage.id,labelKo:stage.regionLabelKo,operation:'MULTIPLY',operand:stage.regionMultiplier,evidenceRefs:evidence.map(h=>h.id),highlightCardIds:[...new Set(evidence.flatMap(h=>h.cardIds))]});
   }
   if(stage.id==='stage.06'){
@@ -60,8 +61,11 @@ export function resolveEncounter(analysis, postRuneScore, enemy, {
     operation: 'MULTIPLY', operand: stage.regionMultiplier ?? SCORE_BALANCE.regionMultiplier, evidenceRefs: linkHits.length?linkHits.map(h=>h.id):timeHits.length?timeHits.map(h=>h.id):[frameHit.id], highlightCardIds: linkHits.length?[...new Set(linkHits.flatMap(h=>h.cardIds))]:timeHits.length?[...new Set(timeHits.flatMap(h=>h.cardIds))]:frameHit.cardIds });
   if(deepRelease?.bonusEvent)emit(deepRelease.bonusEvent);
   const postRegionScore = score;
-  const resistance=['0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(policyVersion)?resolveNormalResistance({version:policyVersion,stageId:stage.id,kind:enemy.kind,power:score,hp:enemyHpBefore}):null;
-  if(resistance?.applied)emit({phase:'RESISTANCE',sourceType:'STAGE',sourceId:'NORMAL_RESISTANCE',labelKo:`기본 저항 −${resistance.percent}%`,operation:'MULTIPLY',operand:resistance.ratio});
+  const resistance=['0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(policyVersion)?resolveNormalResistance({version:policyVersion,stageId:stage.id,kind:enemy.kind,power:score,hp:enemyHpBefore,
+    difficulty:comboEligibility?.difficulty,balancePolicy:comboEligibility?.balancePolicy,
+    regionEvent:events.find(e=>e.phase==='REGION'&&e.sourceId===stage.id)}):null;
+  if(resistance?.applied)emit({phase:'RESISTANCE',sourceType:'STAGE',sourceId:'NORMAL_RESISTANCE',labelKo:resistance.labelKo??`기본 저항 −${resistance.percent}%`,operation:'MULTIPLY',operand:resistance.ratio,
+    ...(resistance.basePercent!==undefined?{breakthrough:resistance.breakthrough,basePercent:resistance.basePercent,percent:resistance.percent,evidenceRefs:resistance.evidenceRefs}:{})});
   const bossEffects = [];
   const bossStateBefore = enemy.bossMechanic ? structuredClone(enemy.bossMechanic) : null;
   let bossStateAfter = bossStateBefore ? structuredClone(bossStateBefore) : null;

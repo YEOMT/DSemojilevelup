@@ -26,6 +26,7 @@ export function cardModel(instance, selection = null, context='0.3.0', wordPolis
   const form = registry.formById[selectedId] || forms.find(f => f.id === lexeme.defaultFormId) || forms[0];
   return { id: instance.instanceId, version, wordPolishPolicy, cardKind:'WORD', temporary:instance.temporary, deer:context?.combat?.enemyState?.bossMechanic?.id==='FROST_CRYSTAL_LOCK', frostCore:hasFrostCore(instance,context?.combat), lexemeId: lexeme.id, surface: form?.surface || lexeme.lemma, pos: lexeme.pos, baseScore: wordBaseScore(card,wordPolishPolicy), polish: instance.polishLevel || 0, rarity: card.rarity, glossKo: lexeme.glossKo, formId: form?.id, forms, lexeme, definition: card, secondaryLexemes:(card.secondaryLexemeIds??[]).map(id=>registry.lexemeById[id]) };
 }
+import {describeCountTiers} from '../data/runes.js';
 const runeConditions={
  taaffeite:'전투의 최대 턴',malachite:'다음 턴부터 매 턴 뽑기',
  short:'단어 카드 4장 이하로 문장을 만들면',sv:'주절이 1형식이면',svc:'주절이 2형식이면',
@@ -38,14 +39,15 @@ const runeConditions={
  relative:'주격 또는 목적격 관계절로 명사를 꾸미면',unrealPresent:'가정법 과거로 조건과 결과를 나타내면'
 };
 export function runeCondition(rune){
- return runeConditions[rune.id.slice(5)]??rune.displayEffectSummaryKo;
+ return rune.conditionKo??runeConditions[rune.id.slice(5)]??rune.displayEffectSummaryKo;
 }
 export function runeValue(rune,level,version){
  const value=rune.levelValues[level-1],times=r=>'×'+r.num/r.den;
+ if(rune.countUnit)return describeCountTiers(rune,value);
  if(rune.id==='rune.taaffeite')return '+'+value+'턴'+(level>=2?' · 승리 시 +1골드':'');
  if(rune.id==='rune.malachite')return '+'+value+'장';
  if(rune.id==='rune.longSentence'){
-  const max=['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?24:16;
+  const max=['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version?.version??version)?24:16;
   return '5~9장 '+times(value.short)+' · 10~'+max+'장 '+times(value.long);
  }
  const unit=rune.id==='rune.discards'?'회':['rune.openingHand','rune.handSize'].includes(rune.id)?'장':'점';
