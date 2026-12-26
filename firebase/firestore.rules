@@ -36,8 +36,8 @@ service cloud.firestore {
     && cut.uid == last.uid && cut.clearedBattles == last.clearedBattles
     && cut.bestDamage == last.bestDamage && cut.acceptedOrder == last.acceptedOrder;
   }
-  function matchingAfterCut(board) {
-   return matchingCut(board, getAfter(/databases/$(database)/documents/syntaxAtlasHall/cut).data);
+  function matchingAfterCut(board, hall) {
+   return matchingCut(board, getAfter(/databases/$(database)/documents/$(hall)/cut).data);
   }
   function adjacentOrder(board, uid) {
    let i = board.insertedIndex;
@@ -45,12 +45,12 @@ service cloud.firestore {
     && (i == 0 || before(board.rows[board.order[i-1]], board.rows[uid]))
     && (i == board.order.size()-1 || before(board.rows[uid], board.rows[board.order[i+1]]));
   }
-  function initialBoard(board) {
+  function initialBoard(board, hall) {
    return validBoardShape(board) && board.revision == 1 && board.rows.size() == 1
     && board.order == [request.auth.uid] && board.insertedIndex == 0
-    && validRow(board.rows[request.auth.uid], request.auth.uid, 1) && matchingAfterCut(board);
+    && validRow(board.rows[request.auth.uid], request.auth.uid, 1) && matchingAfterCut(board, hall);
   }
-  function updateBoard(old, next) {
+  function updateBoard(old, next, hall) {
    let uid = request.auth.uid;
    let fresh = !(uid in old.rows);
    let removed = fresh && old.rows.size() == 50 ? old.order[49] : '';
@@ -63,20 +63,23 @@ service cloud.firestore {
     && diff.removedKeys() == (removed == '' ? [].toSet() : [removed].toSet())
     && next.rows.size() == old.rows.size() + (fresh ? 1 : 0) - (removed == '' ? 0 : 1)
     && next.order.removeAll([uid, removed]) == old.order.removeAll([uid, removed])
-    && adjacentOrder(next, uid) && matchingAfterCut(next);
+    && adjacentOrder(next, uid) && matchingAfterCut(next, hall);
   }
-  match /syntaxAtlasHall/board {
-   allow get: if anonymous();
-   allow create: if anonymous() && initialBoard(request.resource.data);
-   allow update: if anonymous() && updateBoard(resource.data, request.resource.data);
+  function hallAccess(hall) {
+   return hall in ['syntaxAtlasHall', 'syntaxAtlasHallD1', 'syntaxAtlasHallD2'] && anonymous();
+  }
+  match /{hall}/board {
+   allow get: if hallAccess(hall);
+   allow create: if hallAccess(hall) && initialBoard(request.resource.data, hall);
+   allow update: if hallAccess(hall) && updateBoard(resource.data, request.resource.data, hall);
    allow delete: if false;
   }
-  match /syntaxAtlasHall/cut {
-   allow get: if anonymous();
-   allow create: if anonymous() && request.resource.data.revision == 1
-    && matchingCut(getAfter(/databases/$(database)/documents/syntaxAtlasHall/board).data, request.resource.data);
-   allow update: if anonymous() && request.resource.data.revision == resource.data.revision + 1
-    && matchingCut(getAfter(/databases/$(database)/documents/syntaxAtlasHall/board).data, request.resource.data);
+  match /{hall}/cut {
+   allow get: if hallAccess(hall);
+   allow create: if hallAccess(hall) && request.resource.data.revision == 1
+    && matchingCut(getAfter(/databases/$(database)/documents/$(hall)/board).data, request.resource.data);
+   allow update: if hallAccess(hall) && request.resource.data.revision == resource.data.revision + 1
+    && matchingCut(getAfter(/databases/$(database)/documents/$(hall)/board).data, request.resource.data);
    allow delete: if false;
   }
 

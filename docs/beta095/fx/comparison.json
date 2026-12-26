@@ -1,0 +1,214 @@
+[
+  {
+    "version": "B",
+    "peak": 0.102756
+  },
+  {
+    "version": "094",
+    "plan": 5602,
+    "status": "FINISHED",
+    "peakFx": 42,
+    "power": 798,
+    "inputMs": 22.3,
+    "wallMs": 6161.6,
+    "peak": 0.07579,
+    "p50FrameMs": 37.8,
+    "p95FrameMs": 152.3,
+    "events": [
+      [
+        "onScore",
+        "assigned.word.28.0",
+        861,
+        15
+      ],
+      [
+        "onScore",
+        "assigned.word.28.1",
+        1131,
+        30
+      ],
+      [
+        "onScore",
+        "assigned.word.28.2",
+        1411,
+        45
+      ],
+      [
+        "onScore",
+        "assigned.word.28.3",
+        1691,
+        55
+      ],
+      [
+        "onScore",
+        "assigned.word.28.4",
+        1971,
+        65
+      ],
+      [
+        "onScore",
+        "COMPLETE_SENTENCE",
+        2240,
+        95
+      ],
+      [
+        "onScore",
+        "FRAME.SVOO",
+        2541,
+        209
+      ],
+      [
+        "onScore",
+        "rune.svoo",
+        2829,
+        355
+      ],
+      [
+        "onScore",
+        "rune.longSentence",
+        3131,
+        639
+      ],
+      [
+        "onScore",
+        "stage.02",
+        3429,
+        798
+      ],
+      [
+        "onScore",
+        "boss.svooVeil.release",
+        3720,
+        798
+      ],
+      [
+        "onScore",
+        "FINAL_POWER",
+        4011,
+        798
+      ],
+      [
+        "charge",
+        "",
+        4720,
+        null
+      ],
+      [
+        "lunge",
+        "",
+        5440,
+        null
+      ],
+      [
+        "impact",
+        "",
+        5931,
+        null
+      ]
+    ]
+  },
+  {
+    "version": "095",
+    "plan": 5048,
+    "status": "FINISHED",
+    "peakFx": 35,
+    "power": 798,
+    "inputMs": 21.4,
+    "wallMs": 6053.4,
+    "peak": 0.11174,
+    "p50FrameMs": 35.1,
+    "p95FrameMs": 150.8,
+    "events": [
+      [
+        "onScore",
+        "assigned.word.28.0",
+        1240,
+        15
+      ],
+      [
+        "onScore",
+        "assigned.word.28.1",
+        1491,
+        30
+      ],
+      [
+        "onScore",
+        "assigned.word.28.2",
+        1731,
+        45
+      ],
+      [
+        "onScore",
+        "assigned.word.28.3",
+        1981,
+        55
+      ],
+      [
+        "onScore",
+        "assigned.word.28.4",
+        2229,
+        65
+      ],
+      [
+        "onScore",
+        "COMPLETE_SENTENCE",
+        2491,
+        95
+      ],
+      [
+        "onScore",
+        "FRAME.SVOO",
+        2771,
+        209
+      ],
+      [
+        "onScore",
+        "rune.svoo",
+        3101,
+        355
+      ],
+      [
+        "onScore",
+        "rune.longSentence",
+        3421,
+        639
+      ],
+      [
+        "onScore",
+        "stage.02",
+        3789,
+        798
+      ],
+      [
+        "onScore",
+        "boss.svooVeil.release",
+        4080,
+        798
+      ],
+      [
+        "onScore",
+        "FINAL_POWER",
+        4440,
+        798
+      ],
+      [
+        "charge",
+        "",
+        4821,
+        null
+      ],
+      [
+        "lunge",
+        "",
+        5461,
+        null
+      ],
+      [
+        "impact",
+        "",
+        5901,
+        null
+      ]
+    ]
+  }
+]

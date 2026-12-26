@@ -1,0 +1,50 @@
+a cat has been seen =408/77
+0; a hard school runs =127/127; i have needed dogs =267/5
+2; you make schools on a dog =273/273; x fast run; they were seen =270/127
+3; POLISH be; REMOVE a; 0; she is a nice cat =192/192; x for on hard; i run =106/8
+3 a; p; your fast dog has been on cats =276/270
+0; p; x day for gift like; your nice school was seen with the cat =428/360
+1 for; p; x school cat need day; she has made me the gift =486/486; p; x fast like with happy; p; x run hard; their nice dogs were seen on your school =428/314
+3; p; x need; i will be hard on dogs =362/300
+0; p; x school make; you will be very happy =320/320
+1; p; you were happy on the day =338/338; they like me =281/22
+1; p; they were very nice with you =513/400
+2 be+1; p; she liked the fast dog =497/260; x run need; cats have gifts =281/260; x school; you will be nice =521/260
+1; 1; 5; POLISH be+2; REMOVE day; 0; p; i was happy and nice =518/500
+3 be; p; x nice need see make; they were the very happy school =532/530
+1 be+1; p; x fast on with; they were very happy and cats ran =915/570
+0; p; x need gift school dog; x with school have; you will be very nice and i run =1070/600
+0; p; x make school the with like; x fast happy see; i will be nice and you have cats =1245/1000
+3; p; x hard school; x need; they have gifts and the school will be happy =1521/640
+2 and; p; x that with school i; @supply; they like to see the cat run =967/680
+0; p; x on run; @supply; they will have needed my very fast gifts =1029/740
+3 @supply; p; x run cat with on; @supply; she will like to see happy dogs =1190/800
+3; p; x school make with; + she has been very happy to; p; x !be+2 @adjectiveSearch !need; see my fast dog =1475/1300
+3; 1 svc; 5; POLISH and+1; REMOVE fast; 0; p; x than hard be @nounSearch; + she needed the very nice gift; p; x on make will; and they liked school =1896/760
+0; p; x happy be have; @nounSearch; x most the; they will need you and i see her =1809/830
+1 on; p; x school dog as; she will be the happiest =692/692; x hard very; i saw that twice =572/208
+1; p; x with too school; they will be happy enough to see you =1031/970
+0; p; x hard; she was twice as nice as cats =691/691; @search most; x than enough; @supply; p; + i have seen; x make @adjectiveSearch; p; x happy with; the most dogs and you need more schools =6101/909
+3; p; x make gift hard; you have seen my very happy school =735/735; x @nounSearch @adjectiveSearch; p; they will have dogs =456/225
+2; p; x obstacle.blackDust that school @adjectiveSearch; + i have needed nice cats; x hard with to; p; x make see like be; p; and you will have dogs =2671/1040
+0; p; + they like very happy dogs; x the run @nounSearch school; @supply; p; x nice; and i need you =1435/1120
+0; p; x obstacle.blackDust to be @verbSearch; + she liked the happy cat; p; x see hard nice; p; and i will have dogs =2200/1200
+3 school; p; x obstacle.blackDust obstacle.blackDust with be run; @supply; p; + she has liked that happy dog and; x obstacle.blackDust hard; p; x to @verbSearch see; p; x make you @nounSearch; they will need the very nice gift =4531/2100
+3; 3; 5; POLISH and+2; REMOVE with; 0; p; x school gift hard @nounSearch very; @supply; x @adjectiveSearch be; i have seen cats that ran =1760/1280
+1; p; x be very; @supply; they made the dog and i need you =2030/1360
+2 will; p; x @connectorSearch to you; @supply; they will make happy gifts when students run:present =1671/1440
+0; p; x @adjectiveSearch you @verbSearch very; @supply; she needed students who like cats =1095/1095; x run be that the; i have made gifts =525/425
+0; p; x the be gift hard need; + i have seen cats; @supply; p; x @verbSearch @adjectiveSearch have; that like dogs you made =3765/2200
+3; p; x what be run; @supply; she has seen dogs and i made gifts =3171/1700
+0; p; x where to that; @supply; + students that run will; p; x @nounSearch; like very happy cats =1122/1122; x @adjectiveSearch be school who hard; p; + dogs need gifts; x make; and you are nice =1922/678
+1; p; x whether be; @supply; you like the nice dog and they run =1788/1788; it has gifts =295/112
+3 will+1; p; x that be to who; + she will need nice gifts; p; x @adjectiveSearch; and i have you =2691/2000
+1; p; + they have thought; x it be be run; p; x she; that the happy student made you nice gifts =6340/3000
+0; POLISH will+2; REMOVE school; 0; p; x be hard @connectorSearch; i think you will like happy dogs =2454/2454; students have cats =344/46
+0; p; x be @verbSearch @adjectiveSearch that; + you will like to run; p; and they have it =4853/2900
+2; p; @connectorSearch; x can student; x very it; @supply; + they have seen dogs that run:present; p; x you be she; p; x @adjectiveSearch that to nice gift the; and i will like cats =10446/3300
+3 @adjectiveSearch; p; x if hard happy; + dogs have nice gifts and cats that ran; p; x @connectorSearch who student; x it; like you =5766/3800
+0; p; x you to who be; x the; having it, she would think i need gifts =6005/5000
+0; POLISH have; 0; p; x gift the be obstacle.blackDust very; + if dogs ran; @supply; p; x see they to obstacle.blackDust obstacle.blackDust @nounSearch that; x @connectorSearch that and obstacle.blackDust have; x make who; i would like cats =3282/3282; she needs students and you have been happy =5264/2118
+x !will+3 !be+2 @verbSearch; i thought that she ran =2645/2645; @supply; p; x !have @connectorSearch who; + you make cats and; p; x it !and !very need; p; they have seen students =5875/3355
+@supply; p; + i think that she; x be it; p; x @nounSearch need be; + will like nice cats who run and they; p; x happy @verbSearch @connectorSearch; p; have seen your gift =18196/10000

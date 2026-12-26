@@ -1,3 +1,4 @@
+import {useLegacyBossRules} from './helpers/pre-beta.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {RunController} from '../src/game/runController.js';
@@ -14,7 +15,8 @@ function* bosses(){
  const profile={...newProfile('Classroom'),guidedTutorialCompletedVersion:'0.2.1',firstRuneIntroSeen:true};
  const c=new RunController({profile});
  checked(c,{type:'NEW_RUN',config:{seed:'region.transitions',qaFixture:true}});
- const initial=c.getState();
+ const initial=useLegacyBossRules(c.getState());
+ initial.gradingPolicy=initial.contentManifest.gradingPolicy='grading.094.v1';
  const rune={runeId:'rune.perfectSentence',instanceId:'rune.exact',level:1};
  initial.runes.orderedInstanceIds=[rune.instanceId];
  initial.runes.instances={[rune.instanceId]:rune};

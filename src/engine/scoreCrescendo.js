@@ -1,6 +1,6 @@
 import { meaningfulComboEvent } from './comboFeel.js';
 
-export const SCORE_BEAT_MS = 260;
+export const SCORE_BEAT_MS = 295;
 export const RUNE_TRAVEL_MS = 150;
 const scale = [0, 2, 4, 5, 7, 9, 11, 12];
 
@@ -12,19 +12,23 @@ function classify(event) {
   return meaningfulComboEvent(event) ? event.operation : 'NEUTRAL';
 }
 
-// Normal speed gives words, frame and later bonuses distinct reading times.
-// Faster modes retain their original uniform beat (scaled once by the timeline).
-function scoreBeat(event,speed) {
-  if (speed !== 1) return SCORE_BEAT_MS;
-  if (event.phase === 'CARD_BASE') return 273;
-  if (event.phase === 'MAIN_FRAME') return 286;
-  return event.sourceType === 'RUNE' || event.sourceType === 'GRAMMAR' ? 296 : 286;
+// Unscaled lengths. A neutral receipt still reaches the log callback but only
+// a real boss transition (such as breaking a veil) needs a reading beat.
+function scoreBeat(event,runeIndex) {
+  if (event.phase === 'BOSS') return event.after < event.before ? 480 : 360;
+  if (event.before === event.after) return 0;
+  if (event.phase === 'CARD_BASE') return 244;
+  if (event.phase === 'COMPLETE_BONUS') return 280;
+  if (event.phase === 'MAIN_FRAME') return 320;
+  if (event.sourceType === 'RUNE') return runeIndex===1 ? 320 : 360;
+  if (event.after < event.before) return 480;
+  return SCORE_BEAT_MS;
 }
 
 /** Read the committed receipt once. No changes to its IDs, scores, RNG or ordering. */
-export function buildScoreCrescendoPlan({scoreTimeline},speed=1) {
+export function buildScoreCrescendoPlan({scoreTimeline}) {
   const seen = new Set();
-  let bonusCount = 0;
+  let bonusCount = 0, runeIndex = 0;
   const events = scoreTimeline.map((event, eventIndex) => {
     const displayEventKey = event.eventId ? 'id:' + event.eventId : 'index:' + eventIndex;
     const duplicate = seen.has(displayEventKey);
@@ -32,7 +36,9 @@ export function buildScoreCrescendoPlan({scoreTimeline},speed=1) {
     const cueKind = duplicate ? 'NEUTRAL' : classify(event);
     const bonus = cueKind === 'ADD' || cueKind === 'MULTIPLY';
     if (bonus) bonusCount++;
-    return {eventIndex, displayEventKey, duplicate, cueKind, bonusOrdinal: bonusCount, bonus};
+    if(!duplicate && event.sourceType==='RUNE' && event.after>event.before)runeIndex++;
+    return {eventIndex, displayEventKey, duplicate, cueKind, bonusOrdinal: bonusCount, bonus,
+      baseDurationMs: duplicate ? 0 : scoreBeat(event,runeIndex)};
   });
 
   return events.map(({bonus, ...cue}) => {
@@ -46,6 +52,6 @@ export function buildScoreCrescendoPlan({scoreTimeline},speed=1) {
     const pulsePeak = cueKind === 'MULTIPLY' ? 1.10 + .06 * progress
       : cueKind === 'ADD' ? 1.07 + .02 * progress
       : cueKind === 'CARD' ? 1.035 : cueKind === 'REGION' ? 1.05 : 1;
-    return {...cue, bonus, bonusCount, isLastBonus: bonus && bonusOrdinal === bonusCount, pitchSlot, leadHz, pulsePeak, baseDurationMs:scoreBeat(scoreTimeline[eventIndex],speed)};
+    return {...cue, bonus, bonusCount, isLastBonus: bonus && bonusOrdinal === bonusCount, pitchSlot, leadHz, pulsePeak};
   });
 }

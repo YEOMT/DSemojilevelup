@@ -1,3 +1,4 @@
+import {DIFFICULTY_RULESETS} from '../shared/hallLocalContract.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {HallOfFameService,buildHallCandidate,emptyHallState,mergeHallCapture,HALL_SUBMISSION_POLICY,isEndedHallRun,shouldCaptureHallResult,HALL_CURRENT_RULESET} from '../src/services/hallOfFame.js';
@@ -16,6 +17,53 @@ function transport(){return{configured:true,calls:{auth:0,cut:0,submit:0,list:0}
 const cut=(clearedBattles,bestDamage=1000)=>({schemaVersion:1,revision:100,count:50,uid:'cut-owner',clearedBattles,bestDamage,acceptedOrder:50});
 const yieldToCallbacks=()=>new Promise(resolve=>setImmediate(resolve));
 
+test('095 T15 legacy and D1/D2 retain independent bests, consent and offline retries',async()=>{
+ const db=store(),remote=transport(),service=new HallOfFameService({store:db,transport:remote});
+ await service.setParticipation(profile.playerId,true);
+ const attempted=[],sent=[];
+ for(const [index,rulesetId] of [HALL_CURRENT_RULESET,...DIFFICULTY_RULESETS].entries()){
+  const r=run(40+index,1000-index,'release-'+index);
+  if(index)r.config={bossPolicy:'boss.095.v1',difficulty:index};
+  r.finale.bestAttackSnapshot.rulesetId=rulesetId;
+  await service.capture(r,profile);
+  await service.capture(r,profile);
+  assert.equal((await service.getOwnBest({playerId:profile.playerId,rulesetId})).runId,r.runId);
+ }
+ const saved=await db.getHallState();
+ assert.equal(Object.keys(saved.pending).length,3);
+ assert.equal(Object.keys(saved.best).length,3);
+ remote.readCut=async({rulesetId})=>{attempted.push(rulesetId);throw Object.assign(Error('No rule yet'),{code:'permission-denied'});};
+ assert.equal((await service.flush()).status,'PENDING');
+ assert.equal(Object.keys((await db.getHallState()).pending).length,3);
+ remote.readCut=async({rulesetId})=>{attempted.push(rulesetId);return null;};
+ remote.submit=async c=>{assert.equal(attempted.at(-1),c.rulesetId);sent.push(c.rulesetId);return {status:'REGISTERED'};};
+ assert.equal((await service.flush()).status,'COMPLETE');
+ assert.deepEqual(sent,[HALL_CURRENT_RULESET,...DIFFICULTY_RULESETS]);
+ for(const rulesetId of sent)assert.equal((await service.getStatus({playerId:profile.playerId,rulesetId})).state,'REGISTERED');
+ assert.deepEqual((await db.getHallState()).pending,{});
+ assert.equal(await service.getOwnBest({playerId:'someone-else',rulesetId:sent[1]}),null);
+});
+test('095 a D1 rules denial leaves only D1 pending and does not block D2',async()=>{
+ const db=store(),remote=transport(),service=new HallOfFameService({store:db,transport:remote});
+ await service.setParticipation(profile.playerId,true);
+ for(const [i,rulesetId] of DIFFICULTY_RULESETS.entries()){
+  const r=run(41+i,750,'isolated-'+i);
+  r.config={bossPolicy:'boss.095.v1',difficulty:i+1};
+  r.finale.bestAttackSnapshot.rulesetId=rulesetId;
+  await service.capture(r,profile);
+ }
+ const attempts=[],sent=[];
+ remote.readCut=async({rulesetId})=>{
+  attempts.push(rulesetId);
+  if(rulesetId===DIFFICULTY_RULESETS[0])throw Object.assign(Error('D1 only'),{code:'permission-denied'});
+  return null;
+ };
+ remote.submit=async c=>{sent.push(c.rulesetId);return {status:'REGISTERED'};};
+ assert.equal((await service.flush()).status,'PENDING');
+ assert.deepEqual(attempts,[...DIFFICULTY_RULESETS]);
+ assert.deepEqual(sent,[DIFFICULTY_RULESETS[1]]);
+ assert.deepEqual(Object.values((await db.getHallState()).pending).map(e=>e.candidate.rulesetId),[DIFFICULTY_RULESETS[0]]);
+});
 test('Firestore capture boundary excludes victories, ongoing/restored games and lobby exit',async()=>{
  const db=store(),remote=transport(),service=new HallOfFameService({store:db,transport:remote});
  for(const status of ['STAGE_INTRO','BATTLE','REWARD','BETWEEN_BATTLES','SHOP','STAGE_CLEAR','GAME_OVER']){

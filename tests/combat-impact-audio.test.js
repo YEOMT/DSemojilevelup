@@ -55,7 +55,7 @@ test('impact audio: one context, shared voice budget, scoped idempotent cleanup 
 
 test('impact audio: duck is volume-relative and cancellation/settings/mute restore the user baseline',async()=>{
   const ctx=fakeContext(),a=new AudioManager({contextFactory:()=>ctx});await a.unlock();a.configure({bgmVolume:.5});
-  for(const [power,ratio]of [[999,1],[1000,.8],[2000,.7],[5000,.6],[100000,.6]]){
+  for(const [power,ratio]of [[999,1],[1000,.53],[2000,.53],[5000,.53],[100000,.53]]){
     const cancel=a.playImpact(profile(power)),gain=a.bgmBus.gain;
     if(ratio===1)assert.equal(a.impactDuck,null);
     else {assert.equal(a.impactDuck.ratio,ratio);assert.deepEqual(gain.events.slice(-2),[['linear',.4*ratio,.018],['linear',.4,.338]]);}

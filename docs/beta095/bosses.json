@@ -1,0 +1,308 @@
+{
+  "base": [
+    {
+      "battle": 3,
+      "name": "초원 수호자",
+      "hp": 400,
+      "mechanic": null
+    },
+    {
+      "battle": 7,
+      "name": "항구 수문장",
+      "hp": 750,
+      "mechanic": "SVOO_VEIL",
+      "veil": {
+        "num": 1,
+        "den": 4
+      }
+    },
+    {
+      "battle": 12,
+      "name": "시간의 골렘",
+      "hp": 780,
+      "mechanic": "TIME_GOLEM",
+      "hpByPart": [
+        260,
+        260,
+        260
+      ]
+    },
+    {
+      "battle": 17,
+      "name": "하늘길의 문지기",
+      "hp": 1000,
+      "mechanic": "CLAUSE_LINK_SHIELD",
+      "veil": {
+        "num": 1,
+        "den": 2
+      }
+    },
+    {
+      "battle": 22,
+      "name": "소원의 스핑크스",
+      "hp": 1300,
+      "mechanic": "TURN_HAND_SEAL",
+      "sealed": 1
+    },
+    {
+      "battle": 27,
+      "name": "거울뿔 사슴",
+      "hp": 1600,
+      "mechanic": "FROST_CRYSTAL_LOCK",
+      "crystals": 5
+    },
+    {
+      "battle": 32,
+      "name": "잠든 잿불룡",
+      "hp": 1900,
+      "mechanic": "EMBER_SCALE_SHIELD",
+      "dust": 5,
+      "openingDust": 1
+    },
+    {
+      "battle": 37,
+      "name": "청동 수문장",
+      "hp": 2200,
+      "mechanic": "DUAL_RELATIVE_SEAL"
+    },
+    {
+      "battle": 42,
+      "name": "도서관장",
+      "hp": 3000,
+      "mechanic": "LIBRARY_REGENERATION",
+      "regenCap": 1000
+    },
+    {
+      "battle": 47,
+      "name": "운명의 직조자",
+      "hp": 5000,
+      "mechanic": "FATE_FORESIGHT_THREADS",
+      "threads": [
+        "COUNTERFACTUAL",
+        "PARTICIPIAL"
+      ]
+    },
+    {
+      "battle": 48,
+      "name": "Surface Structure",
+      "hp": 5000,
+      "mechanic": "FINALE_SURFACE"
+    },
+    {
+      "battle": 49,
+      "name": "Deep Structure",
+      "hp": 6000,
+      "mechanic": "FINALE_DEEP"
+    },
+    {
+      "battle": 50,
+      "name": "Universal Grammar",
+      "hp": 10000,
+      "mechanic": "FINALE_UNIVERSAL"
+    }
+  ],
+  "d1": [
+    {
+      "battle": 3,
+      "name": "초원 수호자",
+      "hp": 400,
+      "mechanic": null
+    },
+    {
+      "battle": 7,
+      "name": "항구 수문장",
+      "hp": 650,
+      "mechanic": "SVOO_VEIL",
+      "veil": {
+        "num": 1,
+        "den": 2
+      }
+    },
+    {
+      "battle": 12,
+      "name": "시간의 골렘",
+      "hp": 630,
+      "mechanic": "TIME_GOLEM",
+      "hpByPart": [
+        210,
+        210,
+        210
+      ]
+    },
+    {
+      "battle": 17,
+      "name": "하늘길의 문지기",
+      "hp": 1000,
+      "mechanic": "CLAUSE_LINK_SHIELD",
+      "veil": {
+        "num": 1,
+        "den": 2
+      }
+    },
+    {
+      "battle": 22,
+      "name": "소원의 스핑크스",
+      "hp": 1300,
+      "mechanic": "TURN_HAND_SEAL",
+      "sealed": 1
+    },
+    {
+      "battle": 27,
+      "name": "거울뿔 사슴",
+      "hp": 1600,
+      "mechanic": "FROST_CRYSTAL_LOCK",
+      "crystals": 4
+    },
+    {
+      "battle": 32,
+      "name": "잠든 잿불룡",
+      "hp": 1900,
+      "mechanic": "EMBER_SCALE_SHIELD",
+      "dust": 5,
+      "openingDust": 1
+    },
+    {
+      "battle": 37,
+      "name": "청동 수문장",
+      "hp": 2200,
+      "mechanic": "DUAL_RELATIVE_SEAL"
+    },
+    {
+      "battle": 42,
+      "name": "도서관장",
+      "hp": 3000,
+      "mechanic": "LIBRARY_REGENERATION",
+      "regenCap": 600
+    },
+    {
+      "battle": 47,
+      "name": "운명의 직조자",
+      "hp": 4500,
+      "mechanic": "FATE_FORESIGHT_THREADS",
+      "threads": [
+        "COUNTERFACTUAL",
+        "PARTICIPIAL"
+      ]
+    },
+    {
+      "battle": 48,
+      "name": "Surface Structure",
+      "hp": 4500,
+      "mechanic": "FINALE_SURFACE"
+    },
+    {
+      "battle": 49,
+      "name": "Deep Structure",
+      "hp": 5400,
+      "mechanic": "FINALE_DEEP"
+    },
+    {
+      "battle": 50,
+      "name": "Universal Grammar",
+      "hp": 9000,
+      "mechanic": "FINALE_UNIVERSAL"
+    }
+  ],
+  "d2": [
+    {
+      "battle": 3,
+      "name": "초원 수호자",
+      "hp": 400,
+      "mechanic": null
+    },
+    {
+      "battle": 7,
+      "name": "항구 수문장",
+      "hp": 800,
+      "mechanic": "SVOO_VEIL",
+      "veil": {
+        "num": 1,
+        "den": 4
+      }
+    },
+    {
+      "battle": 12,
+      "name": "시간의 골렘",
+      "hp": 780,
+      "mechanic": "TIME_GOLEM",
+      "hpByPart": [
+        260,
+        260,
+        260
+      ]
+    },
+    {
+      "battle": 17,
+      "name": "하늘길의 문지기",
+      "hp": 1000,
+      "mechanic": "CLAUSE_LINK_SHIELD",
+      "veil": {
+        "num": 1,
+        "den": 2
+      }
+    },
+    {
+      "battle": 22,
+      "name": "소원의 스핑크스",
+      "hp": 1300,
+      "mechanic": "TURN_HAND_SEAL",
+      "sealed": 2
+    },
+    {
+      "battle": 27,
+      "name": "거울뿔 사슴",
+      "hp": 1600,
+      "mechanic": "FROST_CRYSTAL_LOCK",
+      "crystals": 5
+    },
+    {
+      "battle": 32,
+      "name": "잠든 잿불룡",
+      "hp": 2100,
+      "mechanic": "EMBER_SCALE_SHIELD",
+      "dust": 7,
+      "openingDust": 0
+    },
+    {
+      "battle": 37,
+      "name": "청동 수문장",
+      "hp": 2200,
+      "mechanic": "DUAL_RELATIVE_SEAL"
+    },
+    {
+      "battle": 42,
+      "name": "도서관장",
+      "hp": 3000,
+      "mechanic": "LIBRARY_REGENERATION",
+      "regenCap": 1000
+    },
+    {
+      "battle": 47,
+      "name": "운명의 직조자",
+      "hp": 5000,
+      "mechanic": "FATE_FORESIGHT_THREADS",
+      "threads": [
+        "COUNTERFACTUAL",
+        "PARTICIPIAL"
+      ]
+    },
+    {
+      "battle": 48,
+      "name": "Surface Structure",
+      "hp": 5000,
+      "mechanic": "FINALE_SURFACE"
+    },
+    {
+      "battle": 49,
+      "name": "Deep Structure",
+      "hp": 6000,
+      "mechanic": "FINALE_DEEP"
+    },
+    {
+      "battle": 50,
+      "name": "Universal Grammar",
+      "hp": 10000,
+      "mechanic": "FINALE_UNIVERSAL"
+    }
+  ]
+}

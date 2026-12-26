@@ -157,7 +157,7 @@ test('093 • actual library turns, one region hit, healing and main-clause rune
   if(round===4){
    const turn=s.combat.libraryTurnEnds.at(-1);
    assert.ok(turn.hpAfterAttack>0&&turn.hpAfterAttack<3000);
-   assert.equal(turn.hpAfterTurnEnd,goal?turn.hpAfterAttack:Math.min(3000,turn.hpAfterAttack+1000));
+   assert.equal(turn.hpAfterTurnEnd,goal?turn.hpAfterAttack:Math.min(3000,turn.hpAfterAttack+600)); // 095 D1, D2 verified separately
   }
   assert.ok(validateRunState(JSON.parse(JSON.stringify(s)),registryForVersion(s)));
   assert.equal(c.dispatch(cmd).ok,false);assert.deepEqual(c.getState(),s);

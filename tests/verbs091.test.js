@@ -133,7 +133,7 @@ function wrongAgreement(l){
 }
 
 test('0.9.1 • runtime primary bindings per lexical verb and auxiliaries',()=>{
- assert.equal(registry.gradingPolicy,'grading.094.v1');
+ assert.equal(registry.gradingPolicy,'grading.095.v1');
  assert.equal(verbs.length,65);
  const columns=['lemma','lexemeId','1·2형식','3·4형식','내용절·의문','준동사','5형식','조동사','대조문','대조 판정','실행 문장','비고',...extensionFields];
  const matrix=[columns];

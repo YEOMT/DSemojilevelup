@@ -1,3 +1,4 @@
+import {vocabulary019Registry} from '../data/language/index.js';
 import {SKY_SHIELD_BLOCK,SKY_SHIELD_BREAK} from '../data/stage4.js';
 
 // These original campaigns persist LINK.CLAUSE receipt labels and highlights.
@@ -59,13 +60,37 @@ export function skyShieldReleaseHits(analysis, submittedCards) {
  }
  return hits;
 }
-export function skyShieldEvent(analysis,score,boss,hits=skyShieldReleaseHits(analysis)){
- const releases=hits.length>0,after=structuredClone(boss);if(releases)after.active=false;
+// A physical FUNCTION on the selected tree is a boss-only witness.
+// It never enters skyShieldReleaseHits, shared by the region and grammar bonuses.
+export function functionWitness(analysis,cards){
+ if(!['VALID','VALID_WITH_ISSUES'].includes(analysis?.status))return null;
+ const coverage=analysis.coverage,used=new Set(coverage?.consumedCardIds);
+ const excluded=new Set([...(analysis.excludedCardIds??[]),...(coverage?.unlicensedCardIds??[]),
+  ...(coverage?.issueAffectedCardIds??[]),...(analysis.credit?.excludedCardIds??[])]);
+ const nodes=new Map(analysis.nodes.map(n=>[n.id,n])),seen=new Set();
+ function visit(id){
+  const n=nodes.get(id);
+  if(!n||seen.has(id))return;
+  seen.add(id);
+  for(const child of n.children??[])visit(child);
+ }
+ visit(analysis.rootNodeId);
+ if(!analysis.clauses?.some(c=>c.id===analysis.mainClauseId&&seen.has(c.nodeId)))return null;
+ for(const card of cards){
+  const id=card.instanceId,def=vocabulary019Registry.cardById[card.cardDefId];
+  if(!used.has(id)||excluded.has(id)||vocabulary019Registry.lexemeById[def?.lexemeId]?.pos!=='FUNCTION')continue;
+  if([...seen].some(k=>nodes.get(k).cardIds?.includes(id)))return id;
+ }
+ return null;
+}
+export function skyShieldEvent(analysis,score,boss,hits=skyShieldReleaseHits(analysis),cards=[]){
+ const extra=score>0&&!hits.length&&boss.release==='validFunctionCardOrExistingClause'&&functionWitness(analysis,cards);
+ const releases=!!extra||hits.length>0&&(!boss.release||score>0),after=structuredClone(boss);if(releases)after.active=false;
  const legacy=usesLegacySkyRules(analysis);
- const labelKo=legacy
+ const labelKo=extra?'연결어 사용 · 보호막 해제':legacy
   ? (releases?'절이 이어지며 보호막이 깨집니다!':'보호막에 피해가 반감되었습니다. 접속사로 절을 이어 보호막을 깨 보세요.')
   : (releases?SKY_SHIELD_BREAK:SKY_SHIELD_BLOCK);
- const highlightCardIds=[...new Set(hits.flatMap(h=>legacy?h.connectorCardIds:h.cardIds))];
- return {phase:'BOSS',sourceType:'BOSS',sourceId:releases?'boss.skyShield.release':'boss.skyShield.reduce',labelKo,operation:releases?'SET':'MULTIPLY',operand:releases?score:{num:1,den:2},evidenceRefs:hits.map(h=>h.id),highlightCardIds,bossStateBefore:structuredClone(boss),bossStateAfter:after};
+ const highlightCardIds=extra?[extra]:[...new Set(hits.flatMap(h=>legacy?h.connectorCardIds:h.cardIds))];
+ return {phase:'BOSS',sourceType:'BOSS',sourceId:releases?'boss.skyShield.release':'boss.skyShield.reduce',labelKo,operation:releases?'SET':'MULTIPLY',operand:releases?score:{num:1,den:2},evidenceRefs:extra?[extra]:hits.map(h=>h.id),highlightCardIds,bossStateBefore:structuredClone(boss),bossStateAfter:after};
 }
 export function validateSkyShield(enemy){const b=enemy.bossMechanic;if(!b||b.id!=='CLAUSE_LINK_SHIELD'||typeof b.active!=='boolean'||b.multiplier?.num!==1||b.multiplier?.den!==2)throw Error('연결 보호막 정의가 잘못되었습니다.');return true;}

@@ -1,6 +1,6 @@
 import {APP_VERSION} from '../appVersion.js';
 import {isRecordEligibleRun,rulesetForRun,validateBestAttackSnapshot,validateClearRecord} from './clearLeaderboard.js';
-import {HALL_SCHEMA_VERSION,HALL_CURRENT_RULESET,validateHallCandidate,selectHallCandidate,hallRequestKey} from '../../shared/hallLocalContract.js';
+import {publicRuleset,HALL_SCHEMA_VERSION,HALL_CURRENT_RULESET,validateHallCandidate,selectHallCandidate,hallRequestKey} from '../../shared/hallLocalContract.js';
 import {compareFirestoreHallScores,qualifiesFirestoreHallCut} from '../../shared/firestoreHallContract.js';
 export {HALL_CURRENT_RULESET};
 const copy=value=>structuredClone(value);
@@ -17,7 +17,7 @@ const consentKey=id=>JSON.stringify(id);
 // but a queued or newly finished run needs a confirmed choice before sending.
 const participates=(s,id)=>s.participation?.[consentKey(id)]===true&&s.confirmedParticipation?.[consentKey(id)]===true;
 const sendable=(entry,state)=>entry?.policy===HALL_SUBMISSION_POLICY&&participates(state,entry.playerId)
- &&entry.endedRunId===entry.candidate?.runId&&['DEFEAT','CONTENT_COMPLETE'].includes(entry.endedStatus)
+ &&publicRuleset(entry.candidate?.rulesetId)&&entry.endedRunId===entry.candidate?.runId&&['DEFEAT','CONTENT_COMPLETE'].includes(entry.endedStatus)
  &&entry.requestKey===hallRequestKey(entry.candidate);
 const matches=(a,b)=>a?.uid===b.uid&&a.playerId===b.playerId&&a.candidate.rulesetId===b.candidate.rulesetId&&a.requestKey===b.requestKey;
 const receipt=(entry,state)=>({state,policy:HALL_SUBMISSION_POLICY,uid:entry.uid,playerId:entry.playerId,
@@ -43,7 +43,7 @@ export function buildHallCandidate(run,profile,options={}){
 export function mergeHallCapture(state,candidate,playerId,uid=null){
  const next=copy(state??emptyHallState()),owner=key(playerId,candidate.rulesetId);
  next.best[owner]=selectHallCandidate(next.best[owner],candidate);
- if(candidate.rulesetId!==HALL_CURRENT_RULESET)return next;
+ if(!publicRuleset(candidate.rulesetId))return next;
  // Unauthenticated candidates persist before any network attempt. Binding happens once.
  const pendingKey=key(uid??'UNBOUND',owner),old=next.pending[pendingKey];
  const selected=selectHallCandidate(old?.candidate,next.best[owner]);
@@ -59,7 +59,7 @@ function mergeEndedCapture(state,candidate,playerId,uid,endedStatus,allow){
  // at an actual run end can create a Firestore candidate; a name change is not an improvement.
  if(old&&compareFirestoreHallScores(candidate,old)>=0)return next;
  next.best[owner]=copy(candidate);
- if(candidate.rulesetId!==HALL_CURRENT_RULESET)return next;
+ if(!publicRuleset(candidate.rulesetId))return next;
  const queue=allow&&participates(next,playerId);
  if(!queue){
   next.statuses[owner]={state:'LOCAL_ONLY',policy:HALL_SUBMISSION_POLICY,playerId,rulesetId:candidate.rulesetId,requestKey:hallRequestKey(candidate)};
@@ -175,7 +175,7 @@ export class HallOfFameService{
   const s=await this._read(),owner=key(playerId,rulesetId),saved=s.statuses[owner],best=s.best[owner];
   const known=saved?.policy===HALL_SUBMISSION_POLICY&&saved.playerId===playerId&&saved.rulesetId===rulesetId
     &&best&&saved.requestKey===hallRequestKey(best)&&(!saved.uid||!this.currentUid||this.currentUid===saved.uid);
-  const state=!this.configured?'UNCONFIGURED':rulesetId!==HALL_CURRENT_RULESET?'INELIGIBLE_RULESET':
+  const state=!this.configured?'UNCONFIGURED':!publicRuleset(rulesetId)?'INELIGIBLE_RULESET':
    !this.persistent?'STORAGE_FAILED':s.participation?.[consentKey(playerId)]===false?'OPTED_OUT':
    this.blocked.has(playerId)?'STORAGE_FAILED':!participates(s,playerId)&&known&&saved.state==='PENDING'?'LOCAL_ONLY':known?saved.state:saved||best?'LOCAL_ONLY':'NONE';
   return {state,persistent:this.persistent,uid:this.currentUid};}
@@ -209,13 +209,14 @@ export class HallOfFameService{
    if(!groups.has(id))groups.set(id,[]);
    groups.get(id).push(pair);
   }
+  let denied;
   for(const entries of groups.values()){
    const [id,winner]=entries.reduce((best,pair)=>compareFirestoreHallScores(pair[1].candidate,best[1].candidate)<0?pair:best);
    const valid=()=>shouldContinue()&&this.currentUid===uid&&!this.blocked.has(winner.playerId);
    if(!valid())return {status:'PENDING',code:'cancelled'};
    let result,error;
    try{
-    const cut=await this.transport.readCut({shouldContinue:valid});
+    const cut=await this.transport.readCut({rulesetId:winner.candidate.rulesetId,shouldContinue:valid});
     const latest=await this._read();
     if(!valid()||!matches(latest.pending[id],winner)||!canSend(winner,latest))return {status:'PENDING',code:'cancelled'};
     result=qualifiesFirestoreHallCut(publicCandidate(winner.candidate),cut)?
@@ -224,6 +225,12 @@ export class HallOfFameService{
     if(result.record?.uid&&result.record.uid!==uid)throw Object.assign(Error('인증 변경'),{code:'AUTH_CHANGED'});
    }catch(e){error=e;}
    if(error?.code==='AUTH_CHANGED'){this._notify();return {status:'PENDING',code:error.code,retryable:false};}
+   // A cut may still have the old rules while another board is available.
+   // Keep this group's candidate intact and never retry it in the same flush.
+   if(['permission-denied','firestore/permission-denied'].includes(error?.code)){
+    denied={status:'PENDING',code:error.code,retryable:true};
+    continue;
+   }
    const terminal=error&&terminalCodes.has(error.code);
    if(error&&!terminal){this._notify();return {status:'PENDING',code:error.code??'NETWORK',retryable:true};}
    await this._update(s=>{
@@ -242,6 +249,7 @@ export class HallOfFameService{
    this._notify();
    if(terminal)return {status:'REJECTED',code:error.code};
   }
+  if(denied){this._notify();return denied;}
   if(shouldContinue()&&groups.size&&this.currentUid===uid){
    const s=await this._read();
    if(Object.values(s.pending).some(row=>canSend(row,s)&&(row.uid===uid||row.uid===null)))return this._flushPending(shouldContinue);

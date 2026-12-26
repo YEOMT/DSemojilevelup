@@ -84,6 +84,7 @@ html body dialog.app-dialog.wide.hall-dialog[open]>.dialog-body{
   display:flex;align-items:center;justify-content:center;gap:8px 16px;flex:none;padding:10px 20px;
   background:var(--stage-panel);color:var(--record-gold);font-weight:650;text-align:center;border-top:1px solid var(--record-line)
 }
+.hall-dialog .hall-board-select{width:auto;min-height:34px;padding:3px 6px;font:inherit;background:#122938;color:#ffe1a0;border:1px solid #c9af74a6;border-radius:6px}
 .hall-dialog .hall-summary p{margin:0}
 .hall-dialog .hall-summary .hall-own-position{flex:1;text-align:left}
 .hall-dialog .hall-summary:has(details[open]){flex-wrap:wrap}

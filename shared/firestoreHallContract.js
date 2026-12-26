@@ -1,6 +1,14 @@
 // Firestore public data is deliberately smaller than local run/attack records.
+import {HALL_CURRENT_RULESET,DIFFICULTY_RULESETS} from './hallLocalContract.js';
 export const HALL_BOARD_PATH='syntaxAtlasHall/board';
 export const HALL_CUT_PATH='syntaxAtlasHall/cut';
+export function hallPaths(rulesetId=HALL_CURRENT_RULESET){
+ if(rulesetId===HALL_CURRENT_RULESET)return {board:HALL_BOARD_PATH,cut:HALL_CUT_PATH};
+ const index=DIFFICULTY_RULESETS.indexOf(rulesetId);
+ if(index<0)throw Error('지원하지 않는 명예의 전당입니다.');
+ const collection='syntaxAtlasHallD'+(index+1);
+ return {board:collection+'/board',cut:collection+'/cut'};
+}
 export const FIRESTORE_HALL_SCHEMA=1;
 export const FIRESTORE_HALL_LIMIT=50;
 const plain=value=>value&&Object.getPrototypeOf(value)===Object.prototype;

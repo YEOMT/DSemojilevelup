@@ -10,7 +10,7 @@ export function bossFeedback(r){
   case 'EMBER_SCALE_SHIELD':{
    const label={SVOO_VEIL:'보호 장막',CLAUSE_LINK_SHIELD:'연결 보호막',EMBER_SCALE_SHIELD:'검댕 비늘'}[id];
    dedicated=!!before.active;
-   if(before.active&&!after.active)progress=label+' 해제';
+   if(before.active&&!after.active)progress=r.bossEffects?.some(e=>e.labelKo==='연결어 사용 · 보호막 해제')?'연결어 사용 · 보호막 해제':label+' 해제';
    break;
   }
   case 'FROST_CRYSTAL_LOCK':{

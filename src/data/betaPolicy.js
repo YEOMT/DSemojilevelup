@@ -3,11 +3,13 @@ export const BETA_POLICY = 'beta090.v1';
 export const PREVIOUS_GRADING = 'grading.091.v1';
 export const GRADING_092 = 'grading.092.v1';
 export const GRADING_093 = 'grading.093.v1';
-export const GRADING_POLICY = 'grading.094.v1';
-export const hasPropositions = policy => policy===GRADING_093 || policy===GRADING_POLICY;
+export const GRADING_094 = 'grading.094.v1';
+export const GRADING_POLICY = 'grading.095.v1';
+export const hasFairness = policy => policy===GRADING_094 || policy===GRADING_POLICY;
+export const hasPropositions = policy => policy===GRADING_093 || hasFairness(policy);
 // Economic rules follow the expedition. A later submission never changes them.
-export const hasRegionalRewards = run => [GRADING_092,GRADING_093,GRADING_POLICY].includes(run.gradingPolicy);
-export const hasPartialCredit = run => [PREVIOUS_GRADING,GRADING_092,GRADING_093,GRADING_POLICY].includes(run.gradingPolicy);
+export const hasRegionalRewards = run => [GRADING_092,GRADING_093,GRADING_094,GRADING_POLICY].includes(run.gradingPolicy);
+export const hasPartialCredit = run => [PREVIOUS_GRADING,GRADING_092,GRADING_093,GRADING_094,GRADING_POLICY].includes(run.gradingPolicy);
 export const isSubmissionPolicy = policy => hasPropositions(policy) || policy===GRADING_092;
 export const isBeta = value => value?.betaPolicy === BETA_POLICY;
 export function validateBetaPolicy(run) {

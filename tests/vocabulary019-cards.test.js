@@ -1,5 +1,6 @@
 import {replayPreCredit} from './helpers/historicalReceipt.js';
 import test from 'node:test';
+import {useLegacyBossRules} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import {RunController} from '../src/game/runController.js';
 import {newProfile,validateRunState} from '../src/services/localStore.js';
@@ -37,7 +38,7 @@ const cases=[
 function assignedPhysical(spec,runeId,{legacy=false}={}){
  const c=new RunController({profile});checked(c,{type:'NEW_RUN',config:{seed:'v019.physical'}});checked(c,{type:'START_BATTLE'});
  const s=c.getState();
- if(legacy){delete s.gradingPolicy;delete s.contentManifest.gradingPolicy;}
+ if(legacy){useLegacyBossRules(s);delete s.gradingPolicy;delete s.contentManifest.gradingPolicy;}
  const registry=registryForVersion(s),ids=[];
  assert.equal(s.vocabularyPolicy,'vocabulary.0.19.0');
  for(const [index,[cardDefId,formId]]of spec.entries()){

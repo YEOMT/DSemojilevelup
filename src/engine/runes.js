@@ -1,3 +1,4 @@
+import {bossRulesFor,BOSS_POLICY} from '../data/bossPolicy.js';
 import {hasStructure} from './clauseCredit.js';
 import {completeWordStructure} from './punctuation.js';
 import { COMBAT_BALANCE, scoreBalanceForVersion } from '../data/balance.js';
@@ -25,8 +26,14 @@ export function validateEquippedRunes(equippedRunes = [], {version=null,policy=v
  * @param {object} base @param {string|object} character @param {number} difficulty @param {object[]} equippedRunes
  */
 export function deriveCombatRules(base = COMBAT_BALANCE, character = 'traveler', difficulty = 1, equippedRunes = [], {version=null,policy=version,slotLimit}={}) {
-  if ((typeof character === 'object' ? character?.id : character) !== 'traveler' || difficulty !== 1) throw new RangeError('Only traveler / difficulty 1 is implemented');
+  if ((typeof character === 'object' ? character?.id : character) !== 'traveler' || (difficulty !== 1 && !(difficulty===2 && policy?.config?.bossPolicy===BOSS_POLICY)))
+    throw new RangeError('Unsupported traveler or difficulty');
   const rules = { ...base };
+  const bossRules = bossRulesFor(policy?.config, policy?.progress?.battleNumber);
+  if (bossRules) {
+    if (bossRules.difficulty !== difficulty) throw new RangeError('Difficulty mismatch');
+    rules.bossRules = bossRules;
+  }
   for (const key of ['initialHand', 'handLimit', 'turnDraw', 'discardActions', 'turnLimit', 'sentenceLimit']) safeInteger(rules[key], key, { min: 0 });
   for (const rune of validateEquippedRunes(equippedRunes,{version,policy,slotLimit})) {
     const definition = runeForVersion(rune.runeId,policy);

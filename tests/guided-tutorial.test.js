@@ -83,7 +83,7 @@ test('tutorial abort/view failure never fast-forwards impact or settlement; rest
 test('impact intensity uses stable max HP, zero is blocked, and reduced motion retains reading time',()=>{
  const base={finalPower:30,visualBasis:{intensityBaseline:77},killed:true,enemyHpBefore:1};assert.equal(impactFeel(base).tier,'LIGHT');assert.equal(impactFeel({...base,finalPower:60}).tier,'HEAVY');assert.equal(impactFeel({...base,finalPower:87}).tier,'OVERPOWER');assert.equal(impactFeel({...base,finalPower:0}).tier,'BLOCKED');
  const c=newGuided(),r=firstAttack(c);const timeline=buildPresentationTimeline(r);
- assert.equal(timeline.find(s=>s.kind==='IMPACT').duration,24);
+ assert.equal(timeline.find(s=>s.kind==='IMPACT').duration,77); // 0.9.5 uses the actual fraction of maximum HP.
  assert.deepEqual(buildPresentationTimeline(r,{effectsOff:true}),timeline.map(s=>s.kind==='IMPACT'?{...s,duration:0}:s));
 });
 import {grantStage2Entry} from '../src/game/shop.js';

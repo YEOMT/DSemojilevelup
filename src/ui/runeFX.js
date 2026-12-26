@@ -1,5 +1,12 @@
 import {runeFxProfile,RUNE_MOTIFS,isRuneScoreEvent,runeEventKey} from './runeFxProfiles.js';
 const sessions=new WeakMap(),NS='http://www.w3.org/2000/svg';
+export function runeGlyph(doc,p){
+ const glyph=doc.createElementNS(NS,'svg'),path=doc.createElementNS(NS,'path');
+ glyph.setAttribute('viewBox','0 0 32 32');glyph.dataset.motif=p.motif;
+ glyph.setAttribute('aria-hidden','true');glyph.classList.add('rune-glyph');
+ glyph.style.setProperty('--rune-fx-color',p.color);glyph.style.setProperty('--rune-fx-core',p.core);
+ path.setAttribute('d',RUNE_MOTIFS[p.motif]);glyph.append(path);return glyph;
+}
 export function runeFxBudget(doc){const win=doc.defaultView;return doc.documentElement.dataset.portable==='true'||win.innerWidth<940||win.matchMedia?.('(pointer: coarse)').matches?24:48;}
 // Optional sparks and flourishes must leave room for the current arrival wave
 // and the next rune's path + moving light even on a 24-node mobile budget.
@@ -46,7 +53,7 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
   if(!n?.animate||staticMode()){if(removeAfter)remove(n);return;}
   let a;
   try{
-   a=n.animate(frames,{duration:actual?duration:Math.max(65,duration/(options.speed??1)),delay:actual?delay:delay/(options.speed??1),easing:actual?'linear':'ease-out',fill:actual?'backwards':'none'});
+   a=n.animate(frames,{duration:actual?duration:Math.max(65,duration/(options.speed??1)),delay:actual?delay:delay/(options.speed??1),easing:actual?'linear':'ease-out',fill:actual||removeAfter?'backwards':'none'});
    if(actual&&a.startTime===null&&doc.timeline?.currentTime!=null)a.startTime=doc.timeline.currentTime;
   }catch{a?.cancel();if(removeAfter)remove(n);return;}
   animations.add(a);a.finished.catch(()=>{}).finally(()=>{animations.delete(a);a.cancel();if(removeAfter)remove(n);});
@@ -54,22 +61,51 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
  }
  function node(kind,p,point,essential=false){
   if(staticMode()||!point||!runeFxRoom(doc,essential))return null;
-  const n=kind==='motif'||kind==='trail'?doc.createElementNS(NS,'svg'):doc.createElement('i');n.classList.add('rune-fx-node','rune-fx-'+kind);if(kind==='trail')n.classList.add('rune-flight');n.dataset.runeId=p.id;n.dataset.rarity=p.rarity;n.dataset.level=p.level;n.setAttribute('aria-hidden','true');n.style.setProperty('--rune-fx-color',p.color);n.style.setProperty('--rune-fx-frame',p.frame);n.style.left=point.x+'px';n.style.top=point.y+'px';n.style.pointerEvents='none';(doc.fullscreenElement??doc.body).append(n);nodes.add(n);return n;
+  const n=kind==='motif'?runeGlyph(doc,p):kind==='trail'?doc.createElementNS(NS,'svg'):doc.createElement('i');
+  n.classList.add('rune-fx-node','rune-fx-'+kind);
+  n.dataset.runeId=p.id;n.dataset.rarity=p.rarity;n.dataset.level=p.level;
+  n.setAttribute('aria-hidden','true');n.style.setProperty('--rune-fx-color',p.color);n.style.setProperty('--rune-fx-core',p.core);
+  n.style.left=point.x+'px';n.style.top=point.y+'px';n.style.pointerEvents='none';
+  (doc.fullscreenElement??doc.body).append(n);nodes.add(n);return n;
  }
  function motif(p,at,{release=false,delay=0}={}){
-  const n=node('motif',p,at);if(!n)return;n.setAttribute('viewBox','0 0 32 32');n.style.margin='-18px';n.dataset.motif=p.motif;
-  const path=doc.createElementNS(NS,'path');path.setAttribute('d',RUNE_MOTIFS[p.motif]);n.append(path);
+  const n=node('motif',p,at);if(!n)return;n.style.margin='-18px';
   animate(n,[{opacity:0,transform:'scale(.6) rotate(-12deg)'},{opacity:.95,transform:`scale(${p.weight}) rotate(0deg)`,offset:.35},{opacity:0,transform:`scale(${release?1.8:1.25} ) rotate(${release?15:0}deg)`}],release?420:340,{removeAfter:true,delay});return n;
  }
  function trail(p,a,b,duration,actual=false,delay=0){
   if(!a||!b)return;const n=node('trail',p,{x:0,y:0},actual);if(!n)return;
-  if(actual)flightNodes.add(n);
+  if(actual){flightNodes.add(n);n.classList.add('rune-flight');}
   n.style.width='100%';n.style.height='100%';n.dataset.trail=p.trail;
-  const dx=b.x-a.x,dy=b.y-a.y,arc=['arc','wave','orbit','split'].includes(p.trail)?Math.min(70,Math.abs(dx)*.18+20):0;
-  const paths=p.trail==='split'?[-1,1]:[1];
-  for(const side of paths){const path=doc.createElementNS(NS,'path');path.setAttribute('d',`M${a.x} ${a.y} Q${a.x+dx*.5} ${a.y+dy*.5-arc*side} ${b.x} ${b.y}`);path.setAttribute('pathLength','1');path.style.strokeDasharray='.18 .82';if(side<0)path.classList.add('rune-fx-frame');n.append(path);if(p.rarity==='RARE'&&side>0){const frame=path.cloneNode();frame.classList.add('rune-fx-frame');frame.style.strokeDasharray='.05 .95';n.append(frame);animate(frame,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.45,opacity:1,offset:.45},{strokeDashoffset:0,opacity:0}],duration,{actual,delay});}animate(path,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.5,opacity:.9,offset:.45},{strokeDashoffset:0,opacity:0}],duration,{actual,delay});}
-  animate(n,[{opacity:1},{opacity:0}],duration,{removeAfter:true,actual,delay});
-  const spark=node('spark',p,a,actual);if(actual&&spark)flightNodes.add(spark);if(spark)animate(spark,[{transform:'translate(0,0) rotate(45deg)',opacity:.3},{transform:`translate(${dx*.5}px,${dy*.5-arc}px) rotate(135deg) scale(${p.weight})`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(225deg) scale(.4)`,opacity:0}],duration,{removeAfter:true,actual,delay});
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),arc=Math.min(40,len*.16);
+  const paths=['split','gather'].includes(p.trail)?[1,-1]:p.trail==='fan'?[0,1,-1]:[1];
+  let motion;
+  for(const side of paths){
+   const path=doc.createElementNS(NS,'path');
+   // Sample the centreline once for both the coloured stroke and moving glyph.
+   const points=Array.from({length:17},(_,i)=>{
+    const t=i/16,s=Math.sin(t*Math.PI),s2=Math.sin(t*Math.PI*2);
+    const bend=({arc:s,split:side*s,wave:s2*.56,orbit:s2,halo:s*s,fan:side*s*.65,gather:side*s*(1-t)})[p.trail]??0;
+    return {x:dx*t+dy/len*arc*bend,y:dy*t-dx/len*arc*bend,offset:t};
+   });
+   motion??=points;
+   path.setAttribute('d',points.map(({x,y},i)=>(i?'L':'M')+(a.x+x)+' '+(a.y+y)).join(' '));
+   path.setAttribute('pathLength','1');path.style.strokeWidth=String(2.3*p.weight);
+   path.style.strokeDasharray='.38 1';n.append(path);
+   animate(path,[{strokeDashoffset:.38},{strokeDashoffset:-.62}],duration,{actual,delay});
+   if(p.trail==='chain'){
+    const links=path.cloneNode();links.classList.add('rune-fx-links');links.style.strokeDasharray='.01 .055';
+    links.style.strokeWidth=String(5*p.weight);n.append(links);
+    animate(links,[{strokeDashoffset:.13},{strokeDashoffset:0}],duration,{actual,delay});
+   }
+  }
+  animate(n,[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.91},{opacity:.6}],duration,{removeAfter:true,actual,delay});
+  const spark=node('spark',p,a,actual);if(!spark)return;
+  if(actual)flightNodes.add(spark);
+  if(actual||p.resource){spark.classList.add('rune-fx-carrier');spark.append(runeGlyph(doc,p));}
+  animate(spark,motion.map(({x,y,offset:t})=>({
+   transform:`translate(${x}px,${y}px) scale(${p.weight*(.6+.36*Math.sin(t*Math.PI))})`,
+   opacity:Math.min(t*12,1),offset:t
+  })),duration,{removeAfter:true,actual,delay});
  }
  function profile(event,rune){return runeFxProfile(event.sourceId,{runeRarity:event.runeRarity??rune?.dataset.rarity,runeLevel:event.runeLevel??rune?.dataset.level});}
  function consume(event,phase,cue){
@@ -77,7 +113,7 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
   if(cue&&!['ADD','MULTIPLY'].includes(cue.cueKind))return false;
   const key=cue?.displayEventKey??runeEventKey(event);
   const identified=key&&!event.eventId?{...event,eventId:key}:event;
-  if(!isRuneScoreEvent(identified)||state.seen.has(phase+key))return false;
+  if(!isRuneScoreEvent(identified)||state.seen.has(phase+key)||equippedRuneNode(root,event)?.classList.contains('rune-sealed'))return false;
   state.seen.add(phase+key);return true;
  }
  function release(resolution){
@@ -100,36 +136,56 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
  return {
   begin(settings={},resolution={}){dispose();options=settings;state=sessions.get(root);const id=settings.replaySessionId??resolution.attackId;if(!state||state.id!==id){state={id,seen:new Set()};sessions.set(root,state);}doc.addEventListener('atlas:viewport',clear);doc.addEventListener('fullscreenchange',clear);doc.addEventListener('visibilitychange',hide);win.addEventListener('resize',clear);release(resolution);},
   awaken(event,cue){if(!consume(event,'awaken',cue))return;const rune=equippedRuneNode(root,event),p=profile(event,rune);if(!p)return;
-   const image=rune?.querySelector('.rune-art')??rune,point=runeFxVisibleBox(image);if(point){animate(image,[{filter:'brightness(1)',transform:'scale(1)'},{filter:`brightness(${1.4+p.weight*.25}) drop-shadow(0 0 5px ${p.frame})`,transform:`scale(${1+.10*p.weight})`,offset:.4},{filter:'brightness(1)',transform:'scale(1)'}],240);motif(p,point);}
+   const delay=(cue?.launchDelayMs??0)*(options.speed??1);
+   const image=rune?.querySelector('.rune-art')??rune,point=runeFxVisibleBox(image);if(point){animate(image,[{filter:'brightness(1)',transform:'scale(1)'},{filter:`brightness(1.25) drop-shadow(0 0 6px ${p.color})`,transform:`scale(${1+.10*p.weight})`,offset:.4},{filter:'brightness(1)',transform:'scale(1)'}],240,{delay});motif(p,point,{delay});}
+   if(cue?.lowBudget)return;
    const byId=new Map([...root.querySelectorAll('.combat-sentence [data-card-id]')].map(n=>[n.dataset.cardId,n]));
    const cards=[...new Set(event.highlightCardIds??[])].map(id=>byId.get(id));
    const boxes=cards.map(runeFxVisibleBox);
    let previous=null;
-   for(const [i,card]of cards.entries()){const box=boxes[i];if(!box)continue;const body=card.querySelector('.card-motion')??card;animate(body,[{boxShadow:'0 0 0 transparent'},{boxShadow:`inset 0 0 0 2px ${p.color}, 0 0 ${5*p.weight}px ${p.color}`,offset:.4},{boxShadow:'0 0 0 transparent'}],320,{delay:Math.min(100,i*14)});if(i<4)motif(p,box,{delay:i*18});if(p.trail==='chain'&&previous)trail(p,previous,box,200);previous=box;}
+   for(const [i,card]of cards.entries()){const box=boxes[i];if(!box)continue;const body=card.querySelector('.card-motion')??card;animate(body,[{boxShadow:'0 0 0 transparent'},{boxShadow:`inset 0 0 0 2px ${p.color}, 0 0 ${5*p.weight}px ${p.color}`,offset:.4},{boxShadow:'0 0 0 transparent'}],260,{delay:delay+Math.min(70,i*12)});if(i<4)motif(p,box,{delay:delay+i*15});if(p.trail==='chain'&&previous)trail(p,previous,box,200,false,delay);previous=box;}
   },
-  transfer(event,{duration=150,delay=0,cue}={}){if(!consume(event,'transfer',cue))return;land();const rune=equippedRuneNode(root,event),p=profile(event,rune);if(!p)return;trail(p,runeFxVisibleBox(rune?.querySelector('.rune-art')??rune),runeFxVisibleBox(score()),duration,true,delay);},
+  transfer(event,{duration=150,delay=0,cue}={}){
+   if(!consume(event,'transfer',cue))return;land();
+   const rune=equippedRuneNode(root,event),p=profile(event,rune);if(!p)return;
+   const from=runeFxVisibleBox(rune?.querySelector('.rune-art')??rune)
+    ??runeFxVisibleBox(root.querySelector('.rune-title-action'))??runeFxVisibleBox(root.querySelector('.rune-panel'));
+   trail(p,from,runeFxVisibleBox(score()),duration,true,delay);
+  },
   amplify(event,cue){if(!consume(event,'amplify',cue))return;land();retire(arrival);const rune=equippedRuneNode(root,event),p=profile(event,rune),point=runeFxVisibleBox(score());if(!p||!point)return;
-   const wave=node('wave',p,point,true);arrival=wave;if(wave){wave.style.margin='-14px';wave.dataset.operation=event.operation;wave.dataset.before=event.before;wave.dataset.after=event.after;animate(wave,[{opacity:.9,transform:'scale(.3)'},{opacity:0,transform:`scale(${event.operation==='ADD'?1.6:2.5*p.weight})`}],300,{removeAfter:true});}
-   const count=Math.min(runeFxRoom(doc),doc.documentElement.dataset.portable==='true'?3:p.rarity==='RARE'?8:4);for(let i=0;i<count;i++){const spark=node('spark',p,point);if(!spark)break;const angle=(i*137.5+(cue?.bonusOrdinal??1)*31)*Math.PI/180,dist=18+p.level*4;animate(spark,[{opacity:.9,transform:'translate(0,0) rotate(45deg)'},{opacity:0,transform:`translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) rotate(150deg)`}],320,{removeAfter:true});}
+   const wave=node('wave',p,point,true);arrival=wave;
+   if(wave){
+    const w=point.width+20,h=point.height+5;
+    Object.assign(wave.style,{marginLeft:-w/2+'px',marginTop:-h/2+'px',width:w+'px',height:h+'px'});
+    Object.assign(wave.dataset,{operation:event.operation,before:event.before,after:event.after});
+    animate(wave,[{opacity:.96,transform:'scale(.88)'},{opacity:1,offset:.46,transform:'scale(1.08)'},{opacity:0,transform:`scale(${1.15+.24*p.weight})`}],300,{removeAfter:true});
+   }
+   if(cue?.lowBudget)return;
+   const count=Math.min(runeFxRoom(doc),doc.documentElement.dataset.portable==='true'?2+p.level:3+2*p.level);for(let i=0;i<count;i++){const spark=node('spark',p,point);if(!spark)break;const angle=(i*137.5+(cue?.bonusOrdinal??1)*31)*Math.PI/180,dist=22+p.level*5;animate(spark,[{opacity:.9,transform:'translate(0,0) rotate(45deg)'},{opacity:0,transform:`translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) rotate(150deg)`}],320,{removeAfter:true});}
   },
-  resource({runeId,instanceId,level,rarity,anchor,anchors=[anchor],property}){
+  resource({runeId,instanceId,level,rarity,anchor,anchors=[anchor],property,delta}){
    const p=runeFxProfile(runeId,{runeRarity:rarity,runeLevel:level});if(!p?.resource)return;
    const rune=equippedRuneNode(root,{sourceId:runeId,runeInstanceId:instanceId});
+   if(!anchors.length||delta<=0||rune?.classList.contains('rune-sealed')||property==='victory'&&p.level<2)return;
    const point=runeFxVisibleBox(rune?.querySelector('.rune-art')??rune);
    motif(p,point);
    const incremental=['turnLimit','draw','victory'].includes(property);
    anchors.forEach((target,i)=>{
     const at=runeFxVisibleBox(target);if(!at)return;
-    if(!incremental){motif(p,at);trail(p,point,at,320);return;}
     if(staticMode()){
      const glow=target.animate?.([{outline:'2px solid '+p.color},{outline:'2px solid transparent'}],{duration:260});
      if(glow){animations.add(glow);glow.finished.catch(()=>{}).finally(()=>animations.delete(glow));}
      return;
     }
+    if(!incremental){motif(p,at);trail(p,point,at,320);return;}
     const delay=110+i*75;
-    if(point)trail(p,point,at,220,false,delay);
-    else motif(p,at,{delay});
-    animate(target,[{boxShadow:'0 0 12px 3px '+p.color+',inset 0 0 0 2px '+p.color,filter:'brightness(1.4)'},{boxShadow:'0 0 0 transparent',filter:'brightness(1)'}],185,{delay:point?delay+205:delay});
+    const dialog=target.closest('dialog[open]');
+    if(point&&!dialog)trail(p,point,at,220,false,delay);
+    else{
+     const glyph=motif(p,at,{delay});
+     if(dialog&&glyph)dialog.append(glyph);
+    }
+    animate(target,[{boxShadow:'0 0 12px 3px '+p.color+',inset 0 0 0 2px '+p.color},{boxShadow:'0 0 0 transparent'}],185,{delay:point&&!dialog?delay+205:delay});
    });
    audio?.playRune?.({...p,kind:'resource',count:anchors.length,victory:property==='victory',speed:options.speed});
   },

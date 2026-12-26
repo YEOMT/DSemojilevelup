@@ -40,9 +40,13 @@ export function createScoreEffects(root,display=()=>({})){
     const card=[...root.querySelectorAll('.combat-sentence [data-card-id]')].find(n=>n.dataset.cardId===id);
     if(!card||card.hidden){hidden++;return;}
     const visual=card.querySelector('.card-motion')??card;visual.classList.add('evidence-static');
+    if(feedback.kind==='rune')card.style.setProperty('--evidence-rune',color);
     animate(visual,[{transform:'translateY(0) scale(1) rotate(0)'},{transform:'translateY(1px) scale(.97)',offset:.18},{transform:`translateY(${meaningful?-4:-2}px) scale(${meaningful?1.045:1.02}) rotate(${meaningful?(i%2?1.2:-1.2):0}deg)`,offset:.46},{transform:'translateY(1px) scale(.99) rotate(0)',offset:.72},{transform:'translateY(0) scale(1) rotate(0)'}],{delay:Math.min(90,i*18)});
    });
    const summary=root.querySelector('[data-presentation="sentence-summary"]');if(hidden&&summary){summary.classList.add('evidence-static');summary.dataset.evidenceCount=String(hidden);}
+   // Rune arrivals already emit a colour-matched ring and sparks. Keep the
+   // remaining budget available to the next rune instead of adding gold dust.
+   if(feedback.kind==='rune')return;
    // Only a positive, committed physical WORD contribution can produce polish feedback.
    if(event.phase==='CARD_BASE'&&event.polishLevel>0&&event.polishBonus>0&&event.after>event.before){
     const level=Math.min(3,event.polishLevel),target=score?.getBoundingClientRect();
@@ -50,14 +54,14 @@ export function createScoreEffects(root,display=()=>({})){
      const badge=card.querySelector('.polish-badge'),visual=card.querySelector('.card-motion')??card;
      animate(visual,[{filter:'brightness(1)'},{filter:`brightness(${1.2+level*.12})`,boxShadow:`0 0 ${6+level*3}px #e8c579`,offset:.4},{filter:'brightness(1)'}],{duration:240});
      animate(badge,[{filter:'brightness(1)'},{filter:'brightness(1.8)',textShadow:'0 0 6px #f5d78d',offset:.4},{filter:'brightness(1)'}],{duration:260});
-     if(!target||staticMode())continue;
+     if(!target||staticMode()||cue?.lowBudget)continue;
      const from=card.getBoundingClientRect(),available=Math.min(level,runeFxRoom(root.ownerDocument));
      for(let i=0;i<available;i++){const n=pool.pop()??document.createElement('i');n.className='combo-particle polish-score-particle';n.dataset.cardId=id;n.setAttribute('aria-hidden','true');n.style.left=(from.left+from.width/2)+'px';n.style.top=(from.top+6)+'px';n.style.background='#ead091';(document.fullscreenElement??document.body).append(n);particles.add(n);
       const dx=target.left+target.width/2-from.left-from.width/2,dy=target.top+target.height/2-from.top-6,a=animate(n,[{opacity:.8,transform:'translate(0,0) scale(1)'},{opacity:0,transform:`translate(${dx+i*3}px,${dy}px) scale(.3)`}],{duration:260});if(a)a.finished.catch(()=>{}).finally(()=>release(n));else release(n);
      }
     }
    }
-   if(!meaningful||staticMode()||!score)return;
+   if(!meaningful||staticMode()||!score||cue?.lowBudget)return;
    const rect=score.getBoundingClientRect();
    const available=Math.min(feel.particles,runeFxRoom(root.ownerDocument));
    for(let i=0;i<available;i++){
@@ -69,7 +73,7 @@ export function createScoreEffects(root,display=()=>({})){
     if(a)a.finished.catch(()=>{}).finally(()=>release(n));else release(n);
    }
   },
-  clearEvidence(){root.querySelectorAll('.evidence-static').forEach(n=>n.classList.remove('evidence-static'));},
+  clearEvidence(){root.querySelectorAll('.evidence-static').forEach(n=>n.classList.remove('evidence-static'));root.querySelectorAll('.presentation-highlight').forEach(n=>n.style.removeProperty('--evidence-rune'));},
   pause(paused){for(const a of animations)paused?a.pause():a.play();},
   clear,
  };

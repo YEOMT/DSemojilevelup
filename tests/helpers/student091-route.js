@@ -5,8 +5,9 @@ import {newProfile} from '../../src/services/localStore.js';
 import {registryForVersion,formsForCard} from '../../src/data/language/index.js';
 import {isTurnSealed} from '../../src/game/turnHandSeal.js';
 
-export function playRoute(seed,route,{origin=RunController,observe,opening,observeTurn,waterwaysChoice='WHO'}={}){
- let player=new origin({profile:newProfile('학생 원정')});
+export function playRoute(seed,route,{origin=RunController,observe,opening,observeTurn,waterwaysChoice='WHO',
+ difficulty,profile=newProfile('학생 원정'),onBattle,onFinish}={}){
+ let player=new origin({profile});
  const state=()=>player.getState();
  const commands={},attacks=[];
  function send(type,fields={}){
@@ -15,9 +16,9 @@ export function playRoute(seed,route,{origin=RunController,observe,opening,obser
   commands[type]=(commands[type]??0)+1;
   return r;
  }
- send('NEW_RUN',{config:{vocabularyMode:'BEGINNER',seed}});
+ send('NEW_RUN',{config:{vocabularyMode:'BEGINNER',seed,...(difficulty===undefined?{}:{difficulty})}});
  send('START_BATTLE');
- send('SKIP_TUTORIAL',{sessionId:state().tutorialSession.sessionId,commandId:'classroom.skip',confirmed:true,expectedRevision:state().revision});
+ if(state().tutorialSession?.active)send('SKIP_TUTORIAL',{sessionId:state().tutorialSession.sessionId,commandId:'classroom.skip',confirmed:true,expectedRevision:state().revision});
  // Resume after the real skip command with the exact original run.
  if(origin!==RunController)player=new RunController({profile:player.getProfile(),initialState:state()});
  if(opening){
@@ -45,8 +46,10 @@ export function playRoute(seed,route,{origin=RunController,observe,opening,obser
   else return s;
   return advance();
  }
+ let lastBattle;
  function input(action){
   const s=advance(),c=s.combat,ci=s.cardInstances,n=s.progress.battleNumber;
+  if(s.status==='BATTLE'&&lastBattle!==n){onBattle?.(s,player);lastBattle=n;}
   const runes=s.runes.orderedInstanceIds.map(id=>s.runes.instances[id]);
   if(s.status==='BATTLE')observeTurn?.(s,action);
   const [line,expected]=action.split(' ='),[k,...args]=line.split(' ');
@@ -96,8 +99,8 @@ export function playRoute(seed,route,{origin=RunController,observe,opening,obser
   if(k!=='+')args.unshift(k);
   const hand=c.handIds.filter(id=>!isTurnSealed(s,id)&&reg.cardById[ci[id].cardDefId]).sort(highest);
   for(const w of args){
-   const surface=w.replace(',','');
-   const choices=id=>formsForCard(ci[id],{registry:reg}).filter(f=>f.surface.toLowerCase()===surface);
+   const [surface,form]=w.replace(',','').split(':');
+   const choices=id=>formsForCard(ci[id],{registry:reg}).filter(f=>f.surface.toLowerCase()===surface&&(!form||f.id.endsWith('.'+form)));
    const cardId=hand.find(id=>choices(id).length);
    if(!cardId)throw Error('Missing '+w+' in '+line+' at '+n);
    hand.splice(hand.indexOf(cardId),1);
@@ -125,5 +128,6 @@ export function playRoute(seed,route,{origin=RunController,observe,opening,obser
  }
  for(const action of route.trim().split(/; |\r?\n/))input(action);
  const s=state();
+ onFinish?.(s,player);
  return {commands,attacks,status:s.status,settlements:new Set(s.settlementIds).size};
 }

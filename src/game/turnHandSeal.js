@@ -1,4 +1,5 @@
-import {safeSeals} from './sealSafety.js';
+import {bossRulesFor} from '../data/bossPolicy.js';
+import {safeSeals,sphinxChoices} from './sealSafety.js';
 import {applyFinaleHandSeal,isFinaleHandSealed,validateFinaleHandSeal} from './finaleCards.js';
 import {cardKind} from '../data/cardCatalog.js';
 import {pick} from './rng.js';
@@ -9,7 +10,7 @@ const turnKey=run=>`${run.combat.enemyState.id}:${run.combat.turnIndex}`;
 export function isTurnSealed(run,cardId){
  if(isFinaleHandSealed(run,cardId))return true;
  const m=mechanicFor(run);
- return ['0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run?.version)&&run.status==='BATTLE'&&run.combat.enemyState.hp>0&&m?.id==='TURN_HAND_SEAL'&&m.sealedForTurnIndex===run.combat.turnIndex&&m.sealedCardId===cardId;
+ return ['0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run?.version)&&run.status==='BATTLE'&&run.combat.enemyState.hp>0&&m?.id==='TURN_HAND_SEAL'&&m.sealedForTurnIndex===run.combat.turnIndex&&(m.sealedCardIds??[m.sealedCardId]).includes(cardId);
 }
 /** One proposal at the actual post-draw turn boundary; no UI/effect callback may call it. */
 export function applyTurnHandSeal(run){
@@ -20,6 +21,18 @@ export function applyTurnHandSeal(run){
  if(run.progress.stageId!=='stage.05'||run.progress.battleNumber!==22||c.enemyState.hp<=0||c.turnsRemaining<=0)throw Error('Seal outside a live Sphinx turn');
  const previousSealedCardId=m.sealedCardId??null;
  const available=run.activeCardIds.filter(id=>c.handIds.includes(id)&&cardKind(run.cardInstances[id],run)==='WORD');
+ if(bossRulesFor(run.config,22)?.safeSealsMax===2){
+  const previousSealedCardIds=m.sealedCardIds??[];
+  const candidateGroups=sphinxChoices(run,available,previousSealedCardIds);
+  const rng=run.rng.encounter,encounterCursorBefore=rng.cursor,encounterStateBefore=rng.state;
+  const sealedCardIds=candidateGroups.length?pick(rng,candidateGroups):[];
+  const entry={turnIndex:c.turnIndex,turnKey:turnKey(run),availableIds:available,candidateGroups,
+   selectedCardIds:[...sealedCardIds],encounterStateBefore,encounterCursorBefore,encounterCursorAfter:rng.cursor};
+  const history=[...(m.history??[]),entry];
+  c.enemyState.bossMechanic={id:m.id,sealedCardIds:[...sealedCardIds],previousSealedCardIds,
+   sealedForTurnIndex:c.turnIndex,sealSequence:history.length,lastAppliedTurnKey:entry.turnKey,history};
+  return c.enemyState.bossMechanic;
+ }
  let candidateIds=available;
  if(candidateIds.length>1)candidateIds=candidateIds.filter(id=>id!==previousSealedCardId);
  if(run.contentManifest?.vocabularyPolicy){
@@ -34,7 +47,7 @@ export function applyTurnHandSeal(run){
  return c.enemyState.bossMechanic;
 }
 /** The seal is an ID restriction, never a sixth card pile. DISCARD/DRAW are legal locations. */
-export function validateTurnHandSeal(run){
+export function validateTurnHandSeal(run,{verifyChoices=false}={}){
  validateFinaleHandSeal(run);
  const c=run.combat,m=mechanicFor(run);if(!c)return true;
  const sphinx=['0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)&&run.progress.stageId==='stage.05'&&run.progress.battleNumber===22&&c.enemyState.id==='battle.05.05';
@@ -44,6 +57,32 @@ export function validateTurnHandSeal(run){
  // A resolved post-battle removal may retire a formerly sealed/candidate WORD; it is no longer active.
  const removedId=c.settled&&run.reward?.resolved&&run.reward.resolution?.kind==='REMOVE'?run.reward.resolution.cardInstanceId:null;
  const ownedWord=id=>id===removedId||typeof id==='string'&&run.activeCardIds.includes(id)&&run.cardInstances[id]&&cardKind(run.cardInstances[id],run)==='WORD';
+ if(bossRulesFor(run.config,22)?.safeSealsMax===2){
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if('sealedCardId' in m||'previousSealedCardId' in m)fail();
+  let previous=[],stream;
+  for(const [i,e] of m.history.entries()){
+   const hand=e.availableIds,options=e.candidateGroups;
+   if(e.turnIndex!==i+1||e.turnKey!==c.enemyState.id+':'+(i+1)||!Array.isArray(hand)||
+      hand.length>c.rulesSnapshot.handLimit||!hand.every(ownedWord)||new Set(hand).size!==hand.length||!Array.isArray(options))fail();
+   const order=hand.filter(id=>id!==removedId).map(id=>run.activeCardIds.indexOf(id));
+   if(order.some((n,j)=>j>0&&n<=order[j-1]))fail();
+   if(verifyChoices&&!c.settled&&!same(options,sphinxChoices(run,hand,previous)))fail();
+   if(options.some(g=>!Array.isArray(g)||![1,2].includes(g.length)||g.length!==options[0].length||
+      g.some((id,j)=>!hand.includes(id)||j&&hand.indexOf(id)<=hand.indexOf(g[j-1])))||
+      new Set(options.map(g=>JSON.stringify(g))).size!==options.length)fail();
+   stream??={cursor:e.encounterCursorBefore,state:e.encounterStateBefore};
+   if(stream.state!==e.encounterStateBefore||stream.cursor!==e.encounterCursorBefore)fail();
+   const selected=options.length?pick(stream,options):[];
+   if(!same(selected,e.selectedCardIds)||stream.cursor!==e.encounterCursorAfter)fail();
+   previous=selected;
+  }
+  if(!same(m.sealedCardIds,previous)||!same(m.previousSealedCardIds,m.history.at(-2)?.selectedCardIds??[])||
+     stream.cursor!==run.rng.encounter.cursor||stream.state!==run.rng.encounter.state||
+     c.sentenceSlots.some(slot=>previous.includes(slot.cardInstanceId)))fail();
+  return true;
+ }
+ if('sealedCardIds' in m||'previousSealedCardIds' in m)fail();
  let previous=null,cursor=null;
  for(const [i,e]of m.history.entries()){
   if(e.turnIndex!==i+1||!Array.isArray(e.candidateIds)||new Set(e.candidateIds).size!==e.candidateIds.length||e.candidateIds.some(id=>!ownedWord(id)))fail();

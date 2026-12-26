@@ -1,5 +1,6 @@
 import {SKY_DETAIL} from '../data/stage4.js';
-import {bossLessons,skyExamples} from '../data/battleLearningGuide.js';
+import {relativeSealLabel} from './bossLabels.js';
+import {bossInstruction,bossLessons,skyExamples} from '../data/battleLearningGuide.js';
 import {enemyDisplayName} from './displayText.js';
 import {runeForVersion} from '../data/runes.js';
 import {FINALE_CONFIRMED,FINALE_INITIAL} from '../data/finalePolicy.js';
@@ -77,7 +78,7 @@ export function describeBoss(enemy,{run,preview=false}={}){
    }[id];
    if(!preview&&m.active===false){line(released);teach(released+' · 자유롭게 공격하세요.');break;}
    line(title+' · 피해 '+percent(m.multiplier??{num:1,den:ratio})+'% 감소');
-   teach(bossLessons[number],rule,number===17&&SKY_DETAIL,number===7&&'I gave him a book.은 4형식입니다. I gave a book to him.은 간접목적어 대신 to를 쓰는 3형식입니다.',number===32&&'동명사로도 비늘을 벗길 수 있습니다.');
+   teach(bossInstruction(number,m),rule,number===17&&SKY_DETAIL,number===7&&'I gave him a book.은 4형식입니다. I gave a book to him.은 간접목적어 대신 to를 쓰는 3형식입니다.',number===32&&'동명사로도 비늘을 벗길 수 있습니다.');
    if(number===17)model.examples=skyExamples.map(t=>example(t.label,t.pattern,t.example));
    else show(sample);
    break;
@@ -97,8 +98,8 @@ export function describeBoss(enemy,{run,preview=false}={}){
    show(stage[2]);break;
   }
   case 'TURN_HAND_SEAL':{
-   if(!preview)line('봉인된 카드 '+handSealCount(run,m,[m.sealedCardId])+'장','hand');
-   teach(bossLessons[22],'밀랍 표시가 있는 카드는 이번 턴에 쓸 수 없습니다. 같은 단어의 다른 카드를 사용하거나 봉인된 카드를 버리세요.');
+   if(!preview)line('봉인된 카드 '+handSealCount(run,m,m.sealedCardIds??[m.sealedCardId])+'장','hand');
+   teach(bossLessons[22],(m.sealedCardIds||run?.config?.difficulty===2)&&'매 턴 단어 카드를 최대 두 장 봉인합니다.','밀랍 표시가 있는 카드는 이번 턴에 쓸 수 없습니다. 같은 단어의 다른 카드를 사용하거나 봉인된 카드를 버리세요.');
    break;
   }
   case 'FROST_CRYSTAL_LOCK':{
@@ -109,10 +110,10 @@ export function describeBoss(enemy,{run,preview=false}={}){
   }
   case 'DUAL_RELATIVE_SEAL':{
    if(!preview&&m.unlocked){line('이중 인장 해제');teach('이중 인장이 풀렸습니다. 자유롭게 공격하세요.');break;}
-   line('이중 인장');
+   line(relativeSealLabel(m));
    const last=!preview&&run?.stats?.lastAttack;
    const roles=new Set(last?.analysis?.grammarHits?.map(h=>h.tag).filter(t=>['CLAUSE.RELATIVE.SUBJECT','CLAUSE.RELATIVE.OBJECT'].includes(t)));
-   teach(!preview&&last?.bossStateAfter?.id===id&&roles.size===1?'두 관계절을 같은 문장에 넣으세요.':bossLessons[37],
+   teach(m.roleEvidence?bossInstruction(37,m):!preview&&last?.bossStateAfter?.id===id&&roles.size===1?'두 관계절을 같은 문장에 넣으세요.':bossLessons[37],
     '인장이 풀리기 전에는 수호대장을 격파할 수 없습니다.');
    show('A child who runs likes a book I made.');
    model.cautions=['who runs는 child를 꾸밉니다. I made는 book을 꾸미며 목적격 관계대명사가 생략된 관계절입니다.'];break;

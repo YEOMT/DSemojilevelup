@@ -1,8 +1,11 @@
+import {validateBossPolicy} from '../game/bossPolicyState.js';
+import {publicRuleset,DIFFICULTY_RULESETS} from '../../shared/hallLocalContract.js';
+import {canSelectDifficulty,validateDifficulty} from '../game/difficulty.js';
 import {deriveCombatRules} from '../engine/runes.js';
 import {combatBalanceForVersion as baseCombat} from '../data/balance.js';
 import {victoryGold} from '../game/turnResources.js';
 import {validRegionalOffer} from '../game/rewards.js';
-import {isBeta,validateBetaPolicy,hasRegionalRewards,isSubmissionPolicy,GRADING_POLICY,GRADING_093} from '../data/betaPolicy.js';
+import {isBeta,validateBetaPolicy,hasRegionalRewards,isSubmissionPolicy,GRADING_POLICY,GRADING_093,GRADING_094,hasFairness} from '../data/betaPolicy.js';
 import {APP_VERSION} from '../appVersion.js';
 import {validateVocabularyPolicy,hasVocabulary019} from '../data/vocabularyPolicy.js';
 import {WORD_RARITY_POLICY,validateWordPolishPolicy} from '../data/wordPolishPolicy.js';
@@ -59,7 +62,7 @@ export const STORE_NAME = 'sentence-balatro-v0-1';
 const uniqueId = prefix => `${prefix}.${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}.${++uniqueId.counter}`}`;
 uniqueId.counter = 0;
 export function newProfile(displayName) {
-  return {version:SAVE_VERSION,playerId:uniqueId('player'),displayName:String(displayName).trim().slice(0,30)||'여행자',settings:{speed:1,sfxVolume:45,muted:false,effectsOff:false},firstRuneIntroSeen:false,guideSeen:false,qualifiedRunIds:[],appliedAttackIds:[],grammarRecords:{},bestAttack:0,totalActualDamage:0,unlocks:[],storyClearCount:0};
+  return {version:SAVE_VERSION,playerId:uniqueId('player'),displayName:String(displayName).trim().slice(0,30)||'여행자',settings:{speed:1,sfxVolume:60,bgmVolume:80,muted:false,effectsOff:false},firstRuneIntroSeen:false,guideSeen:false,qualifiedRunIds:[],appliedAttackIds:[],grammarRecords:{},bestAttack:0,totalActualDamage:0,unlocks:[],storyClearCount:0};
 }
 /** Display only the selected ruleset; historical aggregates are not upgraded. */
 export function profileRecordsForVersion(profile,version,playFeedbackPolicy){return version==='0.14.0'?{...profile,grammarRecords:{},nominalRecords:{},recentSubmissions:[],bestAttack:0,totalActualDamage:0,...profile.rulesetRecords?.[hasPlayFeedback({version,playFeedbackPolicy})?PLAY_FEEDBACK_RULESET:CLAUSE_RULESET_ID]}:profile;}
@@ -73,7 +76,7 @@ export function applyProfileEvent(profile,event) {
   if(['GUIDE_COMPLETED','GUIDE_SKIPPED'].includes(event.type)){p.guideSeen=true;p.tutorial={tutorialVersion:event.tutorialVersion,completed:event.type==='GUIDE_COMPLETED',skipped:event.type==='GUIDE_SKIPPED',actions:event.actions,reason:event.reason};}
   if(event.type==='ATTACK'&&!p.appliedAttackIds.includes(event.resolution.attackId)){
     const r=event.resolution;p.appliedAttackIds.push(r.attackId);
-    const target=['0.14.0','0.19.0'].includes(r.sentenceSnapshot.languageVersion)?((p.rulesetRecords??={})[r.rulesetId===PLAY_FEEDBACK_RULESET?PLAY_FEEDBACK_RULESET:CLAUSE_RULESET_ID]??={rulesetId:r.rulesetId===PLAY_FEEDBACK_RULESET?PLAY_FEEDBACK_RULESET:CLAUSE_RULESET_ID,grammarRecords:{},bestAttack:0,totalActualDamage:0}):p;target.bestAttack=Math.max(target.bestAttack,r.finalPower);target.totalActualDamage+=r.actualHpLoss;
+    const target=['0.14.0','0.19.0'].includes(r.sentenceSnapshot.languageVersion)?((p.rulesetRecords??={})[publicRuleset(r.rulesetId)?PLAY_FEEDBACK_RULESET:CLAUSE_RULESET_ID]??={rulesetId:publicRuleset(r.rulesetId)?PLAY_FEEDBACK_RULESET:CLAUSE_RULESET_ID,grammarRecords:{},bestAttack:0,totalActualDamage:0}):p;target.bestAttack=Math.max(target.bestAttack,r.finalPower);target.totalActualDamage+=r.actualHpLoss;
     const sentence=formatSentence(r.sentenceSnapshot)+'.';
     target.recentSubmissions=[learningRecord(r),...(target.recentSubmissions??[])].slice(0,12);
     // Educational uses are independent of combo unlocks and never add scoring tags.
@@ -87,7 +90,12 @@ export function applyProfileEvent(profile,event) {
       old.count++;if(r.analysis.status==='VALID'&&!r.analysis.issues?.length){const complete=learningRecord(r);if(!old.firstComplete){old.firstComplete=complete;}if(!old.bestComplete||r.finalPower>old.bestComplete.finalPower)old.bestComplete=complete;}if(r.finalPower>old.bestPower){old.bestPower=r.finalPower;old.bestSentence=sentence;old.bestLearning=learningRecord(r);}target.grammarRecords[tag]=old;
     }
   }
-  if(event.type==='FINAL50_CLEAR'&&event.clearRecord&&!p.finalClearIds?.includes(event.clearRecord.clearId)){p.finalClearIds=[...(p.finalClearIds??[]),event.clearRecord.clearId];p.storyClearCount=(p.storyClearCount??0)+1;}
+  if(event.type==='FINAL50_CLEAR'&&event.clearRecord&&!p.finalClearIds?.includes(event.clearRecord.clearId)){validateClearRecord(event.clearRecord);
+    if(event.clearRecord.playerId!==p.playerId)throw Error('다른 여행자의 클리어 기록입니다.');
+    // A resumed D2 may finish without the original unlock metadata. Only a
+    // D1/legacy victory, or a pre-existing unlock, authorizes new D2 runs.
+    p.difficulty2Unlocked=event.clearRecord.rulesetId!==DIFFICULTY_RULESETS[1]||canSelectDifficulty(p,2);
+    p.finalClearIds=[...(p.finalClearIds??[]),event.clearRecord.clearId];p.storyClearCount=(p.storyClearCount??0)+1;}
   if(event.type==='STAGE1_CLEAR'&&!p.qualifiedRunIds.includes(event.runId)){
     p.qualifiedRunIds.push(event.runId);
     p.unlocks=[...new Set([...p.unlocks,'pack.svoo','rune.svoo','rune.humanSubject',...(p.qualifiedRunIds.length>=3?['rune.turnDraw']:[])])];
@@ -161,7 +169,8 @@ function verifyBetaReceipts(run,original){
   const snapshot=r.sentenceSnapshot;
   // Older expeditions may contain an original, 092 or current receipt.
   // A new expedition must never accept a policy downgrade.
-  if(run.gradingPolicy===GRADING_093&&snapshot.gradingPolicy!==GRADING_093&&snapshot.gradingPolicy!==GRADING_POLICY)throw Error('이전 채점 방식으로 바꿀 수 없습니다.');
+  if((run.gradingPolicy===GRADING_093&&snapshot.gradingPolicy!==GRADING_093&&!hasFairness(snapshot.gradingPolicy))||
+     (run.gradingPolicy===GRADING_094&&!hasFairness(snapshot.gradingPolicy)))throw Error('이전 채점 방식으로 바꿀 수 없습니다.');
   const registry=run.gradingPolicy!==GRADING_POLICY&&isSubmissionPolicy(snapshot.gradingPolicy)
    ?submissionRegistry(run,snapshot.gradingPolicy):original;
   if(snapshot.gradingPolicy!==registry.gradingPolicy||r.analysis.credit?.policy!==registry.gradingPolicy)
@@ -197,7 +206,8 @@ export function validateRunState(run,registry) {
   if(run.appliedCommandIds!==undefined)ids(run.appliedCommandIds,'처리된 행동');
   if(run.settlementIds!==undefined)ids(run.settlementIds,'전투 정산');
   const config=record(run.config,'설정');
-  if(config.character!=='traveler'||config.difficulty!==1||!['BEGINNER','STANDARD','ADVANCED','FREE'].includes(config.vocabularyMode))fail('이번 버전에서 지원하지 않는 원정 설정입니다.');
+  validateDifficulty(run);
+  if(config.character!=='traveler'||!['BEGINNER','STANDARD','ADVANCED','FREE'].includes(config.vocabularyMode))fail('이번 버전에서 지원하지 않는 원정 설정입니다.');
   if(!['string','number'].includes(typeof config.seed)||(typeof config.seed==='number'&&!Number.isSafeInteger(config.seed)))fail('시드가 잘못되었습니다.');
   const progress=record(run.progress,'진행');
   if(!['stage.01',...(currentCampaign?['stage.02']:[]),...(time?['stage.03']:[]),...(sky?['stage.04']:[]),...(desert?['stage.05']:[]),...(snow?['stage.06']:[]),...(ember?['stage.07']:[]),...(waterways?['stage.08']:[]),...(library?['stage.09']:[]),...(corridor?['stage.10']:[]),...(finale?['stage.final']:[])].includes(progress.stageId))fail('지원하지 않는 전투 진행입니다.');
@@ -267,6 +277,7 @@ export function validateRunState(run,registry) {
   }
   const c=run.combat;
   if(c){
+    validateBossPolicy(run);
     if(!['EDIT','EXCHANGE_SELECT','RESOLVING','PRESENTING','OPERATION_PRESENTING','VICTORY','DEFEAT','TURN_START'].includes(c.phase))fail('잘못된 전투 단계입니다.');
     const rules=record(c.rulesSnapshot,'전투 규칙');
     const allowed={initialHand:[6,8,9,10],handLimit:[10,12,13,14],turnDraw:[3],discardActions:run.tutorialSession&&run.tutorialSession.endReason!=='SKIPPED'&&progress.battleNumber===1?[1]:[4,5,6,7],turnLimit:[6],sentenceLimit:[['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)?24:16]};
@@ -298,7 +309,7 @@ export function validateRunState(run,registry) {
     if(typeof c.battleDirty!=='boolean')fail('전투 저장 지점이 잘못되었습니다.');
     if(!c.battleDirty&&(c.turnIndex!==1||c.turnsRemaining!==rules.turnLimit||c.actionSequence!==0))fail('초기 전투 지점이 잘못되었습니다.');
     requireInteger(c.enemyState?.hp,'hp');requireInteger(c.enemyState?.maxHp,'maxHp',1);
-    const encounter=getEncounter(progress.stageId,progress.roundIndex,run.version,run.playFeedbackPolicy);
+    const encounter=getEncounter(progress.stageId,progress.roundIndex,run.version,run.playFeedbackPolicy,run.config);
     if(c.enemyState.maxHp!==encounter.hpMax||c.enemyState.hp>c.enemyState.maxHp)fail('잘못된 적 HP입니다.');
     if(currentCampaign){
       if(c.enemyState.id!==encounter.id||c.enemyState.stageId!==progress.stageId||c.enemyState.kind!==encounter.kind)fail('잘못된 적 정의입니다.');
@@ -312,7 +323,7 @@ export function validateRunState(run,registry) {
       else if(encounter.bossMechanic?.id==='CLAUSE_LINK_SHIELD')validateSkyShield(c.enemyState);
       else if(encounter.bossMechanic?.id==='FROST_CRYSTAL_LOCK')validateFrostCrystalLock(c.enemyState);
       else if(encounter.bossMechanic?.id==='TURN_HAND_SEAL')validateTurnHandSeal(run);
-      else if(encounter.bossMechanic){const veil=c.enemyState.bossMechanic;if(!veil||veil.id!=='SVOO_VEIL'||typeof veil.active!=='boolean'||veil.multiplier?.num!==1||veil.multiplier?.den!==4)fail('보스 장막 정의가 잘못되었습니다.');}
+      else if(encounter.bossMechanic){const veil=c.enemyState.bossMechanic;if(!veil||veil.id!=='SVOO_VEIL'||typeof veil.active!=='boolean'||veil.multiplier?.num!==1||veil.multiplier?.den!==encounter.bossMechanic.multiplier.den)fail('보스 장막 정의가 잘못되었습니다.');}
       else if(c.enemyState.bossMechanic)fail('이 적은 보스 장막을 사용하지 않습니다.');
     }
     assertCardTypes(run);validateOperationHistory(run);validateTurnHandSeal(run);if(c.exhaustedIds!==undefined)ids(c.exhaustedIds,'사용 완료');
@@ -501,7 +512,22 @@ export class LocalStore {
     if(!this.db)return Promise.reject(Error('저장소를 사용할 수 없습니다. 메모리 플레이는 계속할 수 있습니다.'));
     return new Promise((resolve,reject)=>{let value;const tx=this.db.transaction(storeName,mode);try{const req=operation(tx.objectStore(storeName));req.onsuccess=()=>{value=req.result;};}catch(error){tx.abort();reject(error);}tx.oncomplete=()=>resolve(clone(value));tx.onerror=()=>reject(tx.error??Error('저장하지 못했습니다.'));tx.onabort=()=>reject(tx.error??Error('저장하지 못했습니다.'));});
   }
-  async listProfiles(){return ((await this._transaction('profiles','readonly',s=>s.getAll()))??[]).map(reviewProfileLearning);}
+  async listProfiles(){
+    const profiles=((await this._transaction('profiles','readonly',s=>s.getAll()))??[]).map(reviewProfileLearning);
+    // Some old profile rows predate the counter. Only a validated best owned
+    // by this local profile is evidence; never infer completion from a name.
+    for(const p of profiles){
+      if(p.difficulty2Unlocked!==undefined||p.storyClearCount>0)continue;
+      for(const rulesetId of [DIFFICULTY_RULESETS[0],PLAY_FEEDBACK_RULESET,CLAUSE_RULESET_ID,FINALE_RULESET_ID]){
+        try{
+          if(await this.getOwnClearBest({playerKey:p.playerId,rulesetId})){
+            p.difficulty2Unlocked=true;break;
+          }
+        }catch{/* Damaged leaderboard metadata must not block profile access. */}
+      }
+    }
+    return profiles;
+  }
   async createProfile(name){const p=newProfile(name);await this.saveProfile(p);return p;}
   async saveProfile(profile){assertSerializable(profile);if(!profile.playerId)throw Error('프로필 ID가 없습니다.');await this._transaction('profiles','readwrite',s=>s.put(clone(profile)));return clone(profile);}
   async getHallState(){const row=await this._transaction('slots','readonly',s=>s.get('hall:state:v1'));return row?.state??{schemaVersion:1,best:{},pending:{},statuses:{}};}

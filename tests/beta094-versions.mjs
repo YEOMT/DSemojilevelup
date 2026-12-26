@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {RunController} from '../src/game/runController.js';
 import {validateRunState} from '../src/services/localStore.js';
 import {registryForVersion} from '../src/data/language/index.js';
-const roots=['base79','base80','base81','base82','current'];
+const roots=['base79','base80','base81','base82','base83','current'];
 for(const root of roots){
  const prefix=root==='current'?'../':'../.local-validation/beta092/'+root+'/';
  const {cleanupTemporaryCards}=await import(prefix+'src/game/temporaryCards.js');
@@ -40,9 +40,9 @@ for(const root of roots){
    const next=recover('editor');
    const cmd={type:'SUBMIT',commandId:'restore.'+n};
    const now=checked(next,cmd).resolution;
-   assert.equal(now.sentenceSnapshot.gradingPolicy,'grading.094.v1');
+   assert.equal(now.sentenceSnapshot.gradingPolicy,'grading.095.v1');
    const r=checked(c,cmd).resolution;
-   assert.equal(r.sentenceSnapshot.gradingPolicy,({base80:'grading.091.v1',base81:'grading.092.v1',base82:'grading.093.v1',current:'grading.094.v1'})[root]);
+   assert.equal(r.sentenceSnapshot.gradingPolicy,({base80:'grading.091.v1',base81:'grading.092.v1',base82:'grading.093.v1',base83:'grading.094.v1',current:'grading.095.v1'})[root]);
    const pending=recover('presentation');
    assert.equal(pending.dispatch(cmd).ok,false);
    const finish={type:'FINISH_PRESENTATION',attackId:r.attackId};
@@ -55,7 +55,7 @@ for(const root of roots){
     const mid=recover('surface');
     placeTaskWitness(mid);
     const newer=checked(mid,{type:'SUBMIT'}).resolution;
-    assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.094.v1');
+    assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.095.v1');
     checked(mid,{type:'FINISH_PRESENTATION',attackId:newer.attackId});
     recover('mixedSurface',mid.getState());
    }
@@ -90,7 +90,15 @@ for(const root of roots){
    if(!['REWARD','CONTENT_COMPLETE'].includes(s.status))throw Error(n+' remaining '+s.combat.enemyState.hp);
   }
   const mech=s.combat.enemyState.bossMechanic;
-  if(n===27)Object.assign(mech,{crystalsRemaining:0,brokenCount:5});
+  if(n===27){
+   // This checkpoint assigns a victory, including the physical key evidence
+   // required by the new writer. Old writers have exactly five cores.
+   assert.equal(mech.crystalsMax,root==='current'?4:5);
+   Object.assign(mech,{crystalsRemaining:0,brokenCount:mech.crystalsMax});
+   if(mech.brokenCardIds)mech.brokenCardIds=s.combat.temporaryCardIds
+    .filter(id=>['than','as','more','most','too','enough','twice'].includes(s.cardInstances[id].cardDefId.slice(5)))
+    .slice(0,mech.crystalsMax);
+  }
   if(n===37){
    assignSentence(c,'A child who runs likes a book I made');
    const r=checked(c,{type:'SUBMIT'}).resolution;

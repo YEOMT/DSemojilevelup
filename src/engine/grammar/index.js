@@ -1,3 +1,4 @@
+import {hasFairness} from '../../data/betaPolicy.js';
 import {registry as defaultRegistry,makeToken,createSentenceSnapshot} from '../../data/language/index.js';
 import {gradeSubmission} from './credit.js';
 import {parseSupportedClause} from './parser.js';
@@ -62,7 +63,7 @@ export function analyzeSentence(snapshot,languageRegistry=defaultRegistry,{histo
    const secondaryForms=(historicalReceipt?[]:def.secondaryLexemeIds??[]).flatMap(id=>languageRegistry.lexemeById[id].formIds.map(fid=>languageRegistry.formById[fid])).filter(f=>f.runtimeReady&&f.surface.toLowerCase()===selection.surface.toLowerCase());
    // Only LIKE has visible POS locks. Other homographs still use contextual readings.
    const locked=languageRegistry.betaPolicy && def.id==='card.like' && selection.id!=='form.like.auto';
-   const explicit=languageRegistry.gradingPolicy==='grading.094.v1'&&token.fixedTense&&lex.pos==='VERB';
+   const explicit=hasFairness(languageRegistry.gradingPolicy)&&token.fixedTense&&lex.pos==='VERB';
    const available=locked||explicit?[selection]:[...active,...secondaryForms];
    const verbUsage=languageRegistry.languagePolicyVersion&&available.map(f=>languageRegistry.lexemeById[f.lexemeId]).find(l=>l.pos==='VERB');
    const usage=verbUsage||(locked?languageRegistry.lexemeById[selection.lexemeId]:lex);

@@ -1,0 +1,50 @@
+a cat has been seen =162/77
+0; a hard school runs =127/127; i have needed dogs =191/5
+1; you make schools on a dog =273/273; x fast run; they were seen =138/127
+3; POLISH be; REMOVE a; 0; she is a nice cat =192/192; x for on hard; i run =106/8
+3 a; p; your fast dog has been on cats =212/212; x for; she makes gifts nice =115/58
+2 be+1; p; x day for gift like; your nice school was seen with the cat =245/245; p; they make her happy =115/115
+3 for; p; x school cat need day; she has made me the gift =360/360; p; x see like fast with; p; x run hard; their nice dogs were very happy on your school =303/290
+2; p; x need; i will be hard on dogs =607/300
+0; p; you will be happy =491/320
+3; p; you were happy on the day =570/360
+3 be+2; p; they were very nice with you =483/400
+1; p; she liked the fast dog =467/210; x run need; cats are hard =323/210; x gift; you will be nice =780/210
+1; 1; 5; POLISH be; REMOVE day; 0; p; i was happy and nice =676/500
+2 be+1; p; they were the happy school =643/530
+3 be+2; p; x fast on with; they were very happy and cats ran =1385/570
+3; p; x school fast gift need dog; x school run on you that; @supply; i will be very happy with them =793/600
+2 fast; p; x make school see like; @supply; the school was hard and cats ran =1412/1000
+3; p; x school school with; @supply; x like; she was very happy and dogs ran =1408/640
+1 school; p; x run to gift cat; x need they that with; @supply; she will be very happy =845/680
+0; p; x with make have; i was the school and they ran =1436/740
+2 svo; p; x on hard gift with; x @supply @supply; p; she will be nice and they have dogs =1609/800
+3 @supply; p; x make school; she will be happy to run =1585/1300
+3; 1 handSize; POLISH and; REMOVE on; 0; p; x than to; i was very happy and dogs ran =2211/760
+3 with; p; you were the happiest =1780/830
+2; p; you will be very happy =912/900
+2 gift; p; x the happy; i was too nice to see them =2578/970
+0; p; x than and the @supply *@search; they were twice as nice as dogs =2141/1599; @search cat; p; x make hard like; x that very; @supply; i am too happy to see more cats =2357/1
+3; p; she will be happy and they ran =2195/960
+0; p; x obstacle.blackDust see school; i was happy and she ran =1760/1040
+0; p; x make to need school; dogs will be happy and she likes that =2116/1120
+0; p; x nice hard; @search and; i will be very happy and you ran =2462/1200
+0; p; x make dog need that; x hard to obstacle.blackDust; @search and; + she will be very happy and; p; @supply+1; x obstacle.blackDust nice the; they were running =5635/1900
+3; 3; 5; POLISH and+1; 0; p; x need; dogs who run were nice =1301/1280
+0; p; x run to; @search be; dogs that i made will be very happy =2117/1360
+3 and+2; p; the school i have seen was nice =2197/1440
+0; p; x hard to the who; @search be; they have been very nice and you ran =3105/1520
+2 will; p; x school hard @connectorSearch; + cats that i see; @supply; p; + will be; @supply+1; x they need the; p; x have she student make; very happy and you like dogs who run =11866/2200
+3; p; x what to; @supply+1; + the dog will be very nice and; p; x make; cats like school =2732/1700
+0; p; x when who the @connectorSearch see; x need happy that; + you will; @supply; p; x i make where student have; x hard she; be very nice and they like school =2678/1800
+2 will+1; p; x whether dog see to make; @supply+1; x hard school need @connectorSearch; p; x who; she will be very happy and they run =2628/1900
+2 will+2; p; x like cat; @search and; it will be very nice and she runs =2833/2000
+1; p; x run dog the; x school; + it will be nice; x they; p; x that; to see you and i was happy =13400/3000
+0; POLISH @supply; REMOVE school; 0; p; x student who i; @supply; x need she make; + it was hard to run:present; p; x dog; and you will be happy =7194/2500
+0; p; x @connectorSearch the; @search nice; + they have been very nice and; p; students need cats =3390/2900
+0; p; x can like who need; @supply; x make to happy; @search will; x see; + it would be; @supply; x you the; very nice if they had dogs =3601/3300
+0; p; x that hard need; @search will; + it would be nice if i had; p; @supply; @supply; p; x to happy she; dogs and you like cats =7610/3800
+0; p; x it @connectorSearch she see very; @supply; x make the who dog; + having cats, i; @supply; x they that nice like; x need you; would be happy and students run =8410/4500
+0; POLISH have; 0; p; x that have the; + it was nice to see cats and; p; x @connectorSearch obstacle.blackDust make; @supply; you like dogs =6324/4499; @supply; x obstacle.blackDust obstacle.blackDust very; @search will; she will be running =418/401
+x !that !who run; the dogs were hard =1030/1030; @search be; x !cat !to; p; x like !she; @supply; p; x @connectorSearch nice; + they have been happy; p; and students will need it =8977/4370
+@supply; p; @search it; + it has been; x they like i make; p; x cat the; + very hard to run and students; @supply; p; x dog; who see you will be nice =29000/9000

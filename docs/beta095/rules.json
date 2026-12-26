@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "ruleset": "firebase/firestore.rules",
+  "sha256": "4181bf0c9638f80f661735ad7eeeef8f821837c668b5268d62b4686cbbd3cb4c",
+  "flows": 14,
+  "projectId": "demo-syntax-atlas",
+  "results": [
+    {
+      "name": "A: anonymous-only bootstrap and fixed paths",
+      "status": "PASS",
+      "durationMs": 9010
+    },
+    {
+      "name": "B: same UID best, progress priority, final-clear-only power and idempotent ties",
+      "status": "PASS",
+      "durationMs": 4672
+    },
+    {
+      "name": "C: real fifty-row Rules path and correct fifty-first eviction",
+      "status": "PASS",
+      "durationMs": 12799
+    },
+    {
+      "name": "D: forged UID, foreign updates, reorder, duplicate, private data and invalid numbers denied",
+      "status": "PASS",
+      "durationMs": 3081
+    },
+    {
+      "name": "E: board/cut atomic coupling rejects partial writes and forged cutoff",
+      "status": "PASS",
+      "durationMs": 1025
+    },
+    {
+      "name": "F: competing transactions retry against latest board and preserve Top50",
+      "status": "PASS",
+      "durationMs": 8941
+    },
+    {
+      "name": "Separate difficulty boards and cuts, no cross-board substitution",
+      "status": "PASS",
+      "durationMs": 857
+    },
+    {
+      "name": "G: reserve a missing room and enforce host ownership",
+      "status": "PASS",
+      "durationMs": 804
+    },
+    {
+      "name": "H: check joined roster before and after entry, rejoin, full and kick",
+      "status": "PASS",
+      "durationMs": 1360
+    },
+    {
+      "name": "I: fresh client reads, answers, allocation, role and votes stay student-scoped",
+      "status": "PASS",
+      "durationMs": 855
+    },
+    {
+      "name": "J: 30 players, simultaneous Hall submission, host mirrors and room cleanup",
+      "status": "PASS",
+      "durationMs": 3085
+    },
+    {
+      "name": "K: invalid cross-game batches roll back both ways",
+      "status": "PASS",
+      "durationMs": 273
+    },
+    {
+      "name": "L: late arrival waits for a reopened lobby and retains host-only fields",
+      "status": "PASS",
+      "durationMs": 300
+    },
+    {
+      "name": "M: retired and unrelated paths deny clients without losing stored records",
+      "status": "PASS",
+      "durationMs": 1820
+    }
+  ]
+}

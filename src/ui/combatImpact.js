@@ -58,7 +58,7 @@ export function createCombatImpact(root,profile,settings={}){
   if(!host||!valid())return false;
   const r=host.getBoundingClientRect();if(!r.width||!r.height){geometry=null;return false;}
   let safe=[{left:0,top:0,right:r.width,bottom:r.height}];
-  const excluded=[...root.querySelectorAll(HUD),...doc.querySelectorAll('.score-overlay-number,.score-overlay-label')];
+  const excluded=[...root.querySelectorAll(HUD),...doc.querySelectorAll('.score-overlay-number,.score-overlay-label,.score-overlay-delta')];
   for(const item of excluded){
    const style=win.getComputedStyle(item);if(style.visibility==='hidden'||style.display==='none'||Number(style.opacity)===0)continue;
    const h=item.getBoundingClientRect();if(h.width<=0||h.height<=0)continue;
@@ -140,6 +140,14 @@ export function createCombatImpact(root,profile,settings={}){
    dedicated=!!options.dedicated||enemy?.dataset.monsterCoreState!==undefined;
    if(!start('impact'))return;
    if(canHit()||defended())core();
+   if(canHit()&&!staticMode()&&!dedicated){
+    const count=Math.min(6,budget(),profile.particles??0);
+    for(let i=0;i<count;i++){
+     const angle=2*Math.PI*i/count,distance=geometry.radius*.61;
+     const chip=node('particle',geometry.x+Math.cos(angle)*distance,geometry.y+Math.sin(angle)*distance,3.5);
+     chip.style.transform=`rotate(${angle}rad)`;
+    }
+   }
    // Deliberately no animation/timer here. The existing IMPACT clock holds
    // both the collision core and the real monster pose until recoil().
   },

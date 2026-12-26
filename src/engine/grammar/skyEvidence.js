@@ -1,4 +1,4 @@
-import {hasPropositions,GRADING_POLICY} from '../../data/betaPolicy.js';
+import {hasFairness,hasPropositions,GRADING_POLICY} from '../../data/betaPolicy.js';
 import {addClausePunctuationEvidence} from './clausePunctuationEvidence.js';
 import {addCorridorEvidence} from './corridorEvidence.js';
 import {emberEvidence} from './emberEvidence.js';
@@ -83,7 +83,7 @@ export function skyEvidence(best,{tokens,registry,candidateCount,workUnits,limit
  if(waterways)for(const [source,nodeId]of sourceNodes)if(source.question){const q=source.question,c=clauses.find(c=>c.nodeId===nodeId);const row={id:'question.'+(questionClauses.length+embeddedQuestions.length),nodeId,clauseId:c?.id??null,parentClauseId:c?.parentClauseId??null,kind:q.kind,whRole:q.whRole,markerCardId:q.markerIndex===null?null:at(q.markerIndex),whCardIds:q.whIndices.map(at),subjectNodeId:c?.subjectNodeId??null,predicateHeadCardId:at(source.head),cardIds:ids(source.start,source.end),range:[source.start,source.end],inverted:q.inverted,finite:!q.nonfinite};(q.kind.startsWith('EMBEDDED')?embeddedQuestions:questionClauses).push(row);}
  const nominalStructures=[];
  if(library)for(const [source,nodeId]of sourceNodes){
-  const nominal=source.nominal??(source.linkRole==='CONTENT_CLAUSE'?{kind:'NOMINAL_THAT',externalRole:'OBJECT',markerIndex:source.connectorIndex??null}:source.question?.kind==='EMBEDDED_WH'?{kind:'NOMINAL_QUESTION',externalRole:'OBJECT',markerIndex:source.question.markerIndex}:registry.gradingPolicy===GRADING_POLICY&&source.question?.kind==='EMBEDDED_WH_TO'?{kind:'EMBEDDED_WH_INFINITIVE',externalRole:'OBJECT',markerIndex:source.question.markerIndex,gapRole:source.question.whRole}:null);
+  const nominal=source.nominal??(source.linkRole==='CONTENT_CLAUSE'?{kind:'NOMINAL_THAT',externalRole:'OBJECT',markerIndex:source.connectorIndex??null}:source.question?.kind==='EMBEDDED_WH'?{kind:'NOMINAL_QUESTION',externalRole:'OBJECT',markerIndex:source.question.markerIndex}:hasFairness(registry.gradingPolicy)&&source.question?.kind==='EMBEDDED_WH_TO'?{kind:'EMBEDDED_WH_INFINITIVE',externalRole:'OBJECT',markerIndex:source.question.markerIndex,gapRole:source.question.whRole}:null);
   if(!nominal)continue;
   const node=nodes.find(n=>n.id===nodeId),cardIds=[...new Set([...node.cardIds,...[nominal.dummyIndex,nominal.finiteIndex].filter(x=>x!==undefined).map(at)])];
   // The nominal head may also be the outer subject's agreement anchor. Only
@@ -97,6 +97,6 @@ export function skyEvidence(best,{tokens,registry,candidateCount,workUnits,limit
  }
  const formUses=ember?emberEvidence({tokens,nodes,clauses,clauseSources,vpRows,nonfiniteSources,grammarHits,issues,sourceNodes}):null;
  const result={...(library?{nominalStructures}:{}),...(waterways?{relativeClauses,questionClauses,embeddedQuestions}:{}),...(ember?{formUses}:{}),status:recovered?'VALID_WITH_ISSUES':'VALID',rootNodeId,mainClauseId:'clause.main',mainScoreClauseId:'clause.main',primaryScoringClauseId:'clause.main',mainFrameId:best.frameId,nodes,clauses,structures,...(desert?{nonfinitePhrases}:{}),resolvedTokenRoles:roles,grammarHits,issues,verbPhrases,evidenceMarks:grammarHits.map(h=>({evidenceKey:h.evidenceKey,cardIds:h.cardIds})),ambiguities:candidateCount>1?[{type:'EQUIVALENT_FULL_COVERAGE_ANALYSES',candidateCount,normalizedTo:best.frameId,selectionPolicy:'fewest-issues/outer-coordination/registered-content/fixed-school-frame',noteKo:'같은 카드를 모두 설명하는 문법 분석 중 고정된 구조 우선순위를 사용합니다.'}]:[],coverage:{consumedCardIds:tokens.map(t=>t.cardInstanceId),issueAffectedCardIds:[...new Set(issues.flatMap(i=>i.cardIds))],unlicensedCardIds:unlicensed},diagnostics:{workUnits,candidateCount,limits},messageKo:recovered?'문장 구조 확인':'완전한 문장!'};
- const analyzed=corridor?addCorridorEvidence(result,tokens):result;
- return registry.participialAdjunctPolicy?addClausePunctuationEvidence(analyzed,{tokens,sourceNodes,best,punctuation,r2:registry.gradingPolicy===GRADING_POLICY}):analyzed;
+ const analyzed=corridor?addCorridorEvidence(result,tokens,registry.gradingPolicy===GRADING_POLICY):result;
+ return registry.participialAdjunctPolicy?addClausePunctuationEvidence(analyzed,{tokens,sourceNodes,best,punctuation,r2:hasFairness(registry.gradingPolicy)}):analyzed;
 }

@@ -1,6 +1,7 @@
 import {el,button,modal} from './dom.js';
 import {recordTabs,trackRecordBack} from './recordTabs.js';
 import {renderClearLeaderboard,versionNote} from './finale.js';
+import {DIFFICULTY_RULESETS,difficultyLabel} from '../../shared/hallLocalContract.js';
 import {PLAY_FEEDBACK_RULESET} from '../data/playFeedbackPolicy.js';
 import {sceneBackdrop} from '../services/sceneAssets.js';
 import './hallOfFame.css';
@@ -91,6 +92,18 @@ export function openHallOfFame(service,{profile,rulesetId=PLAY_FEEDBACK_RULESET,
     if(key==='device'&&!panel.childElementCount)loadDevice(panel);
     if(key==='public'&&!requested)void loadPublic(panel);
   });
+  const picker=el('select',{'aria-label':'공용 랭킹 난이도',class:'hall-board-select'},
+    [...DIFFICULTY_RULESETS,PLAY_FEEDBACK_RULESET].map(id=>el('option',{value:id,selected:rulesetId===id,text:difficultyLabel(id)})));
+  picker.addEventListener('change',async()=>{
+    if(picker.value===rulesetId)return;
+    const ticket=++readTicket;
+    rulesetId=query.rulesetId=picker.value;
+    requested=false;
+    const panel=tabs.panels.get('public');
+    panel.replaceChildren(picker);
+    await refreshRegistration();
+    if(current()&&ticket===readTicket&&!requested)void loadPublic(panel);
+  });
   const shell=el('section',{class:'hall-of-fame'},tabs.list,notices,...tabs.panels.values());
   content.append(shell);
   tabs.list.hidden=true;
@@ -111,7 +124,7 @@ export function openHallOfFame(service,{profile,rulesetId=PLAY_FEEDBACK_RULESET,
         const {runs,best:own,clears}=await service.deviceSummary(profile?.playerId);
         if(!current()||request!==generation)return;
         footer.textContent=own?(profile.displayName||'여행자')+'의 최고 기록 · '+stats(own):'아직 이 기기에 남긴 원정 기록이 없습니다.';
-        if(own)local.append(el('h3',{text:'개인 최고'},versionNote(own.appVersion)),el('strong',{text:own.displayName+' · '+stats(own)}),el('p',{class:'hall-sentence',text:own.bestSentence||'아직 확정된 공격 문장이 없습니다.'}));
+        if(own)local.append(el('h3',{text:'개인 최고'},versionNote(own.appVersion,own.rulesetId)),el('strong',{text:own.displayName+' · '+stats(own)}),el('p',{class:'hall-sentence',text:own.bestSentence||'아직 확정된 공격 문장이 없습니다.'}));
         if(runs.length){
           const history=el('details',{class:'device-history'},el('summary',{text:'내 원정 기록 · '+runs.length+'회'}));
           let offset=0;
@@ -120,7 +133,7 @@ export function openHallOfFame(service,{profile,rulesetId=PLAY_FEEDBACK_RULESET,
             more.remove();
             for(const run of runs.slice(offset,offset+10)){
               const date=run.endedAt?new Date(run.endedAt).toLocaleDateString('ko-KR')+' · ':'';
-              history.append(el('p',{text:date+run.displayName+' · '+stats(run)},versionNote(run.appVersion)));
+              history.append(el('p',{text:date+run.displayName+' · '+stats(run)},versionNote(run.appVersion,run.rulesetId)));
             }
             offset+=10;
             if(offset<runs.length)history.append(more);
@@ -163,10 +176,10 @@ export function openHallOfFame(service,{profile,rulesetId=PLAY_FEEDBACK_RULESET,
       el('p',{text:'기기·브라우저의 익명 인증으로 여행자를 구분합니다. 서버가 모든 플레이를 재검증하지는 않습니다. 원문은 기기에만 남습니다.'}));
     const list=el('div',{class:'hall-list',tabIndex:0,role:'table','aria-label':'공용 랭킹'});
     const position=el('p',{class:'hall-own-position'});
-    const summary=el('div',{class:'hall-summary'},position,guide);
+    const summary=el('div',{class:'hall-summary'},picker,position,guide);
     panel.append(list,summary);
     if(['UNCONFIGURED','INELIGIBLE_RULESET','FAILED'].includes(status.state)){
-      list.replaceChildren(guide);summary.remove();guide.open=true;return;
+      list.replaceChildren(picker,guide);summary.remove();guide.open=true;return;
     }
     if(navigator.onLine===false){
       summary.prepend(button('다시 불러오기',reload,'secondary'));

@@ -1,5 +1,5 @@
 import {createFirebaseAnonymousAuth} from './firebaseAnonymousAuth.js';
-import {HALL_BOARD_PATH,HALL_CUT_PATH,validateFirestoreHallCandidate,validateFirestoreHallBoard,validateFirestoreHallCut,makeFirestoreHallUpdate} from '../../shared/firestoreHallContract.js';
+import {hallPaths,validateFirestoreHallCandidate,validateFirestoreHallBoard,validateFirestoreHallCut,makeFirestoreHallUpdate} from '../../shared/firestoreHallContract.js';
 const failure=(code,message)=>Object.assign(Error(message),{code});
 const proceed=check=>{if(check&&!check())throw failure('hall/cancelled','현재 장면에서는 랭킹 요청을 하지 않습니다.');};
 // Deliberately project only three public fields. No sentence, run ID, save or attack receipt.
@@ -17,20 +17,21 @@ export function createFirestoreHallTransport({enabled=import.meta.env?.VITE_HALL
  }
  return {configured,
   async getUid({shouldContinue}={}){check(shouldContinue);const uid=await auth.getUid({shouldContinue});proceed(shouldContinue);return uid;},
-  async readCut({shouldContinue}={}){
+  async readCut({rulesetId,shouldContinue}={}){
    const {api,db}=await client({shouldContinue});proceed(shouldContinue);
-   const snapshot=await api.getDocFromServer(api.doc(db,HALL_CUT_PATH));proceed(shouldContinue);
+   const snapshot=await api.getDocFromServer(api.doc(db,hallPaths(rulesetId).cut));proceed(shouldContinue);
    if(!snapshot.exists())return null;const cut=snapshot.data();validateFirestoreHallCut(cut);return cut;
   },
-  async listTop({shouldContinue}={}){
+  async listTop({rulesetId,shouldContinue}={}){
    const {api,db}=await client({shouldContinue});proceed(shouldContinue);
-   const snapshot=await api.getDocFromServer(api.doc(db,HALL_BOARD_PATH));proceed(shouldContinue);
+   const snapshot=await api.getDocFromServer(api.doc(db,hallPaths(rulesetId).board));proceed(shouldContinue);
    if(!snapshot.exists())return [];const board=snapshot.data();validateFirestoreHallBoard(board);return board.order.map(uid=>board.rows[uid]);
   },
   async submit(candidate,{expectedUid,shouldContinue}={}){
    const compact=publicHallCandidate(candidate);validateFirestoreHallCandidate(compact);
    const {api,db,uid}=await client({expectedUid,shouldContinue});proceed(shouldContinue);
-   const boardRef=api.doc(db,HALL_BOARD_PATH),cutRef=api.doc(db,HALL_CUT_PATH);
+   const paths=hallPaths(candidate.rulesetId);
+   const boardRef=api.doc(db,paths.board),cutRef=api.doc(db,paths.cut);
    let conflict=null;
    for(let attempt=0;attempt<3;attempt++){
     let observedRevision=null;

@@ -1,6 +1,10 @@
 // Shared wire contract and pure transaction reducer. No game implementation or client secrets.
 export const HALL_SCHEMA_VERSION=1;
 export const HALL_CURRENT_RULESET='syntax-atlas.0.15.0';
+// The old board remains addressable; old rows do not imply a difficulty.
+export const DIFFICULTY_RULESETS=Object.freeze(['syntax-atlas.095.d1','syntax-atlas.095.d2']);
+export const publicRuleset=id=>id===HALL_CURRENT_RULESET||DIFFICULTY_RULESETS.includes(id);
+export const difficultyLabel=id=>DIFFICULTY_RULESETS.includes(id)?'난이도 '+(DIFFICULTY_RULESETS.indexOf(id)+1):'기존';
 export const HALL_LIMIT=50;
 const own=(value,fields)=>value&&Object.getPrototypeOf(value)===Object.prototype&&Object.keys(value).every(k=>fields.includes(k));
 const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;

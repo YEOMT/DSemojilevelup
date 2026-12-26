@@ -23,7 +23,7 @@ try{
    const expected=r.scoreTimeline.filter(e=>e.sourceType==='RUNE').map(e=>e.eventId);
    const state=JSON.stringify(q.c.getState());
    q.show(true,s);q.view.beginPresentation();
-   const num=()=>Number(document.querySelector('.score-overlay-number')?.textContent);
+   const num=()=>Number(document.querySelector('.score-overlay')?.dataset.value);
    const nodes=()=>document.querySelectorAll('.combo-particle,.rune-fx-node').length;
    const shots=[],waves=[],applied=[];
    let peak=0;
@@ -40,7 +40,9 @@ try{
     const a=trails[0]?.getAnimations()[0];
     if(trails.length===1&&trails[0].dataset.runeId===e.sourceId&&a&&num()===e.before){
      const {delay,duration}=a.effect.getTiming();
-     if(delay===55&&duration===75)shots.push(e.eventId);
+     const prev=r.scoreTimeline[r.scoreTimeline.indexOf(e)-1];
+     const expectedDelay=prev.sourceType==='RUNE'?prev.eventId===expected[0]?85:105:Math.round(({COMPLETE_BONUS:280,MAIN_FRAME:320}[prev.phase]??295)/2)-75;
+     if(delay===expectedDelay&&duration===75)shots.push(e.eventId);
     }
     peak=Math.max(peak,nodes());
    };

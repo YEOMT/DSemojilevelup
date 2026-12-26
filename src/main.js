@@ -3,8 +3,10 @@ import {captureCardMovement,presentCardMovement} from './ui/cardMovement.js';
 import {showTransactionFeedback} from './ui/transactionFeedback.js';
 import './ui/playFeedback.css';
 import {openClearLeaderboard,renderFinalClear} from './ui/finale.js';
+import {canSelectDifficulty} from './game/difficulty.js';
 import {LocalLeaderboardRepository,MemoryLeaderboardRepository,rulesetForRun} from './services/clearLeaderboard.js';
-import {HallOfFameService,HALL_CURRENT_RULESET,isEndedHallRun,shouldCaptureHallResult} from './services/hallOfFame.js';
+import {DIFFICULTY_RULESETS,publicRuleset} from '../shared/hallLocalContract.js';
+import {HallOfFameService,isEndedHallRun,shouldCaptureHallResult} from './services/hallOfFame.js';
 import {createFirestoreHallTransport} from './services/firestoreHallTransport.js';
 import {openHallOfFame,hallStatusText} from './ui/hallOfFame.js';
 import {renderEnding} from './ui/ending.js';
@@ -60,7 +62,7 @@ import './ui/atlasType.css';
 import './ui/opening.css';
 import './ui/bossStage.css';
 import './ui/recovery.css';
-import {resourceRuneCues} from './ui/resourceRuneCues.js';
+import {resourceRuneCues,entryRuneTargets,handAnchor,drawRuneCue,victoryRuneCue} from './ui/resourceRuneCues.js';
 import {playResourceRune} from './ui/runeFX.js';
 import {usesShopBeforeEntry} from './game/shopFlow.js';
 import {createFirstPreparationGate,firstPreparationContext} from './ui/firstPreparation.js';
@@ -94,7 +96,7 @@ const sessionLeaderboard=new MemoryLeaderboardRepository();
 let rankingSessionFallback=false;
 const leaderboard=()=>store.available&&!rankingSessionFallback?new LocalLeaderboardRepository(store,{profile}):sessionLeaderboard;
 let profiles=[],profile=null,controller=null,cleanup=()=>{},combatView=null,presenting=false,selected=new Set(),saveQueue=Promise.resolve(),memoryWarning=false,starting=false;
-const defaultSettings={speed:1,sfxVolume:45,bgmVolume:100,muted:false,effectsOff:false};
+const defaultSettings={speed:1,sfxVolume:60,bgmVolume:80,muted:false,effectsOff:false};
 let presentationAbort=null,presentationEpoch=0,combatOwner=null,cleanupGuide=()=>{};
 let endingOwner=null,persistedEndingRunId=null;
 const automaticEndingRunIds=new Set();
@@ -174,7 +176,7 @@ async function showHallOfFame(){
  const route=location.hash,contextCurrent=hallRequestGuard({lobbyOnly:!fromEnding});
  const shouldContinue=()=>location.hash===route&&contextCurrent();
  await saveQueue.catch(()=>{});if(!shouldContinue()||document.querySelector('dialog[open]'))return;
- openHallOfFame(hall,{profile,rulesetId:HALL_CURRENT_RULESET,shouldContinue,repository:leaderboard(),trackBack:true,onRetrySubmission:()=>hall.flush({shouldContinue}),onClose:()=>{if(fromEnding&&shouldContinue())changeRoute('lobby');}});
+ openHallOfFame(hall,{profile,rulesetId:fromEnding?rulesetForRun(controller.getState()):DIFFICULTY_RULESETS[0],shouldContinue,repository:leaderboard(),trackBack:true,onRetrySubmission:()=>hall.flush({shouldContinue}),onClose:()=>{if(fromEnding&&shouldContinue())changeRoute('lobby');}});
 }
 const finalClear=state=>state?.status==='CONTENT_COMPLETE'&&state.clearKind==='FINAL_CLEAR'&&state.progress?.contentBoundary==='FINAL50_CLEAR';
 const flushHall=()=>{const shouldContinue=hallRequestGuard();if(shouldContinue())void hall.flush({shouldContinue}).catch(error=>console.warn('Hall transmission pending',error));};
@@ -251,7 +253,11 @@ hall.subscribe(refreshHallStatus);
 window.addEventListener('online',flushHall);
 function changeRoute(route){hallNetworkEpoch++;if(route==='lobby'){savedCheckpoint=checkpoint(controller?.getState());void clearCompletionReturn();}if(location.hash===`#${route}`)render();else location.hash=route;}
 async function startRun(config,{sameSeed=false}={}){
-  if(starting||presenting)return;starting=true;hallNetworkEpoch++;void audio.unlock();
+  if(starting||presenting)return;
+  if(!canSelectDifficulty(config.profileId===profile?.playerId?profile:null,config.difficulty??1)){
+    toast('난이도 1에서 마지막 50번째 전투를 클리어하면 열립니다.');return;
+  }
+  starting=true;hallNetworkEpoch++;void audio.unlock();
   try{
     await clearCompletionReturn();
     if(!profile||config.profileId!==profile.playerId){const p=newProfile(config.displayName||'여행자');p.settings={...sessionSettings,vocabularyMode:config.vocabularyMode||'BEGINNER'};await persistProfile(p);}
@@ -261,7 +267,7 @@ async function startRun(config,{sameSeed=false}={}){
       try{await hall.setParticipation(profile.playerId,config.participate);}
       catch{localOnlyRun=true;toast('참여 설정을 저장하지 못해 이번 기록은 이 기기에만 남겨요.');}
     }
-    const result=controller.dispatch({type:'NEW_RUN',config:{character:'traveler',difficulty:1,vocabularyMode:config.vocabularyMode||'BEGINNER',...(debugSession?{debug:true}:{}),...(config.seed?{seed:config.seed}:{})},profile});
+    const result=controller.dispatch({type:'NEW_RUN',config:{character:'traveler',difficulty:config.difficulty??1,vocabularyMode:config.vocabularyMode||'BEGINNER',...(debugSession?{debug:true}:{}),...(config.seed?{seed:config.seed}:{})},profile});
     if(!result.ok){toast(result.message);return;}
     recovery=await inspectProgress(profile.playerId);
     savedCheckpoint=checkpoint(controller.getState());selected.clear();changeRoute('game');
@@ -342,25 +348,13 @@ async function runCommand(command){
   const cues=resourceRuneCues(before,after,command.type);
   if(combatView&&after.status==='BATTLE'&&before.status!=='BATTLE'){
     const element=combatView.element;
-    for(const cue of cues){
-      const anchor=visibleResource(element,cue.property==='turnLimit'?'.mobile-resources>div:first-child strong,.turn-count':
-        cue.property==='discardActions'?'.mobile-resources>div:nth-child(2) strong,.resource-row strong':'.card-pager');
-      const anchors=cue.property==='turnLimit'?Array.from({length:after.combat.rulesSnapshot.taaffeiteExtraTurns},
-        (_,i)=>visibleResource(element,'.turn-pips i:nth-child('+(cue.value-i)+')')??anchor).reverse():undefined;
-      resourceEffect(element,{...cue,anchor,anchors});
-    }
+    for(const cue of cues)resourceEffect(element,entryRuneTargets(element,cue));
     if(!settings().effectsOff&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       for(const row of after.combat.openingTrace?.operations??[])if(row.guaranteed)
         handAnchor(element,row.id)?.animate([{boxShadow:'0 0 14px #ffe29a',filter:'brightness(1.4)'},{filter:'brightness(1)'}],{duration:450/settings().speed});
     }
   }
   return result;
-}
-function visibleResource(element,selector){
- return [...element.querySelectorAll(selector)].find(n=>n.offsetWidth&&n.offsetHeight);
-}
-function handAnchor(element,id){
- return [...element.querySelectorAll('.hand-cards [data-card-id]')].find(n=>n.dataset.cardId===id&&n.offsetWidth);
 }
 function resourceEffect(element,event){
  const dispose=playResourceRune(element,event,{...settings(),audio,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
@@ -369,9 +363,8 @@ function resourceEffect(element,event){
 function playDrawBonus(state,ids){
  if(!ids?.length||!combatView)return;
  const element=combatView.element;
- const rune=Object.values(state.runes.instances).find(r=>r.runeId==='rune.malachite');
- const counter=visibleResource(element,'.card-pager,.hand-heading');
- if(rune)resourceEffect(element,{...rune,rarity:'UNCOMMON',property:'draw',anchors:ids.map(id=>handAnchor(element,id)??counter)});
+ const cue=drawRuneCue(element,state,ids);
+ if(cue)resourceEffect(element,cue);
 }
 function showCombat(state,{locked=false}={}){
  const previous=combatOwner===controller&&combatView?.matches(state)?combatView:null;
@@ -435,10 +428,8 @@ async function presentResolution(before,resolution){
  presenting=false;if(persisted&&finalClear(settled)&&showEnding(settled))return;
  render();
  playDrawBonus(settled,finish?.bonusDrawIds);
- if(settled.combat?.victorySummary?.taaffeiteVictoryGold){
-  const rune=Object.values(settled.runes.instances).find(r=>r.runeId==='rune.taaffeite');
-  if(rune)resourceEffect(root,{...rune,property:'victory',rarity:'RARE',anchor:visibleResource(document,'.victory-summary')});
- }
+ const victory=victoryRuneCue(document,settled);
+ if(victory)resourceEffect(root,victory);
 }
 function leaveToLobby(){
  if(presenting)return;
@@ -509,7 +500,7 @@ function openOverlay(kind){
       onDevice:async(parent,rulesetId)=>{
         await saveQueue.catch(()=>{});
         if(!current()||!parent.dialog.open||parent.dialog.classList.contains('hall-dialog'))return;
-        const deviceOnly=route==='#game'||rulesetId!==HALL_CURRENT_RULESET;
+        const deviceOnly=route==='#game'||!publicRuleset(rulesetId);
         const guard=hallRequestGuard({lobbyOnly:true});
         const shouldContinue=()=>current()&&(deviceOnly||guard());
         openHallOfFame(hall,{parent,profile,rulesetId,repository:leaderboard(),deviceOnly,shouldContinue,trackBack:true,
@@ -573,10 +564,10 @@ function render(){
     }
     if(state.status==='BETWEEN_BATTLES'){cleanup=renderBetween(root,state,{onNext:()=>runCommand({type:'NEXT_BATTLE'}),onSaves:()=>openOverlay('saves'),onDictionary:()=>openOverlay('dictionary'),onLobby:leaveToLobby});return;}
     if(state.clearKind==='FINAL_CLEAR'&&state.status==='CONTENT_COMPLETE'){musicDirector.endingResult(state,controller);cleanup=renderFinalClear(root,state,{playerName:state.finale?.clearRecord?.displayName||profile?.displayName,sessionOnly:!store.available||rankingSessionFallback,localSaved:store.available&&persistedEndingRunId===state.runId,onRetryLocal:()=>retryEndingSave(state),onLobby:leaveToLobby,onSaves:()=>openOverlay('saves'),onLeaderboard:showClearLeaderboard,onHallOfFame:showHallOfFame,onReplayEnding:()=>replayEnding(state),registrationStatus:'등록 상태 확인 중…'});refreshHallStatus();return;}
-    if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});showDeviceRetry();return;}
+    if(state.status==='CONTENT_COMPLETE'||state.status==='DEFEAT'){renderResult(root,state,{onNew:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,difficulty:state.config.difficulty,vocabularyMode:state.config.vocabularyMode,localOnly:localOnlyRun}),onRetrySeed:()=>startRun({displayName:profile.displayName,profileId:profile.playerId,localOnly:localOnlyRun,...state.config}),onLoad:()=>openOverlay('saves'),onSaves:()=>openOverlay('saves'),onLobby:leaveToLobby,onRecords:()=>openOverlay('records')});showDeviceRetry();return;}
   }
   renderLobby(root,{storageAvailable:store.available,profiles,activeProfile:profile,hall,hasSaves:availableSaves,
-    onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,onProfile:id=>{profile=profiles.find(p=>p.playerId===id)||null;controller=null;render();},onCreateProfile:()=>{profile=null;controller=null;render();}});
+    onStart:startRun,onLoad:()=>openOverlay('saves'),onHallOfFame:showHallOfFame,onSettings:()=>openOverlay('settings'),onRecords:()=>openOverlay('records'),onSandbox:import.meta.env.DEV?()=>changeRoute('sandbox'):null,onProfile:id=>{profile=profiles.find(p=>p.playerId===id)||null;if(!profile)sessionSettings={...defaultSettings};applySettings();controller=null;render();},onCreateProfile:()=>{profile=null;sessionSettings={...defaultSettings};applySettings();controller=null;render();}});
 }
 window.addEventListener('hashchange',event=>{
   // Browser back must pass the same guard as the lobby button, without remounting the battle.
