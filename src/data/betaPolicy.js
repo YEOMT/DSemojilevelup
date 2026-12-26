@@ -5,15 +5,21 @@ export const GRADING_092 = 'grading.092.v1';
 export const GRADING_093 = 'grading.093.v1';
 export const GRADING_094 = 'grading.094.v1';
 export const GRADING_095 = 'grading.095.v1';
-export const GRADING_POLICY = 'grading.097.v1';
-export const hasGrammar097 = policy => policy===GRADING_POLICY;
+export const GRADING_097 = 'grading.097.v1';
+export const GRADING_POLICY = 'grading.098.v1';
+export const hasGrammar098 = policy => policy===GRADING_POLICY;
+export const hasGrammar097 = policy => policy===GRADING_097 || hasGrammar098(policy);
 export const hasGrammar095 = policy => policy===GRADING_095 || hasGrammar097(policy);
 export const hasFairness = policy => policy===GRADING_094 || hasGrammar095(policy);
 export const hasPropositions = policy => policy===GRADING_093 || hasFairness(policy);
 // Economic rules follow the expedition. A later submission never changes them.
-export const hasRegionalRewards = run => [GRADING_092,GRADING_093,GRADING_094,GRADING_095,GRADING_POLICY].includes(run.gradingPolicy);
-export const hasPartialCredit = run => [PREVIOUS_GRADING,GRADING_092,GRADING_093,GRADING_094,GRADING_095,GRADING_POLICY].includes(run.gradingPolicy);
-export const isSubmissionPolicy = policy => hasPropositions(policy) || policy===GRADING_092;
+const submissions = [GRADING_092,GRADING_093,GRADING_094,GRADING_095,GRADING_097,GRADING_POLICY];
+export const isSubmissionPolicy = policy => submissions.includes(policy);
+export const hasRegionalRewards = run => isSubmissionPolicy(run.gradingPolicy);
+export const hasPartialCredit = run => run.gradingPolicy===PREVIOUS_GRADING || hasRegionalRewards(run);
+// Compare the authored order of receipts, never their display version strings.
+export const canFollowGrading = (previous,next) => isSubmissionPolicy(previous) &&
+  submissions.indexOf(next)>=submissions.indexOf(previous);
 export const isBeta = value => value?.betaPolicy === BETA_POLICY;
 export function validateBetaPolicy(run) {
   const m = run.contentManifest;

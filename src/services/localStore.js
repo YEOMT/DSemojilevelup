@@ -5,7 +5,7 @@ import {deriveCombatRules} from '../engine/runes.js';
 import {combatBalanceForVersion as baseCombat} from '../data/balance.js';
 import {victoryGold} from '../game/turnResources.js';
 import {validRegionalOffer} from '../game/rewards.js';
-import {isBeta,validateBetaPolicy,hasRegionalRewards,isSubmissionPolicy,GRADING_POLICY,GRADING_093,GRADING_094,GRADING_095,hasGrammar095,hasFairness} from '../data/betaPolicy.js';
+import {isBeta,validateBetaPolicy,hasRegionalRewards,isSubmissionPolicy,canFollowGrading} from '../data/betaPolicy.js';
 import {APP_VERSION} from '../appVersion.js';
 import {validateVocabularyPolicy,hasVocabulary019} from '../data/vocabularyPolicy.js';
 import {WORD_RARITY_POLICY,validateWordPolishPolicy} from '../data/wordPolishPolicy.js';
@@ -162,16 +162,16 @@ function verifyBetaReceipts(run,original){
  if(!run.betaPolicy&&submissionRegistry(run)===original)return;
  const records=run.stats?.history??[];
  if(run.gradingPolicy&&new Set(records.map(r=>r.attackId)).size!==records.length)throw Error('중복된 공격 기록입니다.');
- for(const r of [...records,run.stats?.lastAttack]){
+ let previous=run.gradingPolicy;
+ for(const r of [...records].reverse().concat(run.stats?.lastAttack)){
   if(!r?.accepted)continue;
   if(r.analysis?.betaPolicy!==run.betaPolicy)throw Error('공격 문법 정책이 다릅니다.');
   const snapshot=r.sentenceSnapshot;
-  // Older expeditions may contain an original, 092 or current receipt.
-  // A new expedition must never accept a policy downgrade.
-  if((run.gradingPolicy===GRADING_093&&snapshot.gradingPolicy!==GRADING_093&&!hasFairness(snapshot.gradingPolicy))||
-     (run.gradingPolicy===GRADING_094&&!hasFairness(snapshot.gradingPolicy))||
-     (run.gradingPolicy===GRADING_095&&!hasGrammar095(snapshot.gradingPolicy)))throw Error('이전 채점 방식으로 바꿀 수 없습니다.');
-  const registry=run.gradingPolicy!==GRADING_POLICY&&isSubmissionPolicy(snapshot.gradingPolicy)
+  // Oldest first. A resumed run may span several upgrades, never a downgrade.
+  if(isSubmissionPolicy(previous)&&!canFollowGrading(previous,snapshot.gradingPolicy))
+   throw Error('이전 채점 방식으로 바꿀 수 없습니다.');
+  previous=snapshot.gradingPolicy;
+  const registry=isSubmissionPolicy(snapshot.gradingPolicy)
    ?submissionRegistry(run,snapshot.gradingPolicy):original;
   if(snapshot.gradingPolicy!==registry.gradingPolicy||r.analysis.credit?.policy!==registry.gradingPolicy)
    throw Error('공격의 부분 점수 정책이 다릅니다.');

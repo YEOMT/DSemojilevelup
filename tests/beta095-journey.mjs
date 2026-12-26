@@ -9,8 +9,9 @@ import {canSaveRun,newProfile,validateRunState} from '../src/services/localStore
 import {Legacy095} from './helpers/legacy095.js';
 import {playRoute} from './helpers/student091-route.js';
 
-const latest=process.argv.includes('--097');
-const current=latest||process.argv.includes('--096');
+const latest=process.argv.includes('--098');
+const prior=process.argv.includes('--097');
+const current=latest||prior||process.argv.includes('--096');
 // --096 opens the former campaign before dealing. Submissions subsequently
 // use the current grammar, as they do when an old save is resumed.
 import {RunController} from '../src/game/runController.js';
@@ -19,7 +20,7 @@ class Legacy096 extends RunController{
   const result=super.dispatch(command);
   if(command.type==='NEW_RUN'&&result.ok){
    const s=this.getState();
-   s.gradingPolicy=s.contentManifest.gradingPolicy='grading.095.v1';
+   s.gradingPolicy=s.contentManifest.gradingPolicy=prior?'grading.097.v1':'grading.095.v1';
    this._commit(s);
   }
   return result;
@@ -37,7 +38,7 @@ for(const difficulty of [1,2]){
    const n=s.progress.battleNumber;
    battles.push(n);
    assert.equal(s.config.difficulty,difficulty);
-   assert.equal(s.gradingPolicy,latest?'grading.097.v1':'grading.095.v1');
+   assert.equal(s.gradingPolicy,latest?'grading.098.v1':prior?'grading.097.v1':'grading.095.v1');
    assert.equal(s.config.qaFixture,undefined);
    assert.equal(s.config.bossPolicy,current?'boss.096.v1':'boss.095.v1');
    assert.equal(s.config.starterDeckId,current?'traveler':undefined);
@@ -58,7 +59,7 @@ for(const difficulty of [1,2]){
   },
   observe(s,r){
    const n=s.progress.battleNumber;
-   assert.equal(r.sentenceSnapshot.gradingPolicy,'grading.097.v1');
+   assert.equal(r.sentenceSnapshot.gradingPolicy,'grading.098.v1');
    assert.equal(r.analysis.credit.grade,'FULL','battle '+n);
    assert.deepEqual(r.analysis.issues,[],'battle '+n);
    if(n===47)assert.deepEqual(r.clauseThreadResult.unlockedThreads,['PARTICIPIAL','COUNTERFACTUAL']);

@@ -40,9 +40,9 @@ for(const root of roots){
    const next=recover('editor');
    const cmd={type:'SUBMIT',commandId:'restore.'+n};
    const now=checked(next,cmd).resolution;
-   assert.equal(now.sentenceSnapshot.gradingPolicy,'grading.097.v1');
+   assert.equal(now.sentenceSnapshot.gradingPolicy,'grading.098.v1');
    const r=checked(c,cmd).resolution;
-   assert.equal(r.sentenceSnapshot.gradingPolicy,({base80:'grading.091.v1',base81:'grading.092.v1',base82:'grading.093.v1',base83:'grading.094.v1',current:'grading.097.v1'})[root]);
+   assert.equal(r.sentenceSnapshot.gradingPolicy,({base80:'grading.091.v1',base81:'grading.092.v1',base82:'grading.093.v1',base83:'grading.094.v1',current:'grading.098.v1'})[root]);
    const pending=recover('presentation');
    assert.equal(pending.dispatch(cmd).ok,false);
    const finish={type:'FINISH_PRESENTATION',attackId:r.attackId};
@@ -55,7 +55,7 @@ for(const root of roots){
     const mid=recover('surface');
     placeTaskWitness(mid);
     const newer=checked(mid,{type:'SUBMIT'}).resolution;
-    assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.097.v1');
+    assert.equal(newer.sentenceSnapshot.gradingPolicy,'grading.098.v1');
     checked(mid,{type:'FINISH_PRESENTATION',attackId:newer.attackId});
     recover('mixedSurface',mid.getState());
    }

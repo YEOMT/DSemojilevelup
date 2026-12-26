@@ -35,6 +35,7 @@ export function hasStructure(credit){
 }
 
 const label={
+  IMPERATIVE_BASE_REQUIRED:'명령문 동사원형',
   EMBEDDED_QUESTION_ORDER:'간접의문문 어순',
   INFINITIVE_BASE_REQUIRED:'동사 원형',BE_FORM_REQUIRED:'be동사 형태',SUBJECT_VERB_AGREEMENT:'주어와 동사',
   DETERMINER_REQUIRED:'한정사',ARTICLE_FORM:'a/an 형태',DETERMINER_NUMBER_AGREEMENT:'관사와 명사의 수',

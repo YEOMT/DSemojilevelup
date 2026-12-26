@@ -1,5 +1,6 @@
 import {el,button,modal} from './dom.js';
 import {learningRecord,studentStatus} from '../engine/learningRecords.js';
+import {hasGrammar098} from '../data/betaPolicy.js';
 import './creditFeedback.css';
 
 const number=n=>n.toLocaleString('ko-KR');
@@ -37,7 +38,10 @@ function partRow(part,index,credit,tokens){
  // A nonfinite phrase can carry its own weight without forming another main clause.
  const finite=credit.clauses.filter(c=>c.role!=='NONFINITE');
  const ordinal=finite.indexOf(clause)+1;
- const label=!part.weight?'미완성':clause?.role==='NONFINITE'?'준동사':parts.length===1?'문장':(ordinal||index+1)+'절';
+ const label=!part.weight?'미완성':clause?.parallelIndex?clause.parallelIndex+'번 부분':
+  hasGrammar098(credit.policy)&&parts.length>1&&clause?.role==='MAIN'?'주절':
+  hasGrammar098(credit.policy)&&clause?.role==='ADVERBIAL'?'부사절':
+  clause?.role==='NONFINITE'?'준동사':parts.length===1?'문장':(ordinal||index+1)+'절';
  const ids=!part.weight&&parts.filter(p=>!p.weight).length===1?credit.excludedCardIds:part.cardIds;
  return el('li',{},el('span',{text:label}),
   el('span',{lang:'en',text:surface(tokens,ids)||'—'}),
@@ -51,7 +55,7 @@ function correction(record){
   el('strong',{text:'✎ '+(causeText(i,tokens)??'고칠 곳')+' · '}),i.messageKo);
  const examples=(credit.examples??[]).filter(Boolean).slice(0,2);
  return el('div',{class:'learning-feedback'},
-  credit.grade==='ZERO'&&!credit.praiseKo&&note('누가 무엇을 하는지부터 만들어 볼까요?'),
+  credit.grade==='ZERO'&&!credit.praiseKo&&!causes.length&&note('누가 무엇을 하는지부터 만들어 볼까요?'),
   causes.length>0?render(causes[0]):null,
   causes.length>1&&el('details',{},el('summary',{text:'다른 부분도 보기'}),causes.slice(1).map(render)),
   examples.length>0&&el('div',{class:'credit-examples'},

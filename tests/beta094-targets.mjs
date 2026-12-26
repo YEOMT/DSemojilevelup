@@ -83,7 +83,7 @@ const {RunController:origin}=await import('../.local-validation/beta092/base80/s
 const input=readFileSync('tests/fixtures/classroom091-route.txt','utf8');
 const result=playRoute('school-wednesday',input,{origin,observe:(before,r)=>{
  const n=before.progress.battleNumber;
- assert.equal(r.sentenceSnapshot.gradingPolicy,'grading.097.v1');
+ assert.equal(r.sentenceSnapshot.gradingPolicy,'grading.098.v1');
  if(n<48)return;
  const words=r.sentenceSnapshot.orderedTokens.map(t=>t.surface);
  const region=r.scoreTimeline.filter(e=>e.phase==='REGION');

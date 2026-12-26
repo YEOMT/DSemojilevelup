@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {gradingRegistry as registry,grading095,makeToken} from '../src/data/language/index.js';
+import {grading097 as registry,grading095,makeToken} from '../src/data/language/index.js';
 import {analyzeSentence,snapshotFromText} from '../src/engine/grammar/index.js';
 import {libraryTargetEvidence} from '../src/engine/libraryEvidence.js';
 import {skyShieldReleaseHits} from '../src/engine/skyShield.js';
 import {buildRuneEvidence} from '../src/engine/runeEvidence.js';
-import {RunController} from '../src/game/runController.js';
-import {newProfile} from '../src/services/localStore.js';
-import {GUIDED_VERSION} from '../src/game/guidedTutorial.js';
+import {attack as assignedAttack} from './helpers/attack098.js';
 
 const fixture=text=>snapshotFromText(text,{registry});
 function check(text,grade='FULL'){
@@ -180,49 +178,7 @@ test('097 · older policy and explicitly fixed homographs remain distinct',()=>{
  assert.equal(s.orderedTokens[i].selectionId,'form.read.past');
 });
 
-// Assigned battle fixture. Supply one physical copy at a time, leaving
-// form selection, punctuation, scoring, enemy HP and settlement to the game.
-function attack(difficulty,battleNumber,text){
- const c=new RunController({profile:{...newProfile('Grammar QA'),guidedTutorialCompletedVersion:GUIDED_VERSION,
-  firstRuneIntroSeen:true,storyClearCount:1,difficulty2Unlocked:true,finalClearIds:['qa.final']}});
- function send(type,options={}){
-  const result=c.dispatch({type,...options});
-  assert.ok(result.ok,text+' '+type+' '+result.message);
-  return result;
- }
- send('NEW_RUN',{config:{seed:'grammar-policy-097',difficulty,qaFixture:true,vocabularyMode:'FREE'}});
- const state=c.getState();
- assert.equal(state.config.difficulty,difficulty);
- state.progress={battleNumber,stageId:({17:'stage.04',42:'stage.09',47:'stage.10'})[battleNumber],
-  roundIndex:4,contentBoundary:null};
- state.eligibility.runOwnUnlocks=['pack.corridor','pack.clauseLink','pack.svoo','pack.comparison'];
- // #47 records its card baseline at battle start, before the first hand.
- const {orderedTokens,punctuation}=fixture(text);
- for(const {cardInstanceId,cardDefId} of orderedTokens){
-  state.cardInstances[cardInstanceId]={instanceId:cardInstanceId,cardDefId,polishLevel:0,specialEffectId:null};
-  state.activeCardIds.push(cardInstanceId);
- }
- c._beginBattle(state);
- c._state=state;
- state.combat.drawIds.push(...state.combat.handIds.splice(0));
- for(const {cardInstanceId:cardId,selectionId:formId} of orderedTokens){
-  const {drawIds,handIds}=c._state.combat,at=drawIds.indexOf(cardId);
-  assert.notEqual(at,-1);
-  handIds.push(...drawIds.splice(at,1));
-  send('ADD_CARD',{cardId});
-  send('SET_FORM',{cardId,formId});
- }
- if(punctuation.length)send('SET_COMMA',{afterCardInstanceId:orderedTokens[punctuation[0].gapIndex-1].cardInstanceId});
- const r=send('SUBMIT').resolution;
- const slots=tokens=>tokens.map(t=>[t.cardInstanceId,t.selectionId]);
- assert.deepEqual(slots(r.sentenceSnapshot.orderedTokens),slots(orderedTokens));
- assert.deepEqual(r.sentenceSnapshot.punctuation,punctuation);
- assert.ok(r.finalPower>0,text);
- assert.equal(c.dispatch({type:'SUBMIT'}).ok,false);
- send('FINISH_PRESENTATION',{attackId:r.attackId});
- assert.equal(c.dispatch({type:'FINISH_PRESENTATION',attackId:r.attackId}).ok,false);
- return r;
-}
+const attack=(difficulty,battleNumber,text)=>assignedAttack(difficulty,battleNumber,text,{registry});
 
 const region=r=>r.scoreTimeline.filter(e=>e.phase==='REGION');
 for(const d of [1,2]){

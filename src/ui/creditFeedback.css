@@ -35,6 +35,14 @@
   padding-top:6px; border-top:1px solid var(--record-line,#ffffff38)
 }
 .credit-parts strong {color:var(--record-gold,#ffdc9d)}
+/* Keep the final damage row in view on short landscape review dialogs.
+   Longer explanations still use the dialog's normal scroll container. */
+@media (orientation: landscape) and (max-height: 450px) {
+  .app-dialog[data-size="grammar"] .credit-panel { gap: 4px }
+  .app-dialog[data-size="grammar"] .credit-parts { gap: 3px }
+  .app-dialog[data-size="grammar"] .credit-parts li { padding-block-start: 3px }
+  .app-dialog[data-size="grammar"] .credit-examples { margin-block: 2px }
+}
 .credit-panel .credit-before,.credit-panel .credit-damage {font-size:.93em; color:var(--record-sub,#f5edd7)}
 .credit-panel .credit-damage {font-weight:700}
 .combat-sentence [data-credit-clause] .card-word {text-decoration:underline 2px #54785b;text-underline-offset:3px}

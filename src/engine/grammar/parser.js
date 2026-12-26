@@ -1,4 +1,4 @@
-import {hasFairness,hasGrammar095,hasGrammar097,hasPropositions,GRADING_092} from '../../data/betaPolicy.js';
+import {hasFairness,hasGrammar095,hasGrammar097,hasGrammar098,hasPropositions,GRADING_092} from '../../data/betaPolicy.js';
 import {correction} from './correction.js';
 import {EXTRAPOSITION_PREDICATES} from '../../data/language/libraryLanguage.js';
 import {skyEvidence} from './skyEvidence.js';
@@ -26,6 +26,7 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
  const r2=linked&&hasFairness(registry.gradingPolicy);
  const syntax095=linked&&hasGrammar095(registry.gradingPolicy);
  const syntax097=linked&&hasGrammar097(registry.gradingPolicy);
+ const syntax098=linked&&hasGrammar098(registry.gradingPolicy);
  const fairGrading=linked&&hasPropositions(registry.gradingPolicy);
  const finalGrading=fairGrading||linked&&registry.gradingPolicy===GRADING_092;
  const beta=linked&&(finalGrading||Boolean(registry.betaPolicy));
@@ -442,7 +443,7 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
   }
   return variants;
  }
- function finishAdjuncts(start,verbLemma,{requireLocation=false,experience=false,end=tokens.length,depth=0,allowPurpose=true,modal=null}={}) {
+ function finishAdjuncts(start,verbLemma,{requireLocation=false,hasObject=false,experience=false,end=tokens.length,depth=0,allowPurpose=true,modal=null}={}) {
   const out=[];
   const visit=(p,combined,location)=>{
    tick();if(p>end)return;if(out.length>limits.candidates){const e=new Error('ADJUNCT_CANDIDATES');e.code='ENGINE_LIMIT';throw e;}
@@ -450,7 +451,13 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    const adverb=parseAdvP(p,'END',modal);if(adverb)visit(adverb.end,merge(combined,adverb,{end:adverb.end}),location);
    for(const pp of parsePP(p,desert?{depth}:{}))visit(pp.end,merge(combined,pp,{end:pp.end}),location||['in','on','at','with'].includes(pp.preposition)||experience&&pp.preposition==='to');
    if(desert&&allowPurpose&&depth<limits.depth&&word(p)==='to')for(const n of nonfiniteOptions(p,end,depth,{kind:'TO',function:'PURPOSE'}))visit(n.end,merge(combined,n,{end:n.end}),location);
-   if(word(p)==='home'&&hasRole(p,'PLACE_ADVERB')&&['go','come','be'].includes(verbLemma))visit(p+1,merge(combined,advPhrase(p),{end:p+1}),true);
+   // The place noun licenses its own bare use. A transitively licensed
+   // direction requires a realized object in this predicate, never a gap.
+   if(hasRole(p,'PLACE_ADVERB')&&tok(p).sense.contextualBareRoles.some(rule=>
+    rule.role==='PLACE_ADVERB'&&rule.verbs.includes(verbLemma)&&
+    (!rule.requiresObject||syntax098&&hasObject&&!combined.children.some(c=>c.kind==='AdvP'&&hasRole(c.head,'PLACE_ADVERB'))))){
+    visit(p+1,merge(combined,advPhrase(p),{end:p+1}),true);
+   }
   };
   visit(start,phrase('ADJUNCTS',start,start,start),false);return out;
  }
@@ -622,6 +629,97 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
   }
   return out;
  }
+ // Combine only full constituents of a single licensed complement. The
+ // agenda advances by their end positions, so an internal NP/VP coordinator
+ // remains available to the constituent parser and peers cost no extra depth.
+ // The slot admits no incoming extraction. Its readers retain all finite
+ // and nonfinite alternatives; their own range/gap caches distinguish them.
+ const parallelMemo=new Map();
+ function parallelContent(start,end,depth,governor,slot,read){
+  const key=JSON.stringify([start,end,depth,governor,slot]);
+  if(parallelMemo.has(key))return parallelMemo.get(key);
+  const parts=new Map();
+  const at=i=>{
+   if(!parts.has(i))parts.set(i,[...read(i)]);
+   return parts.get(i);
+  };
+  const out=[...at(start)];
+  for(let i=0;i<out.length;i++){
+   const left=out[i],k=left.end;
+   if(!coord(k)||k+1>=end)continue;
+   for(const right of at(k+1)){
+    tick();
+    out.push(joinContent(left,right));
+    if(out.length>limits.candidates){const e=new Error('CONTENT_COORDINATION_LIMIT');e.code='ENGINE_LIMIT';throw e;}
+   }
+  }
+  parallelMemo.set(key,out);
+  return out;
+ }
+ function joinContent(left,right){
+  const k=left.end;
+  // A mixed argument has a finite child but is not a pair of finite
+  // clauses. Each child retains its own nominal and infinitive evidence.
+  const finite=!left.question?.nonfinite&&!right.question?.nonfinite&&left.linkRole!=='PHRASE_COORDINATION';
+  const level=finite?'CLAUSE':'PHRASE',link=finite?'COORDINATED_CLAUSES':'PHRASE_COORDINATION';
+  const connector=phrase('CONNECTOR',k,k+1,k,{roles:[linkRole(k,level)]});
+  const issues=issueUnique([...left.issues,...right.issues]);
+  return phrase('COORDINATED_CONTENT',left.start,right.end,left.head,{
+   children:[left,connector,right],connectorIndex:k,linkRole:link,issues,
+   roles:[...left.roles,...connector.roles,...right.roles],
+   hits:[...left.hits,...right.hits,...(issues.length?[]:[linkHit('LINK.'+level,left.start,right.end,k,link)])],
+   interpretationPriority:(left.interpretationPriority??0)+(right.interpretationPriority??0)
+  });
+ }
+ function extraposedClauses(start,end,depth,adjective,mandative){
+  function* read(marker){
+   if(word(marker)!=='that')return;
+   for(let stop=marker+3;stop<=end;stop++)for(const child of parseRange(marker+1,stop,{depth:depth+1,mandative})){
+    yield phrase('EXTRAPOSED_CONTENT',marker,stop,child.verbIndex,{
+     issues:child.issues,hits:child.tree.hits,roles:[linkRole(marker,'CLAUSE'),...child.tree.roles],
+     children:[child.tree],childClauseRole:'EXTRAPOSED_SUBJECT',
+     ...(syntax098&&mandative?{interpretationPriority:child.interpretationPriority??0}:{})
+    });
+   }
+  }
+  return syntax098&&mandative?parallelContent(start,end,depth,adjective,'MANDATIVE_THAT',read):read(start);
+ }
+ function polarClause(start,child,externalRole){
+  const tree=child.tree;
+  return phrase('NOMINAL_CLAUSE',start,tree.end,child.verbIndex,{
+   npRole:'OBJECT',issues:child.issues,hits:tree.hits,roles:[role(start,'NOMINAL_MARKER'),...tree.roles],
+   children:[tree],childClauseRole:'NOMINAL',
+   nominal:{kind:word(start)==='if'?'NOMINAL_IF':'NOMINAL_WHETHER',externalRole,markerIndex:start}
+  });
+ }
+ function questionContents(start,end,depth,governor,slot){
+  const externalRole=slot==='frame.svoo.wh'?'DIRECT_OBJECT':'OBJECT';
+  function* read(marker){
+   for(let stop=marker+2;stop<=end;stop++){
+    for(const {tree} of waterwaysQuestion(marker,stop,depth+1,true)){
+     if(!syntax098){yield tree;continue;}
+     const q=tree.question;
+     const kind=q.nonfinite?'EMBEDDED_WH_INFINITIVE':word(marker)==='whether'?'NOMINAL_WHETHER':'NOMINAL_QUESTION';
+     yield {...tree,nominal:{kind,externalRole,markerIndex:marker,gapRole:q.whRole}};
+    }
+    if(syntax098&&word(marker)==='whether'&&stop>=marker+3){
+     for(const child of parseRange(marker+1,stop,{depth:depth+1}))yield polarClause(marker,child,externalRole);
+    }
+   }
+  }
+  if(syntax098)return parallelContent(start,end,depth,governor,slot,read);
+  // Historical submissions allow at most two same-finiteness WH peers.
+  const out=[];
+  for(const first of read(start)){
+   out.push(first);
+   if(!syntax097||!coord(first.end))continue;
+   for(const second of read(first.end+1)){
+    if(first.question.nonfinite!==second.question.nonfinite)continue;
+    tick();out.push(joinContent(first,second));
+   }
+  }
+  return out;
+ }
  function predicateSingle(vi,subject,end,depth,{finite=true,objectGap=null,nonfiniteKind=null,locationGap=false,inversionSubject=null,complementGap=null,irrealis=false,mandative=false,stranded=null,ellipsisAnchor=null}={}) {
   tick();if(depth>limits.depth||vi>=end)return [];
   const out=[];
@@ -651,8 +749,13 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    const internalFrame=binding.frameId,pos=post.end;
    const aspectIssues=sky&&registry.senseById[binding.senseId]?.aspectPolicy?.progressive==='ISSUE'&&chain.aspects?.includes('PROGRESSIVE')?[issue('ASPECT_USAGE',[lexicalIndex])]:[];
    if(pos>end||binding.governedLike&&word(pos)!=='like')continue;
+   // Do not let the intransitive reading turn an unlicensed infinitive
+   // into a purpose clause (or a PP with a homographic participle).
+   const toVerb=word(pos)==='to'&&tok(pos+1)?.lex.pos==='VERB'&&!availableFrames.includes('frame.svo.to');
+   if(syntax098&&internalFrame==='frame.sv'&&pos+1<end&&toVerb&&acceptsBase(pos+1)&&
+      availableFrames.includes('frame.svo.gerund'))continue;
    if(classroom&&depth===0&&end===tokens.length&&!objectGap){
-    if(internalFrame==='frame.svo.gerund'&&!availableFrames.includes('frame.svo.to')&&word(pos)==='to'&&tok(pos+1)?.lex.pos==='VERB'){
+    if(internalFrame==='frame.svo.gerund'&&toVerb){
      selectionError=issue('GERUND_REQUIRED',[lexicalIndex,pos,pos+1]);
     }
     if(internalFrame==='frame.svoc.to'&&!availableFrames.includes('frame.svoc.bare')){
@@ -696,10 +799,9 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
      }
      if(allowed.includes('TO')&&word(ap.end)==='to')for(const n of nonfiniteOptions(ap.end,end,depth,{kind:'TO',function:'SUBJECT'}))complements.push({...merge(ap,n,{end:n.end}),...(registry.extrapositionPredicates?{interpretationPriority:-1}:{}),nominal:{kind:'EXTRAPOSED_SUBJECT_TO',externalRole:'SUBJECT',dummyIndex:subject.head,finiteIndex:vi,contentStart:ap.end}});
      const mandativeThat=syntax097&&registry.mandativePredicates.includes(tok(ap.head)?.lex.lemma);
-     if(allowed.includes('THAT')&&word(ap.end)==='that')for(let ce=ap.end+3;ce<=end;ce++)for(const child of parseRange(ap.end+1,ce,{depth:depth+1,mandative:mandativeThat})){
-      const n=phrase('EXTRAPOSED_CONTENT',ap.end,ce,child.verbIndex,{issues:child.issues,hits:child.tree.hits,roles:[linkRole(ap.end,'CLAUSE'),...child.tree.roles],children:[child.tree],childClauseRole:'EXTRAPOSED_SUBJECT'});
-      const childPriority=mandativeThat?child.interpretationPriority??0:0;
-      complements.push({...merge(ap,n,{end:ce}),...(r2?{interpretationPriority:childPriority-2}:{}),nominal:{kind:'EXTRAPOSED_SUBJECT_THAT',externalRole:'SUBJECT',dummyIndex:subject.head,finiteIndex:vi,contentStart:ap.end}});
+     if(allowed.includes('THAT')&&word(ap.end)==='that')for(const n of extraposedClauses(ap.end,end,depth,ap.head,mandativeThat)){
+      const childPriority=mandativeThat?n.interpretationPriority??n.children[0].interpretationPriority??0:0;
+      complements.push({...merge(ap,n,{end:n.end}),...(r2?{interpretationPriority:childPriority-2}:{}),nominal:{kind:'EXTRAPOSED_SUBJECT_THAT',externalRole:'SUBJECT',dummyIndex:subject.head,finiteIndex:vi,contentStart:ap.end}});
      }
     }
    }
@@ -809,39 +911,19 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    }
    if(waterways&&!objectGap&&['frame.svo.wh','frame.svoo.wh'].includes(internalFrame)){
     const ios=internalFrame==='frame.svoo.wh'?np(pos,'INDIRECT_OBJECT'):[null];complements=[];
-    for(const io of ios)for(let ce=(io?.end??pos)+2;ce<=end;ce++)for(const child of waterwaysQuestion(io?.end??pos,ce,depth+1,true)){
-     const first=child.tree;
-     const addQuestion=q=>complements.push(phrase(io?'OBJECTS':'QUESTION_CONTENT',pos,q.end,q.head,{
+    for(const io of ios)for(const q of questionContents(io?.end??pos,end,depth,lexicalIndex,internalFrame)){
+     complements.push(phrase(io?'OBJECTS':'QUESTION_CONTENT',pos,q.end,q.head,{
       npRole:'OBJECT',issues:[...(io?.issues??[]),...q.issues],hits:[...(io?.hits??[]),...q.hits],
       roles:[...(io?.roles??[]),...q.roles],children:[...(io?[io]:[]),q],
       ...(io?{indirectObject:io,directObject:q}:{}),childClauseRole:'EMBEDDED_QUESTION',
       interpretationPriority:q.interpretationPriority??0}));
-     addQuestion(first);
-     if(!syntax097||!coord(ce))continue;
-     // Both questions fill one selected object slot. A WH infinitive is
-     // still nonfinite, even if the other conjunct has its own predicate.
-     for(let stop=ce+3;stop<=end;stop++)for(const {tree:second} of waterwaysQuestion(ce+1,stop,depth+1,true)){
-      const nonfinite=first.question.nonfinite;
-      if(nonfinite!==second.question.nonfinite)continue;
-      tick();
-      const level=nonfinite?'PHRASE':'CLAUSE',link=nonfinite?'PHRASE_COORDINATION':'COORDINATED_CLAUSES';
-      const connector=phrase('CONNECTOR',ce,ce+1,ce,{roles:[linkRole(ce,level)]});
-      addQuestion(phrase('COORDINATED_CONTENT',first.start,stop,first.head,{
-       children:[first,connector,second],connectorIndex:ce,linkRole:link,
-       issues:issueUnique([...first.issues,...second.issues]),
-       roles:[...first.roles,...connector.roles,...second.roles],
-       hits:[...first.hits,...second.hits,...(first.issues.length||second.issues.length?[]:
-        [linkHit('LINK.'+level,first.start,stop,ce,link)])],
-       interpretationPriority:(first.interpretationPriority??0)+(second.interpretationPriority??0)
-      }));
-     }
     }
    }
    if(library&&!objectGap&&['frame.svo.wh','frame.svoo.wh'].includes(internalFrame)){
     const ios=internalFrame==='frame.svoo.wh'?np(pos,'INDIRECT_OBJECT'):[null];
-    for(const io of ios){const start=io?.end??pos;if(word(start)!=='whether'&&!(corridor&&word(start)==='if'))continue;
+    for(const io of ios){const start=io?.end??pos;if((syntax098||word(start)!=='whether')&&!(corridor&&word(start)==='if'))continue;
      for(let ce=start+3;ce<=end;ce++)for(const child of parseRange(start+1,ce,{depth:depth+1})){
-      const n=phrase('NOMINAL_CLAUSE',start,ce,child.verbIndex,{npRole:'OBJECT',issues:child.issues,hits:child.tree.hits,roles:[role(start,'NOMINAL_MARKER'),...child.tree.roles],children:[child.tree],childClauseRole:'NOMINAL',nominal:{kind:word(start)==='if'?'NOMINAL_IF':'NOMINAL_WHETHER',externalRole:io?'DIRECT_OBJECT':'OBJECT',markerIndex:start}});
+      const n=polarClause(start,child,io?'DIRECT_OBJECT':'OBJECT');
       complements.push(io?phrase('OBJECTS',pos,ce,n.head,{issues:[...io.issues,...n.issues],hits:[...io.hits,...n.hits],roles:[...io.roles,...n.roles],children:[io,n],indirectObject:io,directObject:n}):n);
      }
     }
@@ -1008,7 +1090,12 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
      if(!availableFrames.includes('frame.svoo')&&verb.sense.futureFrameBindings.some(b=>b.frameId==='frame.svoo')&&parseNP(complement.end,'OBJECT').some(np=>np.end===end))partialAdvanced='cap.svoo';
      if(verb.sense.futureFrameBindings.some(b=>b.frameId==='frame.svoc')&&(parseAP(complement.end).some(ap=>ap.end===end)||(verb.sense.futureFrameBindings.some(b=>b.frameId==='frame.svoc'&&b.allowedComplements.includes('NP'))&&parseNP(complement.end,'COMPLEMENT').some(np=>np.end===end))))partialAdvanced='cap.svoc';
     }
-    for(const suffix of finishAdjuncts(complement.end,verb.lex.lemma,{modal:chain.modal,experience:polished&&chain.aspects?.includes('PERFECT'),requireLocation:internalFrame==='frame.beLocative'&&!locationGap,end,depth,allowPurpose:!desert||internalFrame!=='frame.svc.adj'})) {
+    const hasObject=internalFrame==='frame.svo'&&complement.kind==='NP'&&complement.npRole==='OBJECT';
+    for(const suffix of finishAdjuncts(complement.end,verb.lex.lemma,{
+     hasObject,modal:chain.modal,experience:polished&&chain.aspects?.includes('PERFECT'),
+     requireLocation:internalFrame==='frame.beLocative'&&!locationGap,end,depth,
+     allowPurpose:!desert||internalFrame!=='frame.svc.adj'
+    })) {
      if(beta&&objectGap&&suffix.children.some(p=>p.preposition==='like')&&availableBindings.some(b=>b.governedLike))continue;
      if(ember&&internalFrame==='frame.svo'&&bindings(verb).some(b=>b.construction==='PERCEPTION')&&suffix.children.some(p=>p.nonfinite?.function==='PURPOSE'))continue;
      if(ember&&verb.lex.lemma==='be'&&internalFrame==='frame.svc.np'&&ingAt(complement.start)&&complement.kind==='NP'&&complement.children.some(p=>p.kind==='AP'))continue;
@@ -1089,12 +1176,14 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    r.complement.kind==='NP'&&r.complement.head===body+1&&pronounSubject(body+1);
  }
  const questionMemo=new Map();
+ let incompleteQuestion=null;
  function waterwaysQuestion(start,end,depth,embedded){
   if(!waterways||depth>=limits.depth||start>=end)return [];
   const key=JSON.stringify([start,end,depth,embedded]);if(questionMemo.has(key))return questionMemo.get(key);questionMemo.set(key,[]);
   const whMarkers=polished?['where','when','who','which','what']:['where','when','who','which'];
-  const whetherTo=polished&&embedded&&word(start)==='whether'&&word(start+1)==='to';
-  const marker=whMarkers.includes(word(start))||whetherTo?word(start):null,out=[];
+  const polar=polished&&embedded&&word(start)==='whether';
+  const whetherTo=polar&&word(start+1)==='to';
+  const marker=whMarkers.includes(word(start))||whetherTo||syntax098&&polar?word(start):null,out=[];
   if(embedded&&!marker)return out;
   const adverb=marker==='where'||marker==='when',nominal=marker==='who'||marker==='which'||marker==='what';
   let whs=[null];
@@ -1126,6 +1215,9 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    const isSubject=whRole==='SUBJECT',chunks=[...(wh?[{...wh,npRole:isSubject?'SUBJECT':whRole,roles:wh.roles.map(x=>x.cardInstanceId===tok(wh.head).cardInstanceId?{...x,role:isSubject?'SUBJECT':'QUESTION_MARKER'}:x)}]:[]),...r.chunks];
    if(polished&&nonfinite)chunks[chunks.length-1]={...chunks.at(-1),clauseData:null};
    const gap=polished&&wh&&r.complement?.kind==='GAP'?{complement:chunks[0]}:{};
+   if(syntax098&&wh&&r.complement?.gapRole==='DIRECT_OBJECT'&&r.complement.antecedentHead===wh.head){
+    gap.complement={...r.complement,directObject:chunks[0]};
+   }
    const next={...r,...gap,chunks,issues:issueUnique([...(wh?.issues??[]),...r.issues]),...(isSubject?{subject:wh}:{}),questionPriority:embedded?-1:0};
    const tree=asClause(next,start,end,embedded?'EMBEDDED_QUESTION':'MAIN');
    tree.question={kind:embedded?(nonfinite?'EMBEDDED_WH_TO':'EMBEDDED_WH'):marker?'DIRECT_WH':'DIRECT_YES_NO',whRole,markerIndex:marker?start:null,whIndices:wh?Array.from({length:wh.end-wh.start},(_,i)=>wh.start+i):[],inverted,nonfinite};
@@ -1198,7 +1290,10 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
    // Keep the established core diagnostic when DO removal would also
    // require reinterpreting an entire multiword WH phrase as an adjunct.
    const complexDo=wh?.end>start+1&&tok(body)?.lex.lemma==='do';
-   const inversion=syntax097&&embedded&&!whetherTo&&!complexDo&&(pronounSubject(body+1)||adverb);
+   if(syntax098&&embedded&&word(body)==='to'&&body+1===end&&(end===tokens.length||coord(end))){
+    incompleteQuestion=cardIds(start,end);
+   }
+   const inversion=syntax097&&embedded&&!whetherTo&&!complexDo&&(pronounSubject(body+1)||adverb||syntax098&&polar);
    if((!embedded||inversion)&&(['do','be','have','will'].includes(tok(body)?.lex.lemma)||polished&&tok(body)?.lex.lemma==='can')&&finiteCandidate(body)){
     for(const subject of parseNP(body+1,'SUBJECT',{depth}).filter(n=>n.end<=end)){
      if(inversion&&(subject.kind!=='NP'||subject.issues.length||
@@ -1224,7 +1319,7 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
      }
      for(const opt of choices)for(const r of predicateSingle(body,subject,end,depth,{...opt,inversionSubject:subject})){
       const order=inversion?[issue('EMBEDDED_QUESTION_ORDER',[body,subject.head],subject)]:[];
-      add({...r,chunks:[subject,...r.chunks],issues:issueUnique([...order,...subject.issues,...r.issues])},wh,opt.whRole,{inverted:true});
+      add({...r,chunks:[subject,...r.chunks],issues:issueUnique([...order,...subject.issues,...r.issues])},wh,polar?'ALTERNATIVE':opt.whRole,{inverted:true});
      }
     }
    }
@@ -1240,7 +1335,7 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
       if(!actor.issues.length&&(tok(actor.end)?.lex.pos==='VERB'||beta&&ppStart(actor.end)))embeddedInversion=cardIds(start,actor.end+1);
      }
     }
-    const choices=whetherTo?[]:nominal?[{objectGap:wh,whRole:'OBJECT'},{complementGap:wh,whRole:'COMPLEMENT'}]:[{locationGap:marker==='where',whRole:'ADVERBIAL'}];
+    const choices=polar?[]:nominal?[{objectGap:wh,whRole:'OBJECT'},{complementGap:wh,whRole:'COMPLEMENT'}]:[{locationGap:marker==='where',whRole:'ADVERBIAL'}];
     if(linked&&nominal){
       for(const subject of parseNP(body,'SUBJECT',{depth,allowRelative:false})){
        if(finiteCandidate(subject.end))strandedQuestions(wh,subject,subject.end,false);
@@ -1559,6 +1654,7 @@ export function parseSupportedClause(tokens,registry,{historicalReceipt=false,pu
   // A speculative deeply nested NP must not abort a valid sibling clause.
   if(nonfiniteDepthExceeded){const e=new Error('NONFINITE_DEPTH');e.code='ENGINE_LIMIT';throw e;}
   if(contentDepthExceeded){const e=new Error('CONTENT_DEPTH');e.code='ENGINE_LIMIT';throw e;}
+  if(incompleteQuestion)return invalid('INCOMPLETE_INFINITIVE',incompleteQuestion);
   if(missingArgument)return invalid(missingArgument);
   if(partialAdvanced)return unsupported(partialAdvanced);
   if(classroom){

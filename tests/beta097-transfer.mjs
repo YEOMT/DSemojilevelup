@@ -83,7 +83,7 @@ function makeContext(difficulty) {
   else {info.suppressed=r.turnEndReceipt.suppressed;info.killed=r.turnEndReceipt.killed}
   info.forms=cards.map(it=>it.formId)
   const clean=grade==='FULL'&&info.power>0&&!info.issues.length
-  assert.equal(r.sentenceSnapshot.gradingPolicy,'grading.097.v1')
+  assert.equal(r.sentenceSnapshot.gradingPolicy,'grading.098.v1')
   assert.equal(c.dispatch({type:'SUBMIT'}).ok,false)
   const complete=clean&&status==='VALID'
   const partial=['MINOR','LOCAL'].includes(grade)&&info.power>0&&info.issues.length>0

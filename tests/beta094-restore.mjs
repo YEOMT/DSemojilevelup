@@ -105,7 +105,7 @@ try{
    },data.id);
    assert.deepEqual(result.original,data.initial);assert.deepEqual(result.old,data.initial.stats.history[0]);
    assert.deepEqual(result.dom,result.receipt);assert.equal(result.dom[2].temporary,!!(n%2));
-   assert.equal(result.grade,'FULL');assert.equal(result.policy,'grading.097.v1');assert.deepEqual(result.goal,['NOMINAL_WHAT']);
+   assert.equal(result.grade,'FULL');assert.equal(result.policy,'grading.098.v1');assert.deepEqual(result.goal,['NOMINAL_WHAT']);
    assert.equal(result.hp,data.initial.combat.enemyState.hp-result.damage);assert.ok(result.damage>0);
    assert.equal(result.region.length,1);assert.equal(result.region[0].num/result.region[0].den,1.25);
    const row={tag,n,old:data.status,prior:data.power,current:result.power,hp:result.hp,policy:result.policy};

@@ -1,7 +1,8 @@
 import {fairnessLanguage} from './fairness094.js';
 import {betaLanguage,installGradingLanguage,finalGrading,propositionGrading} from './beta.js';
 import {syntax095} from './syntax095.js';
-import {GRADING_POLICY,GRADING_095,hasFairness,GRADING_094,GRADING_093,GRADING_092,PREVIOUS_GRADING,isBeta,isSubmissionPolicy} from '../betaPolicy.js';
+import {syntax098} from './syntax098.js';
+import {GRADING_POLICY,GRADING_097,GRADING_095,hasFairness,GRADING_094,PREVIOUS_GRADING,isBeta,isSubmissionPolicy} from '../betaPolicy.js';
 import {addClause014} from './clause014.js';
 import {addVocabulary019} from './vocabulary019.js';
 import {punctuationFromEditor,validatePunctuation} from '../../punctuation.js';
@@ -228,14 +229,21 @@ export const grading095=freeze({...syntax095(grading094,index),gradingPolicy:GRA
 const senses097=grading095.senses.map(s=>grading095.lexemeById['lex.try.verb'].senseIds.includes(s.id)
  ?{...s,frameBindings:[...s.frameBindings,{frameId:'frame.sv',runtimeReady:true,requiredCapabilityIds:['cap.present.basic']}]}
  :s);
-export const gradingRegistry=freeze({...grading095,gradingPolicy:GRADING_POLICY,
+export const grading097=freeze({...grading095,gradingPolicy:GRADING_097,
  mandativePredicates:['important','necessary'],senses:senses097,senseById:index(senses097)});
+export const gradingRegistry=freeze({...syntax098(grading097,index),gradingPolicy:GRADING_POLICY});
 // A classroom expedition keeps its own inventory, form IDs and prices.
-const viewsByPolicy=new Map([[grading092,new WeakMap()],[grading093,new WeakMap()],[grading094,new WeakMap()],[grading095,new WeakMap()],[gradingRegistry,new WeakMap()]]);
+const byPolicy=new Map([grading092,grading093,grading094,grading095,grading097,gradingRegistry]
+ .map(rules=>[rules.gradingPolicy,rules]));
+const viewsByPolicy=new Map(Array.from(byPolicy.values(),rules=>[rules,new WeakMap()]));
 export function submissionRegistry(run,policy=GRADING_POLICY){
  const base=registryForVersion(run);
  if(run?.tutorialSession?.active||base.languagePolicyVersion!=='0.19.0'||!run?.contentManifest?.vocabularyPolicy)return base;
- const rules=policy===GRADING_092?grading092:policy===GRADING_093?grading093:policy===GRADING_094?grading094:policy===GRADING_095?grading095:gradingRegistry;
+ // The original partial-credit build also wrote a policy to battle 47's
+ // replay chain. It can only replay inside a run created with that policy.
+ if(policy===PREVIOUS_GRADING&&base===previousGrading)return base;
+ const rules=byPolicy.get(policy);
+ if(!rules)throw new TypeError('지원하지 않는 제출 정책입니다.');
  if(isBeta(run))return rules;
  const submissionViews=viewsByPolicy.get(rules);
  if(!submissionViews.has(base)){
@@ -262,11 +270,8 @@ export function registryForVersion(value) {
    // Restore the expedition's grading as soon as practice ends or is skipped.
    if(value.tutorialSession?.active)return studentRegistry;
    if(value.gradingPolicy===PREVIOUS_GRADING&&value.contentManifest.gradingPolicy===PREVIOUS_GRADING)return previousGrading;
-   if(value.gradingPolicy===GRADING_092&&value.contentManifest.gradingPolicy===GRADING_092)return grading092;
-   if(value.gradingPolicy===GRADING_093&&value.contentManifest.gradingPolicy===GRADING_093)return grading093;
-   if(value.gradingPolicy===GRADING_094&&value.contentManifest.gradingPolicy===GRADING_094)return grading094;
-   if(value.gradingPolicy===GRADING_095&&value.contentManifest.gradingPolicy===GRADING_095)return grading095;
-   return value.gradingPolicy===GRADING_POLICY&&value.contentManifest.gradingPolicy===GRADING_POLICY?gradingRegistry:studentRegistry;
+   return value.gradingPolicy===value.contentManifest.gradingPolicy
+    ?byPolicy.get(value.gradingPolicy)??studentRegistry:studentRegistry;
   }
   return value.contentManifest.languageClassroom243===true?classroomRegistry:polishedRegistry;
  }
@@ -292,6 +297,7 @@ export function makeToken(cardInstanceId,cardDefId,formId,position=0,registry=la
   lex.formIds.some(id=>{const f=registry.formById[id];return f.surface===selected.surface&&
    f.grammaticalFeatures.tense&&selected.grammaticalFeatures.tense&&f.grammaticalFeatures.tense!==selected.grammaticalFeatures.tense;});
  return {cardInstanceId,cardDefId,lexemeId:lex.id,selectionId:selected.id,surface:selected.surface,...(lock?{fixedTense:true}:{}),
+  ...(explicit&&selected.selectableCase?{fixedCase:true}:{}),
   allowedFormCandidates:formsForCard(cardDefId,{registry,includeUnsupported:true}).filter(f=>f.surface.toLowerCase()===selected.surface.toLowerCase()).map(f=>f.id),position};
 }
 /** @param {Array<{cardInstanceId:string,selection?:{formId?:string}|string}>} slots */
@@ -305,9 +311,11 @@ export function createSentenceSnapshot(slots,cardInstances,{sentenceId='sentence
   const card=instances?.[slot.cardInstanceId];if(!card)throw new TypeError('Missing physical card');
   const formId=typeof slot.selection==='string'?slot.selection:slot.selection?.formId??slot.selection?.selectionId??slot.formId;
   // Old saves and generated witnesses also encode the default surface as a
-   // selection. Only an actual form choice fixes a homographic inflection.
-   return makeToken(slot.cardInstanceId,card.cardDefId,formId,position,registry,
-    slot.selection?.fixedTense===true||!!card.temporary&&!!formId||!!slot.formId);
+  // selection. A case lock requires a choice from the split pronoun menu.
+  const explicit=!!slot.formId||(registry.formById[formId]?.selectableCase
+   ?slot.selection?.fixedCase===true
+   :slot.selection?.fixedTense===true||!!card.temporary&&!!formId);
+  return makeToken(slot.cardInstanceId,card.cardDefId,formId,position,registry,explicit);
  })};
 }
 

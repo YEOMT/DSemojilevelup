@@ -1,4 +1,4 @@
-import {hasFairness} from '../../data/betaPolicy.js';
+import {hasFairness,hasGrammar098} from '../../data/betaPolicy.js';
 import {registry as defaultRegistry,makeToken,createSentenceSnapshot} from '../../data/language/index.js';
 import {gradeSubmission} from './credit.js';
 import {parseSupportedClause} from './parser.js';
@@ -25,12 +25,14 @@ export function snapshotFromText(text,{sentenceId='fixture',prefix='fixture',reg
  });
  return {schemaVersion:registry.participialAdjunctPolicy?2:1,...(registry.participialAdjunctPolicy?{punctuation}:{}),sentenceId,languageVersion:registry.languagePolicyVersion??registry.version,orderedTokens,...(['0.8.0','0.9.0','0.10.0'].includes(registry.version)&&/[.!?]\s*\S/.test(text)?{fixtureMultipleSentences:true}:{}),...(/[?]/.test(text)&&!['0.8.0','0.9.0','0.10.0'].includes(registry.version)?{fixtureCapabilityId:'cap.question'}:{})};
 }
-const fingerprint=(tokens,punctuation=[])=>{
+const fingerprint=(tokens,punctuation=[],policy)=>{
  let value=2166136261;
- for(const char of tokens.map(t=>`${t.cardInstanceId}:${t.lexemeId}:${t.selectionId}:${t.surface}`).join('|')+(punctuation.length?'#'+JSON.stringify(punctuation):'')){value^=char.charCodeAt(0);value=Math.imul(value,16777619);}
+ // The old automatic alias and a new explicit choice may share a form ID.
+ const key=t=>`${t.cardInstanceId}:${t.lexemeId}:${t.selectionId}:${t.surface}`+(hasGrammar098(policy)&&t.fixedCase===true?':fixedCase':'');
+ for(const char of tokens.map(key).join('|')+(punctuation.length?'#'+JSON.stringify(punctuation):'')){value^=char.charCodeAt(0);value=Math.imul(value,16777619);}
  return (value>>>0).toString(16).padStart(8,'0');
 };
-const emptyResult=(snapshot)=>({schemaVersion:1,grammarVersion:GRAMMAR_VERSION,inputFingerprint:fingerprint(snapshot?.orderedTokens??[],snapshot?.punctuation??[]),
+const emptyResult=(snapshot,policy)=>({schemaVersion:1,grammarVersion:GRAMMAR_VERSION,inputFingerprint:fingerprint(snapshot?.orderedTokens??[],snapshot?.punctuation??[],policy),
  status:'ENGINE_ERROR',rootNodeId:null,mainClauseId:null,mainFrameId:null,nodes:[],clauses:[],resolvedTokenRoles:[],grammarHits:[],hits:[],issues:[],evidenceMarks:[],ambiguities:[],
  coverage:{consumedCardIds:[],issueAffectedCardIds:[],unlicensedCardIds:[]},excludedCardIds:[],diagnostics:{},messageKo:''});
 /** Pure, bounded analysis of registered current-tense card tokens.
@@ -42,7 +44,7 @@ export function analyzeSentence(snapshot,languageRegistry=defaultRegistry,{histo
  let result;
  try {
   if(!snapshot||!Array.isArray(snapshot.orderedTokens))throw new TypeError('Malformed SentenceSnapshot');
-  result={...emptyResult(snapshot),grammarVersion:languageRegistry.version??GRAMMAR_VERSION};
+  result={...emptyResult(snapshot,languageRegistry.gradingPolicy),grammarVersion:languageRegistry.version??GRAMMAR_VERSION};
   if(snapshot.schemaVersion!==1&&!(languageRegistry.participialAdjunctPolicy&&snapshot.schemaVersion===2))throw new TypeError('Unsupported snapshot schema');
   const punctuation=snapshot.punctuation??[];
   if(!Array.isArray(punctuation)||punctuation.length>1||punctuation.some(p=>p.kind!=='COMMA'||!Number.isInteger(p.gapIndex)||p.gapIndex<0||p.gapIndex>snapshot.orderedTokens.length)||punctuation.length&&!languageRegistry.participialAdjunctPolicy)throw new TypeError('Invalid punctuation snapshot');
@@ -61,9 +63,11 @@ export function analyzeSentence(snapshot,languageRegistry=defaultRegistry,{histo
    const candidates=lex.formIds.map(id=>languageRegistry.formById[id]).filter(f=>f.surface.toLowerCase()===selection.surface.toLowerCase());
    const active=candidates.filter(f=>f.runtimeReady);
    const secondaryForms=(historicalReceipt?[]:def.secondaryLexemeIds??[]).flatMap(id=>languageRegistry.lexemeById[id].formIds.map(fid=>languageRegistry.formById[fid])).filter(f=>f.runtimeReady&&f.surface.toLowerCase()===selection.surface.toLowerCase());
-   // Only LIKE has visible POS locks. Other homographs still use contextual readings.
+   // A former single-button pronoun selection carries no case lock.
+   // Its stored form ID remains a contextual reading after an upgrade.
    const locked=languageRegistry.betaPolicy && def.id==='card.like' && selection.id!=='form.like.auto';
-   const explicit=hasFairness(languageRegistry.gradingPolicy)&&token.fixedTense&&lex.pos==='VERB';
+   const explicit=selection.selectableCase&&token.fixedCase===true||
+     hasFairness(languageRegistry.gradingPolicy)&&token.fixedTense&&lex.pos==='VERB';
    const available=locked||explicit?[selection]:[...active,...secondaryForms];
    const verbUsage=languageRegistry.languagePolicyVersion&&available.map(f=>languageRegistry.lexemeById[f.lexemeId]).find(l=>l.pos==='VERB');
    const usage=verbUsage||(locked?languageRegistry.lexemeById[selection.lexemeId]:lex);
@@ -82,6 +86,8 @@ export function analyzeSentence(snapshot,languageRegistry=defaultRegistry,{histo
   result.hits=result.grammarHits;result.excludedCardIds=result.coverage.unlicensedCardIds;
   if(languageRegistry.gradingPolicy&&!skipCredit){
    result=gradeSubmission(result,tokens,languageRegistry,punctuation);
+   // A one-card repair may be the first analysis to identify a relative clause.
+   if(hasGrammar098(languageRegistry.gradingPolicy))for(const r of result.relativeClauses??[])r.rootSentenceId=snapshot.sentenceId;
    result.hits=result.grammarHits;
   }
   return result;
