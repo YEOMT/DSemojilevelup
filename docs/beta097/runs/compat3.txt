@@ -1,0 +1,12 @@
+traveler 1 FULL MINOR 197
+traveler 2 FULL MINOR 197
+herald 1 FULL MINOR 197
+herald 2 FULL MINOR 197
+editor 1 FULL MINOR 197
+editor 2 FULL MINOR 197
+collector 1 FULL MINOR 197
+collector 2 FULL MINOR 197
+storyteller 1 FULL MINOR 197
+storyteller 2 FULL MINOR 197
+37 I see a dog that runs grading.095.v1 I see the book you read grading.097.v1
+37 I see the book you read grading.095.v1 I see a dog that runs grading.097.v1

@@ -1,0 +1,30 @@
+{
+  "harbor": {
+    "onsetMedian": 7.83,
+    "onsetP95": 12.65,
+    "onsetMax": 12.65,
+    "riseMedian": 0,
+    "riseP95": 0,
+    "riseMax": 0,
+    "scheduledMedian": 9.89,
+    "scheduledP95": 12.13,
+    "scheduledMax": 12.13,
+    "callMedian": 51.6,
+    "callP95": 67.2,
+    "callMax": 67.2
+  },
+  "long": {
+    "onsetMedian": 39.5,
+    "onsetP95": 49.41,
+    "onsetMax": 49.67,
+    "riseMedian": 0,
+    "riseP95": 0,
+    "riseMax": 0,
+    "scheduledMedian": 37.7,
+    "scheduledP95": 47.91,
+    "scheduledMax": 55.51,
+    "callMedian": 20,
+    "callP95": 70.3,
+    "callMax": 109.9
+  }
+}

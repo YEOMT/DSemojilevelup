@@ -1,0 +1,17 @@
+engine,width,height,difficulty,status,durationMs,power,actualHpLoss,overkill,hpAfter,events,impact,duplicate,residue,voices,errors,webAudio
+chromium,1366,768,1,FINISHED,5261,798,650,148,0,12,1,false,0,0,0,true
+chromium,1920,1080,2,FINISHED,5233,798,798,0,2,12,1,false,0,0,0,true
+chromium,1024,768,1,FINISHED,5197,798,650,148,0,12,1,false,0,0,0,true
+chromium,768,1024,2,FINISHED,5150,798,798,0,2,12,1,false,0,0,0,true
+chromium,360,740,1,FINISHED,5182,798,650,148,0,12,1,false,0,0,0,true
+chromium,390,844,2,FINISHED,5148,798,798,0,2,12,1,false,0,0,0,true
+chromium,844,390,1,FINISHED,5165,798,650,148,0,12,1,false,0,0,0,true
+chromium,667,375,2,FINISHED,5149,798,798,0,2,12,1,false,0,0,0,true
+webkit,1366,768,1,FINISHED,5805,798,650,148,0,12,1,false,0,0,0,false
+webkit,1920,1080,2,FINISHED,6805,798,798,0,2,12,1,false,0,0,0,false
+webkit,1024,768,1,FINISHED,10475,798,650,148,0,12,1,false,0,0,0,false
+webkit,768,1024,2,FINISHED,9759,798,798,0,2,12,1,false,0,0,0,false
+webkit,360,740,1,FINISHED,5660,798,650,148,0,12,1,false,0,0,0,false
+webkit,390,844,2,FINISHED,5316,798,798,0,2,12,1,false,0,0,0,false
+webkit,844,390,1,FINISHED,5440,798,650,148,0,12,1,false,0,0,0,false
+webkit,667,375,2,FINISHED,5296,798,798,0,2,12,1,false,0,0,0,false
