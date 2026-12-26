@@ -1,3 +1,5 @@
+import {hasBalance099} from '../data/betaPolicy.js';
+import {upgradePrice,upgradeShopRune} from './shopRuneUpgrades.js';
 import {usesShopBeforeEntry,SHOP_BOUNDARIES} from './shopFlow.js';
 import {CORRIDOR_PACK} from '../data/corridorPolicy.js';
 import {vocabularySupplyAllowed} from '../data/vocabularyPolicy.js';
@@ -92,6 +94,28 @@ function stockContext(run) {
   return {...run, eligibility:{...eligibility, runOwnUnlocks:[...new Set([...eligibility.runOwnUnlocks, CORRIDOR_PACK])]}};
 }
 
+/** Kept separate from the card draws so both supply checks and the shop
+ * use the exact same weights, ownership exclusions and item prices. */
+export function drawShopRunes(run,trace=[]){
+  const {stageId}=run.progress,shopId=`shop.${run.runId}.${stageId}`,second=stageId!=='stage.02';
+  const inventory = [], stream = run.rng.shop;
+  const runePool = eligibleRunes(run,{source:'SHOP'});
+  for (let slot = 0; slot < (second?2:SHOP_BALANCE.runeSlots); slot++) {
+    const pool = runePool.filter(rune => !inventory.some(item => item.runeId === rune.id));
+    if (!pool.length) { trace.push({ kind: 'NO_ELIGIBLE_RUNE', slot }); break; }
+    const weights=Object.fromEntries(Object.entries(runeRarityWeightsForVersion(run.version)).filter(([key])=>pool.some(rune=>rune.rarity===key)));
+    const rarity=weightedPick(stream,weights);
+    if(['0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version))trace.push({kind:'RUNE_RARITY_DRAW',slot,...(['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)?{context:runeDropContext(run,{source:'SHOP'})}:{}),weights:{...weights},rarity,eligibleRuneIds:pool.map(r=>r.id)});
+    const definition = pick(stream, pool.filter(rune => rune.rarity === rarity));
+    const owned=equipped(run).find(rune=>rune.runeId===definition.id);
+    const ownedLevel=owned?.level??0,upgrade=hasBalance099(run)&&owned;
+    const price=upgrade?upgradePrice(rarity,ownedLevel):SHOP_BALANCE.runePrices[rarity];
+    inventory.push({ itemId: `${shopId}.rune.${slot}`, kind: 'RUNE', runeId: definition.id, rarity,
+      price, ...(upgrade?{targetRuneInstanceId:owned.instanceId}:{}), purchased: false, ownedLevel, offeredLevel: ownedLevel + 1 });
+  }
+  return inventory;
+}
+
 /** Generates only once and consumes only the shop stream. Prices never depend on player gold. */
 export function createShop(run) {
   requireShopContext(run);const stageId=run.progress.stageId,second=['stage.04','stage.06','stage.08','stage.10','stage.final'].includes(stageId);
@@ -103,19 +127,8 @@ export function createShop(run) {
   } else if (!run.entryGrants?.[stageId]?.applied) throw new TypeError('Entry preparation must precede the shop');
   const stock = stockContext(run);
   if (run.shop) {if(!second||run.shop.stageId!==(stageId==='stage.final'?'stage.10':stageId==='stage.10'?'stage.08':stageId==='stage.08'?'stage.06':stageId==='stage.06'?'stage.04':'stage.02')||!run.shop.closed||(run.shopHistory??[]).some(s=>s.shopId===run.shop.shopId))throw new TypeError('Another shop already exists');run.shopHistory=[...(run.shopHistory??[]),structuredClone(run.shop)];}
-  const inventory = [], trace = [], stream = run.rng.shop;
-  const runePool = eligibleRunes(stock,{source:'SHOP'});
-  for (let slot = 0; slot < (second?2:SHOP_BALANCE.runeSlots); slot++) {
-    const pool = runePool.filter(rune => !inventory.some(item => item.runeId === rune.id));
-    if (!pool.length) { trace.push({ kind: 'NO_ELIGIBLE_RUNE', slot }); break; }
-    const weights=Object.fromEntries(Object.entries(runeRarityWeightsForVersion(run.version)).filter(([key])=>pool.some(rune=>rune.rarity===key)));
-    const rarity=weightedPick(stream,weights);
-    if(['0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version))trace.push({kind:'RUNE_RARITY_DRAW',slot,...(['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)?{context:runeDropContext(run,{source:'SHOP'})}:{}),weights:{...weights},rarity,eligibleRuneIds:pool.map(r=>r.id)});
-    const definition = pick(stream, pool.filter(rune => rune.rarity === rarity));
-    const ownedLevel = equipped(run).find(rune => rune.runeId === definition.id)?.level ?? 0;
-    inventory.push({ itemId: `${shopId}.rune.${slot}`, kind: 'RUNE', runeId: definition.id, rarity,
-      price: SHOP_BALANCE.runePrices[rarity], purchased: false, ownedLevel, offeredLevel: ownedLevel + 1 });
-  }
+  const trace=[],stream=run.rng.shop;
+  const inventory=drawShopRunes(stock,trace);
   const cardPool = orderById(eligibleRewardCards(stock).filter(card=>card.shopEligible!==false));
   for (let slot = 0; slot < (second?3:SHOP_BALANCE.cardSlots); slot++) {
     if(hasPolishCampaign(run)&&slot===(second?2:SHOP_BALANCE.cardSlots-1)){
@@ -137,7 +150,9 @@ export function createShop(run) {
   const paidRemovalCount = safeInteger(run.economy.paidRemovalCount ?? 0, 'paid removal count', { min: 0 });
   const removalPrice = addSafe(SHOP_BALANCE.firstRemovalPrice, paidRemovalCount * SHOP_BALANCE.removalIncrement);
   run.shop = { shopId, stageId, shopVersion: hasPolishCampaign(run)?'0.6.1':hasSkyCampaign(run)?'0.4.0':SHOP_VERSION,...(hasSkyCampaign(run)?{paidRemovalCountAtEntry:paidRemovalCount}:{}), closed: false, inventory,
-    services: { POLISH: { price: SHOP_BALANCE.polishPrice, used: false }, REMOVE: { price: removalPrice, used: false } }, trace };
+    ...(hasBalance099(run)?{entryRunes:equipped(run).map(({instanceId,runeId,level})=>({instanceId,runeId,level}))}:{}),
+    services: { POLISH: { price: SHOP_BALANCE.polishPrice, used: false }, REMOVE: { price: removalPrice, used: false },
+      ...(hasBalance099(run)?{RUNE_UPGRADE:{used:false}}:{}) }, trace };
   rememberCardDefinitions(run, inventory.filter(item => item.kind === 'CARD').map(item => cardDefinition(item.cardDefId,run)));
   return run.shop;
 }
@@ -155,10 +170,13 @@ function purchase(run, item, result) {
 }
 
 /** Validate the complete transaction before touching this controller-owned proposal. */
-export function buyShopItem(run, shopId, itemId, { replaceRuneInstanceId = null } = {}) {
+export function buyShopItem(run, shopId, itemId, options = {}) {
+  const {replaceRuneInstanceId=null}=options;
   if (!openShop(run, shopId)) return fail('현재 열려 있는 상점이 아닙니다.');
   const item = run.shop.inventory.find(entry => entry.itemId === itemId);
   if (!item || item.purchased) return fail('이미 구매했거나 현재 상점에 없는 상품입니다.');
+  if(hasBalance099(run)&&item.kind==='RUNE'&&item.ownedLevel)
+    return upgradeShopRune(run,{...options,shopId,itemId,type:'SHOP_BUY'});
   if (!canAfford(run, item.price)) return fail('골드가 부족합니다.');
   if (item.kind === 'CARD') {
     const definition = hasSkyCampaign(run)?cardDefinition(item.cardDefId,run):eligibleRewardCards(run).find(card=>card.id===item.cardDefId&&card.rarity===item.rarity);
@@ -173,7 +191,7 @@ export function buyShopItem(run, shopId, itemId, { replaceRuneInstanceId = null 
   }
   if (item.kind !== 'RUNE') return fail('알 수 없는 상품입니다.');
   const definition = eligibleRunes(stockContext(run),{source:'SHOP'}).find(rune => rune.id === item.runeId);
-  if (!definition) return fail('현재 구매할 수 없는 룬입니다.');
+  if (!definition||hasBalance099(run)&&item.price!==SHOP_BALANCE.runePrices[definition.rarity]) return fail('현재 구매할 수 없는 룬입니다.');
   const same = equipped(run).find(rune => rune.runeId === item.runeId);
   if ((same?.level ?? 0) !== item.ownedLevel || same?.level >= RUNE_MAX_LEVEL) return fail('공개된 룬 레벨과 현재 상태가 다릅니다.');
   if (same) {
@@ -192,11 +210,15 @@ export function buyShopItem(run, shopId, itemId, { replaceRuneInstanceId = null 
     delete run.runes.instances[replaceRuneInstanceId];
   } else run.runes.orderedInstanceIds.push(instanceId);
   run.runes.instances[instanceId] = { instanceId, runeId: item.runeId, level: 1 };
-  purchase(run, item, { kind: full ? 'RUNE_REPLACE' : 'RUNE_NEW', runeInstanceId: instanceId });
+  purchase(run, item, { kind: full ? 'RUNE_REPLACE' : 'RUNE_NEW', runeInstanceId: instanceId,
+    ...(hasBalance099(run)?{revision:run.revision,replacedId:replaceRuneInstanceId}:{}) });
   return { ok: true, message: `${definition.nameKo}를 구매했습니다.` };
 }
 
-export function useShopService(run, shopId, serviceKind, { targetCardInstanceId = null, confirmRemoval = false } = {}) {
+export function useShopService(run, shopId, serviceKind, options = {}) {
+  if(serviceKind==='RUNE_UPGRADE'&&hasBalance099(run))
+    return upgradeShopRune(run,{...options,shopId,type:'SHOP_SERVICE'});
+  const {targetCardInstanceId=null,confirmRemoval=false}=options;
   if (!openShop(run, shopId)) return fail('현재 열려 있는 상점이 아닙니다.');
   if (!['POLISH', 'REMOVE'].includes(serviceKind)) return fail('알 수 없는 상점 서비스입니다.');
   const service = run.shop.services[serviceKind];

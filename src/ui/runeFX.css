@@ -2,6 +2,9 @@
 .rune-fx-node{position:fixed;pointer-events:none!important;z-index:10022;color:var(--rune-fx-color);contain:layout style;filter:drop-shadow(0 0 4px var(--rune-fx-color));}
 .rune-glyph{fill:none;stroke:var(--rune-fx-core);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;filter:drop-shadow(0 0 3px var(--rune-fx-color))}
 .rune-fx-motif{width:36px;height:36px}
+.rune-fx-petal,.rune-fx-ray{background:linear-gradient(145deg,var(--rune-fx-core),var(--rune-fx-color));box-shadow:0 0 6px var(--rune-fx-color)}
+.rune-fx-petal{width:10px;height:14px;margin:-7px -5px;border-radius:100% 0 95% 0}
+.rune-fx-ray{width:8px;height:8px;margin:-4px;border-radius:50%}
 .rune-fx-motif[data-rarity=RARE]{filter:drop-shadow(0 0 7px var(--rune-fx-color));}
 .rune-fx-trail{overflow:visible;fill:none;stroke:var(--rune-fx-color);stroke-width:2;stroke-linecap:round;}
 .rune-fx-trail .rune-fx-links{stroke:var(--rune-fx-core)}

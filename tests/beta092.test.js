@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {as098} from './helpers/pre-beta.js';
 import assert from 'node:assert/strict';
 import {snapshotFromText} from '../src/engine/grammar/index.js';
 import {choose,start,submit} from './helpers/grammar0244.js';
@@ -153,7 +154,9 @@ test('092 / two physical copies retain default and selected roles through reorde
  }
 });
 function boss(levels){
- const run=start().getState();
+ // This specific 0.9.2 regression requires the historic service fallback on
+ // depleted rune stock. Modern rune-only exhaustion is covered separately.
+ const run=as098(start().getState());
  run.progress={stageId:'stage.01',roundIndex:2,battleNumber:3};
  run.combat.enemyState=getEncounter('stage.01',2,run.version,run.playFeedbackPolicy);
  run.runes.orderedInstanceIds=levels.map((level,i)=>{

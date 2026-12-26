@@ -263,7 +263,7 @@ export const POLISH_RUNES=deepFreeze(RUNES.map(r=>r.id==='rune.longSentence'?{..
 export const LIBRARY_RUNES=deepFreeze(POLISH_RUNES.map(r=>r.id==='rune.longSentence'?{...r,nameKo:'다이아몬드 룬',rarity:'RARE',color:'#ccecf6'}:r));
 export const PATCH0101_RUNES=deepFreeze([...LIBRARY_RUNES,...NEW_POLISH_RUNES]);
 const RECOVERY_RUNES=deepFreeze(PATCH0101_RUNES.map(r=>r.id==='rune.longSentence'?{...r,conditionDescriptionKo:r.conditionDescriptionKo.replace('10~16','10~24'),displayEffectSummaryKo:r.displayEffectSummaryKo.replace('10~16','10~24')}:r));
-import {isBeta} from './betaPolicy.js';
+import {hasBalance099,isBeta} from './betaPolicy.js';
 const betaRunes=deepFreeze([...RECOVERY_RUNES,
  ...[['taaffeite','타파이트 룬','RARE','ADD_TURN_LIMIT',[1,1,2],'최대 턴 증가 · Lv.2부터 승리 +1골드','#d694fa'],
      ['malachite','공작석 룬','UNCOMMON','ADD_TURN_DRAW',[1,2,3],'매 턴 뽑기 증가','#66e8b6']]
@@ -273,7 +273,50 @@ const betaRunes=deepFreeze([...RECOVERY_RUNES,
   unlockRuleId:'unlock.rune.'+key,unlockTextKo:'처음부터',firstRuneBasicPoolEligible:false,
   runtimeReady:true,introducedVersion:'0.90.0'}))
 ]);
-export const runesForVersion=value=>isBeta(value)?betaRunes:legacyRunes(value?.version??value);
+// Preserve the 24-rune definitions used by saved expeditions, including
+// their level curves, unlock text and reward order.
+function ratio(percent){
+  let a=percent,b=100;
+  while(b)[a,b]=[b,a%b];
+  return {num:percent/a,den:100/a};
+}
+const tiers=rows=>rows.map(row=>row.map(ratio));
+const changedValues={
+ adverbs:[15,35,80],perfectSentence:[30,60,110],
+ svoo:[170,240,360].map(ratio),svoc:[170,240,360].map(ratio),
+ presentPerfect:[160,210,270].map(ratio),gerund:[165,190,225].map(ratio),
+ infinitive:[145,210,290].map(ratio),
+ clauseLink:tiers([[150,180,210],[200,230,260],[250,280,310]])
+};
+const newConditions={
+ presentPerfect:'현재완료 또는 현재완료진행을 사용하면',
+ clauseLink:'주어와 동사가 있는 절을 연결하면',
+ relative:'관계대명사나 관계부사로 명사를 꾸미면',
+ unrealPresent:'가정법·과거완료·분사구문 중 하나를 사용하면',
+ roseQuartz:'형용사로 사용한 카드 한 장마다',
+ moonstone:'분사구문을 사용하면',
+ pinkDiamond:'서로 다른 고급 문법을 조합하면'
+};
+const scoreRunes=[
+ {id:'rune.roseQuartz',nameKo:'장미석 룬',rarity:'COMMON',group:'CARD',color:'#F09A96',
+  operation:'ADD_SCORE',levelValues:[12,28,60],scope:'PER_VALID_ADJECTIVE_CARD',maxMatchesPerAttack:null},
+ {id:'rune.moonstone',nameKo:'월장석 룬',rarity:'UNCOMMON',group:'GRAMMAR',color:'#91B8FF',
+  operation:'MULTIPLY_SCORE',levelValues:[150,190,235].map(ratio)},
+ {id:'rune.pinkDiamond',nameKo:'핑크다이아몬드 룬',rarity:'RARE',group:'GRAMMAR',color:'#FE429D',
+  operation:'MULTIPLY_SCORE',levelValues:tiers([[150,200,250],[190,245,295],[240,300,350]])}
+].map(r=>({scope:'ONCE_PER_ATTACK',maxMatchesPerAttack:1,firstRuneBasicPoolEligible:false,
+ runtimeReady:true,introducedVersion:'0.90.9',unlockRuleId:'unlock.'+r.id,...r}));
+const balanceRunes=deepFreeze([...betaRunes,...scoreRunes].map(r=>{
+ const key=r.id.slice(5),condition=newConditions[key];
+ return {...r,unlockTextKo:'처음부터',levelValues:changedValues[key]??r.levelValues,
+   ...(condition?{conditionDescriptionKo:condition,displayEffectSummaryKo:condition,conditionKo:condition}:{}),
+   ...(key==='clauseLink'?{countUnit:'절'}:key==='pinkDiamond'?{countUnit:'종'}:{})};
+}));
+export const runesForVersion=value=>hasBalance099(value)?balanceRunes:isBeta(value)?betaRunes:legacyRunes(value?.version??value);
+
+export function describeCountTiers(definition,values){
+ return values.map(({num,den},i)=>(i+2)+definition.countUnit+(i===2?' 이상':'')+' ×'+num/den).join(' · ');
+}
 const legacyRunes=version=>['0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?RECOVERY_RUNES:['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?PATCH0101_RUNES:['0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?LIBRARY_RUNES:['0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(version)?POLISH_RUNES:['0.3.0','0.4.0','0.5.0','0.5.1','0.6.0'].includes(version)?RUNES:LEGACY_RUNES;
 export const runeForVersion=(id,version)=>runesForVersion(version).find(r=>r.id===id)??null;
 export const RUNE_BY_ID = Object.freeze(Object.fromEntries(RUNES.map(rune => [rune.id, rune])));

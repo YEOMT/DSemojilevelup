@@ -3,19 +3,25 @@ import assert from 'node:assert/strict';
 import {runesForVersion} from '../src/data/runes.js';
 import {RUNE_FX_PROFILES,RUNE_MOTIFS,runeFxProfile,isRuneScoreEvent,runeEventKey} from '../src/ui/runeFxProfiles.js';
 import {releasedRuneForAttack,runeFxBudget,equippedRuneNode} from '../src/ui/runeFX.js';
-import {actualRuneEvents,runeWitnesses} from './helpers/rune-fx-witnesses.js';
+import {actualRuneEvents,runeWitnesses,runeWitnesses099} from './helpers/rune-fx-witnesses.js';
 import {AudioManager,runeVoicePlan} from '../src/services/audio.js';
-test('rune FX: current 24 IDs, resource separation, all signatures and rarity/level styling',()=>{
- const defs=runesForVersion({version:'0.14.0',betaPolicy:'beta090.v1'});assert.deepEqual(Object.keys(RUNE_FX_PROFILES).sort(),defs.map(r=>r.id).sort());
- assert.equal(new Set(Object.values(RUNE_FX_PROFILES).map(r=>r.motif)).size,24);
+test('rune FX: legacy 24 and current 27 IDs, resource separation, all signatures and rarity/level styling',()=>{
+ const policy={version:'0.14.0',betaPolicy:'beta090.v1'},legacy=runesForVersion(policy);
+ assert.equal(legacy.length,24);assert.equal(new Set(legacy.map(r=>RUNE_FX_PROFILES[r.id].motif)).size,24);
+ const defs=runesForVersion({...policy,balancePolicy:'balance.099.v1'});assert.deepEqual(Object.keys(RUNE_FX_PROFILES).sort(),defs.map(r=>r.id).sort());
+ assert.equal(new Set(Object.values(RUNE_FX_PROFILES).map(r=>r.motif)).size,27);
  for(const d of defs){const p=RUNE_FX_PROFILES[d.id];assert.ok(RUNE_MOTIFS[p.motif]);assert.equal(p.resource,d.group==='UTILITY');const levels=[1,2,3].map(runeLevel=>runeFxProfile(d.id,{runeRarity:d.rarity,runeLevel}));assert.ok(levels[0].weight<levels[1].weight&&levels[1].weight<levels[2].weight);}
  assert.equal(runeFxProfile('unknown'),null);
 });
-for(const key of Object.keys(runeWitnesses))test('rune FX actual physical evidence: '+key+' levels 1–3',()=>{
- for(const level of [1,2,3]){const r=actualRuneEvents('rune.'+key,level),before=structuredClone(r);
+for(const current of [false,true])for(const key of Object.keys(current?runeWitnesses099:runeWitnesses))test('rune FX actual physical evidence '+(current?'099':'legacy')+': '+key+' levels 1–3',()=>{
+ for(const level of [1,2,3]){const r=actualRuneEvents('rune.'+key,level,{current}),before=structuredClone(r);
   assert.ok(['VALID','VALID_WITH_ISSUES'].includes(r.analysis.status),r.analysis.messageKo);assert.ok(r.runes.runeEvents.length,key);
   for(const e of r.runes.runeEvents){assert.ok(isRuneScoreEvent(e));assert.ok(e.highlightCardIds.every(id=>r.cards.some(c=>c.instanceId===id)));assert.equal(runeEventKey(e),e.eventId);runeFxProfile(e.sourceId,e);}
   if(['adverbs','polished'].includes(key))assert.ok(r.runes.runeEvents.length>=2,'keep repeated per-card events');
+  if(current&&key==='adverbs')assert.deepEqual(r.runes.runeEvents.map(e=>[e.runeOrdinal,e.runeCount]),[[1,3],[2,3],[3,3]]);
+  if(key==='roseQuartz')assert.equal(r.runes.runeEvents.length,2);
+  if(key==='moonstone')assert.ok(r.runes.runeEvents[0].runeMainCardIds.length);
+  if(key==='pinkDiamond')assert.equal(Object.keys(r.runes.runeEvents[0].runeFamilyCards).length,4);
   assert.deepEqual(r,before,'presentation profiles do not modify event/score/evidence');
  }
 });

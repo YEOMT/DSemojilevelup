@@ -5,6 +5,7 @@ import {deriveCombatRules} from '../engine/runes.js';
 import {combatBalanceForVersion as baseCombat} from '../data/balance.js';
 import {victoryGold} from '../game/turnResources.js';
 import {validRegionalOffer} from '../game/rewards.js';
+import {comboEligibility} from '../engine/comboEligibility.js';
 import {isBeta,validateBetaPolicy,hasRegionalRewards,isSubmissionPolicy,canFollowGrading} from '../data/betaPolicy.js';
 import {APP_VERSION} from '../appVersion.js';
 import {validateVocabularyPolicy,hasVocabulary019} from '../data/vocabularyPolicy.js';
@@ -165,6 +166,9 @@ function verifyBetaReceipts(run,original){
  let previous=run.gradingPolicy;
  for(const r of [...records].reverse().concat(run.stats?.lastAttack)){
   if(!r?.accepted)continue;
+  if(r.comboEligibility?.balancePolicy!==run.balancePolicy ||
+     (run.balancePolicy && JSON.stringify(r.comboEligibility)!==JSON.stringify(comboEligibility(run))))
+    throw Error('공격의 룬·저항 정책이 다릅니다.');
   if(r.analysis?.betaPolicy!==run.betaPolicy)throw Error('공격 문법 정책이 다릅니다.');
   const snapshot=r.sentenceSnapshot;
   // Oldest first. A resumed run may span several upgrades, never a downgrade.

@@ -14,7 +14,7 @@ import { findPlayableSentences } from './deck.js';
 import { deepFreeze } from '../contracts.js';
 import { addSafe } from '../engine/numeric.js';
 
-import {hasRegionalRewards} from '../data/betaPolicy.js';
+import {hasBalance099,hasRegionalRewards} from '../data/betaPolicy.js';
 
 const CARD_TYPES = new Set(['CARD_COMMON', 'CARD_UNCOMMON', 'CARD_RARE']);
 export const REWARD_VERSION = '0.2.0';
@@ -159,9 +159,64 @@ function upgrades(run){
   .sort((a,b)=>a.runeId<b.runeId?-1:a.runeId>b.runeId?1:0);
 }
 
+// Each new slot draws a grade, then a single definition within that grade.
+// The upgrade is a separate uniform draw among actual eligible instances.
+const bossWeights=Object.freeze({UNCOMMON:65,RARE:35});
+function bossPools(run){
+ const owned=new Map(equipped(run).map(instance=>[instance.runeId,instance]));
+ const fresh=[],targets=[];
+ for(const def of eligibleRunes(run)){
+  if(!bossWeights[def.rarity])continue;
+  const instance=owned.get(def.id);
+  if(instance)targets.push(instance);else fresh.push(def);
+ }
+ const count=Math.min(fresh.length,targets.length?2:3);
+ return {fresh,targets,count};
+}
+
+function drawBossRunes(run,choices,trace,runeChoice){
+ const {fresh,targets,count}=bossPools(run);
+ for(let slot=0;slot<count;slot++){
+  const weights=Object.fromEntries(Object.entries(bossWeights).filter(([grade])=>fresh.some(r=>r.rarity===grade)));
+  const rarity=weightedPick(run.rng.reward,weights);
+  const def=pick(run.rng.reward,fresh.filter(r=>r.rarity===rarity));
+  trace.push({kind:'RUNE_RARITY_DRAW',context:runeDropContext(run),weights,rarity,eligibleRuneIds:fresh.map(r=>r.id)});
+  choices.push(runeChoice(def,'NEW_RUNE'));
+  fresh.splice(fresh.indexOf(def),1);
+ }
+ if(targets.length){
+  const r=pick(run.rng.reward,targets);
+  choices.push({...runeChoice(runeForVersion(r.runeId,run),'OWNED_UPGRADE'),runeInstanceId:r.instanceId});
+ }
+ if(choices.length<3)trace.push({kind:'BOSS_POOL_EXHAUSTED'});
+}
+
+function validBossRunes(run,offer){
+ const {choices}=offer;
+ if(offer.type!=='MIXED'||offer.skipGold!==ECONOMY.skipOtherGold||offer.battleNumber!==run.progress.battleNumber||
+    offer.offerId!=='offer.'+run.runId+'.'+offer.battleNumber||choices.length>3||
+    (choices.length<3&&!offer.trace?.some(t=>t.kind==='BOSS_POOL_EXHAUSTED'))||
+    new Set(choices.map(c=>c.runeId)).size!==choices.length)return false;
+ // The current inventory has already changed in a resolved reward.
+ const pool=offer.resolved?null:bossPools(run);
+ if(pool&&choices.length!==pool.count+Number(pool.targets.length>0))return false;
+ return choices.every((c,i)=>{
+  const definition=runeForVersion(c.runeId,run);
+  if(c.choiceId!==offer.offerId+'.choice.'+i||c.kind!=='RUNE'||c.disabled||
+     !bossWeights[definition?.rarity]||definition.rarity!==c.rarity)return false;
+  if(c.role==='NEW_RUNE')return c.ownedLevel===0&&c.offeredLevel===1&&!c.runeInstanceId&&
+   (!pool||i<pool.count&&pool.fresh.some(d=>d.id===c.runeId));
+  return c.role==='OWNED_UPGRADE'&&i===choices.length-1&&[1,2].includes(c.ownedLevel)&&
+   c.offeredLevel===c.ownedLevel+1&&!!c.runeInstanceId&&(!pool||pool.targets.some(r=>
+    r.instanceId===c.runeInstanceId&&r.runeId===c.runeId&&r.level===c.ownedLevel));
+ });
+}
+
 // Recheck the frozen slots without drawing again (also used by the save reader).
 export function validRegionalOffer(run,offer){
- if(!regional(run)||offer.resolved)return true;
+ if(!regional(run))return true;
+ if(hasBalance099(run))return validBossRunes(run,offer);
+ if(offer.resolved)return true;
  const choices=offer.choices,owned=equipped(run),targets=upgrades(run);
  const available=new Set(eligibleRunes(run).map(r=>r.id));
  for(const r of owned)available.delete(r.runeId);
@@ -193,6 +248,8 @@ export function createRewardOffer(run,profile){
     const selected=selectRuneCandidates(run,profile,offerId);firstRuneIntro=selected.firstRuneIntro;
     for(const entry of selected.choices){selectedRunes.add(entry.runeId);choices.push(runeChoice(runeForVersion(entry.runeId,run),entry.role));}
     while(choices.length<3){const pool=eligibleRunes(run).filter(r=>!selectedRunes.has(r.id));if(!pool.length){if(!['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version))throw Error('Rune introduction requires three valid runes');trace.push({kind:'INTRO_POOL_EXHAUSTED'});break;}const r=chooseRune(run,pool,trace);selectedRunes.add(r.id);choices.push(runeChoice(r,'UNLOCKED_IMPLEMENTED_ALL'));trace.push({kind:'INTRO_ELIGIBILITY_FALLBACK',runeId:r.id});}
+  }else if(hasBalance099(run)&&regional(run)){
+    drawBossRunes(run,choices,trace,runeChoice);
   }else{
     const intro=battleNumber===1&&run.tutorial?.isIntroRun;
     const encounter = run.combat?.enemyState ?? (['0.2.0','0.2.1','0.2.2','0.3.0','0.4.0','0.5.0','0.5.1','0.6.0','0.6.1','0.7.0','0.8.0','0.8.1','0.9.0','0.10.0','0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version) ? getEncounter(run.progress.stageId,run.progress.roundIndex,run.version,run.playFeedbackPolicy,run.config) : null);

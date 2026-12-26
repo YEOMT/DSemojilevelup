@@ -7,8 +7,10 @@ import {chromium} from 'playwright';
 import {createServer} from 'vite';
 import {mountCombatQA} from './helpers/combat-ui-browser.js';
 
-const out=process.env.SB_095_FX_OUT??'.local-validation/beta095/fx/browser';
+const current=process.argv.includes('--099');
+const out=process.env.SB_095_FX_OUT??(current?'.local-validation/beta099/fx/browser':'.local-validation/beta095/fx/browser');
 await mkdir(out,{recursive:true});
+process.env.VITE_HALL_FIRESTORE_ENABLED='false';
 const server=process.env.SB_BASE_URL?null:await createServer({base:'/',server:{host:'127.0.0.1',port:5779,hmr:false}});
 await server?.listen();
 const browser=await chromium.launch();
@@ -18,12 +20,14 @@ page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto((process.env.SB_BASE_URL??server.resolvedUrls.local[0])+'?debug=1#lobby');
  await page.locator('#start-run').waitFor();
+ if(current)await page.locator('#player-name').click();
  await page.evaluate(mountCombatQA);
- const results=await page.evaluate(async()=>{
+ const results=await page.evaluate(async current=>{
   const {resourceRuneCues,entryRuneTargets,drawRuneCue,victoryRuneCue}=await import('/src/ui/resourceRuneCues.js');
   const {createRuneEffects,runeFxVisibleBox}=await import('/src/ui/runeFX.js');
   const {runeFxProfile,RUNE_MOTIFS}=await import('/src/ui/runeFxProfiles.js');
-  const {actualRuneEvents,runeWitnesses}=await import('/tests/helpers/rune-fx-witnesses.js');
+  const {actualRuneEvents,runeWitnesses,runeWitnesses099}=await import('/tests/helpers/rune-fx-witnesses.js');
+  const {buildScoreCrescendoPlan}=await import('/src/engine/scoreCrescendo.js');
   const {createScoreOverlay}=await import('/src/ui/scoreOverlay.js');
   const {RunController}=await import('/src/game/runController.js');
   const {newProfile}=await import('/src/services/localStore.js');
@@ -113,11 +117,45 @@ try{
    else resource(q.root,gold,1);
    document.querySelectorAll('dialog').forEach(node=>node.remove());cleanup();
   }
-  const keys=Object.keys(runeWitnesses);
+  const keys=Object.keys(current?runeWitnesses099:runeWitnesses);
+  // Isolate the SFX bus before the BGM mix. A fresh analyser per sample
+  // keeps the previous crystal's decay out of the measurement.
+  const sample=async name=>{
+   const probe=q.audio.context.createAnalyser();
+   probe.fftSize=32768;
+   q.audio.sfx.connect(probe);
+   try{
+    await new Promise(resolve=>setTimeout(resolve,140));
+    const values=new Float32Array(probe.fftSize);
+    probe.getFloatTimeDomainData(values);
+    let peak=0;
+    for(const value of values)peak=Math.max(peak,Math.abs(value));
+    check(peak>0&&peak<1,'SFX peak '+name+' '+peak);
+    return peak;
+   }finally{q.audio.sfx.disconnect(probe);}
+  };
+  if(current){
+   await q.audio.unlock();
+   check(q.audio.context?.state==='running','audio not running');
+   for(const kind of ['BREAK','PIERCE']){
+    q.audio.beginAttack(kind);
+    check(q.audio.playBreakthrough(kind,kind,225),'play '+kind);
+    check(!q.audio.playBreakthrough(kind,kind,225),'duplicate '+kind);
+    await sample(kind);
+    q.audio.endAttack(kind);
+   }
+  }
   for(const level of [1,2,3]){
    start([],level);
    for(const key of keys){
-    const id='rune.'+key,data=actualRuneEvents(id,level),event=data.runes.runeEvents[0],s=q.c.getState();
+    const id='rune.'+key,data=actualRuneEvents(id,level,{current}),event=data.runes.runeEvents[0],s=q.c.getState();
+    if(current){
+     for(const card of data.cards){
+      s.cardInstances[card.instanceId]=card;
+      s.activeCardIds.push(card.instanceId);
+     }
+     s.combat.sentenceSlots=data.snapshot.orderedTokens.map(t=>({cardInstanceId:t.cardInstanceId,selection:t.selectionId}));
+    }
     const instanceId=event.runeInstanceId;
     s.runes.orderedInstanceIds=[instanceId];
     s.runes.instances={[instanceId]:{instanceId,runeId:id,level}};
@@ -132,11 +170,25 @@ try{
     check(!fx.active,id+' no sealed score');slot.classList.remove('rune-sealed');
     fx.awaken({...event,after:event.before});check(!fx.active,id+' zero');
     fx.awaken(event);fx.transfer(event);
+    if(current){
+     if(key==='roseQuartz')check(document.querySelectorAll('.rune-fx-petal').length===1,'one rose petal per adjective');
+     if(key==='moonstone')check(document.querySelector('.rune-fx-trail:not(.rune-flight)'),'adjunct to main clause');
+     if(key==='pinkDiamond')check(document.querySelectorAll('.rune-fx-ray').length===4,'four structural rays');
+    }
     const row=read(p,root,level),path=document.querySelector('.rune-flight');
     check(path?.dataset.trail===p.trail&&hex(getComputedStyle(path.firstChild).stroke)===p.color,'trail '+id);
     const at=runeFxVisibleBox(overlay.number),pt=path.firstChild.getPointAtLength(path.firstChild.getTotalLength());
     check(Math.hypot(pt.x-at.x,pt.y-at.y)<1,'score endpoint '+id);
     overlay.score(event,undefined,event.labelKo);fx.amplify(event);
+    let peak;
+    if(current){
+     const session=id+'.'+level;
+     q.audio.beginAttack(session);
+     const [cue]=buildScoreCrescendoPlan({scoreTimeline:[event]});
+     const play=()=>q.audio.playScoreCue(event,{...cue,replaySessionId:session,runeProfile:p,actualDurationMs:320});
+     check(play()&&!play(),'one audio cue '+id);
+     if(level===3&&['roseQuartz','moonstone','pinkDiamond'].includes(key))peak=sample(id);
+    }
     const wave=document.querySelector('.rune-fx-wave');
     check(+wave.dataset.after===event.after&&+wave.dataset.before===event.before&&wave.dataset.operation===event.operation&&wave.dataset.eventId===event.eventId,'arrival '+id);
     // Sample the first lit frame, including the actual open path. A hidden
@@ -151,17 +203,28 @@ try{
       !/[zZ]/.test(light.getAttribute('d'))&&hex(paint.stroke)===p.color&&parseFloat(paint.strokeWidth)>0,'open light '+id);
     const pieces=light.getAttribute('d').split('M').length-1;
     check(event.operation==='ADD'?pieces>=3&&pieces<=6:pieces===2,'operation lighting '+id);
+    if(peak)row.peak=await peak;
+    if(current)q.audio.endAttack(id+'.'+level);
+    if(current&&key==='pinkDiamond')check(wave.dataset.families==='4','four-family arrival');
+    if(current&&key==='adverbs'&&level===3){
+     check(!wave.dataset.lastAdverb,'no early flare');
+     for(const next of data.runes.runeEvents.slice(1)){
+      fx.awaken(next);fx.transfer(next);fx.amplify(next);
+     }
+     check(document.querySelectorAll('.rune-fx-wave[data-last-adverb="true"]').length===1,'one final adverb flare');
+    }
     rows.push({...row,destination:'score',amount:event.after-event.before});
     fx.clear();overlay.clear();
    }
   }
   check(!document.querySelector('.rune-fx-node,.score-overlay,.combo-particle'),'residue');
   return rows;
- });
- assert.equal(results.length,74);
- assert.equal(new Set(results.map(r=>r.id)).size,24);
- assert.equal(results.filter(r=>r.destination==='score').length,57);
+ },current);
+ assert.equal(results.length,current?83:74);
+ assert.equal(new Set(results.map(r=>r.id)).size,current?27:24);
+ assert.equal(results.filter(r=>r.destination==='score').length,current?66:57);
  assert.deepEqual(errors,[]);
  await writeFile(out+'/runes.json',JSON.stringify(results,null,2));
- console.log('T17 PASS · 57 score cues, 15 resource levels, two extra victory cues, sealed / inactive / cleanup');
+ console.log(current?'099 PASS · 66 score and audio cues, 17 resource cues, evidence / sealed / inactive / cleanup':
+   'T17 PASS · 57 score cues, 15 resource levels, two extra victory cues, sealed / inactive / cleanup');
 }finally{await browser.close();await server?.close();}

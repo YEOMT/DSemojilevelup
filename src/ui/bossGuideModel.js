@@ -44,7 +44,7 @@ function handSealCount(run,m,ids){
 }
 function sealedRune(run,m){
  const rune=run?.runes?.instances?.[m.sealedRuneInstanceId]??m.orderedSealTargets?.find(r=>r.instanceId===m.sealedRuneInstanceId);
- return rune?runeForVersion(rune.runeId,run?.version??'0.11.0')?.nameKo??'공격 룬':'공격 룬';
+ return rune?runeForVersion(rune.runeId,run??'0.11.0')?.nameKo??'공격 룬':'공격 룬';
 }
 
 /** Pure snapshot shared by preparation and combat; normal enemies have no guide. */

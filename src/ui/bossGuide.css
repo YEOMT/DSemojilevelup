@@ -67,6 +67,9 @@ html[data-handheld=true][data-portrait=false] body[data-stage-theme] #app .respo
     min-height:24px; align-self:end; grid-row:3;
   }
   & .battle-guide-actions {flex:1 0 108px; gap:3px}
+  /* The 96px + 108px bases represent widths. In a column, those two
+     controls extend upwards over the entire resistance readout. */
+  &:has(.normal-resistance) .battle-target-guide {flex-direction:row}
   & .battle-guide-actions button {min-width:0; height:24px; padding:0 1px; white-space:nowrap}
   & .region-bonus-line {flex:0 1 96px; min-width:38px; padding:0 1px; text-align:center}
   & .region-bonus {display:block; line-height:11px}

@@ -115,6 +115,36 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
   const n=node('motif',p,at);if(!n)return;n.style.margin='-18px';
   animate(n,[{opacity:0,transform:'scale(.6) rotate(-12deg)'},{opacity:.95,transform:`scale(${p.weight}) rotate(0deg)`,offset:.35},{opacity:0,transform:`scale(${release?1.8:1.25} ) rotate(${release?15:0}deg)`}],release?420:340,{removeAfter:true,delay});return n;
  }
+ // Decorations borrow the existing 150ms lead. Only visible, submitted
+ // evidence can be an origin. Neither a hidden row nor a stale slot flies.
+ function evidenceLight(p,event,boxes,clips,delay){
+  const first=boxes.find(Boolean);
+  if(!first)return;
+  if(p.motif==='petals'){
+   const petal=node('petal',p,first);
+   if(petal)animate(petal,[{opacity:0,transform:'scale(.45)'},
+    {opacity:1,transform:'translate(5px,-9px) rotate(32deg)',offset:.35},
+    {opacity:0,transform:'translate(-7px,-28px) rotate(-28deg)'}],280,{removeAfter:true,delay});
+  }else if(p.motif==='crescent'){
+   const main=event.runeMainCardIds?.map(id=>visibleBox(cardsById.get(id),clips)).find(Boolean);
+   if(main)trail(p,first,main,150,false,delay);
+  }else if(p.motif==='prism'&&launch.target){
+   const seen=new Set();
+   for(const ids of Object.values(event.runeFamilyCards??{}).slice(0,4)){
+    const origin=ids.find(id=>!seen.has(id)&&visibleBox(cardsById.get(id),clips));
+    if(!origin)continue;
+    seen.add(origin);
+    const point=visibleBox(cardsById.get(origin),clips),light=node('ray',p,point);
+    if(light)animate(light,[{opacity:0},{opacity:1,offset:.2},
+     {opacity:.75,transform:'translate('+(launch.target.x-point.x)+'px,'+(launch.target.y-point.y)+'px) scale(.5)'}],
+     150,{removeAfter:true,delay});
+   }
+  }else if(p.motif==='wind'&&event.runeOrdinal>1){
+   const previous=visibleBox(cardsById.get(state.adverb),clips);
+   if(previous)trail(p,previous,first,150,false,delay);
+  }
+  if(p.motif==='wind')state.adverb=event.highlightCardIds?.[boxes.indexOf(first)];
+ }
  function trail(p,a,b,duration,actual=false,delay=0){
   if(!a||!b)return;const n=node('trail',p,{x:0,y:0},actual);if(!n)return;
   if(actual){flightNodes.add(n);n.classList.add('rune-flight');}
@@ -148,7 +178,7 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
   animate(n,[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.91},{opacity:.6}],duration,{removeAfter:true,actual,delay});
   const spark=node('spark',p,a,actual);if(!spark)return;
   if(actual)flightNodes.add(spark);
-  if(actual||p.resource){spark.classList.add('rune-fx-carrier');spark.append(runeGlyph(doc,p));}
+  if(actual||p.resource||p.motif==='crescent'){spark.classList.add('rune-fx-carrier');spark.append(runeGlyph(doc,p));}
   animate(spark,motion.map(({x,y,offset:t})=>({
    transform:`translate(${x}px,${y}px) scale(${p.weight*(.6+.36*Math.sin(t*Math.PI))})`,
    opacity:Math.min(t*12,1),offset:t
@@ -196,6 +226,11 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
    const boxes=cards.map(n=>visibleBox(n,clips));
    if(point){animate(image,[{filter:'brightness(1)',transform:'scale(1)'},{filter:`brightness(1.25) drop-shadow(0 0 6px ${p.color})`,transform:`scale(${1+.10*p.weight})`,offset:.4},{filter:'brightness(1)',transform:'scale(1)'}],240,{delay});motif(p,point,{delay});}
    if(cue?.lowBudget)return;
+   if(['petals','prism','crescent','wind'].includes(p.motif)){
+    evidenceLight(p,event,boxes,clips,delay);
+    if(p.motif!=='wind')return;
+   }
+   if(p.motif==='check'&&event.runeCount)return;
    let previous=null;
    for(const [i,card]of cards.entries()){const box=boxes[i];if(!box)continue;const body=card.querySelector('.card-motion')??card;animate(body,[{boxShadow:'0 0 0 transparent'},{boxShadow:`inset 0 0 0 2px ${p.color}, 0 0 ${5*p.weight}px ${p.color}`,offset:.4},{boxShadow:'0 0 0 transparent'}],260,{delay:delay+Math.min(70,i*12)});if(i<4)motif(p,box,{delay:delay+i*15});if(p.trail==='chain'&&previous)trail(p,previous,box,200,false,delay);previous=box;}
   },
@@ -239,6 +274,16 @@ export function createRuneEffects(root,{score=()=>null,audio}={}){
     }).join(''));
    }
    wave.append(path);
+   if(p.motif==='prism'){
+    const tier=Math.max(2,Math.min(4,event.runeCount??2));
+    wave.dataset.families=String(tier);
+    path.style.strokeWidth=String(1.8+(tier-2)*.65);
+    if(!low)wave.style.filter='brightness('+(1+(tier-2)*.24)+') drop-shadow(0 0 '+tier*2+'px '+p.color+')';
+   }
+   if(p.motif==='wind'&&p.level===3&&event.runeCount&&event.runeOrdinal===event.runeCount){
+    wave.dataset.lastAdverb='true';path.style.strokeWidth='3.2';
+    if(!low)wave.style.filter='brightness(1.45) drop-shadow(0 0 7px '+p.color+')';
+   }
    if(low)wave.style.filter='none';
    const end=add?`translateY(${-h*.88}px)`:'scaleX(1.36)';
    animate(wave,[{opacity:.95,transform:'none'},{opacity:1,offset:.38},{opacity:0,transform:end}],300,{removeAfter:true});

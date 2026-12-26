@@ -14,6 +14,7 @@ import {enemyDisplayName,enemyEnglishName,stageDisplayName} from './displayText.
 import {finaleStatusText} from './finale.js';
 import {observeBoard} from './boardLayout.js';
 import {fullscreenButton,cardPager} from './viewport.js';
+import {hasBalance099} from '../data/betaPolicy.js';
 import {normalResistanceRatio} from '../engine/normalResistance.js';
 import {frameLabel} from '../engine/foresight.js';
 import {battleLearningGuide} from '../data/battleLearningGuide.js';
@@ -156,8 +157,8 @@ export function renderCombat(root,state,{command,openOverlay,selected=new Set(),
   const detach=retained?null:attachMonster(enemyArea.querySelector('.enemy-avatar'),enemy,enemyDisplayName(enemy),prepared,motion);
   const cleanupMonster=retained?.cleanupMonster??(()=>{bossViewFor(shell)?.cleanup();detach();});
   if(finale)enemyArea.querySelector('.enemy-info').append(el('p',{class:'finale-status',dataset:{presentation:'finale-status'},role:'status','aria-live':'polite',text:finaleStatusText(enemy.bossMechanic,state)}));
-  const resistance=normalResistanceRatio(state.version,state.progress.stageId,enemy.kind);
-  if(resistance)enemyArea.querySelector('.enemy-info').append(el('span',{class:'normal-resistance',text:`일반전 저항 ${Math.round(100*(resistance.den-resistance.num)/resistance.den)}% · 지역 점수 보너스 후 적용`}));
+  const resistance=normalResistanceRatio(state.version,state.progress.stageId,enemy.kind,state);
+  if(resistance)enemyArea.querySelector('.enemy-info').append(el('span',{class:'normal-resistance',text:`일반전 저항 ${100*(resistance.den-resistance.num)/resistance.den}% · ${hasBalance099(state)?(state.config.difficulty===1?'지역 목표로 돌파':'지역 목표로 절반 관통'):'지역 점수 보너스 후 적용'}`}));
   if(enemy.bossMechanic?.id==='FATE_FORESIGHT_THREADS')enemyArea.querySelector('.enemy-info').append(el('span',{class:'clause-threads',dataset:{presentation:'fate-threads'},role:'status','aria-live':'polite',text:fateStatusText(enemy.bossMechanic)}));
   if(enemy.bossMechanic?.id==='FATE_FORESIGHT')enemyArea.querySelector('.enemy-info').append(el('span',{class:'foresight-memory',dataset:{presentation:'foresight-memory'},role:'status','aria-live':'polite',text:'예견 · 직전 문형 '+frameLabel(enemy.bossMechanic.rememberedFrame)}));
   if(enemy.bossMechanic?.id==='FATE_CLAUSE_THREADS')enemyArea.querySelector('.enemy-info').append(el('span',{class:'clause-threads',dataset:{presentation:'clause-threads'},role:'status','aria-live':'polite',text:Object.entries({ACTIVE:'행동',PASSIVE:'흔적',COUNTERFACTUAL:'가능성'}).map(([key,label])=>`${label} ${enemy.bossMechanic.threads[key]?'●':'○'}`).join(' · ')}));

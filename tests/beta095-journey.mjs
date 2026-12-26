@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs';
 import {registry} from '../src/data/language/index.js';
 import {canSelectDifficulty} from '../src/game/difficulty.js';
 import {canSaveRun,newProfile,validateRunState} from '../src/services/localStore.js';
+import {as098} from './helpers/pre-beta.js';
 import {Legacy095} from './helpers/legacy095.js';
 import {playRoute} from './helpers/student091-route.js';
 
@@ -19,8 +20,8 @@ class Legacy096 extends RunController{
  dispatch(command){
   const result=super.dispatch(command);
   if(command.type==='NEW_RUN'&&result.ok){
-   const s=this.getState();
-   s.gradingPolicy=s.contentManifest.gradingPolicy=prior?'grading.097.v1':'grading.095.v1';
+   const s=as098(this.getState());
+   s.gradingPolicy=s.contentManifest.gradingPolicy=latest?'grading.098.v1':prior?'grading.097.v1':'grading.095.v1';
    this._commit(s);
   }
   return result;
@@ -33,7 +34,7 @@ for(const difficulty of [1,2]){
  const route=readFileSync(new URL('./fixtures/journey'+(current?'096':'095')+'-'+difficulty+'.txt',import.meta.url),'utf8');
  assert.equal(route.trim().split(/\r?\n/).length,50);
  const phases=[],released=[],visited=[],heals=[],battles=[];
- const result=playRoute(seed,route,{origin:latest?undefined:current?Legacy096:Legacy095,difficulty,profile,
+ const result=playRoute(seed,route,{origin:current?Legacy096:Legacy095,difficulty,profile,
   onBattle(s,player){
    const n=s.progress.battleNumber;
    battles.push(n);

@@ -1,4 +1,4 @@
-import {BETA_POLICY,hasGrammar098} from '../data/betaPolicy.js';
+import {BALANCE_099,BETA_POLICY,hasGrammar098} from '../data/betaPolicy.js';
 import {impactHaptics} from '../services/haptics.js';
 import {effectLabel} from './displayText.js';
 import {dativeExamples} from '../data/battleLearningGuide.js';
@@ -134,18 +134,28 @@ function submittedExplanation(resolution){
  const known=dativeExamples.find(t=>t.example.slice(0,-1).toLowerCase()===text);
  return resolution.analysis.mainFrameId==='frame.svoo'&&known?small(known.meaning):null;
 }
+const familyLabels={perfect:'완료',passive:'수동태',infinitive:'to부정사',gerund:'동명사',relative:'관계절',nominal:'명사절',
+ participleAdjunct:'분사구문',unreal:'가정법',comparison:'비교',causativePerception:'사역·지각·도움'};
+function runeSources(event,resolution){
+ if(!event.runeInstanceId||!event.runeCount)return null;
+ const cards=new Set(event.highlightCardIds);
+ const words=resolution.sentenceSnapshot.orderedTokens.filter(t=>cards.has(t.cardInstanceId)).map(t=>t.surface);
+ const groups=(event.runeFamilies??[]).map(key=>familyLabels[key]).filter(Boolean);
+ const count=event.sourceId==='rune.clauseLink'?event.runeCount+'절':'';
+ return small([count,groups.join(' · '),words.join(' ')].filter(Boolean).join(' — '));
+}
 function attackRecord(resolution) {
   const table = el('table', { class: 'timeline-table' },
     el('thead', {}, el('tr', {}, ['순서', '효과', '이전', '이후'].map(text => el('th', { text })))),
     el('tbody', {}, (resolution.scoreTimeline ?? []).map((event, index) => el('tr', {},
-      el('td', { text: index + 1 }), el('td', { text: effectLabel(event.labelKo) ?? '점수 효과' }),
+      el('td', { text: index + 1 }), el('td', {},effectLabel(event.labelKo) ?? '점수 효과',runeSources(event,resolution)),
       el('td', { text: number(event.before) }), el('td', { text: number(event.after) }),
     ))),
   );
   return el('details', { class: 'dictionary-entry' },
     el('summary', {},el('span',{class:'player-sentence',text:sentenceText(resolution)}),el('small',{class:'record-metadata',text:`최종 위력 ${number(resolution.finalPower)} · 실제 피해 ${number(resolution.actualHpLoss)}`})),
     small(`실제 피해 ${number(resolution.actualHpLoss)} · ${resolution.phaseId?'부위 초과 '+number(resolution.phaseExcess)+' (이월 없음)':'오버킬 '+number(resolution.overkill)} · 적 HP ${number(resolution.enemyHpBefore)} → ${number(resolution.enemyHpAfter)}`),
-    resolution.resistanceResult?.applied&&small(`저항 전 ${number(resolution.preResistancePower)} → 저항 후 ${number(resolution.postResistancePower)} · 저항 ${resolution.resistanceResult.percent}%`),
+    resolution.resistanceResult?.applied&&small(`저항 전 ${number(resolution.preResistancePower)} → 저항 후 ${number(resolution.postResistancePower)} · ${resolution.resistanceResult.breakthrough?resolution.resistanceResult.labelKo:'저항 '+resolution.resistanceResult.percent+'%'}`),
     resolution.foresightResult&&small(effectLabel(resolution.foresightResult.labelKo)),
     resolution.clauseThreadResult&&small(effectLabel(resolution.clauseThreadResult.labelKo)),
     submittedExplanation(resolution),learningBlock(learningRecord(resolution),resolution.feedbackKo),table,
@@ -195,7 +205,7 @@ function submittedAttack(record){
     el('small',{class:'record-metadata',text:'위력 '+number(record.finalPower)+' · 실제 피해 '+number(record.actualHpLoss)})),learningBlock(record));
 }
 
-const currentRules={version:VERSIONS.game,betaPolicy:BETA_POLICY,playFeedbackPolicy:PLAY_FEEDBACK_POLICY};
+const currentRules={version:VERSIONS.game,betaPolicy:BETA_POLICY,balancePolicy:BALANCE_099,playFeedbackPolicy:PLAY_FEEDBACK_POLICY};
 function recordData(player,state){
   const selected=profileRecordsForVersion(player??{},state.version,state.playFeedbackPolicy);
   // educationalReview on the root profile describes pre-0.14 examples only.

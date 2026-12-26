@@ -1,0 +1,11 @@
+deck,difficulty,seed,stage,status,attacks,shops,normalWins,killsOnFirstAttack,normalTurns,totalRuneTriggers,bestPower
+collector,1,school-7,37,DEFEAT,51,4,29,23,47,74,4036
+collector,2,school-7,27,DEFEAT,36,3,21,19,31,49,3933
+editor,1,school-7,27,DEFEAT,37,3,21,17,44,64,2470
+editor,2,school-7,27,DEFEAT,37,3,21,18,43,63,2498
+herald,1,school-7,27,DEFEAT,37,3,21,18,42,62,4451
+herald,2,school-7,27,DEFEAT,33,3,21,18,40,61,6300
+storyteller,1,school-7,48,DEFEAT,68,6,37,27,72,133,6896
+storyteller,2,school-7,37,DEFEAT,56,4,29,19,65,94,7002
+traveler,1,school-7,50,CONTENT_COMPLETE,73,6,37,30,67,149,12986
+traveler,2,school-7,47,DEFEAT,70,5,37,26,77,140,6300

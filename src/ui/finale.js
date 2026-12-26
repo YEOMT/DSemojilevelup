@@ -16,7 +16,7 @@ export function finaleStatusText(bossState,run){
   if(m.id==='FINALE_SURFACE')return `${m.layersRemaining?`방어막 ${m.layersRemaining}겹 · ${finaleTaskLabel(m.activeTask)}`:'방어막 모두 해제'} · 생존 턴 종료 회복 +400`;
   if(m.id==='FINALE_DEEP'){
     const rune=run?.runes?.instances?.[m.sealedRuneInstanceId]??m.orderedSealTargets?.find(r=>r.instanceId===m.sealedRuneInstanceId);
-    const name=rune?runeForVersion(rune.runeId,run?.version??'0.11.0')?.nameKo:'공격 룬';
+    const name=rune?runeForVersion(rune.runeId,run??'0.11.0')?.nameKo:'공격 룬';
     const count=m.orderedSealTargets?.length??0,progress=count?`해방 ${m.completedRuneSeals??0}/${count} · `:'';
     const active=m.sealedRuneInstanceId?`${name} 봉인 · 주절 ${finaleTaskLabel(m.activeTask)} → 해방 ×1.25`:m.pendingNextRuneSeal?'다음 턴에 다음 룬 봉인':'룬 봉인 없음';
     return `${progress}${active} · 매 턴 손패 단어 최대 2장 배치 봉인`;

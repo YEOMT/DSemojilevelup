@@ -1,3 +1,5 @@
+**Syntax Atlas 0.9.9 베타** · [룬 27종과 저항 돌파, 원정·상점·세이브 검증](docs/beta099/REPORT.md) · [공격 시간](docs/beta099/attacks.csv) · [두 난이도 완주 경로](docs/beta099/route.csv)
+
 **Syntax Atlas 0.9.8 베타** · [문법 판정·부분 점수·저장 호환 검증](docs/beta098/REPORT.md) · [오판 64건 비교](docs/beta098/review64.csv)
 
 **Syntax Atlas 0.9.7 베타** · [문법·터치·룬과 타격 검증](docs/beta097/REPORT.md) · [시작 덱과 공격 시간 검증](docs/beta096/REPORT.md) · [이전 난이도·문법·룬과 타격 검증](docs/beta095/REPORT.md) · [보스 공략과 문법 교정 검증](docs/beta094/REPORT.md) · [내용절·관계절 채점 검증](docs/beta093/REPORT.md) · [동사별 결합표](docs/beta093/verbs.csv) · [변경 내역](CHANGELOG.md)

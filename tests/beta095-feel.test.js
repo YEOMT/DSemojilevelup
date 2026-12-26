@@ -5,6 +5,7 @@ import {impactProfile} from '../src/engine/impactProfile.js';
 import {scoreHeatVisual} from '../src/engine/scoreHeat.js';
 import {runeFxProfile,RUNE_FX_PROFILES} from '../src/ui/runeFxProfiles.js';
 import {scoreVoicePlan} from '../src/services/audio.js';
+import {runesForVersion} from '../src/data/runes.js';
 
 // A display fixture. Damage and rounding have already been settled by the engine.
 function harbor(hp){
@@ -44,7 +45,12 @@ test('095 B · both Harbor receipts keep a single 5.05s clock and 150ms leads',a
 test('095 B · heat follows decreases and only scoring runes create a score path',()=>{
  assert.deepEqual([1,99,100,299,300,599,600,1999,2000,9999,10000,120000,200].map(n=>scoreHeatVisual(n).heat),
   ['cold','cold','warm','warm','ember','ember','fire','fire','blaze','blaze','white','white','warm']);
- const profiles=Object.values(RUNE_FX_PROFILES);
+ const profiles=runesForVersion({version:'0.14.0',betaPolicy:'beta090.v1'}).map(r=>RUNE_FX_PROFILES[r.id]);
+ const current=Object.values(RUNE_FX_PROFILES);
+ assert.equal(current.filter(p=>!p.resource).length,22);
+ assert.equal(current.filter(p=>p.resource).length,5);
+ assert.equal(new Set(current.map(p=>p.color)).size,27);
+ assert.equal(new Set(current.map(p=>p.core)).size,27);
  assert.equal(profiles.filter(p=>!p.resource).length,19);
  assert.equal(profiles.filter(p=>p.resource).length,5);
  assert.equal(new Set(profiles.map(p=>p.color)).size,24);

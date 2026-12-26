@@ -10,10 +10,16 @@ test('rune art: every current ID has one original RGBA PNG and unchanged identit
  const manifest=JSON.parse(await fs.readFile(new URL('../docs/RUNE_ASSET_MANIFEST_0.18.0.json',import.meta.url),'utf8'));
  const old=runesForVersion('0.14.0');assert.equal(old.length,22);
  manifest.files.push(...JSON.parse(await fs.readFile(new URL('../docs/RUNE_ASSET_MANIFEST_0.90.0.json',import.meta.url),'utf8')).files);
- const runes=runesForVersion({version:'0.14.0',betaPolicy:'beta090.v1'});
- assert.equal(runes.length,24);assert.deepEqual(Object.keys(RUNE_ART).sort(),runes.map(r=>r.id).sort());
- assert.deepEqual(['COMMON','UNCOMMON','RARE'].map(k=>runes.filter(r=>r.rarity===k).length),[11,8,5]);
+ const policy={version:'0.14.0',betaPolicy:'beta090.v1'},legacy=runesForVersion(policy);
+ assert.equal(legacy.length,24);
+ assert.deepEqual(['COMMON','UNCOMMON','RARE'].map(k=>legacy.filter(r=>r.rarity===k).length),[11,8,5]);
  assert.equal(new Set(manifest.files.map(r=>r.file)).size,24);
+ assert.deepEqual(manifest.files.map(f=>f.id).sort(),legacy.map(r=>r.id).sort());
+ manifest.files.push(...JSON.parse(await fs.readFile(new URL('../docs/RUNE_ASSET_MANIFEST_0.90.9.json',import.meta.url),'utf8')).files);
+ const runes=runesForVersion({...policy,balancePolicy:'balance.099.v1'});
+ assert.equal(runes.length,27);assert.deepEqual(Object.keys(RUNE_ART).sort(),runes.map(r=>r.id).sort());
+ assert.equal(new Set(manifest.files.map(r=>r.file)).size,27);
+ assert.deepEqual(['COMMON','UNCOMMON','RARE'].map(k=>runes.filter(r=>r.rarity===k).length),[12,9,6]);
  for(const definition of runes){
   const source=manifest.files.find(r=>r.id===definition.id),file=runeArtPath(definition);
   assert.equal(file,source.file);assert.equal(source.nameKo,definition.nameKo);assert.equal(source.rarity,definition.rarity);

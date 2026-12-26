@@ -1,5 +1,7 @@
 import {el} from './dom.js';
-import {cardModel,cardDisplayScore,operationText} from './models.js';
+import {runeArt} from './runeArt.js';
+import {runeForVersion} from '../data/runes.js';
+import {cardModel,cardDisplayScore,operationText,runeDescription} from './models.js';
 import {wordCard} from './cards.js';
 
 const receipts=new WeakMap(),active=new WeakMap();
@@ -31,6 +33,22 @@ export function showTransactionFeedback(root,before,after,result,command,options
  const spent=before.economy.gold-after.economy.gold;
  if(spent>0){const gold=root.querySelector('[data-shop-gold]');if(gold){gold.textContent=`${after.economy.gold} 골드`;gold.setAttribute('aria-live','polite');flash(gold);}}
  if(command.type==='SHOP_BUY')flash([...root.querySelectorAll('[data-item-id]')].find(n=>n.dataset.itemId===command.itemId));
+ const raised=result.runeUpgrade;
+ if(raised&&raised.shopId===before.shop?.shopId&&before.runes.instances[raised.runeInstanceId]?.level===raised.beforeLevel&&
+    after.runes.instances[raised.runeInstanceId]?.level===raised.level&&spent===raised.price){
+  const def=runeForVersion(raised.runeId,after),icon=runeArt(def,{size:'offer'});
+  const value=el('small',{text:runeDescription(def,quiet?raised.level:raised.beforeLevel,after)});
+  const note=el('div',{class:'polish-feedback polish-success rune-shop-success',role:'status'},icon,
+    el('div',{class:'polish-success-text'},el('strong',{text:def.nameKo+' Lv.'+raised.beforeLevel+' → Lv.'+raised.level}),value));
+  (doc.fullscreenElement??doc.body).append(note);nodes.add(note);
+  const v=win.visualViewport;
+  note.style.maxWidth=Math.max(150,(v?.width??win.innerWidth)-16)+'px';
+  note.style.left=((v?.offsetLeft??0)+(v?.width??win.innerWidth)/2)+'px';
+  note.style.top=Math.max(v?.offsetTop??0,(v?.offsetTop??0)+(v?.height??win.innerHeight)-note.getBoundingClientRect().height-12)+'px';
+  animate(icon,[{transform:'none'},{transform:'translateY(-10px)',filter:'brightness(1.35)',offset:.45},{transform:'none'}],520);
+  if(!quiet)later(()=>{value.textContent=runeDescription(def,raised.level,after);},220);
+  note.addEventListener('click',cleanup,{once:true});later(cleanup,2200);
+ }
  const receipt=polishFeedbackReceipt(before,after,result);
  if(receipt){
   const {effect:e,before:model,after:next}=receipt;

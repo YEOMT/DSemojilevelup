@@ -2,7 +2,7 @@ import {taskInstruction} from './bossGuideModel.js';
 import {runeArt} from './runeArt.js';
 import {bossImage} from './bossAssets.js';
 import {el,button,modal} from './dom.js';
-import {BETA_POLICY} from '../data/betaPolicy.js';
+import {BALANCE_099,BETA_POLICY} from '../data/betaPolicy.js';
 import {runeForVersion,runesForVersion} from '../data/runes.js';
 import {comboEligibility} from '../engine/comboEligibility.js';
 import {runeDescription,runeCondition,runeValue} from './models.js';
@@ -24,7 +24,7 @@ function levels(rune,version){
 export function runeCatalogBody(run,unlocks=[]){
   const version=run?.version??'0.10.2';
   const owned=Object.values(run?.runes?.instances??{});
-  return el('div',{class:'dictionary-grid'},runesForVersion(run??{version,betaPolicy:BETA_POLICY}).map(r=>{
+  return el('div',{class:'dictionary-grid'},runesForVersion(run??{version,betaPolicy:BETA_POLICY,balancePolicy:BALANCE_099}).map(r=>{
     const equipped=owned.find(instance=>instance.runeId===r.id);
     const status=equipped?`보유 · Lv.${equipped.level}`:run?.runes?'미보유':unlocks.includes(r.id)?'해금됨':null;
     return el('article',{class:'dictionary-entry rune-catalog-entry',dataset:{runeId:r.id,rarity:r.rarity}},

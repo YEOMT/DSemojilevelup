@@ -2,6 +2,9 @@ import {skyShieldReleaseHits} from './skyShield.js';
 import {hasStructure} from './clauseCredit.js';
 import {eligibleGrammarAnalysis} from './comboEligibility.js';
 import {attackableAnalysis} from './scoring.js';
+import {hasBalance099} from '../data/betaPolicy.js';
+import {structuralEvidence} from './runeStructures099.js';
+export {passiveInfinitiveEvidence} from './runeStructures099.js';
 
 /** Read-only eligibility before numeric replacement. No grammar tags are invented here. */
 export function buildRuneEvidence(analysis,eligibility){
@@ -27,9 +30,11 @@ export function buildRuneEvidence(analysis,eligibility){
   'rune.relative':h=>['CLAUSE.RELATIVE.SUBJECT','CLAUSE.RELATIVE.OBJECT'].includes(h.tag),
   'rune.unrealPresent':h=>h.tag==='CORRIDOR.UNREAL_PRESENT'&&(analysis.corridorStructures??[]).some(r=>r.id===h.corridorEvidenceId&&r.kind==='UNREAL_PRESENT'&&r.conditionClauseId&&r.resultClauseId),
  };
- return Object.fromEntries(Object.entries(definitions).map(([id,predicate])=>{
+ const prior=Object.fromEntries(Object.entries(definitions).map(([id,predicate])=>{
   const matched=attackableAnalysis(analysis)?hits.filter(predicate):[];
   return [id,{eligible:matched.length>0,reason:matched.length?'ELIGIBLE_STRUCTURE':'NO_ELIGIBLE_STRUCTURE',
    evidenceRefs:[...new Set(matched.map(h=>h.id))],cardIds:[...new Set(matched.flatMap(h=>h.cardIds??[]))]}];
  }));
+ return hasBalance099(eligibility??analysis)&&attackableAnalysis(analysis)&&hasStructure(analysis.credit)
+  ?structuralEvidence(analysis,hits,prior):prior;
 }

@@ -1,0 +1,35 @@
+{
+  "source": "Syntax Atlas 0.9.9 original vector artwork",
+  "files": [
+    {
+      "id": "rune.roseQuartz",
+      "nameKo": "장미석 룬",
+      "rarity": "COMMON",
+      "file": "assets/runes/rune.roseQuartz.png",
+      "width": 120,
+      "height": 120,
+      "mode": "RGBA",
+      "sha256": "5b3cb53dd5a8bbf3a045ba8e2622aab7bf8879075e98a3e33461433359c64da2"
+    },
+    {
+      "id": "rune.moonstone",
+      "nameKo": "월장석 룬",
+      "rarity": "UNCOMMON",
+      "file": "assets/runes/rune.moonstone.png",
+      "width": 120,
+      "height": 120,
+      "mode": "RGBA",
+      "sha256": "c9b9dc7b6a106ca98a8d1850b03f7f62898522bbe4a6645b7ae08c9d2f17e9f1"
+    },
+    {
+      "id": "rune.pinkDiamond",
+      "nameKo": "핑크다이아몬드 룬",
+      "rarity": "RARE",
+      "file": "assets/runes/rune.pinkDiamond.png",
+      "width": 120,
+      "height": 120,
+      "mode": "RGBA",
+      "sha256": "860287208061d2c1a00dec1c7f52de26e9f0a8197bfce23b274a559fc77d83f0"
+    }
+  ]
+}

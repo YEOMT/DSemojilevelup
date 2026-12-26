@@ -767,9 +767,13 @@ export function createDOMPresentation(root, { audio, hpMax } = {}) {
     charge({ duration, intensity, lowBudget=false }) {
       settings.lowBudget=lowBudget;
       root.dataset.corePhase='CHARGE';
-      text('label', '응축'); overlay.charge(duration);
+      // A full break is a neutral number event (zero dwell). Read the
+      // committed receipt during the existing charge, including static mode.
+      const breach=current.scoreTimeline.find(e=>e.phase==='RESISTANCE'&&e.breakthrough);
+      text('label', breach?.labelKo??'응축'); overlay.charge(duration);
       if(current.finalPower>0)sound('play','charge',{intensity,replaySessionId:settings.replaySessionId});
-      combatImpact?.charge(duration);
+      if(breach)sound('playBreakthrough',breach.breakthrough,settings.replaySessionId,duration);
+      combatImpact?.charge(duration,breach?.breakthrough);
       if(settings.effectsOff||settings.reducedMotion){animateCore(overlay.number??find(root,'score'),[{opacity:1},{opacity:.7},{opacity:1}],duration);return;}
       drawCharge(duration);
       if(!attackLayer)animateCore(overlay.number,[{opacity:1},{opacity:.65},{opacity:1}],duration);

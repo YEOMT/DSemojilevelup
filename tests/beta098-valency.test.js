@@ -168,8 +168,10 @@ test('098 · two choices for the same spelling lead to different objects and adv
  }
 });
 
+import {as098} from './helpers/pre-beta.js';
 test('098 · an edited 097 alias is contextual until its case is selected on resume',()=>{
  const c=start(),ids=assignSentence(c,'Her friends gave her a gift'),saved=c.getState();
+ as098(saved);
  saved.gradingPolicy=saved.contentManifest.gradingPolicy=grading097.gradingPolicy;
  // The old picker had one button for both readings of her.
  for(const index of [0,3])saved.combat.sentenceSlots[index].selection={formId:'form.she.object'};

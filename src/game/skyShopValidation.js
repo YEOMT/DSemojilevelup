@@ -1,3 +1,5 @@
+import {hasBalance099} from '../data/betaPolicy.js';
+import {upgradePrice,validateShopRunes} from './shopRuneUpgrades.js';
 import {isPreparedShopIntro,usesShopBeforeEntry,shopBeforeGrant,SHOP_BOUNDARIES} from './shopFlow.js';
 import {hasFinaleCampaign} from '../data/campaignFeatures.js';
 import {hasCorridorCampaign,hasWaterwaysCampaign,hasSnowCampaign,hasPolishCampaign} from '../data/campaignFeatures.js';
@@ -33,13 +35,16 @@ export function validateSkyShops(run){
    const kind=i<runes?'RUNE':'CARD',slot=i<runes?i:i-runes,def=kind==='CARD'?cardDefinition(item.cardDefId,run):runeForVersion(item.runeId,run),id=item.cardDefId??item.runeId;
    if(item.kind!==kind||item.itemId!==`${shop.shopId}.${kind.toLowerCase()}.${slot}`||!def?.runtimeReady||def.rarity!==item.rarity||typeof item.purchased!=='boolean'||content.has(id))fail();content.add(id);
    if(!run.contentManifest[kind==='CARD'?'cardDefIds':'runeIds'].includes(id))fail();
-   if(item.price!==(kind==='CARD'?{COMMON:6,UNCOMMON:10,RARE:14}:{COMMON:18,UNCOMMON:24,RARE:32})[item.rarity])fail();
+   const price=hasBalance099(run)&&kind==='RUNE'&&item.ownedLevel?upgradePrice(item.rarity,item.ownedLevel):
+    (kind==='CARD'?{COMMON:6,UNCOMMON:10,RARE:14}:{COMMON:18,UNCOMMON:24,RARE:32})[item.rarity];
+   if(item.price!==price)fail();
    if(kind==='RUNE'){if(['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)&&shop.stageId==='stage.02'&&def.rarity==='RARE')fail();if(!['0.10.1','0.10.2','0.11.0','0.12.0','0.12.1','0.14.0'].includes(run.version)&&id==='rune.svoo'&&![...run.eligibility.runOwnUnlocks,...run.eligibility.runStartUnlockBaseline].includes(id))fail();if(!integer(item.ownedLevel)||item.ownedLevel>2||item.offeredLevel!==item.ownedLevel+1)fail();}
    else if(slot===0&&(item.role!=='LOCAL_SYNTAX_RELEVANT'||def.cardKind==='OPERATION'))fail();
    if(hasPolishCampaign(run)&&kind==='CARD'&&((slot===cards-1)!==(def.cardKind==='OPERATION')||slot===cards-1&&item.role!=='DEDICATED_OPERATION'))fail();
    if(def.cardKind==='OPERATION')operationCount++;
   }
   if(hasPolishCampaign(run)?operationCount!==1:operationCount>1)fail();
+  validateShopRunes(run,shop,fail);
   const polish=shop.services?.POLISH,remove=shop.services?.REMOVE;
   if(!polish||!remove||typeof polish.used!=='boolean'||typeof remove.used!=='boolean'||polish.price!==8||remove.price!==6+2*paid)fail();
   if(polish.used){
