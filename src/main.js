@@ -416,7 +416,7 @@ async function runCommand(command){
     return result;
   }
   if(result.resolution){
-    await presentResolution(before,result.resolution);
+    await presentResolution(before,result.resolution,true);
   }else{if(['EXCHANGE','PREPARE','NEXT_BATTLE','START_BATTLE'].includes(command.type))selected.clear();else for(const id of selected)if(!controller.getState().combat?.handIds.includes(id))selected.delete(id);render();if(result.turnEndReceipt){const r=result.turnEndReceipt;toast(r.actualHeal?`${r.bossId==='FINALE_SURFACE'?'서피스 스트럭처':'꿈의 도서관장'} 회복 +${r.actualHeal}`:`${r.bossId==='FINALE_SURFACE'?'서피스 스트럭처':'꿈의 도서관장'} 회복 0 · 최대 체력`);}}
   if(result.commaUnlockedNow)announceComma(root);
   const cues=resourceRuneCues(before,after,command.type);
@@ -459,7 +459,7 @@ async function interruptTutorial(mode){
  if(!result.ok){toast(result.message);return;}presentationEpoch++;presentationAbort?.abort();presentationAbort=null;presenting=false;selected.clear();
  if(mode==='exit'){rememberProgress(controller.getState(),true);changeRoute('lobby');}else render();
 }
-async function presentResolution(before,resolution){
+async function presentResolution(before,resolution,liveAttack=false){
  selected.clear();presenting=true;showCombat(before,{locked:true});combatView.beginPresentation();
  const epoch=++presentationEpoch,owner=controller,guided=isGuided(before);
  presentationAbort?.abort();
@@ -482,7 +482,7 @@ async function presentResolution(before,resolution){
  }:undefined;
  let outcome;
  try{
-  outcome=await playAttack(resolution,createDOMPresentation(combatView.element,{audio,hpMax:before.combat.enemyState.maxHp}),{guided,waitForGate,signal,speed:guided?1:settings().speed,readSpeed:()=>guided?1:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+  outcome=await playAttack(resolution,createDOMPresentation(combatView.element,{audio,hpMax:before.combat.enemyState.maxHp}),{liveAttack,guided,waitForGate,signal,speed:guided?1:settings().speed,readSpeed:()=>guided?1:settings().speed,effectsOff:settings().effectsOff,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
  }finally{
   signal.removeEventListener('abort',releaseSkip);
   releaseSkip();

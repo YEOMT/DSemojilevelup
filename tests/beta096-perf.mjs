@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import {cpus,platform,release} from 'node:os';
 import {createRequire} from 'node:module';
 const arg=name=>process.argv.includes(name)?process.argv[process.argv.indexOf(name)+1]:null;
+const beta097=process.argv.includes('--097');
 const diagnostic=arg('--diagnose'),single=arg('--single');
 const path=process.env.SB_PERF_DIR??'.local-validation/beta096/performance';
 const base=process.env.SB_PERF_BASE??'http://127.0.0.1:5216/';
@@ -82,12 +83,12 @@ async function trace(page,group,name){
 async function attack(which,scene,round,layer='full',difficulty=1){
  const long=scene==='long',key=scene+difficulty;
  if(which==='B'&&!references.has(key))await attack('A',scene,'reference','full',difficulty);
- // Re-clone the same immutable #84 input and receipt on both sides, even
+ // Re-clone the same immutable reference input and receipt on both sides, even
  // in rounds that put B before A. C always generates a new run.
  const source=which==='C'?null:references.get(key);
  const page=await open(which,layer);
  await page.bringToFront();
- await page.evaluate(opts=>q.prepare(opts),{scene,source,layer,difficulty,restore:which==='B'});
+ await page.evaluate(opts=>q.prepare(opts),{scene,source,layer,difficulty,restorePolicy:beta097?'boss.096.v1':'boss.095.v1',restore:which==='B'});
  const group=which+'/'+scene,name=String(round);
  const finish=diagnostic&&layer==='trace'?await trace(page,group,name):null;
  await page.locator('#attack-submit').click({timeout:15000});
@@ -110,14 +111,19 @@ async function attack(which,scene,round,layer='full',difficulty=1){
  return row;
 }
 function validate(row,which,long,difficulty){
- const hp=long?(which==='C'?75:77):difficulty===2?(which==='C'?750:800):(which==='C'?620:650);
+ const standard=beta097||which==='C';
+ const hp=long?(standard?75:77):difficulty===2?(standard?750:800):(standard?620:650);
  const power=long?102130:798;
  // The unmodified reference may hit its own watchdog. Preserve that failure
  // in the full series without dropping, repeating or counting it as FINISHED.
  assert.equal(row.status,'FINISHED');
  if(difficulty===1)assert.equal(row.plan,long?9312:5048);
  if(which==='C')assert.equal(row.deck,'traveler');
- assert.equal(row.policy,which==='C'?'boss.096.v1':'boss.095.v1');
+ assert.equal(row.policy,standard?'boss.096.v1':'boss.095.v1');
+ if(beta097){
+  assert.equal(row.grading,which==='C'?'grading.097.v1':'grading.095.v1');
+  assert.equal(row.submission,which==='A'?'grading.095.v1':'grading.097.v1');
+ }
  assert.deepEqual([row.hpBefore,row.hpAfter,row.power,row.loss,row.overkill],[hp,Math.max(0,hp-power),power,Math.min(hp,power),Math.max(0,power-hp)]);
  assert.equal(row.impactHp,row.hpAfter+' / '+hp);
  assert.deepEqual(row.errors,[]);

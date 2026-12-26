@@ -20,6 +20,9 @@ html[data-handheld=false] .presentation-locked.has-score-overlay .board-heading>
 .score-heat-ember{width:3px;height:5px;border-radius:45% 45% 30% 30%;box-shadow:0 0 4px currentColor;z-index:901}
 @keyframes score-heat0181-flame{from{scale:1 .85;opacity:.55}to{scale:1.03 1.08;opacity:.85}}
 html[data-portable=true] .score-overlay-number{-webkit-text-stroke:2px #091322}
+/* Animate the existing glyph outline, including on the small-screen font. */
+@property --rune-ink{syntax:"<color>";inherits:false;initial-value:#091322}
+.score-overlay-number,html[data-portable=true] .score-overlay-number{-webkit-text-stroke-color:var(--rune-ink,#091322)}
 html[data-handheld=true] .score-overlay{--heat-base:32px}
 html[data-handheld=true] .score-overlay-label{font-size:11px;padding:2px 7px;border-radius:6px}
 html[data-handheld=true] .score-overlay:after{filter:none!important}

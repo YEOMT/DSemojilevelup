@@ -48,7 +48,7 @@ export function createScoreEffects(root,display=()=>({})){
     animate(visual,[{transform:'translateY(0) scale(1) rotate(0)'},{transform:'translateY(1px) scale(.97)',offset:.18},{transform:`translateY(${meaningful?-4:-2}px) scale(${meaningful?1.045:1.02}) rotate(${meaningful?(i%2?1.2:-1.2):0}deg)`,offset:.46},{transform:'translateY(1px) scale(.99) rotate(0)',offset:.72},{transform:'translateY(0) scale(1) rotate(0)'}],{delay:Math.min(90,i*18)});
    });
    const summary=root.querySelector('[data-presentation="sentence-summary"]');if(hidden&&summary){summary.classList.add('evidence-static');summary.dataset.evidenceCount=String(hidden);}
-   // Rune arrivals already emit a colour-matched ring and sparks. Keep the
+   // Rune arrivals already illuminate the digits in their own colour. Keep the
    // remaining budget available to the next rune instead of adding gold dust.
    if(feedback.kind==='rune')return;
    // Only a positive, committed physical WORD contribution can produce polish feedback.

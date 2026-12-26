@@ -126,12 +126,13 @@ export function createScoreOverlay(root){
   const emphasis=(burst&&bonus ? .02 : 0)+(bonus&&rune ? (rune.weight-1)*.02 : 0);
   const peak=Math.min(1.18,peakLimit,cue.pulsePeak+emphasis);
   const duration=cue.actualDurationMs??cue.baseDurationMs/(settings.speed??1);
-  const glow=rune&&!cue.lowBudget?` drop-shadow(0 0 5px ${rune.color})`:'';
+  const glow=rune&&!cue.lowBudget?` drop-shadow(0 0 3px ${rune.color})`:'';
   const progress=bonus&&cue.bonusCount?cue.bonusOrdinal/cue.bonusCount:0;
   const rest={transform:'scale(1)',filter:'brightness(1)',easing:'ease-out'};
   const frames=loss?[rest,{transform:host.dataset.feedback==='defense'?'scale(.94)':'scale(.93)',offset:.45},rest]:[
    rest,{transform:`scale(${multiply ? .96 : bonus ? .98 : 1})`,offset:.14,easing:'ease-out'},
-   {transform:`scale(${peak})`,filter:`brightness(${burst?1.35:(multiply?1.2:1.12)+.12*progress})${glow}`,offset:.38,easing:'ease-out'},
+   {transform:`scale(${peak})`,filter:`brightness(${burst?1.35:(multiply?1.2:1.12)+.12*progress})${glow}`,
+    ...(rune&&{'--rune-ink':rune.color}),offset:.38,easing:'ease-out'},
    {transform:`scale(${1-.035*progress})`,offset:.76},rest
   ];
   digitAnimation?.cancel();
@@ -283,7 +284,7 @@ export function createScoreOverlay(root){
    if(cue.actualDurationMs&&!cue.lowBudget&&remaining>50)count(event.before,Math.min(remaining-34,cue.actualDurationMs*.46,(resonance?130:102)/(settings.speed??1)));
    if(state.burst&&!staticMode())host.dataset.bursts=String(Number(host.dataset.bursts)+1);
    pulse(cue,state.burst,resonance);
-   if(!cue.lowBudget)embers(state);
+   if(!cue.lowBudget&&!resonance)embers(state);
   },
   launched(){if(host){host.dataset.launched='true';invalidate();}},
   power(cue){
