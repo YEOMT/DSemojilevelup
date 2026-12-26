@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {analyzeSentence,snapshotFromText} from '../src/engine/grammar/index.js';
-import {grading095,registryForVersion,makeToken} from '../src/data/language/index.js';
+import {grading095,grading097,registryForVersion,makeToken} from '../src/data/language/index.js';
 import {start,choose} from './helpers/grammar0244.js';
 
 // Each entry names a registered binding and an independent, constructible example.
@@ -75,10 +75,11 @@ const byLemma={
  picture:{svo:'We picture our home'},
 };
 
-const registry=registryForVersion(start().getState());
+// Keep the archived 179-reading audit reproducible with its own policy.
+const registry=grading097;
 const verbs=registry.lexemes.filter(l=>l.runtimeReady&&l.pos==='VERB');
 const parse=text=>analyzeSentence(snapshotFromText(text,{registry}),registry);
-const bindings=l=>l.senseIds.flatMap(id=>registry.senseById[id].frameBindings).filter(b=>b.runtimeReady);
+const bindings=(l,language=registry)=>l.senseIds.flatMap(id=>language.senseById[id].frameBindings).filter(b=>b.runtimeReady);
 const auxiliary={can:'We can runs',will:'I will works'};
 const extensionFields=['현재','과거','진행','완료','조동사 결합','수동','명령','의문','주격 관계절','동사구 병렬'];
 // Optional audit probes describe engine coverage. An unlicensed passive or a
@@ -145,6 +146,33 @@ test('0.9.6 • all 178 earlier readings remain in their original registry',()=>
   total+=active.size;
  }
  assert.equal(total,178);
+});
+
+test('0.9.8 • all 179 earlier verb readings plus intransitive finish',()=>{
+ const current=registryForVersion(start().getState());
+ assert.equal(current.gradingPolicy,'grading.098.v1');
+ const activeVerbs=current.lexemes.filter(l=>l.runtimeReady&&l.pos==='VERB');
+ assert.equal(activeVerbs.length,65);
+ let total=0;
+ for(const l of activeVerbs){
+  const frames=l.lemma==='finish'?{...byLemma.finish,sv:'The students have finished'}:byLemma[l.lemma];
+  const active=new Set(bindings(l,current).map(b=>b.frameId.slice(6)));
+  if(auxiliary[l.lemma])active.add('modal');
+  assert.deepEqual(active,new Set(Object.keys(frames)),l.id);
+  for(const [frame,sentence] of Object.entries(frames)){
+   const a=analyzeSentence(snapshotFromText(sentence,{registry:current}),current);
+   assert.equal(a.status,'VALID',sentence);
+   assert.equal(a.credit.grade,'FULL',sentence);
+   assert.deepEqual(a.issues,[],sentence);
+   if(frame==='modal')assert.ok(a.verbPhrases.some(v=>v.auxiliaries.length),sentence);
+   else assert.equal(a.clauses.find(c=>c.id===a.mainClauseId).internalFrameId,'frame.'+frame,sentence);
+   total++;
+  }
+  const negative=wrongAgreement(l);
+  const a=analyzeSentence(snapshotFromText(negative,{registry:current}),current);
+  assert.ok(['VALID_WITH_ISSUES','INVALID_CORE'].includes(a.status)&&a.issues.length,negative);
+ }
+ assert.equal(total,180);
 });
 
 test('0.9.1 • runtime primary bindings per lexical verb and auxiliaries',()=>{

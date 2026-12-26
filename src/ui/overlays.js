@@ -1,4 +1,4 @@
-import {BETA_POLICY} from '../data/betaPolicy.js';
+import {BETA_POLICY,hasGrammar098} from '../data/betaPolicy.js';
 import {impactHaptics} from '../services/haptics.js';
 import {effectLabel} from './displayText.js';
 import {dativeExamples} from '../data/battleLearningGuide.js';
@@ -88,7 +88,7 @@ export function openDictionary(state) {
       const def=definition(word),others=secondary(word),senses=word.senseIds.map(id=>registry.senseById[id]).filter(Boolean);
       const [primary,...secondaryMeanings]=displayedLexemes(word,others);
       const forms=[...word.formIds,...(registry.languagePolicyVersion?others.flatMap(w=>w.formIds):[])].map(id=>registry.formById[id]).filter(f=>f?.runtimeReady);
-      const tips={want:'want + to V / 목적어 + to V',need:'need + to V / 목적어 + to V; need + -ing는 ~될 필요가 있다는 뜻도 있습니다.',enjoy:'enjoy 뒤에는 동명사(-ing)를 씁니다.',finish:'finish 뒤에는 명사나 동명사(-ing)를 씁니다.',give:'give + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',show:'show + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',send:'send + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',make:'make + 간접목적어 + 직접목적어 / 직접목적어 + for + 대상',to:'명사구 앞 전치사 / 동사 원형 앞 부정사 표지',that:'지시 한정사·대명사 / 관계절·내용 목적어절 연결'};
+      const tips={want:'want + to V / 목적어 + to V',need:'need + to V / 목적어 + to V; need + -ing는 ~될 필요가 있다는 뜻도 있습니다.',enjoy:'enjoy 뒤에는 동명사(-ing)를 씁니다.',finish:hasGrammar098(registry.gradingPolicy)?null:'finish 뒤에는 명사나 동명사(-ing)를 씁니다.',give:'give + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',show:'show + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',send:'send + 간접목적어 + 직접목적어 / 직접목적어 + to + 대상',make:'make + 간접목적어 + 직접목적어 / 직접목적어 + for + 대상',to:'명사구 앞 전치사 / 동사 원형 앞 부정사 표지',that:'지시 한정사·대명사 / 관계절·내용 목적어절 연결'};
       const notes=[...(others.length?(def.dualUsage?[def.dualUsage.description,...def.dualUsage.examples,...others.map(w=>w.usageNoteKo)]:['동사: 돕다 / 명사: 도움(셀 수 없는 명사)','I help you. / I need more help.','명사 도움은 기본형 help로 씁니다. 활용형은 기존 동사 용법을 따릅니다.']):[]),tips[word.lemma]??(word.pos==='VERB'&&!['will','can'].includes(word.lemma)&&!registry.languagePolicyVersion?null:word.usageNoteKo)].filter(Boolean);
       if(registry.gradingPolicy&&tips[word.lemma]&&word.usageNoteKo)notes.push(word.usageNoteKo);
       if(word.pos==='NOUN')notes.push(({COUNT:'가산명사: 단수에는 한정사를 쓰고, 복수형도 사용할 수 있습니다.',MASS:'불가산명사: 이 게임의 뜻에서는 a/an과 복수형을 사용하지 않습니다.',BOTH:'가산·불가산 용법: 종류·개별 사례는 a/an 또는 복수형, 일반 개념·물질은 무관사 단수형을 사용할 수 있습니다.'})[senses[0]?.countability]);

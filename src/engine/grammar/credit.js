@@ -1,7 +1,9 @@
 // Linguistic evidence only. The scorer owns all amounts, floors and rounding.
 // A trial never touches the editor, RNG or inventory. Insertions are unowned
 // grammatical slots (null), used only to prove a reading, never to score one.
-import {hasGrammar097,hasPropositions} from '../../data/betaPolicy.js';
+import {hasGrammar097,hasGrammar098,hasPropositions} from '../../data/betaPolicy.js';
+import {formsForCard} from '../../data/language/index.js';
+import {incompleteFeedback,parallelFeedback} from './correction.js';
 import {parseSupportedClause} from './parser.js';
 
 const id=t=>t.cardInstanceId;
@@ -376,6 +378,47 @@ function missingBe(ts,trial){
  }
 }
 
+// A condition or time clause can establish a command context.
+// With a preposed clause, the student's comma must delimit that same clause.
+// The trial changes one selectable form, retaining every physical card.
+function commandForm(ts,trial,punctuation){
+ const {registry}=trial;
+ const marker=t=>['if','when'].includes(t?.lex.lemma);
+ const preposed=marker(ts[0]),start=preposed?punctuation[0]?.gapIndex:0;
+ if(preposed&&(!start||start>=ts.length)||!preposed&&(punctuation.length||!ts.some(marker)))return;
+ if(!verb(ts[start])&&!pos(ts[start],'ADVERB'))return;
+ const head=ts.slice(start).find(verb);
+ if(!head||registry.formById[head.selectionId]?.lexemeId!==head.lex.id)return;
+ const plain=formsForCard(head.cardDefId,{registry}).find(f=>f.lexemeId===head.lex.id&&
+  word(f)===head.lex.lemma&&['BASE','PRESENT'].includes(f.grammaticalFeatures.tense));
+ if(!plain||plain.id===head.selectionId)return;
+ const fixed=ts.slice(),cid=id(head);
+ fixed[head.position]={...head,selectionId:plain.id,surface:plain.surface,forms:[plain]};
+ const proof=trial.parse(fixed);
+ if(proof?.status!=='VALID'||proof.issues.length||proof.coverage.unlicensedCardIds.length)return;
+ const root=proof.nodes.find(n=>n.id===proof.rootNodeId);
+ if(root?.type!=='ADVERBIAL_CONNECTION'||root.linkRole!=='ADVERBIAL_CLAUSE')return;
+ const connector=ts.find(t=>id(t)===root.connector);
+ const main=proof.clauses.find(c=>c.id===proof.mainClauseId);
+ const vp=proof.verbPhrases.find(v=>v.clauseId===main?.id&&v.verbCardIds?.[0]===cid);
+ if(!marker(connector)||main?.mood!=='IMPERATIVE'||!vp||
+    proof.nodes.find(n=>n.id===main.nodeId)?.cardIds[0]!==id(ts[start])||
+    !proof.clauses.some(c=>c.parentClauseId===main.id&&c.role==='ADVERBIAL'&&c.finite))return;
+
+ // Keep the real arguments and the unaffected clause. The corrected head
+ // cannot supply a frame, link, tense or rune witness in the submission.
+ const problem=mark('IMPERATIVE_BASE_REQUIRED',head,head.surface===plain.surface?
+  `철자는 같아요. 명령문에서는 ${head.surface} 카드의 원형을 선택하세요.`:
+  `명령문에서는 동사원형을 써요. ${head.surface} → ${plain.surface}`,
+  {id:'issue.0',expected:plain.surface,expectedFormId:plain.id});
+ const base={...proof,
+  clauses:proof.clauses.map(c=>c===main?{...c,implicitSubject:{...c.implicitSubject,verified:false}}:c),
+  verbPhrases:proof.verbPhrases.map(v=>v===vp?{...v,chainWellFormed:false,issueIds:[problem.id]}:v),
+  grammarHits:proof.grammarHits.filter(h=>!h.cardIds.includes(cid)),
+  evidenceMarks:proof.evidenceMarks.filter(h=>!h.cardIds.includes(cid))};
+ return {base,issues:[problem],examples:[trial.example(fixed)],praiseKo:connector.surface+'절을 잘 만들었어요.'};
+}
+
 function recover(ts,raw,trial){
  const {parse,insert}=trial;
  // Remove misplaced modifiers only from the *evidence* projection. Require
@@ -574,8 +617,10 @@ function markInterrupted(a,issue,tokens){
 export function gradeSubmission(base,tokens,registry,punctuation){
  if(!complete(base)&&base.status!=='INVALID_CORE'&&!['cap.svoc','cap.svoo'].includes(base.diagnostics?.capabilityId))return base;
  const trial=trials(tokens,registry,punctuation);
+ const current=hasGrammar098(registry.gradingPolicy);
  const a={...base};
  const proposal=(complete(base)&&repeatedAdjuncts(tokens,base,trial))||
+    (current&&['INVALID_CORE','VALID_WITH_ISSUES'].includes(base.status)&&commandForm(tokens,trial,punctuation))||
     (base.status!=='VALID'&&intrusion(tokens,base,trial))||
     (base.status!=='VALID'&&objectInfinitiveGap(tokens,base,trial))||
     (complete(base)?null:recover(tokens,base,trial));
@@ -595,6 +640,7 @@ export function gradeSubmission(base,tokens,registry,punctuation){
    diagnostics:{limit:'RECOVERY',recoveryTrials:trial.attempts()}};
  }
  const zero=a.status==='INVALID_CORE';
+ if(current&&zero)incompleteFeedback(a,tokens,punctuation);
  for(const cid of a.coverage.unlicensedCardIds)excluded.add(cid);
  if(zero)for(const t of tokens)excluded.add(id(t));
  if(!zero)nounFeedback(a,tokens,trial);
@@ -621,18 +667,19 @@ export function gradeSubmission(base,tokens,registry,punctuation){
    }
   }
  }
- if(zero){
+ if(zero&&!current){
   const demo=[trial.form('i',0),trial.form('run',1)];
   if(demo.every(Boolean)&&trial.parse(demo)?.status==='VALID')examples=[sentence(demo)];
  }
  const grade=zero?'ZERO':rateOrder[Math.max(0,...clauses.map(c=>rateOrder.indexOf(c.grade)))];
- const praiseKo=zero?'누가 무엇을 하는지부터 만들어 볼까요?':
+ const parallel=current&&!zero&&a.issues.length?parallelFeedback(a,tokens,clauses):null;
+ const praiseKo=proposal?.praiseKo??parallel??(zero?(current?'':'누가 무엇을 하는지부터 만들어 볼까요?'):
   grade==='FULL'?'문장 구조가 완성됐어요.':
   clauses.length>1&&clauses[0].grade==='FULL'&&grade==='FRAGMENT'?
    sentence(tokens.filter(t=>!excluded.has(id(t)))).slice(0,-1)+'까지 인정했어요.':
   clauses.length>1&&clauses[0].grade==='FULL'?'첫 번째 절은 잘 만들었어요.':
   grade==='FRAGMENT'?'주어와 동사를 찾았어요.':
-  a.issues[0]?.code==='MISPLACED_ADVERB'?'주어와 동사가 잘 맞아요.':'문장의 뜻을 파악할 수 있어요.';
+  a.issues[0]?.code==='MISPLACED_ADVERB'?'주어와 동사가 잘 맞아요.':'문장의 뜻을 파악할 수 있어요.');
  if(clauses.length===2&&clauses[0].grade==='FULL'&&clauses[1].role==='COORDINATE'&&clauses[1].grade!=='FRAGMENT'){
   for(const issue of a.issues)if(issue.clauseId===clauses[1].id)issue.messageKo='두 번째 절에서 '+issue.messageKo;
  }
@@ -641,7 +688,7 @@ export function gradeSubmission(base,tokens,registry,punctuation){
  a.credit={policy:registry.gradingPolicy,grade,clauses,examples,praiseKo,excludedCardIds:a.excludedCardIds,
   ...(ceiling?{ceilingCardIds:ceiling}:{})};
  a.diagnostics={...a.diagnostics,recoveryTrials:trial.attempts()};
- if(proposal)a.messageKo=a.issues[0].messageKo;
+ if(proposal||parallel)a.messageKo=a.issues[0].messageKo;
  if(zero)a.messageKo=a.issues[0]?.messageKo??praiseKo;
  return a;
 }

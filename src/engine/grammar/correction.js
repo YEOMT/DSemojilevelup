@@ -60,3 +60,61 @@ export function correction(tokens,registry,issue,indices,context={}){
  default:return issue;
  }
 }
+
+// A missing word has no card of its own. Point to the actual unfinished
+// constituent, without inventing a noun, verb, or punctuation in its place.
+export function incompleteFeedback(analysis,tokens,punctuation){
+ const issue=analysis.issues[0];
+ if(!issue)return;
+ if(issue.code==='INCOMPLETE_INFINITIVE'){
+  const span=tokens.filter(t=>issue.cardIds.includes(t.cardInstanceId)).map(t=>t.surface).join(' ');
+  issue.messageKo=`${span} 뒤에 할 일을 나타내는 동사원형이 필요해요.`;
+  return;
+ }
+ if(!['CORE_WORD_ORDER','MISSING_REQUIRED_COMPLEMENT','MISSING_FINITE_VERB'].includes(issue.code))return;
+ const point=(t,messageKo)=>Object.assign(issue,{cardIds:[t.cardInstanceId],position:t.position,messageKo});
+ const det=tokens.find(t=>t.forms.every(f=>f.allowedRoleCandidates.length===1&&f.allowedRoleCandidates[0]==='DETERMINER')&&
+   (t===tokens.at(-1)||tokens[t.position+1].forms.some(f=>f.allowedRoleCandidates.includes('CONJUNCTION'))));
+ if(det)return point(det,`${det.surface} 뒤에 명사를 넣어 명사구를 완성해 보세요.`);
+ const head=tokens[punctuation[0]?.gapIndex];
+ if(head&&head===tokens.at(-1)&&head.lex.pos==='VERB'&&['when','if'].includes(tokens[0].lex.lemma)){
+  const frames=head.senses.flatMap(s=>s.frameBindings.filter(b=>b.runtimeReady));
+  if(frames.length&&frames.every(b=>b.frameId.startsWith('frame.svo')))
+   point(head,`${head.surface} 뒤에 목적어를 넣어 동작의 대상을 알려 주세요.`);
+ }
+}
+
+// Flatten only the selected content coordination, never an AND in an NP
+// or a nested question. Ordinals refer to peers, not the matrix clause.
+export function parallelFeedback(analysis,tokens,clauses){
+ const nodes=new Map(analysis.nodes.map(n=>[n.id,n]));
+ const group=n=>n?.type==='COORDINATED_CONTENT';
+ const members=n=>group(n)?n.children.flatMap(id=>members(nodes.get(id))):n.type==='CONNECTOR'?[]:[n];
+ const ordinal=i=>['첫','두','세','네','다섯','여섯','일곱','여덟'][i]??String(i+1);
+ const surface=ids=>tokens.filter(t=>ids.includes(t.cardInstanceId)).map(t=>t.surface).join(' ');
+ for(const node of analysis.nodes){
+  if(!group(node)||group(nodes.get(node.scopeNodeId)))continue;
+  const peers=members(node);
+  if(!analysis.issues.some(i=>i.cardIds.some(id=>node.cardIds.includes(id))))continue;
+  const accepted=[];
+  for(const [index,peer] of peers.entries()){
+   const label=ordinal(index)+' 번째';
+   const clause=clauses.find(c=>c.id===(peer.clauseId??nodes.get(peer.children[0])?.clauseId));
+   if(clause)clause.parallelIndex=index+1;
+   const local=analysis.issues.filter(i=>i.cardIds.some(id=>peer.cardIds.includes(id)));
+   if(!local.length)accepted.push(label);
+   for(const issue of local){
+    if(issue.code==='SUBJECT_VERB_AGREEMENT'&&issue.expected){
+     const owner=analysis.clauses.find(c=>c.id===issue.clauseId);
+     const subject=surface(nodes.get(owner?.subjectNodeId)?.cardIds??[issue.subjectId]);
+     if(subject){
+      issue.messageKo=`${label} 부분에서는 주어 ${subject}에 맞춰 ${issue.expected} 형태를 써요.`;
+      continue;
+     }
+    }
+    issue.messageKo=`${label} 부분 · ${issue.messageKo}`;
+   }
+  }
+  return accepted.length?`${accepted.join(', ')} 부분을 잘 만들었어요.`:'연결한 각 부분을 확인해 보세요.';
+ }
+}

@@ -1,4 +1,4 @@
-// Run with the original #85 worktree as argv[2]. Copy progress and receipts,
+// Run with the original #85 and #87 worktrees as argv[2] and argv[3]. Copy progress and receipts,
 // never copy the new registry into the writer.
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -11,7 +11,12 @@ import {send} from './helpers/starter096.js';
 const writer=path=>import(pathToFileURL(resolve(process.argv[2],path)).href);
 const {start}=await writer('tests/helpers/starter096.js');
 const {assignSentence}=await writer('tests/helpers/waterways-state.js');
-const legacy='grading.095.v1', current='grading.097.v1';
+const legacy='grading.095.v1', intermediate='grading.097.v1', current='grading.098.v1';
+const prior=path=>import(pathToFileURL(resolve(process.argv[3],path)).href);
+const {RunController:Prior}=await prior('src/game/runController.js');
+const {start:start097}=await prior('tests/helpers/starter096.js');
+const {validateRunState:validate097}=await prior('src/services/localStore.js');
+const {registryForVersion:registry097}=await prior('src/data/language/index.js');
 function verify(state){
  const copy=JSON.parse(JSON.stringify(state));
  assert.equal(validateRunState(copy,registryForVersion(copy)),true);
@@ -61,6 +66,47 @@ for(const {id} of STARTER_DECKS)for(const difficulty of [1,2]){
  verify(after.getState());
  console.log(id,difficulty,reference.analysis.credit.grade,r.analysis.credit.grade,r.finalPower);
 }
+// Both native 097 runs and campaigns opened in 096 may carry confirmed
+// 097 attacks. Resume pending FX, then an edit of exactly the same words.
+for(const {id} of STARTER_DECKS)for(const difficulty of [1,2])for(const native of [true,false]){
+ const source=(native?start097:start)(id,{difficulty});
+ send(source,'START_BATTLE');
+ const s=source.getState();
+ s.config.qaFixture=true;
+ const before=new Prior({initialState:s,profile:source.getProfile()});
+ assignSentence(before,'I have finished');
+ const original=send(before,'SUBMIT').resolution;
+ assert.equal(original.sentenceSnapshot.gradingPolicy,intermediate);
+ assert.equal(original.analysis.credit.grade,'ZERO');
+ assert.equal(original.finalPower,0);
+ const pending=verify(before.getState());
+ assert(validate097(pending,registry097(pending)));
+ const after=new RunController({initialState:pending,profile:before.getProfile()});
+ const finish={attackId:original.attackId};
+ send(before,'FINISH_PRESENTATION',finish);
+ send(after,'FINISH_PRESENTATION',finish);
+ assert.deepEqual(after.getState(),before.getState());
+ assert.equal(after.dispatch({type:'FINISH_PRESENTATION',...finish}).ok,false);
+ assignSentence(before,'I have finished');
+ const edit=verify(before.getState());
+ const resumed=new RunController({profile:before.getProfile()});
+ send(resumed,'RESUME_RUN',{state:edit});
+ const r=send(resumed,'SUBMIT').resolution;
+ assert.equal(r.sentenceSnapshot.gradingPolicy,current);
+ assert.equal(r.analysis.credit.grade,'FULL');
+ assert(r.finalPower>0&&r.actualHpLoss>0);
+ assert.deepEqual(r.sentenceSnapshot.orderedTokens.map(t=>t.selectionId),original.sentenceSnapshot.orderedTokens.map(t=>t.selectionId));
+ assert.equal(resumed.dispatch({type:'SUBMIT'}).ok,false);
+ const mixed=verify(resumed.getState());
+ assert.deepEqual(mixed.stats.history[1],edit.stats.history[0]);
+ assert.deepEqual(mixed.contentManifest,s.contentManifest);
+ const old=structuredClone(mixed);
+ old.stats.history[0].sentenceSnapshot.gradingPolicy=legacy;
+ assert.throws(()=>validateRunState(old,registryForVersion(old)));
+ send(resumed,'FINISH_PRESENTATION',{attackId:r.attackId});
+ verify(resumed.getState());
+ console.log(id,difficulty,s.gradingPolicy,original.analysis.credit.grade,original.finalPower,r.analysis.credit.grade,r.finalPower);
+}
 // D1 can retain the first role for a later attack. Start the lock and
 // first evidence in #85, finish it in the candidate in both input orders.
 const {validateRelativeSealReceipt}=await import('../src/engine/dualRelativeSeal.js');
@@ -76,17 +122,27 @@ const clear=playRoute('school-wednesday',route,{difficulty:1,onBattle(s,player){
 assert.equal(clear.settlements,50);
 assert.equal(checkpoint.initialState.progress.battleNumber,37);
 const subject='I see a dog that runs',object='I see the book you read';
-for(const [first,second] of [[subject,object],[object,subject]]){
- const c=new Original(structuredClone(checkpoint));
+let native097;
+const {playRoute:play097}=await prior('tests/helpers/student091-route.js');
+play097('school-wednesday',route,{difficulty:1,onBattle(s,player){
+ if(s.progress.battleNumber===37)native097={initialState:s,profile:player.getProfile()};
+}});
+for(const mode of ['095','097','chain'])for(const [first,second] of [[subject,object],[object,subject]]){
+ let c=mode==='097'?new Prior(structuredClone(native097)):new Original(structuredClone(checkpoint));
  function fire(player,text) {
   assignSentence(player,text);
   const r=send(player,'SUBMIT').resolution;
   send(player,'FINISH_PRESENTATION',{attackId:r.attackId});
   return r;
  }
+ if(mode==='chain'){
+  const neutral=fire(c,'I run');
+  assert.equal(neutral.sentenceSnapshot.gradingPolicy,legacy);
+  c=new Prior({initialState:verify(c.getState()),profile:c.getProfile()});
+ }
  const r=fire(c,first);
  assert.equal(r.bossStateAfter.unlocked,false);
- assert.equal(r.sentenceSnapshot.gradingPolicy,legacy);
+ assert.equal(r.sentenceSnapshot.gradingPolicy,mode==='095'?legacy:intermediate);
  const saved=verify(c.getState());
  assert(validateRelativeSealReceipt(saved));
  assert(validateBossPolicy(saved));

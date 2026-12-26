@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import {cpus,platform,release} from 'node:os';
 import {createRequire} from 'node:module';
 const arg=name=>process.argv.includes(name)?process.argv[process.argv.indexOf(name)+1]:null;
-const beta097=process.argv.includes('--097');
+const beta098=process.argv.includes('--098');
+const beta097=beta098||process.argv.includes('--097');
 const diagnostic=arg('--diagnose'),single=arg('--single');
 const path=process.env.SB_PERF_DIR??'.local-validation/beta096/performance';
 const base=process.env.SB_PERF_BASE??'http://127.0.0.1:5216/';
@@ -120,7 +121,10 @@ function validate(row,which,long,difficulty){
  if(difficulty===1)assert.equal(row.plan,long?9312:5048);
  if(which==='C')assert.equal(row.deck,'traveler');
  assert.equal(row.policy,standard?'boss.096.v1':'boss.095.v1');
- if(beta097){
+ if(beta098){
+  assert.equal(row.grading,which==='C'?'grading.098.v1':'grading.097.v1');
+  assert.equal(row.submission,which==='A'?'grading.097.v1':'grading.098.v1');
+ }else if(beta097){
   assert.equal(row.grading,which==='C'?'grading.097.v1':'grading.095.v1');
   assert.equal(row.submission,which==='A'?'grading.095.v1':'grading.097.v1');
  }

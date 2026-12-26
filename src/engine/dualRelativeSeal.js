@@ -1,5 +1,5 @@
 import {registryForVersion,registryForReceipt} from '../data/language/index.js';
-import {GRADING_095,hasGrammar097} from '../data/betaPolicy.js';
+import {canFollowGrading} from '../data/betaPolicy.js';
 import {analyzeSentence} from './grammar/index.js';
 const okStatus=a=>['VALID','VALID_WITH_ISSUES'].includes(a?.status);
 const digest=row=>{let h=2166136261;for(const c of JSON.stringify(row)){h=Math.imul(h^c.charCodeAt(0),16777619);}return (h>>>0).toString(16).padStart(8,'0');};
@@ -101,14 +101,15 @@ function replayAccumulation(run,b,fail){
   appliedAttackIds:[],totalPreventedDamage:0,relativeRoles:b.relativeRoles,roleEvidence:{}};
  const attacks=run.stats.history.filter(a=>a.battleId===e.id&&a.relativeSealResult).reverse();
  if(!same(attacks.map(a=>a.attackId),b.appliedAttackIds))fail();
+ let previous=run.gradingPolicy;
  for(const a of attacks){
   const cards=a.cardScoringSnapshot,tokens=a.sentenceSnapshot.orderedTokens;
-  // One role may already be sealed by a 095 attack when a resumed
-  // expedition submits the other under 097. Verify each original policy.
+  // The two halves may come from different builds. Replay in submission order.
   const policy=a.sentenceSnapshot.gradingPolicy;
-  const upgraded=run.gradingPolicy===GRADING_095&&hasGrammar097(policy);
+  if(!canFollowGrading(previous,policy))fail();
+  previous=policy;
   if(a.runId!==run.runId||!a.attackId.startsWith(run.runId+':battle.37:attack.')||
-     (policy!==run.gradingPolicy&&!upgraded)||a.analysis?.credit?.policy!==policy||cards.length!==tokens.length||
+     a.analysis?.credit?.policy!==policy||cards.length!==tokens.length||
      cards.some((card,i)=>card.instanceId!==tokens[i].cardInstanceId||card.cardDefId!==tokens[i].cardDefId)||
      !same(m,a.bossStateBefore))fail();
   const analysis=analyzeSentence(a.sentenceSnapshot,registryForReceipt(run,a));

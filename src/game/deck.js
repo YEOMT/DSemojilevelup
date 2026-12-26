@@ -23,6 +23,7 @@ const getFrames = row => row.lexeme.frameIds || [];
 /** Shared by SET_FORM and generated witnesses. Implicit/default forms remain unlocked. */
 export function explicitFormSelection(card, formId, language) {
   const form = language.formById[formId];
+  if (form?.selectableCase) return { formId, fixedCase: true };
   const tense = form?.grammaticalFeatures.tense;
   const fixedTense = tense && hasFairness(language.gradingPolicy) &&
     formsForCard(card, { registry: language }).some(f => f.surface === form.surface &&

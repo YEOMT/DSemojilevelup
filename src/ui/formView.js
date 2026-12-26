@@ -13,7 +13,7 @@ export function visibleForms(pos,forms){
   return groups;
  }
  const groups=[];
- for(const form of forms){const id=form.id??form.formId,old=groups.find(f=>f.surface===form.surface&&f.lexemeId===form.lexemeId);
+ for(const form of forms){const id=form.id??form.formId,old=!form.selectableCase&&groups.find(f=>f.surface===form.surface&&f.lexemeId===form.lexemeId);
   if(old){old.aliasFormIds.push(id);old.labelKo=[...new Set([old.labelKo,form.labelKo])].join('·');old.aliasForms.push(form);}
   else groups.push({...form,aliasFormIds:[id],aliasForms:[form]});
  }

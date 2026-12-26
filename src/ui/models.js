@@ -2,7 +2,7 @@ import {wordCardScore,wordBaseScore,WORD_RARITY_POLICY} from '../data/wordPolish
 import {scoreBalanceForVersion} from '../data/balance.js';
 import {operationSpec,operationCardsForVersion} from '../data/operationSpec.js';
 import {cardDefinition,cardKind} from '../data/cardCatalog.js';
-import { registryForVersion, formsForCard, lexemeForCard } from '../data/language/index.js';
+import { registryForVersion, submissionRegistry, formsForCard, lexemeForCard } from '../data/language/index.js';
 // Same copy-level provenance as the crystal lock. No inference from the word.
 export function hasFrostCore(instance,combat){
   const enemy=combat?.enemyState,meta=combat?.temporaryCardMeta?.[instance.instanceId];
@@ -19,7 +19,9 @@ export function cardModel(instance, selection = null, context='0.3.0', wordPolis
     return {id:instance.instanceId,cardKind:'OPERATION',betaPolicy:context?.betaPolicy,surface:instance.temporary&&!context?.betaPolicy?'빙정 탐색':card.nameKo,descriptionKo:card.descriptionKo,rarity:card.rarity,definition:card,polish,forms:[],temporary:instance.temporary,lifetime,version,operation:spec};
   }
   const lexeme = lexemeForCard(instance,registry);
-  const forms = formsForCard(instance,{registry});
+  // A resumed expedition keeps its inventory. Its pronoun menu needs
+  // the case choices understood by the next submission.
+  const forms = formsForCard(instance,{registry:lexeme.pos==='PRONOUN'?submissionRegistry(context):registry});
   const selectedId = selection?.formId || selection?.selectionId || selection;
   const form = registry.formById[selectedId] || forms.find(f => f.id === lexeme.defaultFormId) || forms[0];
   return { id: instance.instanceId, version, wordPolishPolicy, cardKind:'WORD', temporary:instance.temporary, deer:context?.combat?.enemyState?.bossMechanic?.id==='FROST_CRYSTAL_LOCK', frostCore:hasFrostCore(instance,context?.combat), lexemeId: lexeme.id, surface: form?.surface || lexeme.lemma, pos: lexeme.pos, baseScore: wordBaseScore(card,wordPolishPolicy), polish: instance.polishLevel || 0, rarity: card.rarity, glossKo: lexeme.glossKo, formId: form?.id, forms, lexeme, definition: card, secondaryLexemes:(card.secondaryLexemeIds??[]).map(id=>registry.lexemeById[id]) };

@@ -5,7 +5,7 @@ import {corridorScoreEvidence} from './grammar/corridorEvidence.js';
 import {CORRIDOR_LABELS} from '../data/corridorPolicy.js';
 import { SCORE_BALANCE, scoreBalanceForVersion } from '../data/balance.js';
 import {creditBreakdown,accuracyEvent,hasStructure} from './clauseCredit.js';
-import {grading095,gradingRegistry} from '../data/language/index.js';
+import {grading095,grading097,gradingRegistry} from '../data/language/index.js';
 import {analyzeSentence} from './grammar/index.js';
 import {scoreableAnalysis} from './comboEligibility.js';
 import { safeInteger, addSafe, multiplyFloor, scoreEvent } from './numeric.js';
@@ -77,7 +77,8 @@ export function scoreAttack(analysis,cards,{attackId='attack.sandbox',balance=sc
       .map(p=>({...p,gapIndex:orderedTokens.filter(t=>t.position<p.gapIndex).length}));
     const snapshot={...sentenceSnapshot,punctuation,orderedTokens:orderedTokens.map((t,position)=>({...t,position}))};
     // Recreate the original clause floor under the grammar used by that receipt.
-    const rules=snapshot.gradingPolicy===gradingRegistry.gradingPolicy?gradingRegistry:grading095;
+    const rules=snapshot.gradingPolicy===gradingRegistry.gradingPolicy?gradingRegistry:
+      snapshot.gradingPolicy===grading097.gradingPolicy?grading097:grading095;
     const original=analyzeSentence(snapshot,rules,{skipCredit:true});
     if(!completeWordStructure(original))return null;
     const selected=cards.filter(c=>subset.has(c.instanceId??c.cardInstanceId));
